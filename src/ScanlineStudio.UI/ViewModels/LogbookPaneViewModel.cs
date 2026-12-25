@@ -154,6 +154,11 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
 
     partial void OnFormFrequencyMhzTextChanged(string value)
     {
+        if (_draft is not null && !_filling)
+        {
+            _frequencyEdited = true;
+            OnPropertyChanged(nameof(FrequencySource));
+        }
         _isEditingFrequencyMhzText = true;
         try
         {
@@ -484,12 +489,14 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
     /// Update disabled until a manual Refresh.</summary>
     private void ResetForm()
     {
+        EndDraft();
         _editingId = null;
         _editingReceivedImageId = null;
         IsEditing = false;
         SelectedEntry = null;
         FormCallsign = null;
         FormStartUtc = DateTimeOffset.UtcNow;
+        _startEdited = false;
         FormEndUtc = null;
         FormFrequencyHz = null;
         // Code-review nit: an equal-value assignment above raises no PropertyChanged (source
@@ -516,6 +523,7 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
 
     private void LoadIntoForm(QsoRecord record)
     {
+        EndDraft();
         _editingId = record.Id;
         _editingReceivedImageId = record.ReceivedImageId;
         IsEditing = true;
@@ -578,6 +586,23 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
         if (await ShouldWarnInsteadOfProceedAsync(record, excludeId: null, forUpdate: false, formGeneration))
         {
             return;
+        }
+
+        if (formGeneration != _formGeneration) return;
+        if (_draft is { } draft)
+        {
+            // Honour the explicit choice even if the picture arrives while the dialog is open.
+            var pictureId = _editingReceivedImageId;
+            if (draft.ModeId is not null && pictureId is null &&
+                !await ConfirmDraftAsync("Workflow.Unlinked", "Workflow.SaveUnlinked")) return;
+            if (formGeneration != _formGeneration || draft != _draft || !ValidateFrequencyForSubmission()) return;
+            if (record.Callsign != FormCallsign?.Trim() || record.FrequencyHz != FormFrequencyHz)
+            {
+                StatusMessage = _localization.GetString("Workflow.DraftChanged");
+                return;
+            }
+
+            record = BuildRecordFromForm(record.Id, pictureId);
         }
 
         LogQsoResult result;

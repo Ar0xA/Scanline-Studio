@@ -205,8 +205,8 @@
           <li><strong>Calling frequencies</strong> (the <strong>▾</strong> button right of the frequency) lists popular SSTV and HamDRM calling frequencies by band. Picking one tunes the radio and sets its mode and filter width. See <a href="#radio-cat">Radio and CAT control</a>.</li>
           <li><strong>RX level</strong> shows live capture level. Avoid a permanently low reading and avoid red clipping.</li>
           <li><strong>Pwr</strong> is the application's TX playback gain. It is not the operating system's device volume, and not the radio's RF power setting. It keeps a separate level for SSTV and for HamDRM: the label (<strong>Pwr · SSTV</strong> or <strong>Pwr · HamDRM</strong>) follows the mode selected on the Transmit tab and shows which level you are setting.</li>
-          <li><strong>Receiving</strong> starts or pauses SSTV search. Capture pauses automatically during a Scanline Studio transmission and resumes afterwards. The label reads <strong>Transmitting</strong> for that whole window (a real Transmit or a Tune tone), then returns to <strong>Receiving</strong> once it finishes. Otherwise the label switches to <strong>RX Muted</strong> whenever capture is stopped. It blinks amber and reads <strong>Decoding</strong> while an image is being decoded. The blink can be turned off in <a href="#appearance-options">Appearance options</a>. The matching status-bar chip does the same, so the transmitting and decoding state is visible from any tab, not only Receive.</li>
-          <li><strong>Stop TX</strong>, next to <strong>Receiving</strong>, cancels an in-progress transmission immediately. It is always visible, regardless of which tab you're on, so it is reachable without switching to the Transmit tab first.</li>
+          <li>The header switch controls RX audio. The header and status bar show <strong>RX off</strong>, <strong>Listening</strong>, a held mode, <strong>SSTV paused</strong> or <strong>Decoding</strong>. During local TX they show <strong>Transmitting</strong> or <strong>Tuning</strong>. Change the decoding blink in <a href="#appearance-options">Appearance options</a>.</li>
+          <li><strong>Stop TX</strong> is available on every tab. Use it to stop a transmission or the Tune tone.</li>
         </ul>
 
         <h3>Status indicators</h3>
@@ -218,7 +218,7 @@
         <footer class="article-footer"><a href="#guide-title">Back to top</a></footer>
       </article>
 
-      <article id="receive-first-picture" class="help-topic" data-help-topic data-category="Receiving" data-keywords="receive first image picture decode vis listen auto detect audio level save frame abort copy tx log qso">
+      <article id="receive-first-picture" class="help-topic" data-help-topic data-category="Receiving" data-keywords="receive first image picture decode vis listen auto detect audio level save frame abort copy tx log qso prepare reply their call picture actions">
         <p class="topic-category">Receiving</p>
         <h2>Receive your first picture</h2>
         <p>Scanline Studio normally identifies the incoming mode from its <a class="term" href="#glossary-vis">VIS</a> header and fills the image from top to bottom as lines arrive. See <a href="#sstv-modes">Supported SSTV modes</a> for the full list of modes it recognizes.</p>
@@ -226,19 +226,19 @@
         <ol class="workflow">
           <li>Tune the radio to the SSTV activity and select the correct sideband and filter.</li>
           <li>Confirm the RX meter responds without spending much time in the red clipping range.</li>
-          <li>Confirm the header's <strong>Receiving</strong> toggle is on (it starts on by default), then on <strong>Receive</strong> set <strong>Auto-detect</strong> to <strong>Listening</strong>. Both are needed: <strong>Receiving</strong> controls audio capture, <strong>Auto-detect</strong> controls whether the decoder searches that audio.</li>
+          <li>Turn on RX audio in the header. If capture fails, open <strong>Audio settings…</strong> in the status bar, choose the input and try again. For SSTV, set <strong>Auto-detect</strong> to <strong>Listening</strong> or select <strong>Resume SSTV</strong>. The waterfall can move even while SSTV search is paused.</li>
           <li>Wait for a valid header. The detected mode, line progress, and incoming image update automatically.</li>
         </ol>
 
-        <p>If the sender's header is missing or damaged, use a quick-mode button in the <strong>MODE</strong> card on the Receive tab to force the <em>next</em> decode into that mode. Right-click a slot for two more options. <strong>Hold this mode</strong> locks every following reception to that mode and ignores the sender's VIS header until you select <strong>Release</strong>. <strong>Reassign this slot</strong> points the slot at a different mode.</p>
+        <p>If the sender's header is missing or damaged, use a quick-mode button in the <strong>MODE</strong> card on the Receive tab to start decoding in that mode immediately. Right-click a slot for two more options. <strong>Hold this mode</strong> locks every following reception to that mode and ignores the sender's VIS header until you select <strong>Release</strong>. <strong>Reassign this slot</strong> points the slot at a different mode.</p>
 
         <h3>Actions on the incoming frame</h3>
         <ul>
-          <li><strong>Export frame…</strong> exports the current image to a location you choose.</li>
-          <li><strong>Abort</strong> abandons the current reception and returns to searching.</li>
-          <li><strong>Decode WAV…</strong> selects recorded audio and runs it through the decoder again.</li>
-          <li><strong>Copy to TX</strong> sends the received picture to the Transmit workspace.</li>
-          <li><strong>Log QSO</strong> begins a log entry associated with the reception.</li>
+          <li>Enter or correct <strong>Their call</strong> and select <strong>Prepare reply</strong>. This addresses your open card and keeps its picture, crop and layout. Confirm before replacing a different call. Use Undo to restore the previous reply.</li>
+          <li><strong>Abort RX</strong> abandons the current reception and returns to searching.</li>
+          <li>Open <strong>Picture actions</strong> for <strong>Export frame…</strong> or <strong>Decode WAV…</strong>.</li>
+          <li>In the same menu, choose <strong>Use as TX background</strong> to start with the received picture or <strong>Insert as inset</strong> to add it to your card.</li>
+          <li><strong>Log entry…</strong> opens a draft. You can reply without logging.</li>
           <li><strong>Record</strong> saves incoming audio for later diagnosis or re-decoding.</li>
         </ul>
 
@@ -259,7 +259,7 @@
 
         <h3>Frame metadata</h3>
         <p>The <strong>FRAME METADATA</strong> card next to the incoming picture shows the current reception's Callsign, NR/RST, CW ID, Name/QTH/Grid from QRZ.com, Frequency, Mode/VIS, Started time, and file size, plus a per-frame <strong>Note</strong> and <strong>Flag</strong>.</p>
-        <p>The callsign fills automatically from decoded FSK or CW identification. If it decoded wrongly or not at all, type it into <strong>Override callsign</strong>, then select <strong>Lookup QRZ</strong> to pull name, QTH, and grid. This requires <a href="#qrz-forwarding">QRZ.com</a> to be configured in Options.</p>
+        <p>FSK or CW can fill <strong>Their call</strong>. Check it against the picture. If a later FSK ID disagrees with your correction, select <strong>Use decoded call</strong> only if the decoded ID is right. <strong>Lookup QRZ</strong> can add name, QTH and grid if <a href="#qrz-forwarding">QRZ.com</a> is configured. A previous station’s lookup stays labelled and is excluded from the new reply.</p>
 
         <h3>Sync &amp; slant</h3>
         <ul>
@@ -346,10 +346,10 @@
           <li>On <strong>Transmit</strong>, select a mode (see <a href="#sstv-modes">Supported SSTV modes</a> for the full list) or leave mode following on Auto to reply in the last received mode.</li>
           <li>Use <strong>Browse…</strong>, a stock image, a received image, or the blank editor as your source.</li>
           <li>A picture longer than 4096 pixels on either side loads scaled down to fit 4096×4096, which is still far more than any SSTV or DRM frame uses. A very tight crop of such a photo can look slightly softer on air. Pictures over 250 megapixels are refused; shrink them first.</li>
-          <li>Crop, adjust, and add template elements.</li>
-          <li>Confirm the output device, duration, identification, Pwr level, and radio state. Then select the big <strong>TRANSMIT</strong> button to apply your edits and start sending in one step. With the CAT backend set to <strong>None</strong>, Scanline Studio sends no keying command. See <a href="#requirements">What you need</a> for keying the radio yourself.</li>
+          <li>Crop and adjust your picture. <strong>CQ</strong>, <strong>Reply</strong> and <strong>73</strong> load starter templates without transmitting. If your card lacks a callsign field, choose Reply or add the field. Check <strong>Their call</strong> and <strong>RSV sent</strong> in QSO FILL. <strong>View RX</strong> returns to the incoming picture.</li>
+          <li>Check the output device, TX mode and duration, identification and Pwr (TX audio level). The PTT label shows the configured method. Verify keying on the rig and check that the frequency is clear. Select <strong>TRANSMIT</strong> to apply the card and send. For manual keying see <a href="#requirements">What you need</a>.</li>
         </ol>
-        <p>During transmission, progress shows percentage and remaining time. Select the header's <strong>Stop TX</strong> button, next to <strong>Receiving</strong>, to abort. See <a href="#workspace">Tour of the workspace</a>.</p>
+        <p>During transmission, progress shows percentage and remaining time. Use <strong>Stop TX</strong> in the <a href="#workspace">header</a> to abort. After a successful reply, choose <strong>73</strong> to prepare a closing card or <strong>Log entry…</strong> to review the contact.</p>
 
         <div class="note"><strong>Changing mode mid-edit.</strong> You can change the mode while a picture is still being edited — the crop, template elements, and background all resize to fit the new mode's dimensions and aspect ratio automatically. Switching back to the previous mode restores the exact same layout, so a mode change is always reversible this way. The mode selector is only disabled during an active transmission.</div>
 
@@ -360,7 +360,7 @@
         <p>The Power/<a class="term" href="#glossary-alc">ALC</a> meter shows live PWR, ALC, and <a class="term" href="#glossary-swr">SWR</a> readings from the connected radio, when it reports them. It also shows a tone map of the audio-frequency range the current mode uses, and a TX clock readout. Together these confirm the transmission is progressing, not just that time is passing.</p>
 
         <h3>Sent frames</h3>
-        <p>A "Sent frames" list on the Transmit tab keeps a short history of this session's transmissions. Each entry shows its outcome (Sent, Stopped, or Failed). Right-click a frame for <strong>Resend</strong> (transmit the same frame again) or <strong>Save…</strong> (export a copy of it). This history is session-only. It does not persist between application restarts the way the Gallery's receive history does.</p>
+        <p>A "Sent frames" list on the Transmit tab keeps a short history of this session's transmissions. Each entry shows its outcome (Sent, Stopped, or Failed). Right-click a frame for <strong>Transmit again now</strong> (immediately send the historical frame, even if your current card is different) or <strong>Save…</strong> (export a copy of it). This history is session-only. It does not persist between application restarts the way the Gallery's receive history does.</p>
         <footer class="article-footer"><a href="#guide-title">Back to top</a></footer>
       </article>
 
@@ -405,14 +405,14 @@
         <h3 id="receive-drm">Receive a HamDRM picture</h3>
         <p>HamDRM receive is on by default. It listens to the same audio as SSTV receive, so you do not select a mode. A HamDRM transmission from EasyPal or QSSTV is received while SSTV receive runs.</p>
         <ul>
-          <li>While a file arrives, the <strong>Receiving</strong> toggle turns amber and reads <strong>Decoding</strong>, as for SSTV. A status-bar chip shows <strong>HamDRM</strong>, the robustness mode, the sender's callsign and the progress in segments, for example <strong>HamDRM B · PA0ABC · 12/40</strong>. Hover over the chip for the file name.</li>
+          <li>While a file arrives, the RX audio toggle turns amber and reads <strong>Decoding</strong>, as for SSTV. A status-bar chip shows <strong>HamDRM</strong>, the robustness mode, the sender's callsign and the progress in segments, for example <strong>HamDRM B · PA0ABC · 12/40</strong>. Hover over the chip for the file name.</li>
           <li><strong>HamDRM · sync lost</strong> shows for 5 seconds when the signal drops before the file is complete. If the signal comes back in that time, reception continues.</li>
           <li><strong>HamDRM · received</strong> and the file name show for 8 seconds when a file is complete.</li>
         </ul>
         <p>Every received file is saved unchanged in the <code>drm</code> subfolder of the RX images folder. A picture also appears in the Gallery and in the receive history with the sender's callsign.</p>
         <p>To switch HamDRM receive off, clear <strong>Receive HamDRM alongside SSTV</strong> in <a href="#decode-options">Options → Decode</a>. Not available yet: requests for missing segments (BSR) and waterfall text.</p>
 
-        <div class="note"><strong>What HamDRM does not use.</strong> Auto mode following picks SSTV modes only, so it never switches away from HamDRM. The loopback self-test, VIS header, leader tone and tone map apply to SSTV only. Stop TX, SWR cutoff, Sent frames and Resend work as for SSTV.</div>
+        <div class="note"><strong>What HamDRM does not use.</strong> Auto mode following picks SSTV modes only, so it never switches away from HamDRM. The loopback self-test, VIS header, leader tone and tone map apply to SSTV only. Stop TX, SWR cutoff, Sent frames and Transmit again now work as for SSTV.</div>
         <footer class="article-footer"><a href="#guide-title">Back to top</a></footer>
       </article>
 
@@ -459,7 +459,7 @@
 
         <h3>Finish or discard</h3>
         <ul>
-          <li><strong>TRANSMIT</strong> (the large, distinctly colored button) applies the editor state to the prepared TX frame and starts transmission immediately. The same card stays open and unchanged afterward, so you can send it again, keep editing, or set it aside while you resend an older frame from <strong>Sent frames</strong>. This is the only way to send a picture. There is no separate Transmit button elsewhere.</li>
+          <li><strong>TRANSMIT</strong> (the large, distinctly colored button) applies the editor state to the prepared TX frame and starts transmission immediately. The same card stays open and unchanged afterward, so you can send it again, keep editing, or set it aside while you resend an older frame from <strong>Sent frames</strong>. Use <strong>Transmit again now</strong> only when you are ready to send that older frame.</li>
           <li><strong>Undo all</strong> undoes every edit in one click, back to the earliest kept step (the undo history holds 50 steps). <strong>Redo all</strong> is the inverse: it redoes every undone edit in one click.</li>
           <li><strong>New template</strong> (in the bar above the canvas, next to Undo, Redo, Undo all and Redo all) is the only action that closes the current card. It discards the card and starts a fresh blank editor, every time. A confirmation dialog appears when unsaved edits would be lost.</li>
         </ul>
@@ -495,7 +495,7 @@
         <ul>
           <li><strong>My side</strong> — your callsign, name, and grid from <a href="#station-options">Station options</a>, plus the current date and time. Always available.</li>
           <li><strong>Radio</strong> — live frequency and mode from the connected rig. Shows blank on the transmitted card if no radio is connected.</li>
-          <li><strong>Per-QSO</strong> — the other station's callsign, grid, signal report, distance, and bearing. These need a value typed into the <strong>QSO FILL</strong> bar first, or they show blank — except signal report, which starts pre-filled with your Default RST from <a href="#station-options">Station options</a> and can still be changed per QSO. The QSO FILL bar is the row of fields at the top of the TX image editor that holds the per-contact values for the card about to be sent.</li>
+          <li><strong>Per-QSO</strong> fields include the other station’s call, grid and report. Check highlighted fields in <strong>QSO FILL</strong> below the preview. Missing values can appear literally on air, for example <code>{his_grid}</code>. The report starts with the Default RST from <a href="#station-options">Station options</a>. Adjust it for this contact.</li>
         </ul>
         <p>See <a href="#macros">Macros and template fields</a> for the full token reference and how distance/bearing are calculated.</p>
 
@@ -568,12 +568,12 @@
           <li>Add a note or flag important frames.</li>
           <li>The <strong>SNR</strong> row shows the picture's signal-to-noise ratio as measured while it was received (see <a href="#receive-controls">Signal quality: SNR</a>). It shows a dash for pictures received before this feature existed, with measurement off, or in AVT mode.</li>
           <li>Select <strong>Export</strong> to write a copy in a chosen image format. The General tab's JPEG quality applies when you choose JPEG.</li>
-          <li>Select <strong>Open in log</strong> to link the frame to an existing QSO or create and link a new QSO.</li>
+          <li>Select <strong>Link to QSO…</strong> to link the frame to an existing QSO or create and link a new QSO.</li>
           <li>Open the image viewer for Fit/100% zoom, previous/next navigation, clipboard copy, and opening the file location.</li>
         </ul>
 
         <h3>Right-click a thumbnail</h3>
-        <p>Right-clicking a thumbnail selects it and opens a menu with the same actions as the Selected-frame panel: <strong>Open in log</strong>, <strong>Export</strong>, <strong>Send to TX</strong>, <strong>Flagged</strong>, <strong>Add note…</strong>, and <strong>Delete</strong>. <strong>Flagged</strong> toggles the flag directly. <strong>Add note…</strong> opens a small dialog to type a note without first selecting the frame.</p>
+        <p>Right-click a thumbnail for <strong>Link to QSO…</strong>, <strong>Export</strong>, <strong>Use as TX background</strong>, <strong>Flagged</strong>, <strong>Add note…</strong> or <strong>Delete</strong>. To keep your existing background, select the frame and choose <strong>Insert as inset</strong> in the side panel.</p>
 
         <p>The Storage card shows the active image folder, naming convention, and available disk space. By default, history filenames contain a timestamp, mode, and short identifier.</p>
         <div class="warning"><strong>Moving files outside the application.</strong> If a history image is moved or deleted in a file manager, the Gallery entry may no longer open it. Use Refresh to reconcile the view.</div>
@@ -587,9 +587,9 @@
 
         <h3>Log a QSO</h3>
         <ol class="steps">
-          <li>Select <strong>New</strong>, or use <strong>Log QSO</strong> from a received frame to prefill available context.</li>
-          <li>Enter the callsign, UTC start/end, frequency, radio mode, SSTV mode, sent and received reports, and any station details or notes you have.</li>
-          <li>Select <strong>Log QSO</strong>. Optional UDP forwarding runs after the local record is saved.</li>
+          <li>Select <strong>New</strong> or open <strong>Log entry…</strong> from Receive or your prepared reply. If another station is now on Receive, open the draft from the reply to keep the original contact.</li>
+          <li>Check the call, UTC times, frequency, rig and SSTV modes. <strong>Now</strong> sets the end time. Check the frequency source if you retuned. The sent report comes from the successful reply, the received report from decoded NR/RST. Review any values marked <strong>Default</strong> and edit as needed.</li>
+          <li>With <strong>Picture pending</strong>, wait for the matching picture or confirm saving without a link. Select <strong>Save QSO</strong> to write the record. Optional UDP forwarding follows the local save.</li>
         </ol>
 
         <h3>Search and edit</h3>
@@ -825,7 +825,7 @@
             <tbody>
               <tr><td>Theme</td><td>Light, Dark, System</td><td>Light and Dark switch the whole application's colors as soon as you select Save. No restart is needed. System follows your operating system's light/dark setting and switches automatically if you change that later.</td></tr>
               <tr><td>Font size</td><td>Normal, Large</td><td>Large increases text and control sizes across the whole application. This is useful on a small screen, a high-resolution display, or simply for easier reading. It is one fixed size, not a slider. There is no in-between setting.</td></tr>
-              <tr><td>Decoding indicator blinks</td><td>On, Off</td><td>On by default. The Transceiver header's <strong>Receiving</strong> toggle and the status bar's RX indicator both turn amber and read <strong>Decoding</strong> while an image is actively decoding, visible from any tab. Turning this off keeps the amber "Decoding" color and text but stops the blink, showing a steady color instead.</td></tr>
+              <tr><td>Decoding indicator blinks</td><td>On, Off</td><td>On by default. The Transceiver header's RX audio toggle and the status bar's RX indicator both turn amber and read <strong>Decoding</strong> while an image is actively decoding, visible from any tab. Turning this off keeps the amber "Decoding" color and text but stops the blink, showing a steady color instead.</td></tr>
             </tbody>
           </table>
         </div>
@@ -1005,7 +1005,7 @@
 
         <h3>The RX meter does not move</h3>
         <ol class="steps">
-          <li>Check that the header's <strong>Receiving</strong> toggle is on and <strong>Auto-detect</strong> on the Receive tab is set to <strong>Listening</strong>. While Auto-detect is <strong>Paused</strong>, the waterfall keeps scrolling but the level meter and station-ID decode stop.</li>
+          <li>Check that the header's RX audio toggle is on and <strong>Auto-detect</strong> on the Receive tab is set to <strong>Listening</strong>. While Auto-detect is <strong>Paused</strong>, the waterfall keeps scrolling but the level meter and station-ID decode stop.</li>
           <li>Confirm the radio is producing audio and the physical cable is connected.</li>
           <li>Re-select the capture device in Options → Audio.</li>
           <li>If the device is stereo, test Mono, Left, and Right capture source.</li>
@@ -1017,7 +1017,7 @@
           <li>Confirm Auto-detect says <strong>Listening</strong>, not Paused.</li>
           <li>Reduce an overly high squelch level.</li>
           <li>Use a wider radio receive filter and correct sideband.</li>
-          <li>If you know the mode and the VIS header was lost, force the next decode with its quick-mode button.</li>
+          <li>If you know the mode and the VIS header was lost, select its quick-mode button to start decoding now.</li>
           <li>Record the signal and retry with Decode WAV file.</li>
         </ul>
 

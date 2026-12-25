@@ -107,14 +107,8 @@ public sealed partial class TxImageEditorPaneViewModel : ViewModelBase, IDisposa
     /// <see cref="OpenMacrosReference"/> silently no-ops on -- same "unwired = harmless no-op"
     /// convention as this codebase's other cross-VM request delegates.</summary>
     private readonly Action? _macrosReferenceRequested;
-    /// <summary>Was invoked FRESH at each Ready Rack direct-fire (unlike the constructor's own
-    /// one-shot <c>currentContactVariables</c> snapshot) to re-seed <c>his_call</c>/<c>his_grid</c>
-    /// from whichever station is CURRENTLY being worked. That consumer (the Ready Rack
-    /// "pileup"/direct-fire feature) was removed 2026-09-19 by direct user request ("we do not queue
-    /// pictures"), leaving this field and its public <see cref="CurrentContactProvider"/> exposure
-    /// with no remaining reader -- left in place as accepted-vestigial (same call as
-    /// <c>LoadTemplateAsync</c>'s own now-unread <c>bool</c> return from the same removal) rather than
-    /// widening this change into the constructor-signature edit removing it fully would require.</summary>
+    /// <summary>Only live editors can associate a matching on-card call with the current
+    /// reception without an explicit Prepare reply. A Gallery card has its own context.</summary>
     private readonly Func<IReadOnlyDictionary<string, string>?>? _currentContactProvider;
     // User-reported (2026-09-20): was `readonly`, assigned once at construction -- an
     // already-open editor kept resolving %m/{name}/{grid}/{dist}/{bearing} against whatever
@@ -473,13 +467,6 @@ public sealed partial class TxImageEditorPaneViewModel : ViewModelBase, IDisposa
         // assigned later by MainWindow.axaml.cs, so passing its value directly would snapshot null
         // permanently if this editor is constructed before that assignment runs.
         Action? macrosReferenceRequested = null,
-        // Same trailing-optional/closure shape as macrosReferenceRequested above, same reasoning --
-        // only routes that ALREADY pass a real (non-null) currentContactVariables above pass a real
-        // delegate here too (thread caller intent: TxControlsPaneViewModel.OpenEditorForExternalFileAsync's
-        // own "unseeded means unseeded" contract for a Gallery-sourced editor with no linked QSO must
-        // not be reversed by this new parameter). Accepted-vestigial since the Ready Rack pileup/
-        // direct-fire feature this was built for was removed 2026-09-19 -- see
-        // _currentContactProvider's own doc comment.
         Func<IReadOnlyDictionary<string, string>?>? currentContactProvider = null,
         // Mode-switch-mid-edit feature: trailing-optional, same "existing test call sites don't
         // change" reasoning as canTransmitNow/macrosReferenceRequested above. Only
@@ -551,6 +538,7 @@ public sealed partial class TxImageEditorPaneViewModel : ViewModelBase, IDisposa
                 // trailing RecomputePreview()) discovers variable references in the elements just
                 // added and seeds each new row from _templateVariables, so the restored VALUES must
                 // already be in place first, not filled in afterward.
+                Reply = initial.Reply;
                 if (initial.TemplateVariables is { } variables)
                 {
                     foreach (var (key, value) in variables)
@@ -620,7 +608,11 @@ public sealed partial class TxImageEditorPaneViewModel : ViewModelBase, IDisposa
         localization.CultureChanged += OnCultureChanged;
     }
 
-    private void OnCultureChanged() => OnPropertyChanged(string.Empty);
+    private void OnCultureChanged()
+    {
+        foreach (var row in TemplateVariableRows) row.RefreshLabel();
+        OnPropertyChanged(string.Empty);
+    }
 
     // T0-11 follow-up (production_audit.md): releases _workingCopyPool/_previewPool and every
     // live OverlayElements entry's own bitmap resources. Wired into TxControlsPaneViewModel's own
@@ -923,9 +915,7 @@ public sealed partial class TxImageEditorPaneViewModel : ViewModelBase, IDisposa
     /// <c>TxControlsPaneViewModel.OpenEditorForSourceAsync</c>'s own use of this property.</summary>
     public IImageSource CurrentSource => _originalSource;
 
-    /// <summary>Accepted-vestigial: see <see cref="_currentContactProvider"/>'s own doc comment.
-    /// This property has no remaining reader since the Ready Rack pileup/direct-fire feature it was
-    /// built for was removed 2026-09-19.</summary>
+    /// <summary>Preserves the editor's contact source across a mode change.</summary>
     public Func<IReadOnlyDictionary<string, string>?>? CurrentContactProvider => _currentContactProvider;
 
     /// <summary>The safe-area inset in WORKING-COPY (unzoomed) units -- shared by

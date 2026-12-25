@@ -3109,6 +3109,9 @@
                              information for the operator. -->
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource IndustrySpacingTight}">
                             <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.TxImageEditor.QsoFillHeader}" />
+                            <Border Grid.Column="1" Background="{DynamicResource IndustryAttentionTint}" Padding="4,0" IsVisible="{Binding ReplyWarning, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding ReplyWarning}">
+                                <TextBlock Text="{Binding ReplyWarning}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource IndustryAttentionTintText}" VerticalAlignment="Center" />
+                            </Border>
                             <!-- Macros help plan (2026-09-01), item B — reaches the same Macros
                                  reference window `Tools ▸ Macros` does, so an operator mid-template-edit
                                  doesn't have to remember that menu exists. -->
@@ -3139,7 +3142,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="vm:TemplateVariableRowViewModel">
                                     <StackPanel Margin="0,0,10,4" MinWidth="120">
-                                        <TextBlock Classes="IndustryRowLabel" Text="{Binding Key}" />
+                                        <TextBlock Classes="IndustryRowLabel" Classes.missingField="{Binding IsMissing}" Text="{Binding Label}" ToolTip.Tip="{Binding Key}" FontWeight="SemiBold" />
                                         <TextBox Classes="Industry IndustryInput" Text="{Binding Value}" />
                                     </StackPanel>
                                 </DataTemplate>

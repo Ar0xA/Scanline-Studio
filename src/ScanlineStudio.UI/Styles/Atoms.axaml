@@ -812,6 +812,10 @@
          neutrals table assigns "secondary labels" to LabelBrush, the exact role a row label plays
          (e.g. "Source", "Slant ppm" in a data row) — same fix already applied to group-box titles
          and kicker text, reaching hundreds of consumers here via this one shared class. -->
+    <Style Selector="TextBlock.IndustryRowLabel.missingField">
+        <Setter Property="Background" Value="{DynamicResource IndustryAttentionTint}" />
+        <Setter Property="Foreground" Value="{DynamicResource IndustryAttentionTintText}" />
+    </Style>
     <Style Selector="TextBlock.IndustryRowLabel">
         <Setter Property="FontFamily" Value="{StaticResource IndustryBodyFontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource IndustryRowLabelFontSize}" />
@@ -1235,7 +1239,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource IndustryControlBorder}" />
         <Setter Property="TextBlock.Foreground" Value="{DynamicResource IndustryStatusText}" />
     </Style>
-    <Style Selector="ToggleButton.IndustryBtnRxStatus.decoding /template/ ContentPresenter">
+    <Style Selector="ToggleButton.IndustryBtnRxStatus.decoding /template/ ContentPresenter, ToggleButton.IndustryBtnRxStatus.searchPaused:checked /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource IndustryAttentionTint}" />
         <Setter Property="BorderBrush" Value="{DynamicResource IndustryAttentionTintBorder}" />
         <Setter Property="TextBlock.Foreground" Value="{DynamicResource IndustryAttentionTintText}" />

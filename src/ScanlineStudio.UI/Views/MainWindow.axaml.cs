@@ -820,60 +820,6 @@ public partial class MainWindow : Window
                     }
                 };
 
-                // Deliberately synchronous, unlike QsoLinkRequested's handler above -- no dialog,
-                // no ShowDialog to await. Safe to read vm.RxImage's properties directly here: every
-                // writer of OverrideCallsign/DetectedMode/StartedAt already routes through
-                // Dispatcher.UIThread.Post, and this handler itself only ever runs on the UI
-                // thread (LogQsoCommand is a button click), so there is no interleaving window
-                // between "user clicked Log QSO" and this read.
-                vm.RxImage.LogQsoRequested += () =>
-                {
-                    if (logger is not null)
-                    {
-                        Log.LogQsoRequested(logger);
-                    }
-
-                    // ui_transition_plan.md step 5 (T1-6): frequency/mode now real -- prefer the RX
-                    // frame's own LATCHED metadata (step 6, T2-4), falling back to live radio state
-                    // only when the frame has none (see LogbookPaneViewModel.PrefillForNewEntry's own
-                    // doc comment for why -- both stay null, never a fabricated value, if neither
-                    // source has one).
-                    // Fable UX-review finding, 2026-08-30: vm.RxImage.CurrentEntryId links the
-                    // resulting QSO back to this frame's own ReceiveHistory entry -- previously
-                    // omitted, so this path never linked (unlike Gallery's "Open in log").
-                    // RST default plan (2026-09-01): vm.DefaultRst is MainViewModel's own cache
-                    // (LoadOperatorSettingsAsync), refreshed at startup/Options-close/Configurations-
-                    // switch like Callsign already is -- "?? OperatorSettings.DefaultRstFallback" only
-                    // covers the narrow window before that first load completes.
-                    // fsk_cwid.md A-P3b: vm.RxImage.DecodedNrRst (the other station's own decoded
-                    // FSK NR/RST) is passed separately -- PrefillForNewEntry's own doc comment for
-                    // why this seeds FormRstReceived specifically, not FormRstSent.
-                    // Sync handler of a button command; an escaping throw would end the app.
-                    try
-                    {
-                        vm.Logbook.PrefillForNewEntry(
-                            vm.RxImage.OverrideCallsign,
-                            vm.RxImage.DetectedMode?.Id,
-                            vm.RxImage.StartedAt ?? DateTimeOffset.UtcNow,
-                            vm.RxImage.LookupName,
-                            vm.RxImage.LookupQth,
-                            vm.RxImage.LookupGrid,
-                            vm.RxImage.LatchedFrequencyHz ?? vm.RadioStatus.CurrentFrequencyHz,
-                            vm.RxImage.LatchedRigMode ?? vm.RadioStatus.CurrentRadioModeOrNull,
-                            vm.RxImage.CurrentEntryId,
-                            vm.DefaultRst ?? OperatorSettings.DefaultRstFallback,
-                            vm.RxImage.DecodedNrRst);
-                        vm.SelectedTabIndex = MainViewModel.LogbookTabIndex;
-                    }
-                    catch (Exception ex)
-                    {
-                        if (logger is not null)
-                        {
-                            Log.LogQsoRequestFailed(logger, ex);
-                        }
-                    }
-                };
-
                 // ui_transition_plan.md step 3 (T1-5 + T2-6): non-modal (Show, not ShowDialog) --
                 // an operator inspecting a weak-signal frame closely shouldn't be locked out of the
                 // rest of the app while a new reception is still coming in. Both Receive
@@ -974,11 +920,6 @@ public partial class MainWindow : Window
                         return await confirmView.ShowDialog<bool>(this);
                     };
                 };
-
-                // ui_transition_plan.md step 5 (T1-6): same two values LogQsoRequested's own handler
-                // above already trusts as "the received station's callsign/grid" -- see
-                // TxControlsPaneViewModel.CurrentContactRequested's own doc comment.
-                vm.TxControls.CurrentContactRequested = () => (vm.RxImage.OverrideCallsign, vm.RxImage.LookupGrid);
 
                 // RX/TX pipeline fix plan (2026-09-01), item 1 -- same shape as CurrentContactRequested above.
                 vm.TxControls.RequestTransmitTabFocus = () => vm.SelectedTabIndex = MainViewModel.TransmitTabIndex;
@@ -1480,9 +1421,6 @@ public partial class MainWindow : Window
         [LoggerMessage(Level = LogLevel.Error, Message = "File > Exit failed to close the main window")]
         public static partial void ExitRequestFailed(ILogger logger, Exception ex);
 
-        [LoggerMessage(Level = LogLevel.Error, Message = "Log QSO request failed")]
-        public static partial void LogQsoRequestFailed(ILogger logger, Exception ex);
-
         [LoggerMessage(Level = LogLevel.Error, Message = "Gallery re-decode request failed")]
         public static partial void RedecodeRequestFailed(ILogger logger, Exception ex);
 
@@ -1530,9 +1468,6 @@ public partial class MainWindow : Window
 
         [LoggerMessage(Level = LogLevel.Warning, Message = "LoopbackSelfTestResultWindowView failed to open or show")]
         public static partial void LoopbackSelfTestResultWindowFailed(ILogger logger, Exception ex);
-
-        [LoggerMessage(Level = LogLevel.Debug, Message = "Log QSO requested from the RX pane; switching to the Logbook tab")]
-        public static partial void LogQsoRequested(ILogger logger);
 
         [LoggerMessage(Level = LogLevel.Warning, Message = "Restored window position ({X}, {Y}) is not on any known screen; using the default position instead")]
         public static partial void RestoredWindowPositionOffScreen(ILogger logger, int x, int y);

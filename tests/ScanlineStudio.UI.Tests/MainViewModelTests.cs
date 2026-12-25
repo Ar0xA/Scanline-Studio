@@ -30,14 +30,14 @@ namespace ScanlineStudio.UI.Tests;
 /// is seeded (an empty default makes <c>TxControlsPaneViewModel.SelectedMode</c> null, which
 /// silently early-returns the whole chain before <c>EditorOpened</c> ever fires).
 /// </summary>
-public sealed class MainViewModelTests
+public sealed partial class MainViewModelTests
 {
     private static readonly SstvModeDefinition TestMode = new(
         Id: "test", DisplayName: "Test", VisCode: 0, ImageWidth: 1, ImageHeight: 1,
         ColorEncoding: ColorEncoding.RgbSequential, LineSegments: []);
 
     private static (MainViewModel ViewModel, FakeSstvSessionService SstvSession, FakeReceivedImageBuffer ReceivedImage, FakeReceiveHistoryStore ReceiveHistoryStore, FakeFilePickerService FilePicker, FakeUrlLauncher UrlLauncher)
-        CreateMainViewModel(FakeFeedbackFormLauncher? feedbackForms = null, FakeVersionNoticeService? versionNotice = null, FakeUpdateChecker? updateChecker = null, FakeUpdatePreferencesService? updatePreferences = null, IServiceProvider? services = null)
+        CreateMainViewModel(FakeFeedbackFormLauncher? feedbackForms = null, FakeVersionNoticeService? versionNotice = null, FakeUpdateChecker? updateChecker = null, FakeUpdatePreferencesService? updatePreferences = null, IServiceProvider? services = null, FakeTemplateStore? templates = null)
     {
         var sstvSession = new FakeSstvSessionService { AvailableModes = [TestMode] };
         var receiveHistoryStore = new FakeReceiveHistoryStore();
@@ -90,7 +90,7 @@ public sealed class MainViewModelTests
             NullLogger<TxImageEditorPaneViewModel>.Instance,
             new FakeReceivedImageBuffer(),
             new FakeReceiveHistoryStore(),
-            new FakeTemplateStore(),
+            templates ?? new FakeTemplateStore(),
             new FakeImageSourceWriter(),
             NullLogger<ReadyRackViewModel>.Instance);
 

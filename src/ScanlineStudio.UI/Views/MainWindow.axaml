@@ -736,41 +736,21 @@
                                 <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.RxImage.CardHeader}" />
                             </HeaderedContentControl.Header>
                             <DockPanel LastChildFill="True">
-                                <!-- Bottom action bar: Abort wired 2026-08-26 (stub survey Tier 1) —
-                                     ISstvSessionService.AbortReception, an invented UI affordance
-                                     with no legacy precedent (RequestAbandonReception exists but
-                                     nothing in legacy exposes it as a user-facing button). Log
-                                     QSO is real (wired 2026-08-15, see the inner comment below).
-                                     Record/Re-decode wired as Piece C1/C2 (RX tab Re-decode port).
-                                     Progress bar/count are real too (spec/18-path-to-1.0.md High
-                                     item 9): RxImage.Progress/LineProgressText, the same properties
-                                     already bound in the status bar (:1483-ish). DockPanel (not
-                                     StackPanel): buttons left, count
-                                     pinned far right (no "Ln" prefix - just the raw x/y count),
-                                     progress bar fills the middle gap between them - matches
-                                     mock2's own bar-fills-the-row shape while keeping the frame
-                                     count visible per direct user request. The redundant top-right
-                                     header caption (same value, different spot) was dropped. -->
-                                <DockPanel DockPanel.Dock="Bottom" Margin="0,4,0,0">
+                                <!-- Keep the controls above the image on short displays. -->
+                                <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
                                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="{StaticResource IndustrySpacingSnug}">
-                                        <!-- Save Frame/Copy-to-TX wired 2026-08-18 (RxImagePaneViewModel.
-                                             SaveFrameCommand / TxControlsPaneViewModel.CopyReceivedImageToTxCommand
-                                             — see their own doc comments; Copy-to-TX has a real legacy
-                                             precedent, fileview.cpp's CopyRectBitmap(pBitmapTXM)).
-                                             This DockPanel's own DataContext is MainViewModel, not
-                                             RxImage/TxControls, so
-                                             every binding here is explicitly qualified. -->
-                                        <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary" Content="{loc:Translate Panes.RxImage.SaveFrame}" Command="{Binding RxImage.SaveFrameCommand}" />
                                         <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{loc:Translate Panes.RxImage.Abort}" Command="{Binding RxImage.AbortCommand}" />
                                         <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{Binding RxImage.RecordButtonLabel}" Command="{Binding RxImage.ToggleRecordingCommand}" />
-                                        <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{loc:Translate Panes.RxImage.RedecodeAction}" Command="{Binding RxImage.RedecodeCommand}" />
-                                        <!-- Round-1 code-review finding: without this, a genuine
-                                             in-progress edit (CanChangeSourceOrMode false) left the
-                                             button looking live while TryClaimEditorSlotForNewSource
-                                             silently refused it — the same bindable check Browse/
-                                             Stock already use (TxControlsPaneView.axaml). -->
-                                        <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{loc:Translate Panes.RxImage.CopyToTx}" Command="{Binding TxControls.CopyReceivedImageToTxCommand}" IsEnabled="{Binding TxControls.CanChangeSourceOrMode}" />
-                                        <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{loc:Translate Panes.RxImage.LogQso}" Command="{Binding RxImage.LogQsoCommand}" />
+                                        <Button x:Name="PictureActions" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{loc:Translate Workflow.PictureActions}">
+                                            <Button.Flyout>
+                                                <MenuFlyout>
+                                                    <MenuItem Header="{loc:Translate Panes.RxImage.CopyToTx}" Command="{Binding TxControls.CopyReceivedImageToTxCommand}" IsEnabled="{Binding TxControls.CanChangeSourceOrMode}" />
+                                                    <MenuItem Header="{loc:Translate Workflow.Inset}" Command="{Binding InsertReceptionCommand}" />
+                                                    <MenuItem Header="{loc:Translate Panes.RxImage.SaveFrame}" Command="{Binding RxImage.SaveFrameCommand}" />
+                                                    <MenuItem Header="{loc:Translate Panes.RxImage.RedecodeAction}" Command="{Binding RxImage.RedecodeCommand}" />
+                                                </MenuFlyout>
+                                            </Button.Flyout>
+                                        </Button>
                                     </StackPanel>
                                     <TextBlock DockPanel.Dock="Right" Classes="IndustryRowValue" VerticalAlignment="Center" Margin="12,0,0,0" Text="{Binding RxImage.LineProgressText}" />
                                     <ProgressBar Classes="Industry" VerticalAlignment="Center" Margin="12,0,0,0" Minimum="0" Maximum="1" Value="{Binding RxImage.Progress, TargetNullValue=0}" />
@@ -943,19 +923,17 @@
                             </HeaderedContentControl.Header>
                             <StackPanel Spacing="{StaticResource IndustrySpacingTight}">
                                 <StackPanel Classes="Industry IndustryRows">
-                                    <!-- Real FSK-decoded-callsign fix (0.9-beta UI-honesty pass):
-                                         bound to CallsignDisplay, which mirrors the editable
-                                         "Override callsign" TextBox below (both read OverrideCallsign,
-                                         auto-filled by OnStationIdDecoded) instead of a hardcoded
-                                         "EA7KDT" literal. Label trimmed to plain "Callsign" — the
-                                         value no longer comes from OCR (which still doesn't exist),
-                                         so keeping "· OCR" in the label would misattribute the source. -->
-                                    <!-- fsk_cwid.md A3 auditor code-review finding: the annotation is a SIBLING of the
-                                         static caption (Column 0), not a replacement for it — an earlier version
-                                         overwrote the caption, losing this row's own identity the instant it had
-                                         content, contradicting the plan's own "reads W1AW WITH a secondary FSK ·
-                                         14:02:11Z" wording. -->
-                                    <Border Classes="IndustryRow"><Grid ColumnDefinitions="Auto,Auto,*"><TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.RxFrameMeta.Callsign}" /><TextBlock Grid.Column="1" Classes="IndustryRowLabel" Margin="4,0,0,0" Text="{Binding CallsignLabelDisplay}" /><TextBlock Grid.Column="2" Classes="IndustryRowValue" Text="{Binding CallsignDisplay}" /></Grid></Border>
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="5">
+                                        <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Workflow.TheirCall}" />
+                                        <TextBox Grid.Column="1" x:Name="TheirCall" Classes="Industry IndustryInput" PlaceholderText="{loc:Translate Panes.RxFrameMeta.OverrideCallsignWatermark}" Text="{Binding OverrideCallsign}" />
+                                        <TextBlock Grid.Column="2" Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{Binding CallsignLabelDisplay}" />
+                                    </Grid>
+                                    <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" IsVisible="{Binding SuggestedCallsign, Converter={x:Static ObjectConverters.IsNotNull}}" Command="{Binding AcceptSuggestedCallsignCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="{loc:Translate Workflow.UseDecoded}" />
+                                            <TextBlock Text="{Binding SuggestedCallsign}" />
+                                        </StackPanel>
+                                    </Button>
                                     <!-- Worked-before plan (2026-09-01): a logbook-query result, not
                                          decoded from the frame like the rows around it — kept here
                                          anyway (Fable design review) so it reads together with the
@@ -963,15 +941,12 @@
                                          from frame" vs "not decoded" grouping Name/QTH/Grid's own move
                                          below otherwise follows. -->
                                     <Border Classes="IndustryRow"><Grid ColumnDefinitions="Auto,*"><TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.RxFrameMeta.WorkedBefore}" /><TextBlock Grid.Column="1" Classes="IndustryRowValue" Text="{Binding WorkedBeforeDisplay}" /></Grid></Border>
-                                    <!-- Wired 2026-08-26: DecodedNrRst (legacy's real MyRST equivalent,
-                                         Main.cpp:3648) was real, tested backing state with no card row
-                                         since Phase 5 — see that property's own doc comment. Placed
-                                         right after Callsign: both this row and Callsign come from the
-                                         SAME FSK station-ID decode event (OnStationIdDecoded). Name/QTH/
-                                         Grid (a separate QRZ lookup, not decoded from the frame at all)
-                                         moved 2026-08-27 to sit under the Lookup QRZ button instead of
-                                         here, so it reads as the lookup's OWN result, not more decoded
-                                         frame data (direct user request). -->
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="0,3">
+                                        <Button x:Name="PrepareReply" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary" Padding="6,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                Command="{Binding $parent[Window].DataContext.PrepareReplyCommand}" Content="{loc:Translate Workflow.PrepareReply}" />
+                                        <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Padding="6,0" Content="{loc:Translate Panes.RxImage.LogQso}" Command="{Binding $parent[Window].DataContext.OpenRxLogCommand}" />
+                                    </Grid>
+                                    <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Margin="0,2,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Translate Panes.RxFrameMeta.LookupQrz}" Command="{Binding LookupQrzCommand}" ToolTip.Tip="{loc:Translate Panes.RxFrameMeta.LookupQrz.Help}" />
                                     <Border Classes="IndustryRow"><Grid ColumnDefinitions="Auto,Auto,*"><TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.RxFrameMeta.NrRst}" /><TextBlock Grid.Column="1" Classes="IndustryRowLabel" Margin="4,0,0,0" Text="{Binding NrRstLabelDisplay}" /><TextBlock Grid.Column="2" Classes="IndustryRowValue" Text="{Binding DecodedNrRstDisplay}" /></Grid></Border>
                                     <!-- fsk_cwid.md §9/B-P3: "CW ID" row, immediately after "NR / RST" — both are
                                          decoded-from-frame station-ID rows, unlike Name/QTH/Grid below (a separate
@@ -1024,24 +999,7 @@
                                      Note field already used, just reachable from here too now.
                                      CanEditFrameMetadata is false until that correlation lands. -->
                                 <TextBox Classes="Industry IndustryInput" Text="{Binding Note}" PlaceholderText="{loc:Translate Panes.RxFrameMeta.NoteWatermark}" IsEnabled="{Binding CanEditFrameMetadata}" />
-                                <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.RxFrameMeta.OverrideCallsignLabel}" />
-                                <!-- Fable UX-review finding, 2026-08-30: was bound to
-                                     Panes.RxFrameMeta.CallsignValue (localized value "EA7KDT"),
-                                     which read as a prefilled real contact, not a placeholder. -->
-                                <TextBox Classes="Industry IndustryInput" PlaceholderText="{loc:Translate Panes.RxFrameMeta.OverrideCallsignWatermark}" Text="{Binding OverrideCallsign}" />
-                                <!-- Flag toggle removed 2026-08-27 (direct user request) — Gallery's
-                                     own flag toggle (SelectedEntryIsFlagged, a separate
-                                     RxHistoryPaneViewModel property/control) remains the real,
-                                     user-facing way to flag an entry. This pane's own IsFlagged/
-                                     OnIsFlaggedChanged/PersistFlaggedAsync backing code is
-                                     deliberately left as-is, not ripped out — out of scope for a
-                                     UI-only removal request; flagging an off-scope note rather than
-                                     chasing it.
-                                     ToolTip added same session (auditor review-2 nit on the QRZ
-                                     configured-gate fix): a disabled button used to give no reason
-                                     why, unlike the pre-fix behavior of failing visibly after a
-                                     click. -->
-                                <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Margin="0,2,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Translate Panes.RxFrameMeta.LookupQrz}" Command="{Binding LookupQrzCommand}" ToolTip.Tip="{loc:Translate Panes.RxFrameMeta.LookupQrz.Help}" />
+                                <TextBlock Classes="IndustryRowLabel" Text="{Binding PreviousLookup}" IsVisible="{Binding PreviousLookup, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 <!-- Wired 2026-08-11 (real QRZ.com lookup, QrzCallsignLookup.cs); moved
                                      here 2026-08-27 (direct user request) from the top decoded-fields
                                      group above — Name/QTH/Grid are NOT decoded from the received
@@ -1210,9 +1168,24 @@
                     <!-- User-requested (2026-09-29): the editor now fills the tab height instead of a pinned 810,
                          so the QSO FILL / SEND bar (root Grid.Row="3") always stays on screen. The canvas row
                          (the "*" row) absorbs any shortfall and its own ScrollViewer scrolls instead. -->
-                    <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Disabled">
-                    <ContentControl Margin="0,6,0,0" Content="{Binding ActiveEditor}" />
-                    </ScrollViewer>
+                    <Grid Grid.Column="1" RowDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" Margin="0,0,0,3">
+                            <StackPanel Orientation="Horizontal" Spacing="3">
+                                <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Workflow.Cq}" Command="{Binding ActiveEditor.RecallStarterCommand}" CommandParameter="CQ" />
+                                <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Workflow.Reply}" Command="{Binding ActiveEditor.RecallStarterCommand}" CommandParameter="Reply" />
+                                <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Workflow.73}" Command="{Binding ActiveEditor.RecallStarterCommand}" CommandParameter="73" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Classes="IndustryRowValue" VerticalAlignment="Center" Text="{Binding ReplyStatus}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ReplyStatus}" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                                <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{Binding RadioStatus.RxCountdown}" IsVisible="{Binding RadioStatus.IsDecodingImage}" />
+                                <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Workflow.ViewRx}" Command="{Binding ViewReceiveCommand}" />
+                                <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Panes.RxImage.LogQso}" Command="{Binding OpenReplyLogCommand}" />
+                                <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Workflow.SetCall}" Command="{Binding OpenOptionsToTxTabCommand}" IsVisible="{Binding NeedsCallsign}" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="3" Classes="IndustryRowLabel" Text="{Binding KeyingDisplay}" ToolTip.Tip="{loc:Translate Workflow.KeyingHelp}" VerticalAlignment="Center" />
+                        </Grid>
+                        <ContentControl Grid.Row="1" Margin="0,6,0,0" Content="{Binding ActiveEditor}" />
+                    </Grid>
                 </Grid>
             </TabItem>
             <TabItem Classes="Industry" Header="{loc:Translate MainWindow.Tabs.Gallery}">
@@ -1535,6 +1508,7 @@
                                          ErrorMessage below instead (SendToTxRequested's own doc
                                          comment). -->
                                     <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Panes.RxHistory.SendToTx}" Command="{Binding SendSelectedEntryToTxCommand}" />
+                                    <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Workflow.Inset}" Command="{Binding $parent[Window].DataContext.InsertGalleryImageCommand}" />
                                     <!-- ui_transition_plan.md step 12 (Auto-save RX audio), Step 4:
                                          both hidden (not just disabled) when this entry has no linked
                                          audio file — unlike Export/Delete above, which always apply
@@ -1733,7 +1707,10 @@
                                          has no room for a second, right-aligned element the way
                                          the old free-standing "cardHeader" row did) and into the
                                          form body instead. -->
-                                    <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" HorizontalAlignment="Right" Content="{loc:Translate Panes.Logbook.New}" Command="{Binding NewCommand}" />
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Panes.Logbook.New}" Command="{Binding NewCommand}" />
+                                        <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{Binding PictureStatus}" />
+                                    </DockPanel>
 
                                     <TextBox Classes="Industry IndustryInput" Text="{Binding FormCallsign}" PlaceholderText="{loc:Translate Panes.Logbook.Form.CallsignWatermark}" />
 
@@ -1741,18 +1718,20 @@
                                         <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.StartLabel}" />
                                         <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormStartUtc, Converter={x:Static conv:UtcTimestampTextConverter.Instance}}" />
                                     </Grid>
-                                    <Grid ColumnDefinitions="Auto,*">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
                                         <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.EndLabel}" />
                                         <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormEndUtc, Converter={x:Static conv:UtcTimestampTextConverter.Instance}, ConverterParameter=AllowNull}" />
+                                        <Button Grid.Column="2" Padding="5,0" Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Content="{loc:Translate Workflow.Now}" Command="{Binding EndNowCommand}" />
                                     </Grid>
                                     <!-- ui_transition_plan.md step 5 (T2-8): FormFrequencyMhzText, not
                                          FormFrequencyHz directly — the rest of this app speaks MHz
                                          (RadioStatusViewModel.FrequencyDisplay, the Receive tab's own
                                          LatchedFrequencyDisplay); the underlying stored value stays
                                          Hz (see that property's own doc comment). -->
-                                    <Grid ColumnDefinitions="Auto,*">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
                                         <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.FrequencyLabel}" />
                                         <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormFrequencyMhzText}" />
+                                        <TextBlock Grid.Column="2" Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{Binding FrequencySource}" />
                                     </Grid>
                                     <!-- SelectedValueBinding/SelectedValue, NOT SelectedItem: AvailableModes'
                                          element type (RadioModeOption) differs from FormMode's type
@@ -1776,13 +1755,15 @@
                                             </ComboBox.ItemTemplate>
                                         </ComboBox>
                                     </Grid>
-                                    <Grid ColumnDefinitions="Auto,*">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
                                         <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.RstSentLabel}" />
                                         <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormRstSent}" />
+                                        <TextBlock Grid.Column="2" Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Workflow.Default}" IsVisible="{Binding SentSuggested}" />
                                     </Grid>
-                                    <Grid ColumnDefinitions="Auto,*">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
                                         <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.RstReceivedLabel}" />
                                         <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormRstReceived}" />
+                                        <TextBlock Grid.Column="2" Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Workflow.Default}" IsVisible="{Binding ReceivedSuggested}" />
                                     </Grid>
                                     <TextBox Classes="Industry IndustryInput" Text="{Binding FormName}" PlaceholderText="{loc:Translate Panes.Logbook.Form.NameWatermark}" />
                                     <TextBox Classes="Industry IndustryInput" Text="{Binding FormQth}" PlaceholderText="{loc:Translate Panes.Logbook.Form.QthWatermark}" />
@@ -1937,6 +1918,8 @@
                          toggle (that one needs an explicit .decodingIdle override since its green
                          comes from ToggleButton's own :checked pseudo-class, which Classes cannot
                          un-set). -->
+                    <Button Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}" IsVisible="{Binding RadioStatus.CaptureFailed}" Command="{Binding OpenAudioSettingsCommand}" Content="{loc:Translate Workflow.AudioSettings}" />
+                    <Button Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}" IsVisible="{Binding RxImage.IsAutoDetectPaused}" Command="{Binding ResumeSearchCommand}" Content="{loc:Translate Workflow.Resume}" />
                     <Border Classes="Industry IndustryStatus" Classes.healthyTint="{Binding RadioStatus.IsReceivingIdle}" Classes.attentionTint="{Binding RadioStatus.IsDecodingBlinkOn}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Rectangle Classes="Industry IndustryLed" Classes.active="{Binding RadioStatus.IsReceivingIdle}" Classes.attention="{Binding RadioStatus.IsDecodingBlinkOn}" VerticalAlignment="Center" />

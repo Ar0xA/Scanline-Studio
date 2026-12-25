@@ -114,6 +114,23 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     /// matching <see cref="ISstvSessionService.CurrentReceptionSequence"/>'s own "0 = unset" contract.</summary>
     private long _currentReceptionSequence;
 
+    // Weak values allow discarded drafts and failed saves to be reclaimed. The UI
+    // only retains live receptions referenced by a reply, undo state or log draft.
+    private readonly Dictionary<long, WeakReference<ContactReception>> _pendingPictures = [];
+    internal ContactReception Reception { get; private set; } = new();
+
+    [ObservableProperty]
+    private string? _suggestedCallsign;
+
+    [RelayCommand]
+    private void AcceptSuggestedCallsign()
+    {
+        if (SuggestedCallsign is not { } call) return;
+        Log.AcceptSuggestedCallsign(_logger);
+        OverrideCallsign = call;
+        SuggestedCallsign = null;
+    }
+
     /// <summary>Path most recently handed to <see cref="OnSaved"/> -- correlation key for
     /// <see cref="OnHistoryRecorded"/> below (see that method's own doc comment for the full
     /// reasoning). UI-thread-only: written and read exclusively from inside a
@@ -665,6 +682,14 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     /// (matching <see cref="StartedDisplay"/>/<see cref="FileSizeDisplay"/>) instead of rendering
     /// blank pre-lookup, unlike every neighboring row in this card.</summary>
     public string NameDisplay => LookupName ?? "—";
+
+    // Keep the last successful lookup visible after a failed retry, but only
+    // transfer details that actually belong to the call currently in the field.
+    private string? _lookupCallsign;
+    internal bool LookupMatchesCall => _lookupCallsign is not null &&
+        string.Equals(_lookupCallsign, OverrideCallsign?.Trim(), StringComparison.OrdinalIgnoreCase);
+    public string? PreviousLookup => _lookupCallsign is not null && !LookupMatchesCall
+        ? _localization.GetString("Workflow.PreviousLookup", _lookupCallsign) : null;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QthDisplay))]
@@ -1706,6 +1731,13 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         Dispatcher.UIThread.Post(() =>
         {
             _currentReceptionSequence = receptionSequence;
+            SuggestedCallsign = null;
+            Reception = new();
+            foreach (var pair in _pendingPictures)
+            {
+                if (!pair.Value.TryGetTarget(out _)) _pendingPictures.Remove(pair.Key);
+            }
+            if (receptionSequence > 0) _pendingPictures[receptionSequence] = new(Reception);
             DetectedMode = mode;
             StartedAt = DateTimeOffset.UtcNow;
             FileSizeBytes = null;
@@ -1752,6 +1784,8 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
             // display plus this method's own prefill copy, so for them it's still display
             // staleness, just now also copied into the prefilled form rather than shown live.
             OverrideCallsign = null;
+            _lookupCallsign = null;
+            OnPropertyChanged(nameof(PreviousLookup));
             LookupName = null;
             LookupQth = null;
             LookupGrid = null;
@@ -1923,6 +1957,14 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
             // check -- no separate check needed here: [ObservableProperty]'s generated setter already
             // no-ops (skips the field write and PropertyChanged/CanExecuteChanged raises) when the
             // new value equals the current one, matching legacy's own behavior for free.
+            if (_callsignSource is null && !string.IsNullOrWhiteSpace(OverrideCallsign)
+                && !string.Equals(OverrideCallsign.Trim(), decodedCallsign, StringComparison.OrdinalIgnoreCase))
+            {
+                SuggestedCallsign = decodedCallsign;
+                return;
+            }
+
+            SuggestedCallsign = null;
             OverrideCallsign = decodedCallsign;
             // fsk_cwid.md A3: set AFTER the write above -- OnOverrideCallsignChanged (fired
             // synchronously by that setter, on a real change) already cleared these; this re-sets
@@ -1961,6 +2003,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     private void ApplyDecodedNrRst(string decodedText)
     {
         DecodedNrRst = $"595{decodedText}";
+        Reception.ReceiveReport(DecodedNrRst);
         // fsk_cwid.md A3: no clear/revert case here -- see _nrRstDecodedAtUtc's own doc comment.
         _nrRstDecodedAtUtc = DateTimeOffset.UtcNow;
         OnPropertyChanged(nameof(NrRstLabelDisplay));
@@ -2171,9 +2214,15 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         // Note/Flag correlation below. That gate exists to find THIS card's own currently-displayed
         // frame specifically; the Previous-frames strip wants every completed reception, whichever
         // frame it belongs to.
+        if (entry.ReceptionId > 0 && _pendingPictures.Remove(entry.ReceptionId, out var pending)
+            && pending.TryGetTarget(out var reception))
+        {
+            reception.Record(entry);
+        }
+
         _ = AddPreviousFrameAsync(entry);
 
-        if (entry.FilePath != _lastSavedPath)
+        if (entry.FilePath != _lastSavedPath || (entry.ReceptionId > 0 && entry.ReceptionId != _currentReceptionSequence))
         {
             return;
         }
@@ -2443,6 +2492,8 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
             if (generation != _qrzLookupGeneration || reception != _currentReceptionSequence) return;
             if (result.Success)
             {
+                _lookupCallsign = OverrideCallsign?.Trim();
+                OnPropertyChanged(nameof(PreviousLookup));
                 LookupName = result.Name;
                 LookupQth = result.Qth;
                 LookupGrid = result.Grid;
@@ -2490,6 +2541,8 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         _workedBefore.Cancel();
 
         ++_qrzLookupGeneration;
+        SuggestedCallsign = null;
+        OnPropertyChanged(nameof(PreviousLookup));
 
         // fsk_cwid.md A3: unconditionally cleared here too, for the SAME reason -- ANY real change to
         // OverrideCallsign (auto-fill OR a manual edit) must not keep showing a stale source/time
@@ -2601,15 +2654,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         return string.Join(" · ", segments);
     }
 
-    /// <summary>Fires with no payload -- <c>MainWindow.axaml.cs</c>'s subscriber (the composition
-    /// root holding both this VM and <see cref="LogbookPaneViewModel"/>) reads
-    /// <see cref="OverrideCallsign"/>/<see cref="DetectedMode"/>/<see cref="StartedAt"/> directly
-    /// off THIS instance rather than this event carrying a payload -- see the "Log QSO" plan's own
-    /// design decision for why (same-callstack, same-tick hand-off, no new DTO type needed). The
-    /// subscriber's read is safe specifically because every writer of those three properties
-    /// already routes through <see cref="Dispatcher"/>, so a synchronous read on the UI thread
-    /// (which is where <see cref="LogQsoCommand"/> itself always runs) can never observe a
-    /// half-updated state.</summary>
+    /// <summary>MainViewModel snapshots the current reception on the UI thread.</summary>
     public event Action? LogQsoRequested;
 
     /// <summary>Enabled once a mode has EVER been detected this session, not "currently receiving"
@@ -2820,6 +2865,9 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
 
     private static partial class Log
     {
+        [LoggerMessage(Level = LogLevel.Information, Message = "Accepted suggested station ID")]
+        public static partial void AcceptSuggestedCallsign(ILogger logger);
+
         [LoggerMessage(Level = LogLevel.Warning, Message = "Disposing the RX image pool during shutdown failed")]
         public static partial void ImagePoolDisposeFailed(ILogger logger, Exception ex);
 

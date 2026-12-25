@@ -57,6 +57,10 @@
                     <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.TxControls.AutoPicksLabel}" />
                     <TextBlock Grid.Column="1" Classes="IndustryRowValue" Text="{Binding AutoPicksText}" />
                 </Grid></Border>
+                <Button Classes="Industry IndustryBtn IndustryBtnSecondary" Padding="5,2" HorizontalAlignment="Stretch" IsVisible="{Binding SkippedMode, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        Command="{Binding QuickSelectModeCommand}" CommandParameter="{Binding SkippedMode.Id}">
+                    <TextBlock TextWrapping="Wrap" Text="{Binding WidthMismatchText}" />
+                </Button>
                 <!-- Order matches mock2: seg -> Auto picks -> 4x4 quick-mode grid -> select ->
                      Selected/Duration/... rows (design-fidelity-agent-caught fix: the ComboBox
                      previously rendered ABOVE the grid). -->
@@ -266,7 +270,7 @@
             </HeaderedContentControl.Header>
             <StackPanel Spacing="{StaticResource IndustrySpacingTight}">
                 <Border Classes="IndustryRow"><Grid ColumnDefinitions="Auto,*,Auto">
-                    <TextBlock Classes="IndustryRowLabel" Text="{Binding RadioStatus.TxLevelLabel, FallbackValue=''}" VerticalAlignment="Center" />
+                    <TextBlock Classes="IndustryRowLabel" ToolTip.Tip="{loc:Translate Workflow.AudioLevel}" Text="{Binding RadioStatus.TxLevelLabel, FallbackValue=''}" VerticalAlignment="Center" />
                     <Slider Grid.Column="1" Classes="Industry h6" Theme="{StaticResource IndustrySliderTheme}" Margin="6,0"
                             Value="{Binding RadioStatus.TxVolumePercent}"
                             Minimum="0" Maximum="100" VerticalAlignment="Center" />

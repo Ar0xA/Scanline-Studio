@@ -108,6 +108,7 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
     /// tab) can request it without a magic number, same pattern as <see cref="TxTabIndex"/>
     /// above.</summary>
     public const int RadioTabIndex = 3;
+    public const int AudioTabIndex = 2;
 
     /// <summary>Backs this dialog's own `TabControl`'s `SelectedIndex` (`Mode=TwoWay` -- both
     /// directions matter: the user's own manual tab clicks flow back here, and

@@ -432,6 +432,7 @@ public sealed partial class TxImageEditorPaneViewModel
             return;
         }
 
+        if (_disposed) return;
         StatusMessage = null;
         InsertImageElement(source, new ImageSourceOrigin(ImageSourceKind.RxHistory, entry.Id));
     }

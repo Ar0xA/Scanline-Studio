@@ -155,6 +155,12 @@ public sealed class TxControlsAutoFollowAndQuickModeGridTests
 
         Assert.Equal("robot36", vm.SelectedMode?.Id);
         Assert.Equal(1, ExtractLoadedImage(vm)?.Width); // unchanged, not silently reflowed to width 2
+        Assert.Same(ModeWiderWidth, vm.SkippedMode);
+        Assert.Equal("Workflow.WidthMismatch", vm.WidthMismatchText);
+        vm.QuickSelectModeCommand.Execute(ModeWiderWidth.Id);
+        Assert.Equal(ModeWiderWidth, vm.SelectedMode);
+        Assert.Null(vm.SkippedMode);
+        Assert.Empty(sstvSession.TransmitCalls);
     }
 
     // Auditor-flagged gap: with NOTHING loaded yet, the width guard must not block auto-follow at

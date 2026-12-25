@@ -1,5 +1,6 @@
 using System;
 using CommunityToolkit.Mvvm.ComponentModel;
+using ScanlineStudio.Abstractions.Localization;
 
 namespace ScanlineStudio.UI.ViewModels;
 
@@ -18,8 +19,20 @@ namespace ScanlineStudio.UI.ViewModels;
 public sealed partial class TemplateVariableRowViewModel : ObservableObject
 {
     public string Key { get; }
+    internal ILocalizationService? Localization { get; init; }
+    public string Label => Key switch
+    {
+        "his_call" => Localization?.GetString("Workflow.TheirCall") ?? Key,
+        "his_grid" => Localization?.GetString("Workflow.TheirGrid") ?? Key,
+        "rsv" => Localization?.GetString("Workflow.SentReport") ?? Key,
+        _ => Key,
+    };
+
+    internal void RefreshLabel() => OnPropertyChanged(nameof(Label));
+    public bool IsMissing => string.IsNullOrWhiteSpace(Value);
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMissing))]
     private string _value;
 
     /// <summary>Parent-pushed (same pattern as <see cref="ITemplateElementViewModel.RemoveCommand"/>)

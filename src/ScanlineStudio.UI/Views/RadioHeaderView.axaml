@@ -438,7 +438,7 @@
                              deliberately unchanged (see RadioStatusViewModel.IsCapturePausedForTx's
                              own doc comment for why this is scoped as a visual-only fix). -->
                         <ToggleButton Classes="Industry IndustryBtn26 IndustryBtnRxStatus"
-                                      Classes.decodingIdle="{Binding IsDecodingImage}" Classes.decoding="{Binding IsDecodingBlinkOn}"
+                                      Classes.searchPaused="{Binding SearchPaused}" Classes.decodingIdle="{Binding IsDecodingImage}" Classes.decoding="{Binding IsDecodingBlinkOn}"
                                       IsChecked="{Binding IsReceiving}" Content="{Binding ReceivingButtonLabel}"
                                       Opacity="{Binding IsCapturePausedForTx, Converter={x:Static conv:BoolToOpacityConverter.Instance}}"
                                       ToolTip.Tip="{loc:Translate RadioStatus.ReceivingPausedForTx.Help}"
@@ -477,7 +477,7 @@
                             </Grid>
                         </Grid>
                         <TextBlock Grid.Row="0" Grid.Column="2" Classes="IndustryRowValue" Text="{Binding RxLevelDisplay}" VerticalAlignment="Center" />
-                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="IndustryRowLabel" Text="{Binding TxLevelLabel}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Classes="IndustryRowLabel" ToolTip.Tip="{loc:Translate Workflow.AudioLevel}" Text="{Binding TxLevelLabel}" VerticalAlignment="Center" />
                         <!-- Real bug found+fixed this session (not cosmetic): the fill/thumb never
                              reflected Value at all (confirmed via a runtime Bounds dump — DecreaseButton
                              Bounds.Width read exactly 0 regardless of Value=50 or 100) because
@@ -487,7 +487,7 @@
                              IndustrySliderTheme (Atoms.axaml) with an explicit HorizontalAlignment="Stretch"
                              on both RepeatButtons. -->
                         <Slider Grid.Row="1" Grid.Column="1" Classes="Industry h8" Theme="{StaticResource IndustrySliderTheme}"
-                                Value="{Binding TxVolumePercent}" Minimum="0" Maximum="100" VerticalAlignment="Center" />
+                                ToolTip.Tip="{loc:Translate Workflow.AudioLevel}" Value="{Binding TxVolumePercent}" Minimum="0" Maximum="100" VerticalAlignment="Center" />
                         <TextBlock Grid.Row="1" Grid.Column="2" Classes="IndustryRowValue" Text="{Binding TxVolumeDisplay}" VerticalAlignment="Center" />
                     </Grid>
                 </StackPanel>

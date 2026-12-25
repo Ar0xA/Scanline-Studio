@@ -66,7 +66,7 @@ public sealed partial class TxImageEditorPaneViewModel
 
     private EditorSnapshot CaptureSnapshot() =>
         new(_rotationCount, CropRect, PreserveAspect, LockAspectToMode, BuildAdjustments(), RawOverlayElements, TemplateVariables,
-            _sourceBaseline, _sourceBaselineRotation, _backgroundIdentity);
+            _sourceBaseline, _sourceBaselineRotation, _backgroundIdentity, Reply);
 
     private bool CanUndo() => _undoStack.Count > 0;
 
@@ -152,7 +152,7 @@ public sealed partial class TxImageEditorPaneViewModel
     /// next new action). Used directly by naturally-discrete actions (Rotate, Add/RemoveOverlayElement,
     /// the View-level crop/overlay-drag-start hook) -- see <see cref="PushUndoSnapshotCoalesced"/>
     /// for the burst-of-rapid-changes variant (sliders/TextBoxes).</summary>
-    private void PushUndoSnapshot()
+    private void PushUndoSnapshot(bool layoutChanged = true)
     {
         // _suspendPreview doubles as "a restore/multi-element-geometry-change is in progress" --
         // without this guard, ApplyState setting PreserveAspect/LockAspectToMode/the 6 sliders
@@ -168,7 +168,7 @@ public sealed partial class TxImageEditorPaneViewModel
         }
 
         _undoStack.Add((CaptureSnapshot(), _stateId));
-        _stateId = ++_nextStateId;
+        if (layoutChanged) _stateId = ++_nextStateId;
         if (_undoStack.Count > MaxUndoDepth)
         {
             _undoStack.RemoveAt(0);
@@ -311,6 +311,7 @@ public sealed partial class TxImageEditorPaneViewModel
             // _templateVariables at that point, so the restored VALUES must already be in place.
             // TemplateVariableRows itself is cleared here too (not just left stale) since it holds
             // references to rows built against the elements just cleared above.
+            Reply = snapshot.Reply;
             _templateVariables.Clear();
             foreach (var (key, value) in snapshot.TemplateVariables)
             {

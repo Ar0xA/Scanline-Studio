@@ -163,11 +163,15 @@ public sealed partial class TxImageEditorPaneViewModel
 
             TemplateVariableRows.Add(new TemplateVariableRowViewModel(key, value ?? string.Empty)
             {
+                Localization = _localization,
                 ValueChangedCallback = OnTemplateVariableValueChanged,
             });
         }
 
         OnPropertyChanged(nameof(HasNoTemplateVariableRows));
+        OnPropertyChanged(nameof(ReplyWarning));
+        OnPropertyChanged(nameof(ReplyCall));
+        OnPropertyChanged(nameof(HasReply));
     }
 
     /// <summary>Fired by a <see cref="TemplateVariableRowViewModel"/>'s own
@@ -269,6 +273,7 @@ public sealed partial class TxImageEditorPaneViewModel
         }
 
         PushUndoSnapshot();
+        Reply = null;
         _templateVariables.Clear();
         ClearTemplateVariablesCommand.NotifyCanExecuteChanged();
 

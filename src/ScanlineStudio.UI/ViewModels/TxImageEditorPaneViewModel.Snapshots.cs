@@ -153,7 +153,10 @@ public sealed partial class TxImageEditorPaneViewModel
     /// while silently losing everything the operator already typed into the fill bar.</summary>
     public sealed record EditorInitialState(
         NormalizedRect CropRect, bool PreserveAspect, ImageAdjustments Adjustments,
-        IReadOnlyList<RawElementSnapshot> OverlayElements, IReadOnlyDictionary<string, string>? TemplateVariables = null);
+        IReadOnlyList<RawElementSnapshot> OverlayElements, IReadOnlyDictionary<string, string>? TemplateVariables = null)
+    {
+        internal ReplyContact? Reply { get; init; }
+    }
 
     /// <summary>Live-capture counterpart to <see cref="EditorInitialState"/> -- for a mid-edit mode
     /// switch (TxControlsPaneViewModel.ReplaceEditorForModeSwitch), which needs to seed a brand new
@@ -162,7 +165,7 @@ public sealed partial class TxImageEditorPaneViewModel
     /// (see the constructor body), all of which is normalized 0..1 against <c>_target</c> and
     /// therefore reflows correctly when handed to a differently-sized target mode.</summary>
     public EditorInitialState CaptureInitialState() =>
-        new(CropRect, PreserveAspect, BuildAdjustments(), RawOverlayElements, TemplateVariables);
+        new(CropRect, PreserveAspect, BuildAdjustments(), RawOverlayElements, TemplateVariables) { Reply = Reply };
 
     /// <summary>One undo/redo step -- the editor's FULL editable state, captured wholesale rather
     /// than as a per-operation command/inverse (spec/18-path-to-1.0.md Medium item, undo/redo
@@ -182,5 +185,5 @@ public sealed partial class TxImageEditorPaneViewModel
         IReadOnlyDictionary<string, string> TemplateVariables,
         // TX workflow modernization plan, Phase 7 -- see _sourceBaseline's own doc comment for why
         // this is the baseline generation, not the live _originalSource.
-        IImageSource SourceBaseline, int SourceBaselineRotation, object BackgroundIdentity);
+        IImageSource SourceBaseline, int SourceBaselineRotation, object BackgroundIdentity, ReplyContact? Reply);
 }

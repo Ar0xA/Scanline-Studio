@@ -471,7 +471,7 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
 
         // HamDRM shares the amber "Decoding" look, so the green/amber exclusivity and both labels follow it too.
         bool drmReceiving = UpdateDrmStatus();
-        IsDecodingImage = (_sstvSession.ReceivedImage.Progress is { } progress && progress < 1.0) || drmReceiving;
+        IsDecodingImage = (!SearchPaused && _sstvSession.ReceivedImage.Progress is { } progress && progress < 1.0) || drmReceiving;
 
         if (!IsDecodingImage)
         {
@@ -587,7 +587,7 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
     /// general-purpose Tune with weaker transmitter safety than the fixed-30s AFC one would be
     /// backwards.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TuneButtonLabel))]
+    [NotifyPropertyChangedFor(nameof(TuneButtonLabel), nameof(ReceivingButtonLabel), nameof(RxStatusBarText), nameof(IsReceivingIdle))]
     private bool _isTuning;
 
     public string TuneButtonLabel => _localization.GetString(IsTuning ? "RadioStatus.Tune.Stop" : "RadioStatus.Tune");
@@ -598,7 +598,7 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
     /// <see cref="ISstvSessionService.IsReceiving"/> exactly (including the case where a startup
     /// auto-start silently failed for lack of an audio device).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ReceivingButtonLabel), nameof(IsReceivingIdle))]
+    [NotifyPropertyChangedFor(nameof(ReceivingButtonLabel), nameof(RxStatusBarText), nameof(IsReceivingIdle))]
     private bool _isReceiving;
 
     /// <summary>User-reported gap (2026-09-18): "Receiving" (green) was the only state -- an
@@ -650,23 +650,35 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
     /// <para>User-requested (2026-09-19): "Transmitting" now takes priority over ALL other states,
     /// checked via <see cref="IsTransmittingDisplay"/> -- see that property's own doc comment for why
     /// it is NOT just <see cref="IsCapturePausedForTx"/> alone.</para></summary>
-    public string ReceivingButtonLabel => _localization.GetString(
-        IsTransmittingDisplay ? "RadioStatus.Transmitting"
-        : IsDecodingImage ? "RadioStatus.Decoding"
-        : IsReceiving ? "RadioStatus.Receiving"
-        : "RadioStatus.ReceivingMuted");
+    public string ReceivingButtonLabel => ReceiverLabel(false);
+    public string RxStatusBarText => ReceiverLabel(true);
 
-    /// <summary>The status-bar RX chip's own label (2026-09-18) -- separate from
-    /// <see cref="ReceivingButtonLabel"/> because that chip's rest/receiving states use a
-    /// DIFFERENT loc key ("MainWindow.StatusBar.Rx") than the Transceiver toggle's own
-    /// ("RadioStatus.Receiving") despite showing the same word today; keeping them as two
-    /// independently-keyed strings preserves that separation instead of silently coupling the two
-    /// surfaces' text. Same 2026-09-19 "Transmitting" addition as <see cref="ReceivingButtonLabel"/>,
-    /// for the same reason -- see that property's own doc comment.</summary>
-    public string RxStatusBarText => _localization.GetString(
-        IsTransmittingDisplay ? "MainWindow.StatusBar.Transmitting"
-        : IsDecodingImage ? "MainWindow.StatusBar.Decoding"
-        : "MainWindow.StatusBar.Rx");
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReceivingButtonLabel), nameof(RxStatusBarText), nameof(IsReceivingIdle))]
+    private bool _searchPaused;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReceivingButtonLabel), nameof(RxStatusBarText))]
+    private string? _heldModeName;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReceivingButtonLabel), nameof(RxStatusBarText))]
+    private bool _captureFailed;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReceivingButtonLabel), nameof(RxStatusBarText))]
+    private string? _rxCountdown;
+
+    private string ReceiverLabel(bool footer)
+    {
+        if (IsTuning) return _localization.GetString("Workflow.Tuning");
+        if (IsTransmittingDisplay) return _localization.GetString(footer ? "MainWindow.StatusBar.Transmitting" : "RadioStatus.Transmitting");
+        if (!IsReceiving) return _localization.GetString(CaptureFailed ? "Workflow.AudioFailed" : "RadioStatus.ReceivingMuted");
+        if (SearchPaused && !IsDrmReceiving) return _localization.GetString("Workflow.Paused");
+        if (IsDecodingImage) return RxCountdown ?? _localization.GetString(footer ? "MainWindow.StatusBar.Decoding" : "RadioStatus.Decoding");
+        if (HeldModeName is not null) return _localization.GetString("Workflow.Held", HeldModeName);
+        return _localization.GetString(footer ? "MainWindow.StatusBar.Rx" : "RadioStatus.Receiving");
+    }
 
     /// <summary>Code-review finding (yoniq-auditor, 2026-09-19, same day as the "Transmitting" label
     /// addition): <see cref="IsCapturePausedForTx"/> ALONE misses a real, reachable case -- it only
@@ -690,7 +702,7 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
     /// rather than a dedicated event -- the underlying property is a plain, thread-safe read with no
     /// matching changed-event to subscribe to instead.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ReceivingButtonLabel), nameof(RxStatusBarText), nameof(IsTransmittingDisplay))]
+    [NotifyPropertyChangedFor(nameof(ReceivingButtonLabel), nameof(RxStatusBarText), nameof(IsTransmittingDisplay), nameof(IsReceivingIdle))]
     private bool _isSstvTransmitting;
 
     /// <summary>True exactly when the plain green "Receiving" look applies -- <see cref="IsReceiving"/>
@@ -698,7 +710,7 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
     /// call sites bind their green ".healthyTint"/"active" classes to this instead of
     /// <see cref="IsReceiving"/> directly, so the two looks stay mutually exclusive by construction
     /// rather than relying on style declaration order to arbitrate a simultaneous true/true.</summary>
-    public bool IsReceivingIdle => IsReceiving && !IsDecodingImage;
+    public bool IsReceivingIdle => IsReceiving && !IsDecodingImage && !IsTransmittingDisplay && !IsTuning && !SearchPaused;
 
     private bool _suppressReceivingCommand;
 
@@ -763,7 +775,7 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
     /// not just the Opacity dim -- see that property's own doc comment for why this signal alone
     /// isn't sufficient by itself.</para></summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ReceivingButtonLabel), nameof(RxStatusBarText), nameof(IsTransmittingDisplay))]
+    [NotifyPropertyChangedFor(nameof(ReceivingButtonLabel), nameof(RxStatusBarText), nameof(IsTransmittingDisplay), nameof(IsReceivingIdle))]
     private bool _isCapturePausedForTx;
 
     /// <summary>Auditor usability review follow-up (2026-08-18): the VFO card's "rig meters" pill
@@ -1873,13 +1885,18 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
                 await _sstvSession.StopReceivingAsync().ConfigureAwait(false);
             }
 
-            Dispatcher.UIThread.Post(() => ErrorMessage = null);
+            Dispatcher.UIThread.Post(() =>
+            {
+                CaptureFailed = false;
+                ErrorMessage = null;
+            });
         }
         catch (Exception ex)
         {
             Log.SetReceivingFailed(_logger, value, ex);
             Dispatcher.UIThread.Post(() =>
             {
+                CaptureFailed = value && !_sstvSession.IsReceiving;
                 ErrorMessage = _localization.GetString("RadioStatus.Error.ReceivingFailed");
                 // Tier B audit finding: try/finally -- see OnStateChanged's own comment on the same
                 // fix for _suppressModeCommand.

@@ -186,6 +186,7 @@ public partial class MainViewModel : ViewModelBase
         // Plain reference hand-off, not an XAML ancestor-lookup binding -- see
         // TxControlsPaneViewModel.RadioStatus's own doc comment for why.
         txControls.RadioStatus = RadioStatus;
+        ConnectWorkflow();
 
         // Reverse of the above (RadioStatusViewModel.TxControls's own doc comment): lets the
         // Transceiver card's "Stop TX" button reach TxControlsPaneViewModel.StopTransmitCommand.
@@ -262,7 +263,11 @@ public partial class MainViewModel : ViewModelBase
     /// chip always being present rather than appearing/disappearing.</summary>
     public string CallsignDisplay => string.IsNullOrWhiteSpace(Callsign) ? OperatorSettings.CallsignFallback : Callsign;
 
-    partial void OnCallsignChanged(string? value) => OnPropertyChanged(nameof(CallsignDisplay));
+    partial void OnCallsignChanged(string? value)
+    {
+        OnPropertyChanged(nameof(CallsignDisplay));
+        OnPropertyChanged(nameof(NeedsCallsign));
+    }
 
     /// <summary>Carries the freshly-DI-resolved <see cref="OptionsWindowViewModel"/> so
     /// `MainWindow`'s code-behind can construct/show the actual `Window` -- a view-model must never
@@ -582,13 +587,7 @@ public partial class MainViewModel : ViewModelBase
     /// <c>InternalsVisibleTo</c> wired up anywhere (see e.g. <c>AboutWindowViewModel</c>'s own doc
     /// comment), so a test needing to call this directly couldn't otherwise.
     ///
-    /// RST default plan (2026-09-01): renamed from <c>LoadCallsignAsync</c> and extended to also
-    /// cache <see cref="DefaultRst"/> from the same snapshot read -- <c>MainWindow.axaml.cs</c>'s
-    /// <c>LogQsoRequested</c> handler reads <see cref="DefaultRst"/> synchronously off this cache
-    /// rather than becoming <see langword="async"/> itself just to read settings fresh on every
-    /// click (an auditor plan-review round found the async-handler alternative introduced its own
-    /// risks -- missing try/catch, an unstated tab-switch-ordering change -- for a freshness
-    /// guarantee nothing actually needed).
+    /// Also refreshes the default report for new log drafts and the configured keying method.
     ///
     /// User-reported (2026-09-20): also pushes the fresh Callsign/Name/Grid into
     /// <see cref="ActiveEditor"/> (<see cref="TxImageEditorPaneViewModel.RefreshOperatorSettings"/>)
@@ -602,6 +601,8 @@ public partial class MainViewModel : ViewModelBase
             var snapshot = await _optionsSettingsService.LoadAsync();
             Callsign = snapshot.Callsign;
             DefaultRst = snapshot.DefaultRst;
+            _keying = (snapshot.RadioBackendId, snapshot.HamlibPttType);
+            OnPropertyChanged(nameof(KeyingDisplay));
             ActiveEditor?.RefreshOperatorSettings(new OperatorSettings
             {
                 Callsign = snapshot.Callsign,

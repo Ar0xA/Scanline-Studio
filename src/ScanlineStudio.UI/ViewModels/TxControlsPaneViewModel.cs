@@ -165,7 +165,10 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     private sealed record EditState(
         IImageSource Original, NormalizedRect CropRect, bool PreserveAspect, TemplateDocument Document,
         ImageAdjustments Adjustments, IReadOnlyList<TxImageEditorPaneViewModel.RawElementSnapshot> RawOverlay,
-        IReadOnlyDictionary<string, string> TemplateVariables);
+        IReadOnlyDictionary<string, string> TemplateVariables, SentReply? Reply);
+
+    internal Func<ReplyContact>? LiveContact { get; set; }
+    internal event Action<SentReply>? ReplySent;
 
     private EditState? _editState;
 
@@ -376,6 +379,13 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(AutoPicksText))]
     private bool _autoFollowRxMode;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WidthMismatchText))]
+    private SstvModeDefinition? _skippedMode;
+
+    public string? WidthMismatchText => SkippedMode is { } skipped
+        ? _localization.GetString("Workflow.WidthMismatch", skipped.DisplayName) : null;
 
     /// <summary>Backs mock2's Transmit tab "Auto picks" field. Not just a restatement of the
     /// Auto/Manual segmented control above it (<see cref="AutoFollowRxMode"/>'s own toggle) --
@@ -690,6 +700,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     {
         OnPropertyChanged(nameof(CanChangeMode));
         QuickSelectModeCommand.NotifyCanExecuteChanged();
+        StopTransmitCommand.NotifyCanExecuteChanged();
     }
 
     private const int StockThumbnailMaxDimension = 64;
@@ -800,7 +811,11 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         }
     }
 
-    partial void OnAutoFollowRxModeChanged(bool value) => _ = PersistTxPaneUiSettingsAsync();
+    partial void OnAutoFollowRxModeChanged(bool value)
+    {
+        SkippedMode = null;
+        _ = PersistTxPaneUiSettingsAsync();
+    }
 
     /// <summary>Constructor-time load, still needed even though the control that used to edit this
     /// setting moved to Options -&gt; Radio/CAT (2026-08-26) -- without it, a persisted setting stays
@@ -970,6 +985,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         // CanChangeSourceOrMode already uses) -- and comparing SelectedMode's own width otherwise.
         Dispatcher.UIThread.Post(() =>
         {
+            SkippedMode = null;
             if (!AutoFollowRxMode || IsTransmitting || IsRunningLoopbackSelfTest)
             {
                 return;
@@ -984,6 +1000,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
             var safeToReplaceEditor = !IsEditorOpen || IsCurrentEditorBlankAndUntouched();
             if (!safeToReplaceEditor && CurrentGeometry is { } current && current.Width != mode.ImageWidth)
             {
+                SkippedMode = mode;
                 return;
             }
 
@@ -1734,7 +1751,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         // immediate output was correct (used the editor's own live rotated source), but the
         // re-derivation reverted to the unrotated image while still applying the ROTATED crop
         // rect/overlay coordinates to it. CurrentSource always reflects every Rotate call so far.
-        _editState = new EditState(editor.CurrentSource, editor.CropRect, editor.PreserveAspect, editor.Document, editor.Adjustments, editor.RawOverlayElements, editor.TemplateVariables);
+        _editState = new EditState(editor.CurrentSource, editor.CropRect, editor.PreserveAspect, editor.Document, editor.Adjustments, editor.RawOverlayElements, editor.TemplateVariables, editor.CaptureReply(LiveContact?.Invoke()));
         _loadedImage = final;
         _loadedImageSourcePath = CurrentBackgroundSourcePath(editor);
         PreviewImage = ImageSourceBitmapConverter.ToBitmap(final);
@@ -1907,6 +1924,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         }
 
         var initialState = oldEditor.CaptureInitialState();
+        var contactProvider = oldEditor.CurrentContactProvider;
         var originalSource = oldEditor.CurrentSource;
         var operatorSettings = oldEditor.OperatorSettings;
         var hadUnsavedEdits = oldEditor.HasUnsavedEdits;
@@ -1930,6 +1948,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
                 initialState,
                 canTransmitNow: CanTransmitNowForEditor,
                 macrosReferenceRequested: () => RequestMacrosReference?.Invoke(),
+                currentContactProvider: contactProvider,
                 carriedOverUnsavedEdits: hadUnsavedEdits,
                 transmitStatusNow: () => (IsTransmitting, TransmitProgress, TransmitProgressText),
                 carriedOverDirtySinceCheckpoint: wasDirtySinceCheckpoint);
@@ -2080,6 +2099,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         // keeps reporting for the whole duration of a transmission that can run minutes; reading
         // these in finally would record whatever an Apply mid-transmit or the rig's post-transmit
         // frequency happened to be, not what was actually true when THIS transmission started.
+        var outgoing = refreshMacros ? _editState?.Reply : null;
         var sentFrameOutcome = TxHistoryOutcome.Completed;
         var sentFrameSourceFileName = sourceFileName;
         var sentFrameFrequencyHz = RadioStatus?.CurrentFrequencyHz;
@@ -2167,6 +2187,13 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
             RunLoopbackSelfTestCommand.NotifyCanExecuteChanged();
             _currentEditor?.NotifyTransmitAvailabilityChanged();
             _currentEditor?.NotifyTransmitProgressChanged();
+
+            if (outgoing is not null && sentFrameOutcome == TxHistoryOutcome.Completed)
+            {
+                var sent = outgoing with { SentAt = DateTimeOffset.UtcNow };
+                sent.Contact.Reception.Complete(sent);
+                ReplySent?.Invoke(sent);
+            }
 
             // TX history plan: recording is best-effort and must never affect this method's own
             // completion -- plan-review finding. ImageSourceBitmapConverter.ToBitmap allocates a
@@ -2389,7 +2416,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
                 edit.Original, edit.CropRect, geometry.Width, geometry.Height, edit.PreserveAspect, edit.Adjustments, freshDocument);
 
             // Keeps _loadedImage matching the current target even if it changed during the await; `final` is returned either way.
-            if (CurrentGeometry == geometry)
+            if (CurrentGeometry == geometry && ReferenceEquals(edit, _editState))
             {
                 // Computed into a local FIRST (code-review finding): if ToBitmap itself throws, the
                 // catch below must return the pre-rebake image with _editState/_loadedImage/
@@ -2410,12 +2437,13 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private bool CanStopTransmit() => IsTransmitting;
+    private bool CanStopTransmit() => IsTargetLocked;
 
     [RelayCommand(CanExecute = nameof(CanStopTransmit))]
     private void StopTransmit()
     {
         Log.StopTransmitInvoked(_logger);
+        _radioStatus?.StopTuneIfActive();
         _transmitCts?.Cancel();
     }
 
@@ -2486,6 +2514,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     /// source is cached.</summary>
     partial void OnSelectedTargetChanged(TxTarget? oldValue, TxTarget? newValue)
     {
+        SkippedMode = null;
         Log.SelectedModeChanged(_logger, CurrentGeometry?.Id);
         RunLoopbackSelfTestCommand.NotifyCanExecuteChanged();
         TransmitCommand.NotifyCanExecuteChanged();
@@ -2516,7 +2545,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         var geometry = CurrentGeometry;
 
         // No early return after reopening a blank editor: _editState can outlive it, and the tail must still reflow.
-        if (IsCurrentEditorBlankAndUntouched())
+        if (IsCurrentEditorBlankAndUntouched() && _currentEditor?.Reply is null)
         {
             CloseBlankEditorForReplacement();
             _ = OpenBlankEditorAsync();
