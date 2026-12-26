@@ -147,3 +147,17 @@ For PD120W the harness control was changed from PD120 to PD120W and its canvas t
 The accompanying `pd120w-tx.bin` contains 8-bit levels from the upstream 48 kHz transmitter frequency track.
 The input is the RGB pattern in `Pd120WInteropTests.cs`. For pairs 0, 1 and 215, take each 190 µs slot centre
 starting after the 22.08 ms opening of its 605.76 ms line, round to the nearest sample, and round (Hz − 1500) × 255 / 800 to the nearest byte.
+
+## JB60 interoperability
+
+The JB60 mode and its full-range colour conversion follow [QSSTV-Experimental 10.3](https://github.com/jbdubbs/QSSTV-Experimental/tree/10.3/src/sstv/modes)
+by NT0Y and QSSTV contributors (GPL-3.0, see the upstream LICENSE and file headers).
+The C# port and the test recording `tests/ScanlineStudio.Core.Sstv.Tests/Fixtures/jb60-qs10.3.wav` are distributed under the project GPL terms.
+The recording is the first five seconds of the upstream `tests/jb60_loopback` colour bars
+(`--image 1 --vis --wav`, 48 kHz mono signed PCM16, every fourth sample retained at 12 kHz).
+The accompanying `jb60-tx.bin` contains 8-bit levels from the upstream 48 kHz transmitter frequency track.
+The input is the RGB pattern in `Jb60InteropTests.cs`. For pairs 0, 1 and 247, take each 190 µs slot centre
+starting after the 2.08 ms opening of its 247.04 ms line, round to the nearest sample, and round (Hz − 1500) × 255 / 800 to the nearest byte.
+The same harness and PCM sampling produced `jb60-pairs.wav`. Its source is 640×496 grayscale,
+repeating rows with left half levels 40, 80, 190, 130, 60, 150, 90, 120, 210, 180, 60, 70
+and the inverse levels on the right half.

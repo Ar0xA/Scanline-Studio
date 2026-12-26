@@ -37,6 +37,9 @@ public enum ColorEncoding
     /// <see cref="YCbCrLinePaired"/>, those 2 rows are never independently distinguishable, only a
     /// shared average. See <c>MonoAveragedPairedScanlineEncoder</c>/<c>Decoder</c>.</summary>
     MonoAveragedPaired,
+
+    /// <summary>QSSTV-Experimental mean luminance, vertical detail and subsampled chroma for two rows.</summary>
+    Jb60,
 }
 
 /// <summary>One timed segment of an SSTV scanline: a fixed-frequency sync/porch/separator pulse, a

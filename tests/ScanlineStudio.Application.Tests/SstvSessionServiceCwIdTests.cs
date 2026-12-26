@@ -104,9 +104,10 @@ public sealed class SstvSessionServiceCwIdTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task Enabled_CapturesExactlyTheWindowAndHandsItToTheDecoder(bool experimental)
+    [InlineData("robot-36", null)]
+    [InlineData("pd120w", 13087)]
+    [InlineData("jb60", 6127)]
+    public async Task Enabled_CapturesExactlyTheWindowAndHandsItToTheDecoder(string modeId, int? expectedSamples)
     {
         var (service, audioEngine, decoder, cwIdDecoder, settingsStore) = CreateService();
         WithCwIdRxEnabled(settingsStore);
@@ -116,14 +117,14 @@ public sealed class SstvSessionServiceCwIdTests
         var decodedTcs = new TaskCompletionSource<CwIdDecodedInfo>(TaskCreationOptions.RunContinuationsAsynchronously);
         service.CwIdDecoded += info => decodedTcs.TrySetResult(info);
 
-        var mode = experimental ? SstvModeRegistry.Pd120W : Mode;
+        var mode = SstvModeRegistry.All.Single(m => m.Id == modeId);
         decoder.AnchorLagSamples = PreArmSamples;
         decoder.OnPushSamples = _ => decoder.RaiseModeDetected(mode);
         audioEngine.PushCapturedSamples(new float[PreArmSamples]);
         decoder.OnPushSamples = null;
 
-        // PD120W has 216 pairs plus the final sync and porch, rounded to the nearest sample at 100 Hz.
-        var windowOpen = experimental ? 13087 : ImageDurationSamples(TinySampleRate);
+        // Independent expected lengths at 100 Hz, including each experimental mode's end tones.
+        var windowOpen = expectedSamples ?? ImageDurationSamples(TinySampleRate);
         var windowSamples = StationIdSettings.MinCwIdRxWindowSeconds * TinySampleRate;
 
         // Filler, all zeros -- must NOT be captured (before windowOpen). windowOpen is an ABSOLUTE

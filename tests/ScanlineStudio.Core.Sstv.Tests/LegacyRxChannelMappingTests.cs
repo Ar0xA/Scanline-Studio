@@ -182,7 +182,7 @@ public sealed class LegacyRxChannelMappingTests
         // Two deliberate exclusions, named rather than silently missing. rm8/rm12 are monochrome --
         // one Y scan, no channel mapping to get wrong. robot-36 carries its chroma identity in a tone
         // rather than in the layout, so it has its own test above instead of a family row.
-        var coveredElsewhere = new[] { "rm8", "rm12", "robot-36" };
+        var coveredElsewhere = new[] { "rm8", "rm12", "robot-36", "jb60" };
         var expected = SstvModeRegistry.All.Select(m => m.Id).Except(coveredElsewhere, StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal);
         var actual = rgb.Concat(ycbcr).OrderBy(id => id, StringComparer.Ordinal);
 

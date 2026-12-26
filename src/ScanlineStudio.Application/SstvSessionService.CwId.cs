@@ -326,7 +326,7 @@ public sealed partial class SstvSessionService
     /// <see cref="ArmLocked"/>'s own implementation-note comment for the full story) is never
     /// duplicated into a second copy that could silently drift or reintroduce the same mistake.</summary>
     private static int RowsPerTransmissionLine(SstvModeDefinition mode) =>
-        mode.ColorEncoding is ColorEncoding.YCbCrLinePaired or ColorEncoding.MonoAveragedPaired ? 2 : 1;
+        mode.ColorEncoding is ColorEncoding.YCbCrLinePaired or ColorEncoding.MonoAveragedPaired or ColorEncoding.Jb60 ? 2 : 1;
 
     private static partial class Log
     {

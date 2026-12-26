@@ -96,6 +96,7 @@ public sealed class LegacyTxChannelOrderTests
         { "pd240", "LinePD", ["Y1", "RY", "BY", "Y2"], 0 },
         { "pd290", "LinePD", ["Y1", "RY", "BY", "Y2"], 0 },
         { "pd120w", "QSSTV modePD", ["Y1", "RY", "BY", "Y2"], 0 },
+        { "jb60", "QSSTV modeJB60", ["L", "D", "Cr", "Cb"], 4 },
 
         // LineP (:6710) -- R, G, B at 640 px wide, separator before each channel.
         { "p3", "LineP", ["R", "G", "B"], 0 },

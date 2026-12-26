@@ -383,6 +383,11 @@ public sealed partial class AnalogFmSstvDecoder
             lineCount,
             n => detector.ProcessSample(AgcSampleAt(origin + n)));
 
+        if (mode.ColorEncoding == ColorEncoding.Jb60)
+        {
+            delta = Jb60Pair.NearestOffset(delta, lineWidthSamples);
+        }
+
         // Piece: Hilbert demodulator port -- Main.cpp:3794's Hilbert-specific term,
         // `if (dp->m_Type == 2) n -= dp->m_hill.m_htap/4;`, applied to legacy's own `n` (a PHASE,
         // per SyncAnchorCorrector's own doc comment on the sign derivation this class already
