@@ -58,13 +58,16 @@ public sealed class SstvSessionServiceAudioAutoSaveTests
 
     /// <summary>Waits for the background Task.Run encode+write to finish and raise
     /// AudioSliceReady, instead of a fixed sleep-then-assert.</summary>
-    private static async Task<(long ReceptionId, int SampleRate)> WaitForAudioSliceReadyAsync(SstvSessionService service, int timeoutMs = 2000)
+    private static async Task<(long ReceptionId, int SampleRate)> WaitForAudioSliceReadyAsync(
+        SstvSessionService service, Action trigger, int timeoutMs = 2000)
     {
         var tcs = new TaskCompletionSource<(long, int)>(TaskCreationOptions.RunContinuationsAsynchronously);
         void Handler(long receptionId, int sampleRate) => tcs.TrySetResult((receptionId, sampleRate));
         service.AudioSliceReady += Handler;
         try
         {
+            // A fast worker can raise the event before the triggering call returns.
+            trigger();
             using var cts = new CancellationTokenSource(timeoutMs);
             await using (cts.Token.Register(() => tcs.TrySetCanceled()))
             {
@@ -123,8 +126,9 @@ public sealed class SstvSessionServiceAudioAutoSaveTests
 
         audioEngine.PushCapturedSamples(new float[10]);
         audioEngine.PushCapturedSamples(new float[10]);
-        decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36); // closes, nothing re-armed
-        await WaitForAudioSliceReadyAsync(service);
+        // closes, nothing re-armed
+        await WaitForAudioSliceReadyAsync(service,
+            () => decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36));
 
         Assert.False(service.IsAudioAutoSaveActive);
     }
@@ -143,14 +147,15 @@ public sealed class SstvSessionServiceAudioAutoSaveTests
         // Dominant ordering: DecodeRestarted for the OLD image arrives in a LATER push-epoch than
         // the arm -- a genuine restart, not the minority-ordering same-epoch case.
         audioEngine.PushCapturedSamples(new float[10]); // epoch advances again before the restart
-        decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36);
-        var firstClosed = await WaitForAudioSliceReadyAsync(service);
+        var firstClosed = await WaitForAudioSliceReadyAsync(service,
+            () => decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36));
         Assert.Equal(1L, firstClosed.ReceptionId);
 
         decoder.RaiseModeDetected(SstvModeRegistry.Robot36); // reception 2
         audioEngine.PushCapturedSamples(new float[10]);
-        decoder.RaiseModeDetected(SstvModeRegistry.Robot36); // closes reception 2 by arming reception 3
-        var secondClosed = await WaitForAudioSliceReadyAsync(service);
+        // closes reception 2 by arming reception 3
+        var secondClosed = await WaitForAudioSliceReadyAsync(service,
+            () => decoder.RaiseModeDetected(SstvModeRegistry.Robot36));
         Assert.Equal(2L, secondClosed.ReceptionId);
     }
 
@@ -192,9 +197,9 @@ public sealed class SstvSessionServiceAudioAutoSaveTests
         var sliceReadyReceptionIds = new List<long>();
         service.AudioSliceReady += (id, _) => sliceReadyReceptionIds.Add(id);
 
-        audioEngine.PushCapturedSamples(new float[10]); // triggers the hook above
-
-        var firstClosed = await WaitForAudioSliceReadyAsync(service);
+        // triggers the hook above
+        var firstClosed = await WaitForAudioSliceReadyAsync(service,
+            () => audioEngine.PushCapturedSamples(new float[10]));
         Assert.Equal(1L, firstClosed.ReceptionId); // reception 1 closing here is correct, expected behavior
 
         // Give any (wrongly) fired second close a moment to complete, then confirm reception 2 was
@@ -205,8 +210,8 @@ public sealed class SstvSessionServiceAudioAutoSaveTests
         // Reception 2 still closes normally later, via its own genuine (different-epoch) trigger --
         // proves it was merely still open, not silently lost/stuck.
         audioEngine.PushCapturedSamples(new float[10]);
-        decoder.RaiseDecodeRestarted(SstvModeRegistry.MartinM1);
-        var secondClosed = await WaitForAudioSliceReadyAsync(service);
+        var secondClosed = await WaitForAudioSliceReadyAsync(service,
+            () => decoder.RaiseDecodeRestarted(SstvModeRegistry.MartinM1));
         Assert.Equal(2L, secondClosed.ReceptionId);
     }
 
@@ -225,8 +230,9 @@ public sealed class SstvSessionServiceAudioAutoSaveTests
         audioEngine.PushCapturedSamples(new float[10]);
         audioEngine.PushCapturedSamples(new float[10]); // later push-epoch than the arm
 
-        decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36); // dominant-ordering restart, SAME mode instance
-        var closed = await WaitForAudioSliceReadyAsync(service);
+        // dominant-ordering restart, SAME mode instance
+        var closed = await WaitForAudioSliceReadyAsync(service,
+            () => decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36));
         Assert.Equal(1L, closed.ReceptionId);
     }
 
@@ -247,9 +253,8 @@ public sealed class SstvSessionServiceAudioAutoSaveTests
         decoder.RaiseModeDetected(SstvModeRegistry.Robot36);
         audioEngine.PushCapturedSamples(new float[5]);
         audioEngine.PushCapturedSamples(new float[5]);
-        decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36);
-
-        var (receptionId, _) = await WaitForAudioSliceReadyAsync(service);
+        var (receptionId, _) = await WaitForAudioSliceReadyAsync(service,
+            () => decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36));
 
         var savedPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".wav");
         try
@@ -310,8 +315,8 @@ public sealed class SstvSessionServiceAudioAutoSaveTests
         decoder.RaiseModeDetected(SstvModeRegistry.Robot36);
         audioEngine.PushCapturedSamples(new float[5]);
         audioEngine.PushCapturedSamples(new float[5]);
-        decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36);
-        var (receptionId, _) = await WaitForAudioSliceReadyAsync(service);
+        var (receptionId, _) = await WaitForAudioSliceReadyAsync(service,
+            () => decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36));
 
         var path1 = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".wav");
         var path2 = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".wav");
@@ -336,7 +341,6 @@ public sealed class SstvSessionServiceAudioAutoSaveTests
         await service.StartReceivingAsync();
 
         var closedIds = new List<long>();
-        var tcs = new List<TaskCompletionSource>();
         service.AudioSliceReady += (id, _) =>
         {
             closedIds.Add(id);
@@ -349,8 +353,8 @@ public sealed class SstvSessionServiceAudioAutoSaveTests
             decoder.RaiseModeDetected(SstvModeRegistry.Robot36);
             audioEngine.PushCapturedSamples(new float[5]);
             audioEngine.PushCapturedSamples(new float[5]);
-            decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36);
-            await WaitForAudioSliceReadyAsync(service);
+            await WaitForAudioSliceReadyAsync(service,
+                () => decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36));
         }
 
         Assert.Equal(9, closedIds.Count);
@@ -410,8 +414,8 @@ public sealed class SstvSessionServiceAudioAutoSaveTests
         service.SetAutoSaveAudioEnabled(true);
         float[] afterReenable = [0.6f];
         audioEngine.PushCapturedSamples(afterReenable);
-        decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36);
-        var closed = await WaitForAudioSliceReadyAsync(service);
+        var closed = await WaitForAudioSliceReadyAsync(service,
+            () => decoder.RaiseDecodeRestarted(SstvModeRegistry.Robot36));
         Assert.Equal(1L, closed.ReceptionId);
 
         var savedPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".wav");
