@@ -134,3 +134,16 @@ Three candidate sources were reviewed before that decision, recorded so they are
 ## Process going forward
 
 Per the license-audit rule in `CLAUDE.md`: no legacy asset (source file, data table, bitmap, `.mtm` template, prefix table) may be ported or bundled into Scanline Studio without a new row in this document recording what it is, where it came from, and under what license it's being included.
+
+
+## PD120W interoperability
+
+The PD120W mode and its full-range colour conversion follow [QSSTV-Experimental 10.3](https://github.com/jbdubbs/QSSTV-Experimental/tree/10.3/src/sstv/modes)
+by NT0Y and QSSTV contributors (GPL-3.0, see the upstream LICENSE and file headers).
+The C# port and the test recording `tests/ScanlineStudio.Core.Sstv.Tests/Fixtures/pd120w-qs10.3.wav` are distributed under the project GPL terms.
+The recording is the first five seconds of the upstream `tests/jb60_loopback` colour bars
+(`--image 1 --vis --wav`, 48 kHz mono signed PCM16, every fourth sample retained at 12 kHz).
+For PD120W the harness control was changed from PD120 to PD120W and its canvas to 768×432. The upstream codec was unchanged.
+The accompanying `pd120w-tx.bin` contains 8-bit levels from the upstream 48 kHz transmitter frequency track.
+The input is the RGB pattern in `Pd120WInteropTests.cs`. For pairs 0, 1 and 215, take each 190 µs slot centre
+starting after the 22.08 ms opening of its 605.76 ms line, round to the nearest sample, and round (Hz − 1500) × 255 / 800 to the nearest byte.

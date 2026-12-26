@@ -7,6 +7,27 @@ internal sealed class YCbCrLinePairedScanlineDecoder : IScanlineDecoder
 {
     public int RowsPerTransmissionLine => 2;
 
+    // QSSTV modePD samples the centre of each slot. All four components span 0..255.
+    private static void DecodeWide(SstvModeDefinition mode, int rate, int start, int row, PixelSampleReader reader, Rgb24[] pixels)
+    {
+        var pitch = 0.000190 * rate;
+        var origin = 0.02208 * rate;
+        byte Read(int slot)
+        {
+            var sample = start + (int)Math.Round(origin + (slot + 0.5) * pitch, MidpointRounding.AwayFromZero);
+            return QsColor.Level(reader.ReadWithinLine(sample));
+        }
+
+        var width = mode.ImageWidth;
+        for (var x = 0; x < width; x++)
+        {
+            var cr = Read(x + width);
+            var cb = Read(x + 2 * width);
+            pixels[row * width + x] = QsColor.ToRgb(Read(x), cr, cb);
+            pixels[(row + 1) * width + x] = QsColor.ToRgb(Read(x + 3 * width), cr, cb);
+        }
+    }
+
     public void DecodeLine(
         SstvModeDefinition mode,
         int sampleRate,
@@ -15,6 +36,12 @@ internal sealed class YCbCrLinePairedScanlineDecoder : IScanlineDecoder
         PixelSampleReader reader,
         Rgb24[] pixels)
     {
+        if (mode == SstvModeRegistry.Pd120W)
+        {
+            DecodeWide(mode, sampleRate, lineStartSample, lineIndex, reader, pixels);
+            return;
+        }
+
         var y1 = new double[mode.ImageWidth];
         var y2 = new double[mode.ImageWidth];
         var rMinusY = new double[mode.ImageWidth];

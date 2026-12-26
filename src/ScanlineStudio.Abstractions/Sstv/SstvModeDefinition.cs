@@ -118,5 +118,10 @@ public sealed record SstvModeDefinition(
     /// <c>ScanlineStudio.Core.Sstv.VisHeader.GenerateNarrowModeSegments</c>.</summary>
     int? NarrowModeCode = null)
 {
+    /// <summary>Mode-specific tones after the last row, before the station ID or footer.</summary>
+    public IReadOnlyList<SyncSegment> PictureEndTones { get; init; } = Array.Empty<SyncSegment>();
+
+    public double PictureEndDurationMs => PictureEndTones.Sum(s => s.DurationMs);
+
     public double LineDurationMs => LineSegments.Sum(s => s.DurationMs);
 }

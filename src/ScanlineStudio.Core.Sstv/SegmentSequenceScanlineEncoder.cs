@@ -53,7 +53,10 @@ internal abstract class SegmentSequenceScanlineEncoder : IScanlineEncoder
                     for (var x = 0; x < mode.ImageWidth; x++)
                     {
                         // PixelValue re-fetches the scanline per pixel: a ReadOnlySpan<T> cannot be held across a yield return.
-                        lastFrequencyHz = YCbCr.ColorToFreq(PixelValue(mode, image, lineIndex, channel, x), mode.LuminanceMinHz, mode.LuminanceMaxHz);
+                        var value = PixelValue(mode, image, lineIndex, channel, x);
+                        lastFrequencyHz = mode == SstvModeRegistry.Pd120W
+                            ? QsColor.Frequency((byte)value)
+                            : YCbCr.ColorToFreq(value, mode.LuminanceMinHz, mode.LuminanceMaxHz);
                         yield return (lastFrequencyHz, perPixelDurationMs);
                     }
 

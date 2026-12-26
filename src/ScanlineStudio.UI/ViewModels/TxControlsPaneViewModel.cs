@@ -726,7 +726,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     internal static double GetFrameSeconds(SstvModeDefinition mode)
     {
         var rowsPerLine = mode.ColorEncoding is ColorEncoding.YCbCrLinePaired or ColorEncoding.MonoAveragedPaired ? 2 : 1;
-        return mode.LineDurationMs * mode.ImageHeight / rowsPerLine / 1000.0;
+        return (mode.LineDurationMs * mode.ImageHeight / rowsPerLine + mode.PictureEndDurationMs) / 1000.0;
     }
 
     public ObservableCollection<StockEntryViewModel> StockEntries { get; } = [];

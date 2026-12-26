@@ -101,7 +101,7 @@ public sealed partial class SstvSessionService
 
             var rowsPerTransmissionLine = RowsPerTransmissionLine(mode);
             var transmissionLineCount = mode.ImageHeight / rowsPerTransmissionLine;
-            var imageDurationSamples = (long)Math.Round(transmissionLineCount * mode.LineDurationMs / 1000.0 * sampleRate);
+            var imageDurationSamples = (long)Math.Round((transmissionLineCount * mode.LineDurationMs + mode.PictureEndDurationMs) / 1000.0 * sampleRate);
 
             var windowOpen = Math.Max(0L, imageStart + imageDurationSamples);
             var windowSeconds = Math.Clamp(

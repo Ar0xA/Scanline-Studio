@@ -76,7 +76,7 @@ public sealed class LegacyRxChannelMappingTests
         "ml180", "ml240", "ml280", "ml320",
         // Legacy RX branch `smPD*/MP*/MN*` (Main.cpp:4367) -- one branch for fourteen modes that TX
         // splits across three functions.
-        "pd50", "pd90", "pd120", "pd160", "pd180", "pd240", "pd290",
+        "pd50", "pd90", "pd120", "pd160", "pd180", "pd240", "pd290", "pd120w",
         "mp73", "mp115", "mp140", "mp175",
         "mn73", "mn110", "mn140",
     };
@@ -208,7 +208,7 @@ public sealed class LegacyRxChannelMappingTests
         // Legacy's own RX branch carries exactly fourteen case labels (Main.cpp:4367-4380): seven PD,
         // four MP, three MN. A registry change that drops one must fail here, not silently shrink the
         // theory below to a table that still passes.
-        Assert.Equal(14, LinePairedLumaModes().Count());
+        Assert.Equal(15, LinePairedLumaModes().Count());
     }
 
     [Theory]
