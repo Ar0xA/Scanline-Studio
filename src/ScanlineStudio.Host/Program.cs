@@ -61,6 +61,34 @@ internal static partial class Program
         // decode; first statement in Main is the earliest point in this composition root.
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
+        // Offline experimental mode. No profile, desktop, network, audio device or rig initialization.
+        if (args is ["--nds500", .. var command])
+        {
+            using var logs = LoggerFactory.Create(builder => builder.AddConsole());
+            var codec = new OpenJpegJpeg2000Codec(logs.CreateLogger<OpenJpegJpeg2000Codec>());
+            var converter = new Nds500Command(new ImageFileLoader(logs.CreateLogger<ImageFileLoader>()),
+                new TransmitImagePreparer(), codec, new DrmImageDecoder(codec, logs.CreateLogger<DrmImageDecoder>()),
+                new ImageSourceWriter(), logs.CreateLogger<Nds500Command>());
+            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+            void Cancel(object? sender, ConsoleCancelEventArgs e)
+            {
+                e.Cancel = true;
+                timeout.Cancel();
+            }
+
+            Console.CancelKeyPress += Cancel;
+            try
+            {
+                Environment.ExitCode = converter.RunAsync(command, timeout.Token).GetAwaiter().GetResult();
+            }
+            finally
+            {
+                Console.CancelKeyPress -= Cancel;
+            }
+
+            return;
+        }
+
         // Missing-feature sweep (2026-08-31): legacy YONIQ refuses a second launch outright
         // (Mmsstv.cpp's WinMain, silently exits if a TMmsstv window already exists) -- this port
         // never had an equivalent, letting unlimited concurrent instances fight over the same audio

@@ -134,3 +134,9 @@ Three candidate sources were reviewed before that decision, recorded so they are
 ## Process going forward
 
 Per the license-audit rule in `CLAUDE.md`: no legacy asset (source file, data table, bitmap, `.mtm` template, prefix table) may be ported or bundled into Scanline Studio without a new row in this document recording what it is, where it came from, and under what license it's being included.
+
+## Optional NDS-500 reference tools
+
+The offline NDS-500 commands call the user-installed `nds_enc` and `nds_dec` programs from
+[HG0MV's SSTV Next nds500-1.2-test2](https://github.com/hg0mv/SSTV-Next/tree/nds500-1.2-test2)
+(GPL-3.0). The modem source and binaries are external and are not distributed in this branch.

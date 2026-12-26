@@ -58,3 +58,24 @@ The original C++Builder/VCL codebase this project is modernizing lives upstream 
 GPL-3.0-or-later. See [COPYING](COPYING) and [LICENSES.md](LICENSES.md) for the full reasoning.
 [COPYING.LESSER](COPYING.LESSER) is kept because the ported YONIQ/MMSSTV code was received under
 LGPL-3.0-or-later.
+
+## Experimental NDS-500 WAV conversion
+
+This branch supports one complete picture per recording using [SSTV Next 1.2-test2](https://github.com/hg0mv/SSTV-Next/releases/tag/nds500-1.2-test2) draft 0.2.
+Install its trusted `nds_enc` and `nds_dec` tools separately. On Linux, run `make nds_enc nds_dec` in the tagged upstream source.
+Pass the absolute directory containing those binaries. The tools run with your account's permissions.
+
+```sh
+dotnet run --project src/ScanlineStudio.Host -c Release -- --nds500 /absolute/path/to/tools encode R TEST input.png radio.wav
+dotnet run --project src/ScanlineStudio.Host -c Release -- --nds500 /absolute/path/to/tools decode radio.wav received.png
+```
+
+Choose XR, R or F and supply a callsign of up to 12 ASCII letters, digits or slashes.
+Scanline Studio fits the picture into 320×256 without stretching, targets a 3,000-byte JPEG 2000 image
+and asks the reference modem for a 48 kHz WAV. The receiver accepts JPEG 2000, JPEG or PNG and writes a new PNG.
+Exit codes are 0 for success, 2 for no completed transfer and 1 for an error or cancellation.
+Existing outputs are preserved. The command exits before starting the desktop, radio or audio devices.
+There is no live reception, transmission, progressive preview or repair request in this prototype.
+
+For integration tests set `SCANLINE_NDS_TOOLS` to the same absolute directory and run
+`dotnet test tests/ScanlineStudio.Host.Tests -c Release --filter FullyQualifiedName~Nds500`.
