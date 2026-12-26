@@ -94,9 +94,10 @@ public sealed partial class OptionsWindowViewModel
     /// once, drag <see cref="TxVolumePercent"/> while watching the radio's own power meter for as
     /// long as needed, then stop manually -- capped at <see cref="MaxTuneDuration"/> either way as a
     /// safety backstop against a forgotten/stuck Tune keying the rig indefinitely.</summary>
-    [RelayCommand(AllowConcurrentExecutions = true)]
+    [RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanTune))]
     private async Task TuneAsync()
     {
+        if (!CanTune()) return;
         if (IsTuning)
         {
             _tuneCts?.Cancel();
@@ -139,4 +140,19 @@ public sealed partial class OptionsWindowViewModel
     /// still keyed) can't outlive the dialog that started it -- see <see cref="TuneAsync"/>'s own
     /// OperationCanceledException handling, which this feeds.</summary>
     public void StopTuneIfActive() => _tuneCts?.Cancel();
+
+    public bool IsKeyingTestActive => IsTestingPtt || IsTuning;
+    private bool CanTune() => !IsTestingPtt;
+    private bool CanTogglePttTest() => !IsTuning;
+
+    [RelayCommand]
+    private void StopKeyingTest()
+    {
+        LogStopKeyingTest(_logger);
+        StopTuneIfActive();
+        StopTestPttIfActive();
+    }
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Stopping Options Tune or PTT test")]
+    private static partial void LogStopKeyingTest(ILogger logger);
 }

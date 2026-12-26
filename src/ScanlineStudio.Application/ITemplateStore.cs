@@ -24,7 +24,8 @@ public interface ITemplateStore
     /// <summary>Writes <c>template.json</c> and renders + writes a pre-composited
     /// <c>thumbnail.png</c> (once, here — never recomputed on <see cref="ListAsync"/>). Every
     /// <see cref="PersistedImageElement.AssetFileName"/> referenced by <paramref name="document"/>
-    /// must already exist at <see cref="GetAssetPath"/> by the time this is called.</summary>
+    /// must already exist at <see cref="GetAssetPath"/> by the time this is called.
+    /// Reply picture frames reference no file.</summary>
     Task SaveAsync(string templateId, string name, PersistedTemplateDocument document, CancellationToken ct = default);
 
     Task<PersistedTemplateDocument> LoadAsync(string templateId, CancellationToken ct = default);
@@ -41,8 +42,8 @@ public interface ITemplateStore
     Task DeleteAsync(string templateId, CancellationToken ct = default);
 
     /// <summary>ui_transition_plan.md step 13 (native template bundle export/import) — zips
-    /// <paramref name="templateId"/>'s own folder (<c>template.json</c> + <c>thumbnail.png</c> +
-    /// <c>assets/*</c>) to <paramref name="destinationZipPath"/> (a <c>.sstemplate</c> file by
+    /// <paramref name="templateId"/>'s saved manifest, a refreshed preview if available and only
+    /// referenced assets to <paramref name="destinationZipPath"/> (a <c>.sstemplate</c> file by
     /// convention, enforced by the file picker, not this method). Overwrites an existing file at
     /// that path. Throws <see cref="InvalidOperationException"/> if <paramref name="templateId"/>
     /// does not exist.</summary>

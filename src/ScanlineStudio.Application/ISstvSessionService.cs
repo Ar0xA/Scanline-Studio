@@ -831,6 +831,10 @@ public interface ISstvSessionService : IAsyncDisposable
 
     SstvSyncSource SyncSource { get; }
 
+    /// <summary>Single snapshot of the mode currently locked by the decoder, including
+    /// the interval before ModeDetected. Null while searching, training or idle.</summary>
+    SstvModeDefinition? ActiveReceiveMode => null;
+
     int? SyncOffsetSamples { get; }
 
     double SignalPeakLevel { get; }

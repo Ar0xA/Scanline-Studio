@@ -1,7 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats;
 using SixLabors.ImageSharp.Memory;
 using SixLabors.ImageSharp.Processing;
 using ScanlineStudio.Abstractions.Imaging;
@@ -24,6 +23,7 @@ public sealed partial class ImageFileLoader : IImageFileLoader
     public const long MaxPixels = 250_000_000;
     public const int MaxLongSide = 4096;
 
+    private readonly ImageFileFormats _formats = new();
     private readonly ILogger<ImageFileLoader> _logger;
 
     public ImageFileLoader(ILogger<ImageFileLoader>? logger = null)
@@ -55,17 +55,17 @@ public sealed partial class ImageFileLoader : IImageFileLoader
         try
         {
             // Sync Identify on a seekable file reads only the header; the async overload may buffer the whole file first.
-            ImageInfo info = await Task.Run(() => Image.Identify(new DecoderOptions { MaxFrames = 1 }, path), ct).ConfigureAwait(false);
+            var options = _formats.ForRead(_logger);
+            ImageInfo info = await Task.Run(() => Image.Identify(options, path), ct).ConfigureAwait(false);
             if ((long)info.Width * info.Height > MaxPixels)
             {
                 Log.TooLarge(_logger, path, info.Width, info.Height, MaxPixels);
                 throw new ImageLoadException(ImageLoadFailure.TooLarge, path);
             }
 
-            var options = new DecoderOptions { MaxFrames = 1 };
             if (Math.Max(info.Width, info.Height) > MaxLongSide)
             {
-                options = new DecoderOptions { MaxFrames = 1, TargetSize = new Size(MaxLongSide, MaxLongSide) };
+                options = _formats.ForRead(_logger, new Size(MaxLongSide, MaxLongSide));
             }
 
             var image = await Image.LoadAsync<SixLabors.ImageSharp.PixelFormats.Rgb24>(options, path, ct).ConfigureAwait(false);

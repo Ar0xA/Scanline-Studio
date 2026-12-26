@@ -388,6 +388,10 @@ public sealed partial class TxImageEditorPaneViewModel
     /// recompute.</summary>
     private void OnOverlayElementPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (sender is ImageElementViewModel && ReferenceEquals(sender, SelectedOverlayElement) &&
+            e.PropertyName is nameof(ImageElementViewModel.Locked) or nameof(ImageElementViewModel.IsBackground))
+            MakeReplyFrameCommand.NotifyCanExecuteChanged();
+
         if (e.PropertyName is nameof(ITemplateElementViewModel.ImageWidth)
             or nameof(ITemplateElementViewModel.ImageHeight)
             or nameof(OverlayElementViewModel.PreviewMetrics)
@@ -733,7 +737,7 @@ public sealed partial class TxImageEditorPaneViewModel
         PreviewImage = _previewPool.Blit(composited);
     }
 
-    private TemplateDocument BuildTemplateDocument() => new(Name: null, OverlayElements.Select(BuildTemplateElement).ToList());
+    private TemplateDocument BuildTemplateDocument() => new(Name: null, OutputElements.Select(BuildTemplateElement).ToList());
 
     private ImageAdjustments BuildAdjustments() => new(Brightness, Contrast, Saturation, Gamma, Sharpen, Denoise);
 

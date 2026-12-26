@@ -28,6 +28,19 @@ public sealed class AstraOptionsRegressionTests
     }
 
     [AvaloniaFact]
+    public async Task OptionsStopRemainsAvailableOnAnotherTab()
+    {
+        var session = new FakeSstvSessionService { TuneGate = new TaskCompletionSource() };
+        var vm = CreateVm(sstv: session);
+        var running = vm.TuneCommand.ExecuteAsync(null);
+        vm.SelectedTabIndex = 0;
+        Assert.True(vm.IsKeyingTestActive);
+        vm.StopKeyingTestCommand.Execute(null);
+        await running.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.False(vm.IsKeyingTestActive);
+    }
+
+    [AvaloniaFact]
     public async Task Tune_StopCommandRemainsExecutableAndCancelsPendingPlayback()
     {
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -37,6 +50,8 @@ public sealed class AstraOptionsRegressionTests
         try
         {
             Assert.True(vm.IsTuning);
+            Assert.False(vm.TestPttCommand.CanExecute(null));
+            Assert.False(vm.TestFlrigPttCommand.CanExecute(null));
             Assert.Equal("Options.Radio.Tune.Stop", vm.TuneButtonLabel);
             Assert.True(vm.TuneCommand.CanExecute(null));
             await vm.TuneCommand.ExecuteAsync(null);
@@ -121,6 +136,8 @@ public sealed class AstraOptionsRegressionTests
         var command = backend == "hamlib" ? vm.TestPttCommand : vm.TestFlrigPttCommand;
         var running = command.ExecuteAsync(null);
         Assert.True(vm.IsTestingPtt);
+        Assert.False(vm.TuneCommand.CanExecute(null));
+        Assert.True(vm.IsKeyingTestActive);
         ChangeConfiguration(vm, backend, change);
         gate.SetResult();
         await running.WaitAsync(TimeSpan.FromSeconds(5));

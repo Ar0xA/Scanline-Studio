@@ -75,6 +75,14 @@ internal sealed class TemplateElementPersistenceMapper
                 // GUID-based, never index-derived (plan-review finding -- see PersistedImageElement's
                 // own doc comment): safe against any reordering/filtering between here and the manifest
                 // write, and against a partial/failed save leaving a stale name behind.
+                if (image.Origin.Kind == ImageSourceKind.ReplyPicture)
+                    return new PersistedImageElement(
+                        image.X, image.Y, image.Width, image.Height, image.Z, image.Locked,
+                        string.Empty, image.Fit, PersistedImageSourceKind.ReplyPicture, null, false, 0, 0,
+                        image.PerspectiveEnabled,
+                        image.Corner0X, image.Corner0Y, image.Corner1X, image.Corner1Y, image.Corner2X, image.Corner2Y, image.Corner3X, image.Corner3Y,
+                        image.RotationDegrees);
+
                 var assetFileName = $"{Guid.NewGuid():N}.png";
                 var assetPath = _templateStore.GetAssetPath(templateId, assetFileName);
                 // GetAssetPath is documented pure/no-I/O (its own doc comment: "safe to call before
@@ -164,17 +172,18 @@ internal sealed class TemplateElementPersistenceMapper
                     Corner2X: box.Corner2X, Corner2Y: box.Corner2Y, Corner3X: box.Corner3X, Corner3Y: box.Corner3Y,
                     FillEnabled: box.FillEnabled, RotationDegrees: box.RotationDegrees);
             case PersistedImageElement image:
-                var assetPath = _templateStore.GetAssetPath(templateId, image.AssetFileName);
-                var source = await _imageFileLoader.LoadOriginalAsync(assetPath);
+                var reusable = image.OriginKind == PersistedImageSourceKind.ReplyPicture;
+                var assetPath = reusable ? null : _templateStore.GetAssetPath(templateId, image.AssetFileName);
+                var source = assetPath is null ? EmptyReplySource : await _imageFileLoader.LoadOriginalAsync(assetPath);
                 // Plan-review decision: a LOADED image element's Origin always points at its own
                 // copied asset file, never whatever Kind/Payload it originally had when first saved
                 // (a File/RxHistory/LastRx/Clipboard origin recorded on the persisted DTO is
                 // informational only -- see PersistedImageElement's own doc comment for why none of
                 // the four are safe to re-resolve from later).
-                var origin = new ImageSourceOrigin(ImageSourceKind.File, assetPath);
+                var origin = new ImageSourceOrigin(reusable ? ImageSourceKind.ReplyPicture : ImageSourceKind.File, assetPath);
                 return new RawImageElementSnapshot(
                     X: image.X, Y: image.Y, Width: image.Width, Height: image.Height, Z: image.Z, Locked: image.Locked,
-                    Source: source, Fit: image.Fit, Origin: origin, IsBackground: image.IsBackground,
+                    Source: source, Fit: image.Fit, Origin: origin, IsBackground: !reusable && image.IsBackground,
                     // Pre-Phase-7 templates carry no natural size. Falling back to the ASSET's own
                     // dimensions is the honest value (the asset IS the pixels this element has) and
                     // needs no migration -- same additive convention IsBackground's own doc comment

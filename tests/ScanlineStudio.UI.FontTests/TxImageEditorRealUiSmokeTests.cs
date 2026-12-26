@@ -563,6 +563,32 @@ public sealed class TxImageEditorRealUiSmokeTests
     }
 
     [AvaloniaFact]
+    public void CtrlDragging_CancelAfterUndoKeepsTheOriginal()
+    {
+        var (window, vm, canvas) = BuildRealWindow(CreateSource(DefaultSourceWidth, DefaultSourceHeight));
+        try
+        {
+            vm.AddOverlayElementCommand.Execute(null);
+            PumpDispatcher();
+            var original = Assert.IsType<OverlayElementViewModel>(vm.SelectedOverlayElement);
+            var body = FindElementBody(window, original);
+            var point = body.TranslatePoint(new Point(body.Bounds.Width / 2, body.Bounds.Height / 2), window)!.Value;
+            window.MouseDown(point, MouseButton.Left, RawInputModifiers.Control);
+            PumpDispatcher();
+            Assert.Equal(2, vm.OverlayElements.Count);
+            canvas.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Z, KeyModifiers = KeyModifiers.Control });
+            Assert.Single(vm.OverlayElements);
+            canvas.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Escape });
+            window.MouseUp(point, MouseButton.Left, RawInputModifiers.Control);
+            Assert.Single(vm.OverlayElements);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
     public void CtrlDraggingAnExistingElement_DuplicatesItAndDragsOnlyTheClone_UndoRemovesJustTheClone()
     {
         var (window, vm, editorCanvas) = BuildRealWindow(CreateSource(DefaultSourceWidth, DefaultSourceHeight));
@@ -581,7 +607,11 @@ public sealed class TxImageEditorRealUiSmokeTests
             var releasePoint = editorCanvas.TranslatePoint(pressPointInCanvas + dragVector, window)!.Value;
 
             window.MouseDown(pressPoint, MouseButton.Left, RawInputModifiers.Control);
+            PumpDispatcher();
+            window.MouseMove(pressPoint + dragVector / 2);
+            PumpDispatcher();
             window.MouseMove(releasePoint);
+            PumpDispatcher();
             window.MouseUp(releasePoint, MouseButton.Left, RawInputModifiers.Control);
             PumpDispatcher();
 

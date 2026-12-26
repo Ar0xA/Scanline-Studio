@@ -21,6 +21,9 @@ namespace ScanlineStudio.UI.ViewModels;
 
 public sealed partial class TxImageEditorPaneViewModel
 {
+    private static bool CanSetAsBackdrop(ITemplateElementViewModel? element) =>
+        element is not ImageElementViewModel { IsReplyPicture: true };
+
     /// <summary>Phase 2 (spec/15-template-designer.md) "set as backdrop" -- moves an existing
     /// element to full-frame (X=0.5,Y=0.5,Width=1,Height=1, covering the whole canvas under the
     /// CENTER-anchored convention) and to the very BOTTOM of the z-order
@@ -46,7 +49,7 @@ public sealed partial class TxImageEditorPaneViewModel
     /// backdrop" logic (picks the wrong one via <c>FirstOrDefault</c>). Fixed here rather than
     /// separately because <see cref="PromoteBackgroundToBackdrop"/>, added in the same change, is a
     /// second path that creates a backdrop and would otherwise double the odds of hitting it.</para></summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanSetAsBackdrop))]
     private void SetAsBackdrop(ITemplateElementViewModel? element)
     {
         // Code-review finding: element could be a stale reference no longer in OverlayElements
@@ -56,7 +59,7 @@ public sealed partial class TxImageEditorPaneViewModel
         // Same "index < 0 means not found, no-op" guard as MoveElementUp/MoveElementDown, checked
         // BEFORE PushUndoSnapshot so a stale click doesn't leave a bogus undo step behind either.
         var index = element is null ? -1 : OverlayElements.IndexOf(element);
-        if (index < 0)
+        if (index < 0 || !CanSetAsBackdrop(element))
         {
             return;
         }

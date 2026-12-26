@@ -47,7 +47,7 @@ public sealed partial class AnalogFmSstvDecoder
     private void AbandonInProgressImage()
     {
         EndLiveSnr();
-        _mode = null;
+        Volatile.Write(ref _mode, null);
         _lineDecoder = null;
         _pixels = null;
         _nextLine = 0;
@@ -110,7 +110,7 @@ public sealed partial class AnalogFmSstvDecoder
         _idealLineStartSample = _consumedSamples; // MUST 4 -- see field's own doc comment
         RaiseSubscribers(LockAnchorCommitted, _consumedSamples);
         _bandpassLockedFromSample = _consumedSamples; // Band-1 item 4b -- see field's own doc comment
-        _mode = effectiveMode;
+        Volatile.Write(ref _mode, effectiveMode);
         // H3/HBPFN item (decoder_quality_improvement.md §5.1): mirrors legacy's Start()-time
         // `if( m_fNarrow ) CalcNarrowBPF(HBPFN, m_bpftap, m_bpf, SSTVSET.m_Mode)` (sstv.cpp:1745-1746)
         // exactly -- built from EFFECTIVEMODE, not `matched`, since the `_lockedMode` substitution

@@ -588,18 +588,31 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
     /// backwards.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TuneButtonLabel), nameof(ReceivingButtonLabel), nameof(RxStatusBarText), nameof(IsReceivingIdle))]
+    [NotifyPropertyChangedFor(nameof(CanToggleCapture))]
     private bool _isTuning;
 
     public string TuneButtonLabel => _localization.GetString(IsTuning ? "RadioStatus.Tune.Stop" : "RadioStatus.Tune");
 
     private CancellationTokenSource? _tuneCts;
 
-    /// <summary>Backs the Transceiver card's Receiving/Stop TX toggle -- real state, mirrors
+    /// <summary>Backs the Transceiver card's capture action -- real state, mirrors
     /// <see cref="ISstvSessionService.IsReceiving"/> exactly (including the case where a startup
     /// auto-start silently failed for lack of an audio device).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReceivingButtonLabel), nameof(RxStatusBarText), nameof(IsReceivingIdle))]
+    [NotifyPropertyChangedFor(nameof(CaptureActionLabel))]
     private bool _isReceiving;
+
+    public string CaptureActionLabel => _localization.GetString(IsReceiving ? "Workflow.StopRx" : "Workflow.StartRx");
+    public bool CanToggleCapture => !IsTuning && !IsTransmittingDisplay;
+
+    [RelayCommand]
+    private void ToggleCapture()
+    {
+        if (!CanToggleCapture || _sstvSession.IsTransmitting) return;
+        IsReceiving = !IsReceiving; // OnIsReceivingChanged logs and runs the existing capture operation.
+    }
+
 
     /// <summary>User-reported gap (2026-09-18): "Receiving" (green) was the only state -- an
     /// operator in the Transmit/Gallery/Logbook tab had no way to tell an image was actually
@@ -621,7 +634,7 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
     /// <summary>Drives the actual blink: true/false alternating every other <see cref="_rxAudioLevelTimer"/>
     /// tick (~500ms) while <see cref="IsDecodingImage"/> is true, forced back to
     /// <see langword="false"/> the instant it isn't (see the poll site in the constructor) -- both
-    /// AXAML call sites (<c>RadioHeaderView.axaml</c>'s Transceiver toggle,
+    /// AXAML call sites (<c>RadioHeaderView.axaml</c>'s Transceiver status,
     /// <c>MainWindow.axaml</c>'s status-bar chip) bind their amber ".decoding"/"attentionTint"
     /// class to this, not to <see cref="IsDecodingImage"/> directly, so the color itself pulses
     /// rather than sitting solid.</summary>
@@ -703,6 +716,7 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
     /// matching changed-event to subscribe to instead.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReceivingButtonLabel), nameof(RxStatusBarText), nameof(IsTransmittingDisplay), nameof(IsReceivingIdle))]
+    [NotifyPropertyChangedFor(nameof(CanToggleCapture))]
     private bool _isSstvTransmitting;
 
     /// <summary>True exactly when the plain green "Receiving" look applies -- <see cref="IsReceiving"/>
@@ -776,6 +790,7 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
     /// isn't sufficient by itself.</para></summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReceivingButtonLabel), nameof(RxStatusBarText), nameof(IsTransmittingDisplay), nameof(IsReceivingIdle))]
+    [NotifyPropertyChangedFor(nameof(CanToggleCapture))]
     private bool _isCapturePausedForTx;
 
     /// <summary>Auditor usability review follow-up (2026-08-18): the VFO card's "rig meters" pill
@@ -877,6 +892,8 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
     /// -- the actual transmit-cancel logic stays owned by the pane that started the transmission,
     /// this VM just needs a way to reach it.</summary>
     public TxControlsPaneViewModel? TxControls { get; set; }
+
+    private bool CanTune() => IsTuning || TxControls?.IsTransmitting != true;
 
     public RadioStatusViewModel(IRadioSessionService radioSession, ISstvSessionService sstvSession, ILocalizationService localization, IAppearanceSettingsService appearanceSettings, ILogger<RadioStatusViewModel> logger, TimeProvider? timeProvider = null, IDrmReceptionRecorder? drmRecorder = null)
     {
@@ -1772,7 +1789,7 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
     /// live Transmit control and with NO dialog to close as a backstop -- a dead Stop button there
     /// would key PTT with a steady test tone for up to <see cref="TuneDurationSeconds"/> seconds with
     /// no way to abort from that screen.</summary>
-    [RelayCommand(AllowConcurrentExecutions = true)]
+    [RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanTune))]
     private async Task TuneAsync()
     {
         if (IsTuning)
@@ -1781,6 +1798,7 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
             return;
         }
 
+        if (!CanTune()) return;
         Log.TuneInvoked(_logger, TuneFrequencyHz, TuneDurationSeconds);
         ErrorMessage = null;
         IsTuning = true;

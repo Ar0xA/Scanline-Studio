@@ -155,6 +155,9 @@ public sealed partial class ImageElementViewModel : PerspectiveElementViewModelB
     /// on purpose.</summary>
     public bool BlocksHitTesting => Locked && IsBackground;
 
+    public bool IsReplyPicture => Origin.Kind == TxImageEditorPaneViewModel.ImageSourceKind.ReplyPicture;
+    public bool EmptyFrame => IsReplyPicture && ReferenceEquals(Source, TxImageEditorPaneViewModel.EmptyReplySource);
+
     /// <summary>Background/backdrop naming work (2026-09-15): the ELEMENTS layers-list row's
     /// promote/demote button pair needs a REACTIVE "not backdrop" flag -- a real-window test caught
     /// that a raw <c>IsVisible="{Binding !IsBackground}"</c> binding does NOT react to
@@ -171,7 +174,7 @@ public sealed partial class ImageElementViewModel : PerspectiveElementViewModelB
     /// <inheritdoc/>
     public TxImageEditorPaneViewModel.RawElementSnapshot ToSnapshot() => new TxImageEditorPaneViewModel.RawImageElementSnapshot(
         X: X, Y: Y, Width: Width, Height: Height, Z: Z, Locked: Locked,
-        Source: Source, Fit: Fit, Origin: Origin, IsBackground: IsBackground,
+        Source: IsReplyPicture ? TxImageEditorPaneViewModel.EmptyReplySource : Source, Fit: Fit, Origin: Origin, IsBackground: IsBackground,
         NaturalPixelWidth: NaturalPixelWidth, NaturalPixelHeight: NaturalPixelHeight,
         PerspectiveEnabled: PerspectiveEnabled,
         Corner0X: Corner0X, Corner0Y: Corner0Y, Corner1X: Corner1X, Corner1Y: Corner1Y,
@@ -201,6 +204,7 @@ public sealed partial class ImageElementViewModel : PerspectiveElementViewModelB
         var old = CanvasBitmap;
         CanvasBitmap = ImageSourceBitmapConverter.ToBitmap(value);
         OnPropertyChanged(nameof(CanvasBitmap));
+        OnPropertyChanged(nameof(EmptyFrame));
         Dispatcher.UIThread.Post(old.Dispose, DispatcherPriority.Background);
 
         // TX editor gap-items plan, item 3 -- Source is the image's own warp CONTENT (Fit is

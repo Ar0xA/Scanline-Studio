@@ -1,7 +1,9 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,9 +21,10 @@ namespace ScanlineStudio.UI.FontTests;
 public sealed class OperatorWorkflowTests
 {
     [AvaloniaTheory]
-    [InlineData("en")]
-    [InlineData("de")]
-    public async Task ReplyFromReceiveKeepsSendControlsVisible(string language)
+    [InlineData("en", AppFontScale.Normal)]
+    [InlineData("en", AppFontScale.Large)]
+    [InlineData("de", AppFontScale.Large)]
+    public async Task ReplyFromReceiveKeepsSendControlsVisible(string language, AppFontScale scale)
     {
         var original = App.Services;
         var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
@@ -32,7 +35,7 @@ public sealed class OperatorWorkflowTests
         MainWindow? window = null;
         try
         {
-            App.ApplyFontScale(AppFontScale.Large);
+            App.ApplyFontScale(scale);
             var session = new FakeSstvSessionService { AvailableModes = [RealWindowTestSupport.TestMode] };
             var templates = new FakeTemplateStore();
             var seeder = new DefaultTemplateSeeder(templates, new FakeSettingsStore(), locale,
@@ -43,12 +46,47 @@ public sealed class OperatorWorkflowTests
             window.Show();
             Dispatcher.UIThread.RunJobs();
             var editor = Assert.IsType<TxImageEditorPaneViewModel>(vm.ActiveEditor);
+            var capture = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ToggleRx");
+            CheckVisible(capture, window);
+            Assert.Equal(locale.GetString("Workflow.StopRx"), capture.Content);
+            vm.RadioStatus.ToggleCaptureCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(session.IsReceiving);
+            Assert.Equal(locale.GetString("Workflow.StartRx"), capture.Content);
+            vm.RadioStatus.ToggleCaptureCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(locale.GetString("Workflow.StopRx"), capture.Content);
+            Assert.True(session.IsReceiving);
+            session.ActiveReceiveMode = RealWindowTestSupport.TestMode;
+            vm.RxImage.PollTelemetry();
+            Dispatcher.UIThread.RunJobs();
+            CheckVisible(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "RestartRxMode"), window);
             await editor.ReadyRack.RefreshAsync();
             session.CurrentReceptionSequence = 1;
             session.RaiseModeDetected(RealWindowTestSupport.TestMode);
             Dispatcher.UIThread.RunJobs();
             vm.RxImage.OverrideCallsign = "PA0ABC";
             Dispatcher.UIThread.RunJobs();
+            var picture = window.GetVisualDescendants().OfType<Border>().Single(c => c.Name == "IncomingPicture");
+            var viewport = window.GetVisualDescendants().OfType<Grid>().Single(c => c.Name == "PictureViewport");
+            Assert.True(viewport.Bounds.Height > 100);
+            foreach (var corner in new[] { new Point(0, 0), new Point(320, 0), new Point(0, 256), new Point(320, 256) })
+            {
+                var point = picture.TranslatePoint(corner, viewport)!.Value;
+                Assert.InRange(point.X, -1, viewport.Bounds.Width + 1);
+                Assert.InRange(point.Y, -1, viewport.Bounds.Height + 1);
+                var screen = picture.TranslatePoint(corner, window)!.Value;
+                Assert.InRange(screen.X, 0, window.ClientSize.Width);
+                Assert.InRange(screen.Y, 0, window.ClientSize.Height);
+            }
+            var plot = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ShowPlot");
+            var height = viewport.Bounds.Height;
+            Click(plot, window);
+            Assert.True(viewport.Bounds.Height > height + 100);
+            Click(plot, window);
+            Assert.Equal(height, viewport.Bounds.Height);
+            CheckVisible(window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.RxImage.AbortCommand), window);
+            CheckVisible(window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.RxImage.ToggleRecordingCommand), window);
             var prepare = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "PrepareReply");
             Assert.Same(vm.PrepareReplyCommand, prepare.Command);
             Assert.True(prepare.IsEffectivelyEnabled);
@@ -67,13 +105,27 @@ public sealed class OperatorWorkflowTests
             menu.Hide();
             await vm.PrepareReplyCommand.ExecuteAsync(null);
             Dispatcher.UIThread.RunJobs();
-            var reply = window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == editor.RecallStarterCommand && b.CommandParameter as string == "Reply");
+            var reply = window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == editor.RecallStarterCommand && b.CommandParameter as string == "Picture");
             CheckVisible(reply, window);
             reply.Command!.Execute(reply.CommandParameter);
             Dispatcher.UIThread.RunJobs();
             Assert.Equal("PA0ABC", Assert.Single(editor.TemplateVariableRows, row => row.Key == "his_call").Value);
+            Assert.True(editor.HasReplyFrame);
+            Assert.Equal(locale.GetString("Workflow.PicturePending"), editor.ReplyPictureStatus);
+            editor.AddBoxElementCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            CheckVisible(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ContextBarSaveButton"), window);
+            CheckVisible(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ExportOutgoing"), window);
+            var canvas = window.GetVisualDescendants().OfType<ScrollViewer>().Single(v => v.Name == "EditorScrollViewer");
+            Assert.True(canvas.Bounds.Height >= 100, $"Visible canvas height {canvas.Bounds.Height}");
             var send = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "TransmitButton");
             CheckVisible(send, window);
+            var call = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "SetMyCall");
+            CheckVisible(call, window);
+            Assert.Same(vm.OpenOptionsToTxTabCommand, call.Command);
+            editor.RefreshOperatorSettings(new OperatorSettings { Callsign = "G0ABC" });
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(call.IsVisible);
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == locale.GetString("Workflow.SentReport"));
             CheckVisible(window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.TxControls.StopTransmitCommand), window);
             var log = window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.OpenReplyLogCommand);
@@ -85,16 +137,55 @@ public sealed class OperatorWorkflowTests
             Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == locale.GetString("Workflow.PicturePending"));
             CheckVisible(window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.Logbook.EndNowCommand), window);
             Assert.Empty(session.TransmitCalls);
+
+            session.BlockUntilCancelled = true;
+            editor.ApplyAndTransmitCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(vm.TxControls.IsTransmitting);
+            Assert.False(vm.RadioStatus.TuneCommand.CanExecute(null));
+            vm.RadioStatus.OpenFavouritesEditorCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            var dialog = Assert.Single(window.OwnedWindows.OfType<FavouritesEditorWindowView>());
+            var stop = dialog.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.TxControls.StopTransmitCommand);
+            CheckVisible(stop, dialog);
+            Assert.True(stop.IsEffectivelyEnabled);
+            Click(stop, dialog);
+            await vm.TxControls.TransmitCommand.ExecutionTask!.WaitAsync(TimeSpan.FromSeconds(3));
+            Assert.False(vm.TxControls.IsTransmitting);
+            dialog.Close();
+
+            vm.Logbook.FormNotes = "keep";
+            window.Close();
+            Dispatcher.UIThread.RunJobs();
+            var discard = Assert.Single(window.OwnedWindows.OfType<ConfirmActionDialogView>());
+            Assert.IsType<ConfirmActionDialogViewModel>(discard.DataContext).CancelCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(window.IsVisible);
+            Assert.Equal("keep", vm.Logbook.FormNotes);
+            vm.Logbook.ConfirmRequested = _ => Task.FromResult(true);
+            window.Close();
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(window.IsVisible);
         }
         finally
         {
-            window?.Close();
+            if (window?.DataContext is MainViewModel vm) vm.Logbook.ConfirmRequested = _ => Task.FromResult(true);
+            if (window?.IsVisible == true) window.Close();
+            Dispatcher.UIThread.RunJobs();
             App.ApplyFontScale(AppFontScale.Normal);
             App.Services = original;
         }
     }
 
-    private static void CheckVisible(Button button, MainWindow window)
+    private static void Click(Button button, Window window)
+    {
+        var point = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+        window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static void CheckVisible(Button button, Window window)
     {
         var bottom = button.TranslatePoint(new Point(button.Bounds.Width, button.Bounds.Height), window)!.Value;
         Assert.True(button.IsEffectivelyVisible && button.Bounds.Height > 0);

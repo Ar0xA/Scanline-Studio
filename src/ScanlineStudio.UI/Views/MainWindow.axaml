@@ -314,6 +314,11 @@
                                          Normal and Large, freeing 6px of width per cell without
                                          touching the shared token every other IndustryMini button in
                                          the app also uses. -->
+                                    <Button x:Name="RestartRxMode" Content="{Binding RestartModeLabel}" Command="{Binding RestartModeCommand}"
+                                            Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}"
+                                            IsVisible="{Binding RestartTarget, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                                    <TextBlock Classes="IndustryRowLabel" TextWrapping="Wrap" IsVisible="{Binding !CanUseModeButtons}" Text="{loc:Translate Workflow.ModeUnavailable}" />
                                     <ItemsControl ItemsSource="{Binding QuickModeSlots}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate>
@@ -322,27 +327,17 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="vm:QuickModeSlotViewModel">
-                                                <Button Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}" Margin="1" Padding="2,1,2,1"
-                                                        Content="{Binding ShortCaption}" Command="{Binding SelectCommand}" CommandParameter="{Binding CurrentMode.Id}"
-                                                        ToolTip.Tip="{loc:Translate Panes.RxImage.QuickMode.ReassignHint}">
-                                                    <!-- ui_transition_plan.md step 10 (T2-5): "Hold this mode" added as a
-                                                         sibling of the existing 43-entry reassignment list — a ContextMenu
-                                                         with an ItemsSource-bound child can't ALSO declare sibling MenuItems
-                                                         directly (ItemsSource mode replaces declared children), so the
-                                                         existing list moved one level deeper, onto its own nested MenuItem's
-                                                         own ItemsSource, rather than the ContextMenu's. Same captured-once-
-                                                         at-construction command (HoldModeCommand) as SelectCommand/
-                                                         ReassignCommand above, not a cross-DataTemplate binding path — this
-                                                         MenuItem is still inside the SAME DataTemplate/DataContext scope as
-                                                         the Button itself. -->
-                                                    <Button.ContextMenu>
+                                                <Border Background="Transparent" ToolTip.Tip="{loc:Translate Panes.RxImage.QuickMode.ReassignHint}">
+                                                    <Border.ContextMenu>
                                                         <ContextMenu Classes="Industry">
                                                             <MenuItem Header="{loc:Translate Panes.RxImage.QuickMode.HoldThisMode}" Command="{Binding HoldModeCommand}" CommandParameter="{Binding CurrentMode}" />
                                                             <Separator />
                                                             <MenuItem Header="{loc:Translate Panes.RxImage.QuickMode.ReassignSubmenu}" ItemsSource="{Binding MenuEntries}" ItemContainerTheme="{StaticResource QuickModeGridMenuItemTheme}" />
                                                         </ContextMenu>
-                                                    </Button.ContextMenu>
-                                                </Button>
+                                                    </Border.ContextMenu>
+                                                    <Button Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}" Margin="1" Padding="2,1,2,1"
+                                                            Content="{Binding ShortCaption}" Command="{Binding SelectCommand}" CommandParameter="{Binding CurrentMode.Id}" />
+                                                </Border>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
@@ -573,60 +568,8 @@
                         </StackPanel>
                     </ScrollViewer>
 
-                    <!-- Centre: Spectrum & waterfall + Incoming frame, both restyled in place
-                         (Border Classes="IndustryPlot" now lives inside WaterfallPaneView.axaml/
-                         RxImagePaneView.axaml themselves); no new PlotView abstraction. Row 0
-                         reverted from 154 back to 182 (design-fidelity-caught fix, user-reported):
-                         the earlier 180->154 reversion assumed the ONLY reason 180 was ever needed was a
-                         since-fixed NumericUpDown clipping bug, but the settings column's real
-                         content (Bins/px + Start + Span + Gain + Zero + Peak hold + the Both/Spec/WF
-                         segment, 7 stacked items) genuinely doesn't fit in 154 even now that the
-                         whole card is re-skinned to the compact Industry atoms: Peak hold rendered
-                         flush against the card's own bottom border with near-zero clearance, and the
-                         segment row below it was clipped out of existence entirely, invisible. -->
-                    <!-- User-reported fix (2026-08-23): wrapped in a ScrollViewer with the inner
-                         Grid pinned to its own current computed height (834 — Window
-                         Height=1032, minus 26/menu + 102/header-cards + 25/status-bar rows, minus
-                         the tab strip's own 26px, minus this tab's own Margin top/bottom 11+8;
-                         see MainWindow.axaml's own Window-element doc comment for why the window
-                         itself is resizable shorter now) rather than letting Row 1 below ("*")
-                         keep dividing whatever space happens to be left. A window shorter than
-                         its old fixed 1032 floor used to make this Grid's "*" row shrink for
-                         real — most visibly, the Incoming-frame preview's Viewbox scaling the
-                         320x256 image down to near-illegible — instead of the window just
-                         scrolling to reveal the rest, which is what every other "too much
-                         content, not enough window" case in this app already does. Pinning the
-                         Grid's own Height keeps 100% of its internal row math (originally
-                         "182,*,150", now "166,*" per that row's own trim comment and step 9's own
-                         Decode Activity removal below) and every pixel-tuned value inside it
-                         running exactly as before; only the ScrollViewer around it is new. -->
-                    <ScrollViewer Grid.Column="1">
-                    <!-- Margin top=6, same fix/reasoning as the left column's own ScrollViewer
-                         content above: a ScrollViewer clips to its own viewport regardless of a
-                         child's own ClipToBounds="False", so the first card's title notch (drawn
-                         above its own border, per IndustryGroupBoxTheme's notch-over-border
-                         recipe) needs literal headroom here or it clips against the viewport's
-                         top edge when scrolled fully up (user-caught, 2026-08-23: "Spectrum &
-                         Waterfall" text chopped off at the top after this ScrollViewer wrap). -->
-                    <!-- Row 0 trimmed 182 to 166 (user-caught, live screenshot measurement): the
-                         plot area (SpectrumTraceControl/WaterfallPaneView, both stretch to fill this
-                         row) was rendering ~16px taller than the settings column beside it actually
-                         needs (Bins/px through the Both/Spec/WF segmented row), leaving a visible
-                         strip of empty IndustryPlot background under the waterfall with nothing on
-                         the right to match it. The freed 16px is absorbed by row 1's own "*"
-                         (Incoming Frame grows slightly), not subtracted from the whole card.
-                         Total trimmed 834 to 810 (user-reported, 2026-09-19: a real Windows 11
-                         FullHD screen forced a sliver of scroll in this column while maximized) —
-                         834 was tuned to exactly fill the viewport with ZERO margin at this app's
-                         own DECLARED default (non-maximized) window size, so any real machine
-                         whose actual taskbar/title-bar chrome eats slightly more height than that
-                         literal assumes (confirmed: maximized bounds are the OS work area, not this
-                         app's own default-size literal, so trimming the app's own Height="1032"
-                         default would not have helped) pushes this column into scroll-to-see-it-all
-                         territory. 24px is a deliberate safety margin above the reported overflow
-                         (~10-20px), not a bare-minimum trim, to absorb reasonable taskbar-height/DPI
-                         variance across different Windows 11 machines. -->
-                    <Grid Height="810" Margin="0,6,0,0" RowDefinitions="166,*" RowSpacing="{StaticResource IndustrySpacingGroup}">
+                    <!-- Give the image a bounded viewport. The plot can fold away on a laptop. -->
+                    <Grid Grid.Column="1" Margin="0,6,0,0" RowDefinitions="Auto,*" RowSpacing="{StaticResource IndustrySpacingGroup}">
                         <!-- Spectrum & waterfall (batch 8b): SpectrumTraceControl (new, real FFT
                              line trace + markers + peak-hold) fills what was the literal "Spectrum"
                              placeholder; WaterfallPaneView (ContentControl bound to Waterfall) is
@@ -648,9 +591,10 @@
                              the body instead avoids that trap entirely. -->
                         <HeaderedContentControl Grid.Row="0" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" Padding="{StaticResource IndustryGbPaddingWide}">
                             <HeaderedContentControl.Header>
-                                <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.Waterfall.CardHeader}" />
+                                <ToggleButton x:Name="ShowPlot" IsChecked="True" Classes="Industry IndustryMini"
+                                              Theme="{StaticResource IndustryMiniToggleTheme}" Content="{loc:Translate Workflow.Plot}" />
                             </HeaderedContentControl.Header>
-                            <Grid RowDefinitions="Auto,*">
+                            <Grid RowDefinitions="Auto,*" Height="140" IsVisible="{Binding #ShowPlot.IsChecked}">
                                 <TextBlock Grid.Row="0" FontFamily="{StaticResource IndustryMonoFontFamily}" FontSize="{DynamicResource IndustryRangeCaptionFontSize}"
                                            Foreground="{DynamicResource IndustryLabel}" HorizontalAlignment="Right"
                                            Margin="0,0,0,4" Text="{Binding Waterfall.RangeCaptionDisplay}" />
@@ -785,16 +729,7 @@
                                      (ReceiveHistoryEntry has no callsign field) was dropped
                                      ui_transition_plan.md step 3 (T2-7) — same fix the Gallery grid's
                                      own thumbnail template already got, 2026-08-26. -->
-                                <!-- Frame column is Auto, not a fixed/star width: a plain Border/
-                                     Image (no PlotView/aspect-ratio-converter exists in this
-                                     codebase) has no intrinsic size, so a star column just
-                                     stretched it edge-to-edge with no 5:4 constraint at all.
-                                     Viewbox around a fixed 320x256 box (real SSTV frame
-                                     dimensions) uniformly scales to the row's available height
-                                     and reports that scaled width back to the Auto column -
-                                     no C# measure override needed. Previous-frames now gets
-                                     whatever's left, matching mock2's own intent. -->
-                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource IndustrySpacingGutter}" Margin="0,4,0,0">
+                                <Grid x:Name="PictureViewport" ColumnDefinitions="3*,2*" ColumnSpacing="{StaticResource IndustrySpacingGutter}" Margin="0,4,0,0">
                                     <!-- ui_transition_plan.md step 3 (T1-5): double-tap opens the
                                          full-size viewer over PreviousFrames at its most recent entry
                                          (index 0 — see RxImagePaneViewModel.OpenImageViewerCommand's
@@ -802,8 +737,8 @@
                                          rather than trying to view the still-decoding live pixels
                                          directly). A no-op (command guards on an empty list) before
                                          any reception has completed. -->
-                                    <Viewbox Stretch="Uniform" HorizontalAlignment="Left">
-                                        <Border Width="320" Height="256"
+                                    <Viewbox Stretch="Uniform">
+                                        <Border x:Name="IncomingPicture" Width="320" Height="256"
                                                 DoubleTapped="OnIncomingFrameDoubleTapped">
                                             <ContentControl Content="{Binding RxImage}" />
                                         </Border>
@@ -863,15 +798,7 @@
                             </DockPanel>
                         </HeaderedContentControl>
 
-                        <!-- ui_transition_plan.md step 9 (T2-10): "Decode Activity" card removed
-                             outright — it was permanent header-only scaffolding with no ItemsSource
-                             and no structured decode-history event log behind it (distinct from
-                             ReceiveHistoryStore), moved to spec/14-roadmap.md's backlog rather than
-                             left as a dead, empty table on the Receive tab. The freed 150px row is
-                             absorbed by row 1's own "*" (Incoming Frame grows), same reasoning as
-                             the row-0 166px trim's own comment above. -->
                     </Grid>
-                    </ScrollViewer>
 
                     <!-- Right column, ported to Industry atoms (was old Cards.axaml "card"/
                          "cardHeader"/"kv"/"label"/"value"/"caption"/"small"/"readoutSmall"
@@ -897,25 +824,8 @@
                          backing command/feature) — building it is new scope, not a re-skin of an
                          existing old-design card, so it's not added here; would need a real
                          product decision on what F1-F6 actually invoke first. -->
-                    <!-- Same ScrollViewer + pinned-Height fix as the middle column above, and the
-                         same trimmed 810 figure (was 834; see that column's own comment for the
-                         2026-09-19 real-Windows-11-maximized-scroll fix this shares) — this column
-                         is a sibling in the same outer Grid row, so it gets exactly the same
-                         available height. Auditor code-review correction (2026-08-25): this comment
-                         used to describe a Row 2 ("*", Session Frames) that no longer exists — that
-                         card was removed and Decoder Trace now occupies the row instead, see this
-                         Grid's own RowDefinitions comment below. -->
+                    <!-- Keep diagnostics independently scrollable with room for the first title. -->
                     <ScrollViewer Grid.Column="2">
-                    <!-- Same top-headroom fix as the middle column above (and the pre-existing
-                         left column) — ScrollViewer clips to its own viewport, so the first
-                         card's title notch needs literal headroom or it clips when scrolled fully
-                         up. -->
-                    <!-- RowDefinitions simplified from "Auto,Auto,*" to "Auto,*" 2026-08-25: the
-                         middle Auto row existed for the since-removed Unattended-RX card; Decoder
-                         Trace (moved in below, replacing it and the also-removed Session Frames
-                         card) is the row's only remaining occupant, so it gets a plain "*" row and
-                         a plain Grid.Row="1", no RowSpan needed and no Auto/Star sizing mismatch
-                         to reason about. -->
                     <Grid Height="810" Margin="0,6,0,0" RowDefinitions="Auto,Auto,*" RowSpacing="{StaticResource IndustrySpacingGroup}">
                         <HeaderedContentControl Grid.Row="0" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" DataContext="{Binding RxImage}" ClipToBounds="False">
                             <HeaderedContentControl.Header>
@@ -1173,6 +1083,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="3">
                                 <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Workflow.Cq}" Command="{Binding ActiveEditor.RecallStarterCommand}" CommandParameter="CQ" />
                                 <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Workflow.Reply}" Command="{Binding ActiveEditor.RecallStarterCommand}" CommandParameter="Reply" />
+                                <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Templates.Default.ReplyPicture}" Command="{Binding ActiveEditor.RecallStarterCommand}" CommandParameter="Picture" />
                                 <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Workflow.73}" Command="{Binding ActiveEditor.RecallStarterCommand}" CommandParameter="73" />
                             </StackPanel>
                             <TextBlock Grid.Column="1" Classes="IndustryRowValue" VerticalAlignment="Center" Text="{Binding ReplyStatus}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ReplyStatus}" />
@@ -1243,7 +1154,7 @@
                                      backlog entry. -->
                                 <ToggleButton Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniToggleTheme}" Margin="0,0,4,4" IsChecked="{Binding FilterUnloggedOnly}" Content="{loc:Translate Panes.RxHistory.FilterUnlogged}" />
                                 <ToggleButton Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniToggleTheme}" Margin="0,0,4,4" IsChecked="{Binding FilterFlaggedOnly}" Content="{loc:Translate Panes.RxHistory.FilterFlagged}" />
-                                <Button Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}" Margin="0,0,4,4" Content="{loc:Translate Panes.RxHistory.Latest}" Command="{Binding SelectLatestCommand}" />
+                                <Button Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}" Margin="0,0,4,4" Content="{loc:Translate Panes.RxHistory.Latest}" Command="{Binding SelectLatestCommand}" Click="OnLatestClick" />
                                 <Button Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}" Margin="0,0,0,4" Content="{loc:Translate Panes.RxHistory.Refresh}" Command="{Binding RefreshCommand}" />
                             </WrapPanel>
                             <!-- User-reported (2026-09-20): switching Today/All (or the initial
@@ -1261,7 +1172,7 @@
                             <!-- Margin top=3 (design-fidelity-agent-caught fix): mock2's own 7px
                                  gap between the filter row and the thumbnail grid, on top of the
                                  filter row's own 4px bottom margin above. -->
-                            <ScrollViewer Margin="0,3,0,0">
+                            <ScrollViewer x:Name="GalleryViewport" Margin="0,3,0,0">
                               <StackPanel>
                                 <!-- UniformGrid Columns=6 (mock2's own grid-template-columns:repeat(6,1fr)),
                                      not WrapPanel/fixed-Width thumbs — same fix class as the Receive
@@ -1513,6 +1424,7 @@
                                          both hidden (not just disabled) when this entry has no linked
                                          audio file — unlike Export/Delete above, which always apply
                                          to every entry, these two only ever apply to a subset. -->
+                                    <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Workflow.UsePicture}" Command="{Binding $parent[Window].DataContext.UseGalleryPictureCommand}" />
                                     <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Panes.RxHistory.OpenAudioFileLocation}"
                                             Command="{Binding OpenAudioFileLocationCommand}" IsVisible="{Binding SelectedEntry.Entry.AudioFilePath, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
                                     <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Panes.RxHistory.RedecodeFrame}"
@@ -1709,7 +1621,8 @@
                                          form body instead. -->
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Panes.Logbook.New}" Command="{Binding NewCommand}" />
-                                        <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{Binding PictureStatus}" />
+                                        <Button DockPanel.Dock="Right" Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Margin="0,0,4,0" Padding="7,0" Content="{loc:Translate Workflow.EditSelected}" Command="{Binding EditSelectedCommand}" />
+                                        <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding PictureStatus}" />
                                     </DockPanel>
 
                                     <TextBox Classes="Industry IndustryInput" Text="{Binding FormCallsign}" PlaceholderText="{loc:Translate Panes.Logbook.Form.CallsignWatermark}" />
@@ -1905,19 +1818,6 @@
                     </Border>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="3">
-                    <!-- LED+lozenge (spec §6): the app's only real "receiving" indicator plays the
-                         primary-RX-banner role despite being a small status-bar chip, so it keeps
-                         the green tint (user decision, 2026-08-14) with an LED added.
-                         User-requested (2026-09-18): blinks amber and reads "Decoding" while an
-                         image is actively decoding, super obvious from any tab — same
-                         RadioStatusViewModel.IsReceivingIdle/IsDecodingBlinkOn pair the header's
-                         own Receiving toggle uses (RadioHeaderView.axaml), so both indicators stay
-                         in lockstep off one shared poll. Neither .healthyTint nor .attentionTint
-                         set (both false, mid blink-off while decoding) falls back to this Border's
-                         own neutral rest style — no third class needed here, unlike the header
-                         toggle (that one needs an explicit .decodingIdle override since its green
-                         comes from ToggleButton's own :checked pseudo-class, which Classes cannot
-                         un-set). -->
                     <Button Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}" IsVisible="{Binding RadioStatus.CaptureFailed}" Command="{Binding OpenAudioSettingsCommand}" Content="{loc:Translate Workflow.AudioSettings}" />
                     <Button Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}" IsVisible="{Binding RxImage.IsAutoDetectPaused}" Command="{Binding ResumeSearchCommand}" Content="{loc:Translate Workflow.Resume}" />
                     <Border Classes="Industry IndustryStatus" Classes.healthyTint="{Binding RadioStatus.IsReceivingIdle}" Classes.attentionTint="{Binding RadioStatus.IsDecodingBlinkOn}">

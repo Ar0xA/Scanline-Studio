@@ -205,8 +205,8 @@
           <li><strong>Calling frequencies</strong> (the <strong>▾</strong> button right of the frequency) lists popular SSTV and HamDRM calling frequencies by band. Picking one tunes the radio and sets its mode and filter width. See <a href="#radio-cat">Radio and CAT control</a>.</li>
           <li><strong>RX level</strong> shows live capture level. Avoid a permanently low reading and avoid red clipping.</li>
           <li><strong>Pwr</strong> is the application's TX playback gain. It is not the operating system's device volume, and not the radio's RF power setting. It keeps a separate level for SSTV and for HamDRM: the label (<strong>Pwr · SSTV</strong> or <strong>Pwr · HamDRM</strong>) follows the mode selected on the Transmit tab and shows which level you are setting.</li>
-          <li>The header switch controls RX audio. The header and status bar show <strong>RX off</strong>, <strong>Listening</strong>, a held mode, <strong>SSTV paused</strong> or <strong>Decoding</strong>. During local TX they show <strong>Transmitting</strong> or <strong>Tuning</strong>. Change the decoding blink in <a href="#appearance-options">Appearance options</a>.</li>
-          <li><strong>Stop TX</strong> is available on every tab. Use it to stop a transmission or the Tune tone.</li>
+          <li><strong>Start RX</strong> and <strong>Stop RX</strong> control audio capture. The status beside Transceiver is read-only. The header and status bar show <strong>RX off</strong>, <strong>Listening</strong>, a held mode, <strong>SSTV paused</strong> or <strong>Decoding</strong>. During local TX they show <strong>Transmitting</strong> or <strong>Tuning</strong>. Change the decoding blink in <a href="#appearance-options">Appearance options</a>.</li>
+          <li><strong>Stop TX</strong> is available on every tab. Use it to stop a transmission or the Tune tone. Blocking dialogs also show Stop while sending. File dialogs are unavailable during TX, Tune and PTT tests.</li>
         </ul>
 
         <h3>Status indicators</h3>
@@ -230,7 +230,7 @@
           <li>Wait for a valid header. The detected mode, line progress, and incoming image update automatically.</li>
         </ol>
 
-        <p>If the sender's header is missing or damaged, use a quick-mode button in the <strong>MODE</strong> card on the Receive tab to start decoding in that mode immediately. Right-click a slot for two more options. <strong>Hold this mode</strong> locks every following reception to that mode and ignores the sender's VIS header until you select <strong>Release</strong>. <strong>Reassign this slot</strong> points the slot at a different mode.</p>
+        <p>If the sender's header is missing or damaged, use a quick-mode button in the <strong>MODE</strong> card on the Receive tab to start decoding in that mode immediately. Selecting the active mode again keeps the picture. Choose <strong>Restart</strong> to discard the current decode and start it again. Right-click a slot for two more options. <strong>Hold this mode</strong> locks every following reception to that mode and ignores the sender's VIS header until you select <strong>Release</strong>. <strong>Reassign this slot</strong> points the slot at a different mode.</p>
 
         <h3>Actions on the incoming frame</h3>
         <ul>
@@ -345,6 +345,7 @@
         <ol class="workflow">
           <li>On <strong>Transmit</strong>, select a mode (see <a href="#sstv-modes">Supported SSTV modes</a> for the full list) or leave mode following on Auto to reply in the last received mode.</li>
           <li>Use <strong>Browse…</strong>, a stock image, a received image, or the blank editor as your source.</li>
+          <li>Use PNG, JPEG or BMP. This beta cannot open TIFF files. Convert a trusted TIFF photo to PNG before using it.</li>
           <li>A picture longer than 4096 pixels on either side loads scaled down to fit 4096×4096, which is still far more than any SSTV or DRM frame uses. A very tight crop of such a photo can look slightly softer on air. Pictures over 250 megapixels are refused; shrink them first.</li>
           <li>Crop and adjust your picture. <strong>CQ</strong>, <strong>Reply</strong> and <strong>73</strong> load starter templates without transmitting. If your card lacks a callsign field, choose Reply or add the field. Check <strong>Their call</strong> and <strong>RSV sent</strong> in QSO FILL. <strong>View RX</strong> returns to the incoming picture.</li>
           <li>Check the output device, TX mode and duration, identification and Pwr (TX audio level). The PTT label shows the configured method. Verify keying on the rig and check that the frequency is clear. Select <strong>TRANSMIT</strong> to apply the card and send. For manual keying see <a href="#requirements">What you need</a>.</li>
@@ -499,15 +500,23 @@
         </ul>
         <p>See <a href="#macros">Macros and template fields</a> for the full token reference and how distance/bearing are calculated.</p>
 
+        <h3>Reuse the other station’s picture position</h3>
+        <p>Choose <strong>Reply + picture</strong> and use <strong>Prepare reply</strong> on Receive, in either order. The frame waits for that reception to finish. A later station cannot replace it. An empty frame appears only in the editor and contributes no pixels to the outgoing picture.</p>
+        <p>To design your own layout, choose <strong>+ Image → Add reply frame</strong> or select an unlocked inset and choose <strong>Use as reply frame</strong>. Position and size the frame, then save the template. The layout stores the frame without the received picture.</p>
+        <p>To change the picture, select <strong>Their picture</strong>, choose a completed frame in Gallery and select <strong>Use for reply</strong>. Check the callsign and UTC time. This updates all reply frames or adds one if needed. The recipient and logbook link stay unchanged. Undo reverses the choice. <strong>Insert as inset</strong> adds a separate fixed copy.</p>
+
+        <p>Before sending, check the field names beside <strong>Transmit</strong>. Empty fields can appear literally in the picture. <strong>Set my call</strong> opens the station settings. Until you set it, <code>%m</code> displays <code>N0CALL</code>. You can still send a picture without text.</p>
         <h3>Save and recall templates</h3>
+        <p>You can still open older templates. Before editing one, export a backup if you plan to return to the previous beta. Saving or importing a template writes version 3. Older releases cannot import version 3 bundles. Use <strong>Export</strong> in the Template Library to share a reply layout without old inset files that may remain in its local folder.</p>
+        <p><strong>Save template</strong> saves layers. To keep the background photo in the layout, choose <strong>Include photo</strong> first. This converts the adjusted photo to a locked backdrop. <strong>Export outgoing picture…</strong> writes the finished picture as a PNG without changing the saved layout.</p>
         <ol class="steps">
-          <li>Enter a template name and select <strong>SAVE</strong>. The <strong>SAVE</strong> button in the bar above the canvas (next to Undo, Redo, Undo all and Redo all) does the same without a typed name, and it is only available, and blue, while the <strong>UNSAVED EDITS</strong> tag shows. Right-clicking the canvas, or the background/backdrop image, also offers <strong>Save Template</strong>. If you have already typed a name, it saves immediately with that name. Otherwise it fills in the next free "tmp0", "tmp1", … name and saves right away.</li>
+          <li>Enter a template name and select <strong>Save template</strong>. The <strong>Save template</strong> button in the bar above the canvas (next to Undo, Redo, Undo all and Redo all) does the same without a typed name, and it is only available, and blue, while the <strong>UNSAVED EDITS</strong> tag shows. Right-clicking the canvas, or the background/backdrop image, also offers <strong>Save Template</strong>. If you have already typed a name, it saves immediately with that name. Otherwise it fills in the next free "tmp0", "tmp1", … name and saves right away.</li>
           <li>Use the Template Library filter to find saved layouts. Switch between <strong>LIST</strong> and <strong>GRID</strong> view with the toggle at the top of the panel. Your choice is remembered. Click a row or tile once to select it and show its Load, Pin, Export, and Delete buttons. Double-click to load it, or right-click for the same actions as a menu. Right-click and select <strong>Rename</strong> to edit the name in place (Enter commits, Esc reverts). A pinned template shows a <strong>PINNED</strong> badge. Select <strong>Pin</strong> on a template to place it in the <strong>TEMPLATES</strong> rack, the strip of nine slots elsewhere in the TX editor.</li>
           <li>In the Templates rack, click a slot once to select it and show its Load, Unpin, Export, and Delete buttons. Double-click a slot to load it, or right-click it for the same actions as a menu. Right-click and select <strong>Rename</strong> to edit the name in place (Enter commits, Esc reverts). Number keys 1–9 recall a slot directly when the editor has keyboard focus. This is the fastest way to reply mid-QSO without touching the mouse.</li>
           <li>Loading over unsaved work asks first: <strong>Discard unsaved changes?</strong>, naming the template that would replace them. A slot showing <strong>Loaded</strong> is the one the canvas currently came from. It reads <strong>Loaded • edited</strong> once you have changed anything since.</li>
           <li>Deleting from the Templates rack asks for confirmation, naming the template and its slot number. Deleting from the Template Library list asks for confirmation too, naming the template.</li>
           <li>Use <strong>EXPORT</strong> to save a single-file bundle you can share with another operator, and <strong>IMPORT</strong> to load one someone shared with you.</li>
-          <li>The first time this version starts, the Template Library gets six starter templates: two for calling CQ, two for replying with a signal report, and two for 73. Three of them come with a ham-radio picture as the backdrop. They are ordinary templates — edit, rename, pin or delete them freely. They are added only once, never replace a template you already have, and a deleted starter does not come back.</li>
+          <li>The first time this version starts, the Template Library gets seven starter templates. Two are for calling CQ, three for replying with a signal report and two for 73. Three of them come with a ham-radio picture as the backdrop. They are ordinary templates — edit, rename, pin or delete them freely. They are added only once, never replace a template you already have, and a deleted starter does not come back.</li>
           <li>Select <strong>IMPORT LEGACY</strong> to load a <code>.mtm</code> or <code>.mti</code> template file from a legacy YONIQ/MMSSTV install. Most content (text, position, color, images, boxes) carries over; a few legacy-only effects (multi-stop gradients, dash/decorative line styles, underline/strikethrough, most macro tokens other than the sender's own callsign) have no equivalent here and are approximated or dropped. A status message tells you if anything needed adjustment. The full detail is in the log.</li>
         </ol>
         <footer class="article-footer"><a href="#guide-title">Back to top</a></footer>
@@ -558,7 +567,7 @@
         <h3>Find a frame</h3>
         <ul>
           <li>Filter by <strong>All</strong>, <strong>Today</strong>, <strong>Unlogged</strong>, or <strong>Flagged</strong>.</li>
-          <li>Use the search field for mode or note text.</li>
+          <li>Search by callsign, mode or note. Latest selects the newest matching picture.</li>
           <li>Select <strong>Refresh</strong> to reload the history and <strong>Latest</strong> to return to the newest frame.</li>
           <li>The grid shows the newest 300 matching frames. Select <strong>Show older</strong> below the grid to add the next 300. Search and the <strong>Unlogged</strong>/<strong>Flagged</strong> filters cover your whole history when <strong>All</strong> is selected (<strong>Today</strong> still narrows it to today's frames), so an older frame is still found even when it is not on screen yet.</li>
         </ul>
@@ -593,7 +602,7 @@
         </ol>
 
         <h3>Search and edit</h3>
-        <p>Filter by exact callsign and UTC date range, then select a row to edit it. Choose <strong>Save changes</strong> to update the record.</p>
+        <p>Filter by exact callsign and UTC date range. Selecting a row opens it if the form is clean. If you have unsaved changes, select <strong>Edit selected</strong> to switch records. Switching, starting a new entry or closing the app asks before discarding changes. Choose <strong>Save changes</strong> to update the record.</p>
 
         <h3><a class="term" href="#glossary-adif">ADIF</a> exchange</h3>
         <p>Use <strong>Import…</strong> to add records from an ADIF file and <strong>Export…</strong> to write matching records. An import adds all records of the file or none: if it fails, no QSOs are added, and you can fix the file and import it again.</p>
@@ -825,7 +834,7 @@
             <tbody>
               <tr><td>Theme</td><td>Light, Dark, System</td><td>Light and Dark switch the whole application's colors as soon as you select Save. No restart is needed. System follows your operating system's light/dark setting and switches automatically if you change that later.</td></tr>
               <tr><td>Font size</td><td>Normal, Large</td><td>Large increases text and control sizes across the whole application. This is useful on a small screen, a high-resolution display, or simply for easier reading. It is one fixed size, not a slider. There is no in-between setting.</td></tr>
-              <tr><td>Decoding indicator blinks</td><td>On, Off</td><td>On by default. The Transceiver header's RX audio toggle and the status bar's RX indicator both turn amber and read <strong>Decoding</strong> while an image is actively decoding, visible from any tab. Turning this off keeps the amber "Decoding" color and text but stops the blink, showing a steady color instead.</td></tr>
+              <tr><td>Decoding indicator blinks</td><td>On, Off</td><td>On by default. The Transceiver header's RX indicator and the status bar's RX indicator both turn amber and read <strong>Decoding</strong> while an image is actively decoding, visible from any tab. Turning this off keeps the amber "Decoding" color and text but stops the blink, showing a steady color instead.</td></tr>
             </tbody>
           </table>
         </div>
@@ -948,7 +957,7 @@
             <thead><tr><th>Shortcut</th><th>Action</th></tr></thead>
             <tbody>
               <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>Open a source image for transmit.</td></tr>
-              <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Apply the current TX edit on the Transmit tab. On other tabs, save the current RX frame when available.</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save the template on Transmit, export the current frame on Receive, export the selected picture in Gallery or save the Logbook form.</td></tr>
               <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd></td><td>Save/export the current received frame.</td></tr>
               <tr><td><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>Add a clipboard image in the TX editor when the editor context accepts it.</td></tr>
               <tr><td>Arrow keys</td><td>Nudge the active crop or selected editor geometry by a small amount.</td></tr>
@@ -1005,7 +1014,7 @@
 
         <h3>The RX meter does not move</h3>
         <ol class="steps">
-          <li>Check that the header's RX audio toggle is on and <strong>Auto-detect</strong> on the Receive tab is set to <strong>Listening</strong>. While Auto-detect is <strong>Paused</strong>, the waterfall keeps scrolling but the level meter and station-ID decode stop.</li>
+          <li>Check that the header shows <strong>Stop RX</strong> and <strong>Auto-detect</strong> on the Receive tab is set to <strong>Listening</strong>. While Auto-detect is <strong>Paused</strong>, the waterfall keeps scrolling but the level meter and station-ID decode stop.</li>
           <li>Confirm the radio is producing audio and the physical cable is connected.</li>
           <li>Re-select the capture device in Options → Audio.</li>
           <li>If the device is stereo, test Mono, Left, and Right capture source.</li>

@@ -975,6 +975,8 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
     /// own Tune button, which is a toggle, not a fire-and-forget action).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TuneButtonLabel))]
+    [NotifyPropertyChangedFor(nameof(IsKeyingTestActive))]
+    [NotifyCanExecuteChangedFor(nameof(TestPttCommand), nameof(TestFlrigPttCommand))]
     private bool _isTuning;
 
     [ObservableProperty]
@@ -989,6 +991,8 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TestPttButtonLabel))]
     [NotifyPropertyChangedFor(nameof(TestFlrigPttButtonLabel))]
+    [NotifyPropertyChangedFor(nameof(IsKeyingTestActive))]
+    [NotifyCanExecuteChangedFor(nameof(TuneCommand))]
     private bool _isTestingPtt;
 
     [ObservableProperty]

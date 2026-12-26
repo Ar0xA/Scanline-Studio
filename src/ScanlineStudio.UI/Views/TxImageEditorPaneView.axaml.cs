@@ -118,6 +118,7 @@ public partial class TxImageEditorPaneView : UserControl
     private const double MinNormalizedElementSize = 0.02;
 
     private DragMode _dragMode = DragMode.None;
+    private bool _draggingClone;
     private Point _lastPointerPosition;
     private ITemplateElementViewModel? _draggedElement;
     private ResizeHandle _resizeHandle = ResizeHandle.BottomRight;
@@ -219,6 +220,7 @@ public partial class TxImageEditorPaneView : UserControl
         // runs first and marks the event Handled while a placement is armed, so an armed click over
         // an existing element starts a PLACEMENT, not a drag of that element.
         EditorCanvas.AddHandler(PointerPressedEvent, OnArmedPlacementPressed, RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, OnCloneDragKeyDown, RoutingStrategies.Tunnel);
 
         // Real regression found by a code-review pass over TxImageEditorRealUiSmokeTests.cs
         // (2026-09-02): these 3 buttons used a plain bubbling PointerPressed="..." XAML attribute,
@@ -1100,7 +1102,8 @@ public partial class TxImageEditorPaneView : UserControl
         // the CLONE, leaving the original in place -- same muscle-memory gesture Illustrator/
         // Inkscape/Sketch use, deliberately Ctrl rather than Alt (see DuplicateElementForDrag's own
         // doc comment for why).
-        if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        var duplicate = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        if (duplicate)
         {
             element = vm.DuplicateElementForDrag(element);
         }
@@ -1118,6 +1121,8 @@ public partial class TxImageEditorPaneView : UserControl
 
         _draggedElement = element;
         StartDrag(DragMode.Overlay, e);
+        _draggingClone = duplicate;
+        _pushedUndoThisGesture = duplicate;
     }
 
     /// <summary>User-requested (2026-09-16): the floating selection-readout badge sits ABOVE the
@@ -1246,6 +1251,7 @@ public partial class TxImageEditorPaneView : UserControl
     private void StartDrag(DragMode mode, PointerPressedEventArgs e)
     {
         _dragMode = mode;
+        _draggingClone = false;
         _pushedUndoThisGesture = false;
         _lastPointerPosition = e.GetPosition(EditorCanvas);
         e.Pointer.Capture(EditorCanvas);
@@ -1332,8 +1338,15 @@ public partial class TxImageEditorPaneView : UserControl
                 // Free drag -- overflow past the image bounds is allowed (clipped at render time
                 // only), matching spec/07-image-pipeline.md's overlay-text overflow decision, so no
                 // clamping here.
-                element.X += dxNormalized;
-                element.Y += dyNormalized;
+                if (_draggingClone)
+                {
+                    vm.MoveDragClone(element, dxNormalized, dyNormalized);
+                }
+                else
+                {
+                    element.X += dxNormalized;
+                    element.Y += dyNormalized;
+                }
 
                 // Live guide-line preview (follow-up visual-polish pass) -- READ-ONLY, never applied
                 // to element.X/Y here; the actual snap stays exactly the drop-only behavior
@@ -1616,7 +1629,7 @@ public partial class TxImageEditorPaneView : UserControl
                 // assignments would need two Undos to fully revert a snapped drag.
                 if (x != element.X || y != element.Y || width != element.Width || height != element.Height)
                 {
-                    vm.ApplySnappedElementBounds(element, x, y, width, height);
+                    vm.ApplySnappedElementBounds(element, x, y, width, height, partOfCloneDrag: _draggingClone);
                 }
             }
 
@@ -1714,22 +1727,22 @@ public partial class TxImageEditorPaneView : UserControl
         }
 
         _dragMode = DragMode.None;
+        _draggingClone = false;
         _pushedUndoThisGesture = false;
         _draggedElement = null;
         _draggedGroup = [];
         e.Pointer.Capture(null);
     }
 
-    /// <summary>Plan-review finding, follow-up visual-polish pass -- no handler existed anywhere in
-    /// this file for a LOST pointer capture (window deactivation, a modal/flyout stealing it,
-    /// Alt-Tab: Avalonia does not deliver <see cref="OnCanvasPointerReleased"/> to the old capture
-    /// target in that case). Pre-existing latent gap this doesn't widen scope to fix (<see cref="_dragMode"/>
-    /// itself is left as it was, same as before this pass) -- narrowly clears the rubber-band/guide-
-    /// line preview state specifically, since those are new and would otherwise be able to get stuck
-    /// visibly on screen with no gesture left to clear them, unlike every pre-existing piece of drag
-    /// state this file already tolerates staying stale until the next real drag starts.</summary>
     private void OnEditorCanvasPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
     {
+        if (_draggingClone)
+        {
+            _draggingClone = false;
+            _draggedElement = null;
+            _dragMode = DragMode.None;
+            _pushedUndoThisGesture = false;
+        }
         if (ViewModel is { } vm)
         {
             vm.PlacementPreviewRect = null;
@@ -1782,6 +1795,15 @@ public partial class TxImageEditorPaneView : UserControl
         // never occurs there -- but a caller passing an exactly-representable grid (e.g. 0.25) could
         // otherwise hit a real midpoint tie.
         static double Round(double value, double step) => Math.Round(value / step, MidpointRounding.AwayFromZero) * step;
+    }
+
+    private void OnCloneDragKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (!_draggingClone || ViewModel is not { } vm) return;
+        // A duplicate is one edit. Do not interleave another edit or save a partial drag.
+        if (e.Key == Key.Escape || (e.Key == Key.Z && (e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0))
+            CancelActiveDrag(vm);
+        e.Handled = true;
     }
 
     /// <summary>Legacy's own real precision mechanism (verified in <c>TxImageEditorPaneViewModel</c>'s
@@ -2154,6 +2176,7 @@ public partial class TxImageEditorPaneView : UserControl
         vm.GuideLineYNormalized = null;
 
         _dragMode = DragMode.None;
+        _draggingClone = false;
         _pushedUndoThisGesture = false;
         _draggedElement = null;
         _draggedGroup = [];

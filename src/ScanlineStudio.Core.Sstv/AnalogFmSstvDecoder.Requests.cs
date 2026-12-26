@@ -128,6 +128,9 @@ public sealed partial class AnalogFmSstvDecoder
         }
     }
 
+    // Publish only the immutable mode reference. No per-line data or event subscription.
+    public SstvModeDefinition? ActiveReceiveMode => Volatile.Read(ref _mode);
+
     /// <summary>See <see cref="ISstvDecoder.SyncSource"/>. Directly reuses this class's own
     /// already-vetted <c>IsIdle</c> invariant (<see cref="_mode"/> null and
     /// <see cref="_avtTrainingPending"/> false), not a separately-derived condition -- same

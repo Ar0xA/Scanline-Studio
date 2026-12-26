@@ -63,6 +63,7 @@ public sealed partial class MainViewModelTests
         await vm.PrepareReplyCommand.ExecuteAsync(null);
         Assert.Equal("DL1XYZ 595 {his_grid}", card.ResolvedText);
         Assert.Equal("Workflow.MissingFields", editor.ReplyWarning);
+        Assert.Equal("Workflow.TheirGrid", editor.MissingFieldNames);
         editor.UndoCommand.Execute(null);
         Assert.Equal("PA0ABC", editor.ReplyCall);
         Assert.Equal("575", Field(editor, "rsv").Value);
@@ -231,6 +232,7 @@ public sealed partial class MainViewModelTests
     [AvaloniaTheory]
     [InlineData("CQ", "CqBanner")]
     [InlineData("Reply", "ReplyRstBanner")]
+    [InlineData("Picture", "ReplyPicture")]
     [InlineData("73", "SeventyThreeBanner")]
     public async Task Workflow_StarterUsesRackWithoutTransmitting(string family, string name)
     {
@@ -270,6 +272,8 @@ public sealed partial class MainViewModelTests
         var tune = vm.RadioStatus.TuneCommand.ExecuteAsync(null);
         Assert.Equal("Workflow.Tuning", vm.RadioStatus.RxStatusBarText);
         Assert.True(vm.TxControls.StopTransmitCommand.CanExecute(null));
+        Assert.False(vm.ActiveEditor!.ApplyAndTransmitCommand.CanExecute(null));
+        Assert.True(vm.RadioStatus.TuneCommand.CanExecute(null));
         vm.TxControls.StopTransmitCommand.Execute(null);
         await tune.WaitAsync(TimeSpan.FromSeconds(3));
         Assert.False(vm.RadioStatus.IsTuning);
@@ -283,5 +287,225 @@ public sealed partial class MainViewModelTests
         vm.RadioStatus.IsReceiving = true;
         Dispatcher.UIThread.RunJobs();
         Assert.False(vm.RadioStatus.CaptureFailed);
+    }
+
+    [AvaloniaFact]
+    public async Task Workflow_PictureFrameSavesGeometryOnlyAndIgnoresUnrelatedReceives()
+    {
+        var templates = new FakeTemplateStore();
+        var writer = new FakeImageSourceWriter();
+        var source = new FakeReceivedImageBuffer().Current;
+        var loader = new FakeImageFileLoader { ResultToReturn = source };
+        var (vm, session, _, history, _, _) = CreateMainViewModel(templates: templates, loader: loader, writer: writer);
+        var editor = vm.ActiveEditor!;
+        editor.AddReplyFrameCommand.Execute(null);
+        var frame = Assert.IsType<ImageElementViewModel>(Assert.Single(editor.OverlayElements));
+        frame.X = 0.72;
+        frame.RotationDegrees = 15;
+        Assert.Empty(editor.Document.Elements);
+        BeginReception(vm, session, 1, "PA0ABC");
+        Assert.False(vm.InsertReceptionCommand.CanExecute(null));
+        await vm.PrepareReplyCommand.ExecuteAsync(null);
+        Assert.Equal("Workflow.PicturePending", editor.ReplyPictureStatus);
+        BeginReception(vm, session, 2, "DL1XYZ");
+        history.RaiseRecorded(Picture(2) with { FilePath = "other.png" });
+        Dispatcher.UIThread.RunJobs();
+        Assert.Empty(loader.RequestedPaths);
+        history.RaiseRecorded(Picture(1));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["test.png"], loader.RequestedPaths);
+        Assert.Same(source, Assert.IsType<TemplateImageElement>(Assert.Single(editor.Document.Elements)).Source);
+        await editor.SaveTemplateWithAutoNameAsync();
+        var saved = Assert.IsType<PersistedImageElement>(Assert.Single(Assert.Single(templates.Templates).Value.Document.Elements));
+        Assert.Equal(PersistedImageSourceKind.ReplyPicture, saved.OriginKind);
+        Assert.Empty(saved.AssetFileName);
+        Assert.Null(saved.OriginPayload);
+        Assert.Empty(writer.Calls);
+        Assert.Equal(0.72, saved.X);
+        Assert.Equal(15, saved.RotationDegrees);
+        await editor.ReadyRack.RefreshAsync();
+        editor.ReadyRack.LoadCommand.Execute(Assert.Single(editor.ReadyRack.AllTemplates));
+        Dispatcher.UIThread.RunJobs();
+        var recalled = Assert.IsType<ImageElementViewModel>(Assert.Single(editor.OverlayElements));
+        Assert.NotSame(frame, recalled);
+        Assert.Same(source, recalled.Source);
+        Assert.Equal(frame.X, recalled.X);
+        Assert.Equal(frame.RotationDegrees, recalled.RotationDegrees);
+        Assert.False(editor.IsDirtySinceLastCheckpoint);
+        await editor.ExportOutgoingCommand.ExecuteAsync(null);
+        Assert.EndsWith(".png", Assert.Single(writer.Calls).Path, StringComparison.Ordinal);
+        Assert.Single(templates.Templates);
+    }
+
+    [AvaloniaFact]
+    public async Task Workflow_ManualPictureSurvivesLateCompletionAndUndoesInOneStep()
+    {
+        var loader = new FakeImageFileLoader { ResultToReturn = new FakeReceivedImageBuffer().Current };
+        var (vm, session, _, history, _, _) = CreateMainViewModel(loader: loader);
+        var editor = vm.ActiveEditor!;
+        MakeCard(editor);
+        BeginReception(vm, session, 1, "PA0ABC");
+        await vm.PrepareReplyCommand.ExecuteAsync(null);
+        editor.AddReplyFrameCommand.Execute(null);
+        Assert.False(vm.UseGalleryPictureCommand.CanExecute(null));
+        vm.RxHistory.SelectedEntry = new RxHistoryEntryViewModel(Picture(2) with
+            { FilePath = "manual.png", DecodedCallsign = "DL1XYZ" }, null);
+        Assert.True(vm.UseGalleryPictureCommand.CanExecute(null));
+        vm.UseGalleryPictureCommand.Execute(null);
+        history.RaiseRecorded(Picture(1));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["manual.png"], loader.RequestedPaths);
+        Assert.Equal("PA0ABC", editor.ReplyCall);
+        Assert.Equal("Workflow.PictureMismatch", editor.ReplyPictureStatus);
+        Assert.Single(editor.OverlayElements.OfType<ImageElementViewModel>());
+        editor.UndoCommand.Execute(null);
+        Assert.Equal(["manual.png", "test.png"], loader.RequestedPaths);
+        editor.RedoCommand.Execute(null);
+        Assert.Equal("manual.png", loader.RequestedPaths.Last());
+        Field(editor, "his_call").Value = "NEW";
+        Assert.Empty(editor.Document.Elements.OfType<TemplateImageElement>());
+    }
+
+    [AvaloniaFact]
+    public async Task Workflow_StalePictureLoadCannotReplaceNewChoice()
+    {
+        var loader = new FakeImageFileLoader { UseManualGating = true };
+        var (vm, session, _, history, _, _) = CreateMainViewModel(loader: loader);
+        var editor = vm.ActiveEditor!;
+        BeginReception(vm, session, 1, "PA0ABC");
+        history.RaiseRecorded(Picture(1));
+        Dispatcher.UIThread.RunJobs();
+        await vm.PrepareReplyCommand.ExecuteAsync(null);
+        editor.AddReplyFrameCommand.Execute(null);
+        Assert.False(editor.ApplyAndTransmitCommand.CanExecute(null));
+        Assert.False(editor.ExportOutgoingCommand.CanExecute(null));
+        vm.RxHistory.SelectedEntry = new RxHistoryEntryViewModel(Picture(2) with { FilePath = "manual.png" }, null);
+        vm.UseGalleryPictureCommand.Execute(null);
+        Assert.Equal(2, loader.PendingLoads.Count);
+        var chosen = new FakeReceivedImageBuffer().Current;
+        loader.PendingLoads[1].SetResult(chosen);
+        await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
+        loader.PendingLoads[0].SetResult(new FakeReceivedImageBuffer().Current);
+        await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
+        Assert.True(editor.ApplyAndTransmitCommand.CanExecute(null));
+        Assert.Same(chosen, Assert.IsType<TemplateImageElement>(Assert.Single(editor.Document.Elements)).Source);
+    }
+
+    [AvaloniaFact]
+    public async Task Workflow_NewAndEditRequireConfirmationOnlyForDirtyForms()
+    {
+        var (vm, _, _, _, _, _) = CreateMainViewModel();
+        var log = vm.Logbook;
+        log.FormCallsign = "PA0ABC";
+        await log.LogCommand.ExecuteAsync(null);
+        var entry = Assert.Single(log.Entries);
+        log.FormCallsign = "DL1XYZ";
+        log.FormNotes = "keep";
+        log.FormFrequencyMhzText = "invalid";
+        log.SelectedEntry = entry;
+        var prompts = 0;
+        log.ConfirmRequested = _ => Task.FromResult(++prompts == 3);
+        await log.NewCommand.ExecuteAsync(null);
+        await log.EditSelectedCommand.ExecuteAsync(null);
+        Assert.Equal("DL1XYZ", log.FormCallsign);
+        Assert.Equal("keep", log.FormNotes);
+        await log.EditSelectedCommand.ExecuteAsync(null);
+        Assert.Equal("PA0ABC", log.FormCallsign);
+        Assert.Empty(log.FormFrequencyMhzText);
+        await log.NewCommand.ExecuteAsync(null);
+        Assert.Null(log.FormCallsign);
+        Assert.Equal(3, prompts);
+    }
+
+    [AvaloniaFact]
+    public async Task Workflow_LatestAndPictureActionsFollowGalleryFilter()
+    {
+        var (vm, _, _, _, _, _) = CreateMainViewModel();
+        var gallery = vm.RxHistory;
+        gallery.Entries.Add(new RxHistoryEntryViewModel(Picture(1) with { DecodedCallsign = "DL1XYZ" }, null));
+        gallery.Entries.Add(new RxHistoryEntryViewModel(Picture(2) with { DecodedCallsign = "PA0ABC" }, null));
+        gallery.SearchText = "pa0";
+        await PaneViewModelTests.SettleGallerySearchAsync(gallery);
+        gallery.SelectLatestCommand.Execute(null);
+        Assert.Equal("frame2", gallery.SelectedEntry?.Entry.Id);
+        gallery.FilterFlaggedOnly = true;
+        Assert.Null(gallery.SelectedEntry);
+        Assert.False(gallery.SelectLatestCommand.CanExecute(null));
+        Assert.False(vm.InsertGalleryImageCommand.CanExecute(null));
+        Assert.False(gallery.ExportFrameCommand.CanExecute(null));
+    }
+
+    [AvaloniaFact]
+    public async Task Workflow_InsetStaysFixedUntilConvertedAndUndoRestoresIt()
+    {
+        var original = new FakeReceivedImageBuffer().Current;
+        var loader = new FakeImageFileLoader { ResultToReturn = original };
+        var (vm, session, _, history, _, _) = CreateMainViewModel(loader: loader);
+        var editor = vm.ActiveEditor!;
+        BeginReception(vm, session, 1, "PA0ABC");
+        history.RaiseRecorded(Picture(1));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(vm.InsertReceptionCommand.CanExecute(null));
+        await vm.InsertReceptionCommand.ExecuteAsync(null);
+        var inset = Assert.IsType<ImageElementViewModel>(Assert.Single(editor.OverlayElements));
+        inset.X = 0.21;
+        inset.RotationDegrees = 12;
+        var next = new FakeReceivedImageBuffer().Current;
+        loader.ResultToReturn = next;
+        BeginReception(vm, session, 2, "DL1XYZ");
+        history.RaiseRecorded(Picture(2));
+        Dispatcher.UIThread.RunJobs();
+        await vm.PrepareReplyCommand.ExecuteAsync(null);
+        Assert.Same(original, inset.Source);
+        editor.MakeReplyFrameCommand.Execute(null);
+        var frame = Assert.IsType<ImageElementViewModel>(Assert.Single(editor.OverlayElements));
+        Assert.True(frame.IsReplyPicture);
+        Assert.Same(next, frame.Source);
+        Assert.Equal(0.21, frame.X);
+        Assert.Equal(12, frame.RotationDegrees);
+        Assert.False(editor.FlattenElementCommand.CanExecute(frame));
+        editor.UndoCommand.Execute(null);
+        Assert.Same(original, Assert.IsType<ImageElementViewModel>(Assert.Single(editor.OverlayElements)).Source);
+    }
+
+    [AvaloniaFact]
+    public async Task Workflow_ShortcutNeverSavesRxOutsideReceive()
+    {
+        var (vm, session, buffer, _, picker, _) = CreateMainViewModel();
+        picker.SaveImagePathToReturn = ("/tmp/chosen.png", ScanlineStudio.UI.Services.ImageExportFormat.Png);
+        BeginReception(vm, session, 1, "PA0ABC");
+        vm.SelectedTabIndex = MainViewModel.GalleryTabIndex;
+        await vm.SaveOrApplyCommand.ExecuteAsync(null);
+        vm.SelectedTabIndex = MainViewModel.LogbookTabIndex;
+        vm.Logbook.FormCallsign = "DL1XYZ";
+        await vm.SaveOrApplyCommand.ExecuteAsync(null);
+        Assert.Equal("DL1XYZ", Assert.Single(vm.Logbook.Entries).Callsign);
+        Assert.Empty(buffer.SavedPaths);
+    }
+
+    [AvaloniaFact]
+    public async Task Workflow_ModeChangeDuringLoadUsesOnlyReplacementEditorsPicture()
+    {
+        var loader = new FakeImageFileLoader { UseManualGating = true };
+        var (vm, session, _, history, _, _) = CreateMainViewModel(loader: loader);
+        var original = vm.ActiveEditor!;
+        BeginReception(vm, session, 1, "PA0ABC");
+        history.RaiseRecorded(Picture(1));
+        Dispatcher.UIThread.RunJobs();
+        await vm.PrepareReplyCommand.ExecuteAsync(null);
+        original.AddReplyFrameCommand.Execute(null);
+        vm.TxControls.SelectedMode = TestMode with { Id = "second", ImageWidth = 2, ImageHeight = 2 };
+        var editor = vm.ActiveEditor!;
+        Assert.NotSame(original, editor);
+        Assert.Equal("PA0ABC", editor.ReplyCall);
+        Assert.Equal(2, loader.PendingLoads.Count);
+        loader.PendingLoads[0].SetResult(new FakeReceivedImageBuffer().Current);
+        await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
+        Assert.Empty(editor.Document.Elements);
+        Assert.False(editor.ApplyCommand.CanExecute(null));
+        var selected = new FakeReceivedImageBuffer().Current;
+        loader.PendingLoads[1].SetResult(selected);
+        await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
+        Assert.Same(selected, Assert.IsType<TemplateImageElement>(Assert.Single(editor.Document.Elements)).Source);
     }
 }

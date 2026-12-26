@@ -55,6 +55,61 @@ public partial class MainWindow : Window
     private const double DefaultWidth = 1920;
     private const double DefaultHeight = 1032;
 
+    // Modal windows disable the header. Keep its actual cancellation command reachable.
+    internal Window WithStop(Window dialog)
+    {
+        if (DataContext is not MainViewModel vm || vm.TxControls.CanChangeMode ||
+            dialog.Content is not Control body) return dialog;
+
+        var stop = new Button
+        {
+            Content = vm.StopLabel,
+            Command = vm.TxControls.StopTransmitCommand,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+            Classes = { "Industry", "IndustryBtn", "IndustryBtnDanger" },
+            MinHeight = 32,
+        };
+        DockPanel.SetDock(stop, Dock.Top);
+        dialog.Content = null;
+        dialog.Content = new DockPanel { Children = { stop, body } };
+        if (dialog.SizeToContent == SizeToContent.Manual && double.IsFinite(dialog.Height))
+            dialog.Height += stop.MinHeight;
+        // Options can open nested dialogs and has its own independent PTT tests.
+        if (dialog is OptionsWindowView)
+            body.Bind(IsEnabledProperty, new Avalonia.Data.Binding(nameof(vm.TxControls.CanChangeMode)) { Source = vm.TxControls });
+        return dialog;
+    }
+
+    private bool _confirmingClose;
+    private bool _discardConfirmed;
+
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        if (!_discardConfirmed && DataContext is MainViewModel { Logbook.HasUnsavedChanges: true } vm)
+        {
+            e.Cancel = true;
+            if (!_confirmingClose)
+            {
+                _confirmingClose = true;
+                Dispatcher.UIThread.Post(async () =>
+                {
+                    _discardConfirmed = await vm.Logbook.CanDiscardAsync();
+                    _confirmingClose = false;
+                    if (_discardConfirmed) Close();
+                });
+            }
+            return;
+        }
+
+        base.OnClosing(e);
+        if (e.Cancel) _discardConfirmed = false;
+    }
+
+    // Scroll even when the most recent visible entry was already selected.
+    private void OnLatestClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+        GalleryViewport.ScrollToHome();
+
     public MainWindow()
     {
         InitializeComponent();
@@ -537,7 +592,7 @@ public partial class MainWindow : Window
                         };
                         _connectionGaveUpWindow = window;
                         window.Closed += (_, _) => _connectionGaveUpWindow = null;
-                        window.ShowDialog(this);
+                        WithStop(window).ShowDialog(this);
                         if (logger is not null)
                         {
                             Log.ConnectionGaveUpShowDialogReturned(logger);
@@ -651,7 +706,7 @@ public partial class MainWindow : Window
                             window.Closed += (_, _) => Close();
                             window.Close();
                         };
-                        window.ShowDialog(this);
+                        WithStop(window).ShowDialog(this);
                         if (logger is not null)
                         {
                             Log.ShowDialogReturned(logger);
@@ -672,7 +727,7 @@ public partial class MainWindow : Window
                 {
                     try
                     {
-                        await new SettingsRecoveryDialogView { DataContext = recoveryViewModel }.ShowDialog(this);
+                        await WithStop(new SettingsRecoveryDialogView { DataContext = recoveryViewModel }).ShowDialog(this);
                     }
                     catch (Exception ex)
                     {
@@ -687,7 +742,7 @@ public partial class MainWindow : Window
                 {
                     try
                     {
-                        await new VersionNoticeDialogView { DataContext = noticeViewModel }.ShowDialog(this);
+                        await WithStop(new VersionNoticeDialogView { DataContext = noticeViewModel }).ShowDialog(this);
                     }
                     catch (Exception ex)
                     {
@@ -704,7 +759,7 @@ public partial class MainWindow : Window
                 {
                     try
                     {
-                        await new UpdateCheckDialogView { DataContext = updateViewModel }.ShowDialog(this);
+                        await WithStop(new UpdateCheckDialogView { DataContext = updateViewModel }).ShowDialog(this);
                     }
                     catch (Exception ex)
                     {
@@ -775,7 +830,7 @@ public partial class MainWindow : Window
                     try
                     {
                         var window = new AboutWindowView { DataContext = aboutViewModel };
-                        window.ShowDialog(this);
+                        WithStop(window).ShowDialog(this);
                         if (logger is not null)
                         {
                             Log.AboutShowDialogReturned(logger);
@@ -805,7 +860,7 @@ public partial class MainWindow : Window
                     try
                     {
                         var window = new QsoLinkWindowView { DataContext = qsoLinkViewModel };
-                        await window.ShowDialog(this);
+                        await WithStop(window).ShowDialog(this);
                         if (logger is not null)
                         {
                             Log.QsoLinkShowDialogReturned(logger);
@@ -882,7 +937,7 @@ public partial class MainWindow : Window
                 vm.RxHistory.ConfirmRequested = async confirmVm =>
                 {
                     var confirmView = new ConfirmActionDialogView { DataContext = confirmVm };
-                    return await confirmView.ShowDialog<bool>(this);
+                    return await WithStop(confirmView).ShowDialog<bool>(this);
                 };
 
                 // Gallery right-click "Add note..." (2026-09-19) -- same delegate-property shape as
@@ -892,34 +947,27 @@ public partial class MainWindow : Window
                 vm.RxHistory.TextPromptRequested = async promptVm =>
                 {
                     var promptView = new TextPromptWindowView { DataContext = promptVm };
-                    return await promptView.ShowDialog<string?>(this);
+                    return await WithStop(promptView).ShowDialog<string?>(this);
                 };
 
                 // ui_transition_plan.md step 15 -- same shape as vm.RxHistory.ConfirmRequested above.
                 vm.Logbook.ConfirmRequested = async confirmVm =>
                 {
                     var confirmView = new ConfirmActionDialogView { DataContext = confirmVm };
-                    return await confirmView.ShowDialog<bool>(this);
+                    return await WithStop(confirmView).ShowDialog<bool>(this);
                 };
 
-                // Templates rack rework: unlike RxHistory/Logbook (constructed once), a
-                // TxImageEditorPaneViewModel/ReadyRackViewModel pair is constructed FRESH every time
-                // the operator opens the editor (TxControlsPaneViewModel.OpenEditor*Async), so the
-                // same ConfirmRequested wiring has to happen once PER instance, via EditorOpened
-                // rather than once at startup.
-                vm.TxControls.EditorOpened += editor =>
+                // The initial blank editor may already be open when the window is wired.
+                void WireConfirmations(TxImageEditorPaneViewModel editor)
                 {
-                    editor.ConfirmRequested = async confirmVm =>
-                    {
-                        var confirmView = new ConfirmActionDialogView { DataContext = confirmVm };
-                        return await confirmView.ShowDialog<bool>(this);
-                    };
-                    editor.ReadyRack.ConfirmRequested = async confirmVm =>
-                    {
-                        var confirmView = new ConfirmActionDialogView { DataContext = confirmVm };
-                        return await confirmView.ShowDialog<bool>(this);
-                    };
-                };
+                    editor.ConfirmRequested = vm.Logbook.ConfirmRequested;
+                    editor.ReadyRack.ConfirmRequested = vm.Logbook.ConfirmRequested;
+                }
+                if (vm.ActiveEditor is { } initialEditor) WireConfirmations(initialEditor);
+                vm.TxControls.EditorOpened += WireConfirmations;
+                // The host disposes DI services on a worker. Release editor bitmaps and
+                // the live reception subscription on the dispatcher while it is still running.
+                Closed += (_, _) => vm.ActiveEditor?.Dispose();
 
                 // RX/TX pipeline fix plan (2026-09-01), item 1 -- same shape as CurrentContactRequested above.
                 vm.TxControls.RequestTransmitTabFocus = () => vm.SelectedTabIndex = MainViewModel.TransmitTabIndex;
@@ -953,7 +1001,7 @@ public partial class MainWindow : Window
                     try
                     {
                         var window = new MacrosReferenceWindowView { DataContext = macrosViewModel };
-                        window.ShowDialog(this);
+                        WithStop(window).ShowDialog(this);
                         if (logger is not null)
                         {
                             Log.MacrosReferenceShowDialogReturned(logger);
@@ -1031,12 +1079,12 @@ public partial class MainWindow : Window
                         configVm.TextPromptRequested = async promptVm =>
                         {
                             var promptView = new TextPromptWindowView { DataContext = promptVm };
-                            return await promptView.ShowDialog<string?>(this);
+                            return await WithStop(promptView).ShowDialog<string?>(this);
                         };
                         configVm.ConfirmRequested = async confirmVm =>
                         {
                             var confirmView = new ConfirmActionDialogView { DataContext = confirmVm };
-                            return await confirmView.ShowDialog<bool>(this);
+                            return await WithStop(confirmView).ShowDialog<bool>(this);
                         };
                         await configVm.RefreshAsync();
 
@@ -1085,7 +1133,7 @@ public partial class MainWindow : Window
                                     {
                                         var dialogVm = new QuickSwitchFailedDialogViewModel(errorMessage);
                                         var dialog = new QuickSwitchFailedDialogView { DataContext = dialogVm };
-                                        await dialog.ShowDialog(this);
+                                        await WithStop(dialog).ShowDialog(this);
                                     }
                                     catch (Exception ex)
                                     {
@@ -1197,7 +1245,7 @@ public partial class MainWindow : Window
                     try
                     {
                         var window = new FavouritesEditorWindowView { DataContext = vm.RadioStatus };
-                        window.ShowDialog(this);
+                        WithStop(window).ShowDialog(this);
                         if (logger is not null)
                         {
                             Log.FavouritesEditorShowDialogReturned(logger);
@@ -1222,7 +1270,7 @@ public partial class MainWindow : Window
                     try
                     {
                         var window = new ToneGeneratorWindowView { DataContext = vm.RadioStatus };
-                        window.ShowDialog(this);
+                        WithStop(window).ShowDialog(this);
                         if (logger is not null)
                         {
                             Log.ToneGeneratorShowDialogReturned(logger);
@@ -1252,7 +1300,7 @@ public partial class MainWindow : Window
                     try
                     {
                         var window = new LoopbackSelfTestResultWindowView { DataContext = result };
-                        window.ShowDialog(this);
+                        WithStop(window).ShowDialog(this);
                         if (logger is not null)
                         {
                             Log.LoopbackSelfTestResultShowDialogReturned(logger);

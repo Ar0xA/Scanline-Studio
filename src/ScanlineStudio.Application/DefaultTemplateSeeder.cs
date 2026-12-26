@@ -186,6 +186,16 @@ public sealed partial class DefaultTemplateSeeder : IDefaultTemplateSeeder
             Box(0.5, 0.9, 1.0, 0.2, 4, Navy, 0.7),
             Text(0.5, 0.9, 0.94, 0.18, 5, "UR RSV {rsv}", 0.12, Yellow, Black, 0.01),
         ]),
+        ("Templates.Default.ReplyPicture",
+        [
+            .. VersionLine(),
+            Box(0.5, 0.165, 1.0, 0.2, 2, Navy, 0.7),
+            Text(0.5, 0.165, 0.94, 0.18, 3, "{his_call} DE %m", 0.11, White, Black, 0.01),
+            new PersistedImageElement(0.72, 0.53, 0.46, 0.46, 4, false, string.Empty,
+                ImageFitMode.Contain, PersistedImageSourceKind.ReplyPicture, null),
+            Box(0.5, 0.9, 1.0, 0.2, 5, Navy, 0.7),
+            Text(0.5, 0.9, 0.94, 0.18, 6, "UR RSV {rsv}", 0.12, Yellow, Black, 0.01),
+        ]),
         ("Templates.Default.ReplyBigCall",
         [
             .. VersionLine(),

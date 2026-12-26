@@ -191,6 +191,7 @@ public sealed partial class TxImageEditorPaneViewModel
             SwitchToApplicableTabIfNeeded(value);
         }
 
+        MakeReplyFrameCommand.NotifyCanExecuteChanged();
         InsertFieldCommand.NotifyCanExecuteChanged();
         SetFontSizePresetCommand.NotifyCanExecuteChanged();
         SetTextColorPresetCommand.NotifyCanExecuteChanged();

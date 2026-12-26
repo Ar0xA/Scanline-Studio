@@ -42,6 +42,8 @@ internal sealed record ReplyContact(
     ContactReception Reception, string? Callsign, string? Grid, string? Name, string? Qth,
     string? ModeId, DateTimeOffset Started, long? FrequencyHz, RadioMode? RigMode)
 {
+    internal ReceiveHistoryEntry? ChosenPicture { get; init; }
+
     internal bool Matches(string? call) => !string.IsNullOrWhiteSpace(Callsign)
         && string.Equals(Callsign, call?.Trim(), StringComparison.OrdinalIgnoreCase);
 }

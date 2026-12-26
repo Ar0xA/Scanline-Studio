@@ -7,8 +7,6 @@ public sealed partial class LogbookPaneViewModel
 {
     private ReplyContact? _draft;
     private bool _filling;
-    private bool _startEdited;
-    partial void OnFormStartUtcChanged(DateTimeOffset value) => _startEdited = true;
     private bool _sentEdited;
     private bool _receivedEdited;
     private bool _frequencyEdited;
@@ -35,13 +33,7 @@ public sealed partial class LogbookPaneViewModel
         if (_draft?.Reception == contact.Reception && string.Equals(_draft.Callsign, contact.Callsign, StringComparison.OrdinalIgnoreCase))
             return true;
 
-        var generation = _formGeneration;
-        if ((IsEditing || _startEdited || _draft is not null || !string.IsNullOrWhiteSpace(FormCallsign) ||
-            FormEndUtc is not null || FormFrequencyMhzText.Length > 0 || FormMode is not null || FormSstvModeId is not null ||
-            FormRstSent is not null || FormRstReceived is not null || FormName is not null || FormQth is not null ||
-            FormGridSquare is not null || FormCountry is not null || FormNotes is not null || FormQslSent || FormQslReceived)
-            && !await ConfirmDraftAsync("Workflow.ReplaceDraft", "Workflow.Replace")) return false;
-        if (generation != _formGeneration) return false;
+        if (!await CanDiscardAsync()) return false;
 
         var frame = contact.Reception.Picture;
         PrefillForNewEntry(contact.Callsign, contact.ModeId, contact.Started, contact.Name,

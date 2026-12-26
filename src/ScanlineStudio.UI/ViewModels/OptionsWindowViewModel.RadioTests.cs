@@ -477,9 +477,10 @@ public sealed partial class OptionsWindowViewModel
     /// <see cref="RadioStatusViewModel.TuneCommand"/>'s own doc comment -- a DIFFERENT command from
     /// this dialog's own <see cref="TuneCommand"/> despite the shared name, though both had the
     /// identical bug).</summary>
-    [RelayCommand(AllowConcurrentExecutions = true)]
+    [RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanTogglePttTest))]
     private async Task TestPttAsync()
     {
+        if (!CanTogglePttTest()) return;
         if (IsTestingPtt)
         {
             _testPttCts?.Cancel();
@@ -600,9 +601,10 @@ public sealed partial class OptionsWindowViewModel
     /// same "only one backend section visible at a time" safety as the shared test-status fields
     /// elsewhere in this class), capped at the same <see cref="MaxTestPttDuration"/>. No
     /// <see cref="CanTestPtt"/>-style VOX exemption check -- flrig has exactly one PTT mechanism.</summary>
-    [RelayCommand(AllowConcurrentExecutions = true)]
+    [RelayCommand(AllowConcurrentExecutions = true, CanExecute = nameof(CanTogglePttTest))]
     private async Task TestFlrigPttAsync()
     {
+        if (!CanTogglePttTest()) return;
         if (IsTestingPtt)
         {
             _testPttCts?.Cancel();

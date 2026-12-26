@@ -2759,6 +2759,42 @@ public sealed class PaneViewModelTests
     }
 
     [AvaloniaFact]
+    public void RxImagePaneViewModel_QuickSelectProtectsOnlyTheCurrentLiveMode()
+    {
+        var other = TestMode with { Id = "other" };
+        var session = new FakeSstvSessionService { AvailableModes = [TestMode, other], IsReceiving = true, ActiveReceiveMode = TestMode };
+        var vm = new RxImagePaneViewModel(session, new FakeLocalizationService(), new FakeLogbookSessionService(), new FakeFilePickerService(), new FakeReceiveHistoryStore(), new FakeSettingsStore(), NullLogger<RxImagePaneViewModel>.Instance);
+        // No ModeDetected event yet. Still protect the pending lock.
+        vm.QuickSelectModeCommand.Execute(TestMode.Id);
+        Assert.Equal(0, session.ForceModeCallCount);
+        vm.PollTelemetry();
+        Assert.Same(TestMode, vm.RestartTarget);
+        vm.RestartModeCommand.Execute(null);
+        Assert.Equal(1, session.ForceModeCallCount);
+        session.ActiveReceiveMode = other;
+        vm.RestartModeCommand.Execute(null);
+        Assert.Equal(1, session.ForceModeCallCount);
+        vm.QuickSelectModeCommand.Execute(TestMode.Id);
+        Assert.Equal(2, session.ForceModeCallCount);
+        session.ActiveReceiveMode = null;
+        vm.PollTelemetry();
+        Assert.Null(vm.RestartTarget);
+        vm.QuickSelectModeCommand.Execute(TestMode.Id);
+        Assert.Equal(3, session.ForceModeCallCount);
+        session.ActiveReceiveMode = TestMode;
+        vm.IsAutoDetectPaused = true;
+        vm.QuickSelectModeCommand.Execute(TestMode.Id);
+        Assert.False(vm.IsAutoDetectPaused);
+        Assert.Equal(4, session.ForceModeCallCount);
+        session.IsTransmitting = true;
+        vm.PollTelemetry();
+        Assert.False(vm.QuickSelectModeCommand.CanExecute(TestMode.Id));
+        Assert.Null(vm.RestartTarget);
+        vm.QuickSelectModeCommand.Execute(other.Id);
+        Assert.Equal(4, session.ForceModeCallCount);
+    }
+
+    [AvaloniaFact]
     public void RxImagePaneViewModel_QuickSelectMode_WhileNotReceiving_IsASafeNoOp()
     {
         // Deliberate simplification (plan-review decision, not an oversight): ForceMode's own
@@ -9258,8 +9294,11 @@ public sealed class PaneViewModelTests
         var logTask = vm.LogCommand.ExecuteAsync(null);
 
         // Simulates the user navigating to a different row WHILE the log call above is still
-        // suspended on the gate.
+        // suspended on the gate. Inspect first, then explicitly switch forms.
         vm.SelectedEntry = vm.Entries[0];
+        Assert.Equal("W1AW", vm.FormCallsign);
+        vm.ConfirmRequested = _ => Task.FromResult(true);
+        await vm.EditSelectedCommand.ExecuteAsync(null);
         Assert.Equal("N0CALL", vm.FormCallsign);
         Assert.True(vm.IsEditing);
 

@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
 using ScanlineStudio.Abstractions.Imaging;
@@ -14,8 +16,11 @@ public sealed class StockImageLibrary : IStockImageLibrary
 
     private readonly ISettingsStore _settingsStore;
 
-    public StockImageLibrary(ISettingsStore settingsStore)
+    private readonly ILogger<StockImageLibrary> _logger;
+
+    public StockImageLibrary(ISettingsStore settingsStore, ILogger<StockImageLibrary>? logger = null)
     {
+        _logger = logger ?? NullLogger<StockImageLibrary>.Instance;
         _settingsStore = settingsStore;
     }
 
@@ -33,9 +38,11 @@ public sealed class StockImageLibrary : IStockImageLibrary
             .ToList();
     }
 
+    private readonly ImageFileFormats _formats = new();
+
     public async Task<IImageSource> LoadThumbnailAsync(StockImageEntry entry, int maxDimension, CancellationToken ct = default)
     {
-        using var image = await Image.LoadAsync<SixLabors.ImageSharp.PixelFormats.Rgb24>(entry.FilePath, ct).ConfigureAwait(false);
+        using var image = await Image.LoadAsync<SixLabors.ImageSharp.PixelFormats.Rgb24>(_formats.ForRead(_logger), entry.FilePath, ct).ConfigureAwait(false);
         // Round-1 Tier B finding: this class used to skip AutoOrient entirely while its sibling
         // ImageFileLoader always applied it -- the two are interchangeable branches of one caller
         // switch (TxControlsPaneViewModel's stock-vs-file-picker source selection), so a phone
@@ -51,14 +58,14 @@ public sealed class StockImageLibrary : IStockImageLibrary
 
     public async Task<IImageSource> LoadFullAsync(StockImageEntry entry, int targetWidth, int targetHeight, CancellationToken ct = default)
     {
-        using var image = await Image.LoadAsync<SixLabors.ImageSharp.PixelFormats.Rgb24>(entry.FilePath, ct).ConfigureAwait(false);
+        using var image = await Image.LoadAsync<SixLabors.ImageSharp.PixelFormats.Rgb24>(_formats.ForRead(_logger), entry.FilePath, ct).ConfigureAwait(false);
         image.Mutate(x => x.AutoOrient().Resize(targetWidth, targetHeight));
         return ImageSharpPixelConversion.ToImageSource(image);
     }
 
     public async Task<IImageSource> LoadOriginalAsync(StockImageEntry entry, CancellationToken ct = default)
     {
-        using var image = await Image.LoadAsync<SixLabors.ImageSharp.PixelFormats.Rgb24>(entry.FilePath, ct).ConfigureAwait(false);
+        using var image = await Image.LoadAsync<SixLabors.ImageSharp.PixelFormats.Rgb24>(_formats.ForRead(_logger), entry.FilePath, ct).ConfigureAwait(false);
         image.Mutate(x => x.AutoOrient());
         return ImageSharpPixelConversion.ToImageSource(image);
     }

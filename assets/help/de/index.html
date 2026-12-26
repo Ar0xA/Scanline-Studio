@@ -202,8 +202,8 @@
           <li><strong>Anruffrequenzen</strong> (die Schaltfläche <strong>▾</strong> rechts neben der Frequenz) listet beliebte SSTV- und HamDRM-Anruffrequenzen nach Band. Eine Auswahl stimmt den Transceiver ab und setzt Betriebsart und Filterbreite. Siehe <a href="#radio-cat">Transceiver und CAT-Steuerung</a>.</li>
           <li><strong>RX-Pegel</strong> zeigt den aktuellen Aufnahmepegel. Eine dauerhaft niedrige Anzeige ebenso vermeiden wie rotes Clipping (Übersteuerung).</li>
           <li><strong>Pwr</strong> ist die TX-Wiedergabeverstärkung der Anwendung. Sie ist weder die Gerätelautstärke des Betriebssystems noch die HF-Leistungseinstellung des Transceivers. Für SSTV und HamDRM gibt es je einen eigenen Pegel: Die Beschriftung (<strong>Pwr · SSTV</strong> oder <strong>Pwr · HamDRM</strong>) folgt der auf der Registerkarte Senden gewählten Betriebsart und zeigt, welcher Pegel eingestellt wird.</li>
-          <li>Der Schalter in der Kopfzeile steuert die Audioaufnahme. Kopf- und Statuszeile zeigen <strong>RX aus</strong>, <strong>Empfang aktiv</strong>, den festgelegten Modus, <strong>SSTV pausiert</strong> oder <strong>Decodierung</strong>. Beim Senden erscheint <strong>Senden</strong> oder <strong>Abstimmen</strong>. Das Blinken lässt sich in den <a href="#appearance-options">Darstellungsoptionen</a> abschalten.</li>
-          <li><strong>TX stoppen</strong> beendet eine Aussendung oder den Abstimmton von jeder Registerkarte aus.</li>
+          <li><strong>RX starten</strong> und <strong>RX stoppen</strong> steuern die Audioaufnahme. Der Status neben Transceiver dient nur zur Anzeige. Kopf- und Statuszeile zeigen <strong>RX aus</strong>, <strong>Empfang aktiv</strong>, den festgelegten Modus, <strong>SSTV pausiert</strong> oder <strong>Decodierung</strong>. Beim Senden erscheint <strong>Senden</strong> oder <strong>Abstimmen</strong>. Das Blinken lässt sich in den <a href="#appearance-options">Darstellungsoptionen</a> abschalten.</li>
+          <li><strong>TX stoppen</strong> beendet eine Aussendung oder den Abstimmton von jeder Registerkarte aus. Während des Sendens ist die Stopptaste auch in modalen Dialogen verfügbar. Bei TX, beim Abstimmen und beim PTT-Test sind Dateidialoge gesperrt.</li>
         </ul>
 
         <h3>Statusanzeigen</h3>
@@ -226,7 +226,7 @@
           <li>Auf einen gültigen VIS-Code warten. Der erkannte Modus, der Zeilenfortschritt und das eingehende Bild werden automatisch aktualisiert.</li>
         </ol>
 
-        <p>Fehlt der VIS-Code des Senders oder ist er beschädigt, startet ein Klick auf eine Schnellmodus-Schaltfläche in der Karte <strong>MODUS</strong> sofort die Decodierung in diesem Modus. Ein Rechtsklick auf einen Platz zeigt zwei weitere Optionen. <strong>Diesen Modus festhalten</strong> legt jeden folgenden Empfang auf diesen Modus fest und ignoriert den VIS-Code des Senders, bis <strong>Freigeben</strong> gewählt wird. <strong>Diesen Platz neu belegen</strong> weist dem Platz einen anderen Modus zu.</p>
+        <p>Fehlt der VIS-Code des Senders oder ist er beschädigt, startet ein Klick auf eine Schnellmodus-Schaltfläche in der Karte <strong>MODUS</strong> sofort die Decodierung in diesem Modus. Ein erneuter Klick auf den aktiven Modus lässt den Empfang weiterlaufen. Mit <strong>Neu starten</strong> wird die laufende Decodierung verworfen und neu begonnen. Ein Rechtsklick auf einen Platz zeigt zwei weitere Optionen. <strong>Diesen Modus festhalten</strong> legt jeden folgenden Empfang auf diesen Modus fest und ignoriert den VIS-Code des Senders, bis <strong>Freigeben</strong> gewählt wird. <strong>Diesen Platz neu belegen</strong> weist dem Platz einen anderen Modus zu.</p>
 
         <h3>Aktionen für das eingehende Bild</h3>
         <ul>
@@ -337,6 +337,7 @@
         <ol class="workflow">
           <li>Unter <strong>Senden</strong> einen Modus wählen (die vollständige Liste steht unter <a href="#sstv-modes">Unterstützte SSTV-Modi</a>) oder die Modusfolge auf Auto belassen, um im zuletzt empfangenen Modus zu antworten.</li>
           <li>Als Quelle <strong>Durchsuchen…</strong>, ein Beispielbild (Stock), ein empfangenes Bild oder den leeren Editor verwenden.</li>
+          <li>PNG, JPEG oder BMP verwenden. Diese Beta öffnet keine TIFF-Dateien. Vertrauenswürdige TIFF-Fotos zuvor in PNG umwandeln.</li>
           <li>Ein Bild, das auf einer Seite länger als 4096 Pixel ist, wird beim Laden auf höchstens 4096×4096 verkleinert; das ist immer noch weit mehr, als ein SSTV- oder DRM-Bild nutzt. Ein sehr enger Ausschnitt eines solchen Fotos kann gesendet etwas weicher wirken. Bilder über 250 Megapixel werden abgelehnt; bitte vorher verkleinern.</li>
           <li>Bild zuschneiden und anpassen. <strong>CQ</strong>, <strong>Antwort</strong> und <strong>73</strong> laden Vorlagen ohne zu senden. Fehlt ein Rufzeichenfeld, „Antwort“ wählen oder das Feld einfügen. Unter QSO-DATEN <strong>Gegenstation</strong> und <strong>RSV gesendet</strong> prüfen. <strong>Zum RX</strong> führt zum Empfangsbild zurück.</li>
           <li>Ausgabegerät, Modus, Dauer, Kennung und Pwr (TX-Audiopegel) prüfen. Die PTT-Anzeige nennt die eingestellte Methode. Tastung am Funkgerät prüfen und sicherstellen, dass die Frequenz frei ist. <strong>SENDEN</strong> übernimmt die Änderungen und startet die Aussendung. Hinweise zum manuellen Tasten stehen unter <a href="#requirements">Voraussetzungen</a>.</li>
@@ -487,15 +488,23 @@
         </ul>
         <p>Die vollständige Platzhalterreferenz und die Berechnung von Entfernung/Richtung stehen unter <a href="#macros">Makros und Vorlagenfelder</a>.</p>
 
+        <h3>Bild der Gegenstation im selben Rahmen anzeigen</h3>
+        <p><strong>Antwort + Bild</strong> und beim Empfang <strong>Antwort vorbereiten</strong> wählen. Die Reihenfolge ist beliebig. Der Rahmen wartet auf das Ende dieses Empfangs. Spätere Stationen ändern das Bild nicht. Leere Rahmen sind nur im Editor sichtbar und werden nicht gesendet.</p>
+        <p>Für eigene Vorlagen unter <strong>+ Bild</strong> einen <strong>Antwortrahmen hinzufügen</strong> oder ein entsperrtes Bild auswählen und <strong>Als Antwortrahmen nutzen</strong>. Position und Größe einstellen und die Vorlage speichern. Die Vorlage enthält den Rahmen ohne das empfangene Bild.</p>
+        <p>Zum Wechseln auf <strong>Ihr Bild</strong> klicken, in der Galerie ein vollständig empfangenes Bild auswählen und <strong>Für Antwort nutzen</strong> wählen. Rufzeichen und UTC-Zeit prüfen. Alle Antwortrahmen zeigen das gewählte Bild. Fehlt ein Rahmen, wird einer angelegt. Empfänger und Logbuchverknüpfung bleiben erhalten. Die Auswahl lässt sich rückgängig machen. <strong>Als Bild im Bild einfügen</strong> fügt eine feste Kopie hinzu.</p>
+
+        <p>Vor dem Senden die Feldnamen neben <strong>Senden</strong> prüfen. Leere Felder können wörtlich im Bild erscheinen. <strong>Rufzeichen setzen</strong> öffnet die Stationseinstellungen. Bis zur Eingabe zeigt <code>%m</code> den Wert <code>N0CALL</code>. Bilder ohne Text lassen sich weiterhin senden.</p>
         <h3>Vorlagen speichern und abrufen</h3>
+        <p>Ältere Vorlagen lassen sich weiterhin öffnen. Für eine mögliche Rückkehr zur vorherigen Beta vor der Bearbeitung eine Sicherung exportieren. Beim Speichern oder Importieren wird Version 3 geschrieben. Ältere Programmversionen können Pakete der Version 3 nicht importieren. Zum Weitergeben einer Antwortvorlage in der Vorlagenbibliothek <strong>Exportieren</strong> wählen. So bleiben alte Bilddateien aus dem lokalen Ordner außerhalb des Pakets.</p>
         <ol class="steps">
-          <li>Einen Vorlagennamen eingeben und <strong>SPEICHERN</strong> wählen. Ein Rechtsklick auf die Zeichenfläche oder auf das Hintergrundfoto bzw. den Hintergrund bietet ebenfalls <strong>Vorlage speichern</strong>. Ist bereits ein Name eingetragen, wird sofort unter diesem Namen gespeichert. Andernfalls wird der nächste freie Name „tmp0“, „tmp1“, … eingesetzt und sofort gespeichert.</li>
+          <li><strong>Vorlage speichern</strong> sichert die Ebenen. Mit <strong>Foto einbinden</strong> wird das bearbeitete Hintergrundfoto als gesperrte Ebene in die Vorlage aufgenommen. <strong>Sendebild exportieren…</strong> speichert das fertige Bild als PNG.</li>
+          <li>Einen Vorlagennamen eingeben und <strong>Vorlage speichern</strong> wählen. Ein Rechtsklick auf die Zeichenfläche oder auf das Hintergrundfoto bzw. den Hintergrund bietet ebenfalls <strong>Vorlage speichern</strong>. Ist bereits ein Name eingetragen, wird sofort unter diesem Namen gespeichert. Andernfalls wird der nächste freie Name „tmp0“, „tmp1“, … eingesetzt und sofort gespeichert.</li>
           <li>Mit dem Filter der Vorlagenbibliothek gespeicherte Layouts finden. Mit dem Umschalter oben im Bereich zwischen der Ansicht <strong>LISTE</strong> und <strong>KACHELN</strong> wechseln. Die Auswahl wird gemerkt. Ein einfacher Klick auf eine Zeile oder Kachel wählt sie aus und zeigt ihre Schaltflächen Laden, Anheften, Exportieren und Löschen. Ein Doppelklick lädt sie; ein Rechtsklick bietet dieselben Aktionen als Menü. Mit Rechtsklick und <strong>Umbenennen</strong> lässt sich der Name direkt bearbeiten (Enter übernimmt, Esc verwirft). Eine angeheftete Vorlage trägt das Abzeichen <strong>ANGEHEFTET</strong>. <strong>Anheften</strong> auf einer Vorlage legt sie in das Ready Rack unter <strong>VORLAGEN</strong>, die Leiste mit neun Plätzen an anderer Stelle im TX-Editor.</li>
           <li>Im Ready Rack wählt ein einfacher Klick auf einen Platz ihn aus und zeigt seine Schaltflächen Laden, Lösen, Exportieren und Löschen. Ein Doppelklick auf einen Platz lädt ihn; ein Rechtsklick bietet dieselben Aktionen als Menü. Mit Rechtsklick und <strong>Umbenennen</strong> lässt sich der Name direkt bearbeiten (Enter übernimmt, Esc verwirft). Die Zifferntasten 1–9 rufen einen Platz direkt auf, wenn der Editor den Tastaturfokus hat. Das ist der schnellste Weg, mitten im QSO zu antworten, ohne die Maus anzufassen.</li>
           <li>Beim Laden über ungespeicherte Arbeit wird zuerst nachgefragt: <strong>Ungespeicherte Änderungen verwerfen?</strong>, unter Nennung der Vorlage, die sie ersetzen würde. Ein Platz mit der Anzeige <strong>Geladen</strong> ist derjenige, aus dem der aktuelle Inhalt der Zeichenfläche stammt. Sobald seitdem etwas geändert wurde, zeigt er <strong>Geladen • bearbeitet</strong>.</li>
           <li>Das Löschen aus dem Ready Rack verlangt eine Bestätigung, die Vorlage und Platznummer nennt. Das Löschen aus der Liste der Vorlagenbibliothek verlangt ebenfalls eine Bestätigung, die die Vorlage nennt.</li>
           <li>Mit <strong>EXPORTIEREN</strong> ein Paket als einzelne Datei speichern, das sich mit anderen Funkamateuren teilen lässt, und mit <strong>IMPORTIEREN</strong> ein von jemand anderem geteiltes Paket laden.</li>
-          <li>Beim ersten Start dieser Version erhält die Vorlagenbibliothek sechs Startvorlagen: zwei für CQ-Rufe, zwei für Antworten mit Rapport und zwei für 73. Drei davon haben ein Funkmotiv als Hintergrundbild. Es sind normale Vorlagen — sie lassen sich frei bearbeiten, umbenennen, anheften oder löschen. Sie werden nur einmal hinzugefügt, ersetzen nie eine vorhandene Vorlage, und eine gelöschte Startvorlage kommt nicht zurück.</li>
+          <li>Beim ersten Start dieser Version erhält die Vorlagenbibliothek sieben Startvorlagen. Zwei sind für CQ-Rufe, drei für Antworten mit Rapport und zwei für 73. Drei davon haben ein Funkmotiv als Hintergrundbild. Es sind normale Vorlagen — sie lassen sich frei bearbeiten, umbenennen, anheften oder löschen. Sie werden nur einmal hinzugefügt, ersetzen nie eine vorhandene Vorlage, und eine gelöschte Startvorlage kommt nicht zurück.</li>
           <li><strong>LEGACY-IMPORT</strong> lädt eine <code>.mtm</code>- oder <code>.mti</code>-Vorlagendatei aus einer alten YONIQ/MMSSTV-Installation. Der größte Teil des Inhalts (Text, Position, Farbe, Bilder, Boxen) wird übernommen; einige nur dort vorhandene Effekte (Farbverläufe mit mehreren Stufen, gestrichelte oder dekorative Linienstile, Unterstreichen/Durchstreichen, die meisten Makro-Platzhalter außer dem eigenen Rufzeichen des Absenders) haben hier keine Entsprechung und werden angenähert oder weggelassen. Eine Statusmeldung weist darauf hin, wenn etwas angepasst werden musste. Die Einzelheiten stehen im Protokoll.</li>
         </ol>
         <footer class="article-footer"><a href="#guide-title">Nach oben</a></footer>
@@ -544,7 +553,7 @@
         <h3>Ein Bild finden</h3>
         <ul>
           <li>Filtern nach <strong>Alle</strong>, <strong>Heute</strong>, <strong>Nicht geloggt</strong> oder <strong>Markiert</strong>.</li>
-          <li>Das Suchfeld für Modus- oder Notiztext verwenden.</li>
+          <li>Nach Rufzeichen, Betriebsart oder Notiz suchen. „Neuestes“ wählt den neuesten Treffer aus.</li>
           <li><strong>Aktualisieren</strong> wählen, um den Verlauf neu zu laden, und <strong>Neuestes</strong>, um zum neuesten Bild zurückzukehren.</li>
           <li>Das Raster zeigt die neuesten 300 passenden Bilder. <strong>Ältere anzeigen</strong> unter dem Raster wählen, um die nächsten 300 hinzuzufügen. Suche und die Filter <strong>Nicht geloggt</strong>/<strong>Markiert</strong> umfassen den gesamten Verlauf, wenn <strong>Alle</strong> gewählt ist (<strong>Heute</strong> schränkt weiterhin auf die heutigen Bilder ein), sodass ein älteres Bild auch gefunden wird, wenn es noch nicht angezeigt wird.</li>
         </ul>
@@ -578,7 +587,7 @@
         </ol>
 
         <h3>Suchen und bearbeiten</h3>
-        <p>Nach exaktem Rufzeichen und UTC-Datumsbereich filtern, dann eine Zeile auswählen, um sie zu bearbeiten. <strong>Änderungen speichern</strong> wählen, um den Eintrag zu aktualisieren.</p>
+        <p>Nach exaktem Rufzeichen und UTC-Datumsbereich filtern. Eine Zeile öffnet sich beim Auswählen, wenn das Formular unverändert ist. Bei ungespeicherten Änderungen mit <strong>Auswahl bearbeiten</strong> zum markierten Eintrag wechseln. Beim Wechseln, bei einem neuen Eintrag oder beim Beenden fragt die Anwendung vor dem Verwerfen nach. <strong>Änderungen speichern</strong> wählen, um den Eintrag zu aktualisieren.</p>
 
         <h3><a class="term" href="#glossary-adif">ADIF</a>-Austausch</h3>
         <p><strong>Importieren…</strong> verwenden, um Einträge aus einer ADIF-Datei hinzuzufügen, und <strong>Exportieren…</strong>, um passende Einträge zu schreiben. Ein Import fügt alle Einträge der Datei hinzu oder keinen: Schlägt er fehl, wird kein QSO hinzugefügt, und die Datei kann nach einer Korrektur erneut importiert werden.</p>
@@ -919,7 +928,7 @@
             <thead><tr><th>Tastenkürzel</th><th>Aktion</th></tr></thead>
             <tbody>
               <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>Ein Quellbild zum Senden öffnen.</td></tr>
-              <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Auf der Registerkarte Senden die aktuelle TX-Bearbeitung übernehmen. Auf anderen Registerkarten das aktuelle RX-Bild speichern, sofern vorhanden.</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Beim Senden die Vorlage speichern, beim Empfang das aktuelle Bild exportieren, in der Galerie die Auswahl exportieren oder im Logbuch das Formular speichern.</td></tr>
               <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd></td><td>Das aktuell empfangene Bild speichern/exportieren.</td></tr>
               <tr><td><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>Ein Bild aus der Zwischenablage im TX-Editor einfügen, wenn der Editorkontext dies zulässt.</td></tr>
               <tr><td>Pfeiltasten</td><td>Den aktiven Zuschnitt oder die ausgewählte Editor-Geometrie um einen kleinen Betrag verschieben.</td></tr>

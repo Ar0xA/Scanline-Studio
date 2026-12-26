@@ -35,7 +35,7 @@
          both default size and the MinWidth floor, not assumed safe from arithmetic alone. -->
 
     <Border Background="{DynamicResource IndustryBg}">
-        <Grid RowDefinitions="*,Auto">
+        <Grid RowDefinitions="*,Auto,Auto">
 
             <TabControl Grid.Row="0" Classes="Industry" SelectedIndex="{Binding SelectedTabIndex, Mode=TwoWay}">
 
@@ -1303,13 +1303,19 @@
 
             </TabControl>
 
+            <DockPanel Grid.Row="1" Margin="8,4" IsVisible="{Binding IsKeyingTestActive}">
+                <Button Classes="Industry IndustryBtn IndustryBtn26 IndustryBtnDanger IndustryBtnDangerAlwaysOn" Margin="0,0,8,0"
+                        Content="{loc:Translate RadioStatus.StopTx}" Command="{Binding StopKeyingTestCommand}" />
+                <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Workflow.PickerBusy}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </DockPanel>
+
             <!-- Bottom bar: destructive "Reset ALL" on the left with its own inline confirm step
                  (IsConfirmingResetAll), a SaveErrorMessage slot in the middle, Cancel/Apply/Save on
                  the right. Per-section resets above are a single click each (an accidental reset
                  before the next Save/Apply/Connect costs nothing — see ui_transition_plan.md step
                  7's own class-doc-comment update for why this is no longer "nothing is persisted
                  until Save"). -->
-            <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="{StaticResource IndustryPaddingGroup}">
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto,Auto,Auto" Margin="{StaticResource IndustryPaddingGroup}">
                 <Button Grid.Column="0" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0"
                         Content="{loc:Translate Options.ResetAll}"
                         Command="{Binding RequestResetAllCommand}"

@@ -395,6 +395,10 @@ public interface ISstvDecoder
     /// drive decode correctness.</summary>
     SstvSyncSource SyncSource { get; }
 
+    /// <summary>Single snapshot of the mode currently locked by the decoder, including
+    /// the interval before ModeDetected. Null while searching, training or idle.</summary>
+    SstvModeDefinition? ActiveReceiveMode => null;
+
     /// <summary>Most recent per-line sync-envelope offset, in samples, relative to where the locked
     /// mode's sync segment is expected to start -- the same quantity legacy computes as
     /// <c>m_AutoStopPos</c> (`Main.cpp:3887`) for its own Auto Sync/Auto Stop triggers, but never

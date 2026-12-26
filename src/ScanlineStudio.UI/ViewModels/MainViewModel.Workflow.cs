@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using ScanlineStudio.Abstractions.Imaging;
 using ScanlineStudio.Application;
 using ScanlineStudio.UI.Settings;
 
@@ -10,7 +11,9 @@ public partial class MainViewModel
 {
     private (string? Backend, string? Method) _keying;
 
-    public bool NeedsCallsign => string.IsNullOrWhiteSpace(Callsign);
+    internal string StopLabel => _localization.GetString("RadioStatus.StopTx");
+
+    public bool NeedsCallsign => ActiveEditor is null && string.IsNullOrWhiteSpace(Callsign);
     public string KeyingDisplay => _keying switch
     {
         ("none", _) => _localization.GetString("Workflow.NoKeying"),
@@ -24,6 +27,10 @@ public partial class MainViewModel
     private void ConnectWorkflow()
     {
         RxImage.PropertyChanged += OnReceptionChanged;
+        RxHistory.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(RxHistory.SelectedEntry)) NotifyPictureActions();
+        };
         SyncReceiverStatus();
         RxImage.LogQsoRequested += () => OpenRxLogCommand.Execute(null);
         TxControls.LiveContact = CaptureContact;
@@ -38,6 +45,7 @@ public partial class MainViewModel
             SyncReceiverStatus();
         if (e.PropertyName is nameof(RxImage.Progress) or nameof(RxImage.DetectedMode))
             UpdateCountdown();
+        if (e.PropertyName == nameof(RxImage.Reception)) NotifyPictureActions();
         if (e.PropertyName == nameof(RxImage.OverrideCallsign))
             PrepareReplyCommand.NotifyCanExecuteChanged();
     }
@@ -65,6 +73,7 @@ public partial class MainViewModel
 
     partial void OnActiveEditorChanged(TxImageEditorPaneViewModel? oldValue, TxImageEditorPaneViewModel? newValue)
     {
+        OnPropertyChanged(nameof(NeedsCallsign));
         if (oldValue is not null) oldValue.PropertyChanged -= OnReplyChanged;
         if (newValue is not null) newValue.PropertyChanged += OnReplyChanged;
         NotifyReplyChanged();
@@ -80,6 +89,7 @@ public partial class MainViewModel
         OnPropertyChanged(nameof(ReplyStatus));
         PrepareReplyCommand.NotifyCanExecuteChanged();
         OpenReplyLogCommand.NotifyCanExecuteChanged();
+        NotifyPictureActions();
     }
 
     public string? ReplyStatus
@@ -164,23 +174,47 @@ public partial class MainViewModel
         SelectedTabIndex = 0;
     }
 
-    [RelayCommand]
-    private void InsertReception()
+    private void NotifyPictureActions()
     {
-        LogWorkflow(_logger, "InsertReception");
-        if (ActiveEditor is not { } editor) return;
-        editor.AddLastRxImageCommand.Execute(null);
+        InsertReceptionCommand.NotifyCanExecuteChanged();
+        InsertGalleryImageCommand.NotifyCanExecuteChanged();
+        UseGalleryPictureCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanInsertReception() => ActiveEditor is not null && RxImage.Reception.Picture is not null;
+    private bool CanInsertGallery() => ActiveEditor is not null && RxHistory.SelectedEntry is not null;
+    private bool CanUseGalleryPicture() => ActiveEditor?.HasReply == true &&
+        RxHistory.SelectedEntry?.Entry.DecodeState == ReceiveDecodeState.Completed;
+
+    [RelayCommand(CanExecute = nameof(CanInsertReception))]
+    private Task InsertReceptionAsync() => InsertPictureAsync(RxImage.Reception.Picture);
+
+    [RelayCommand(CanExecute = nameof(CanInsertGallery))]
+    private Task InsertGalleryImageAsync() => InsertPictureAsync(RxHistory.SelectedEntry?.Entry);
+
+    private async Task InsertPictureAsync(ReceiveHistoryEntry? entry)
+    {
+        LogWorkflow(_logger, "InsertPicture");
+        if (ActiveEditor is not { } editor || entry is null) return;
+        await editor.AddImageFromRxHistoryCommand.ExecuteAsync(new TxImageEditorPaneViewModel.RxHistoryPickerEntry(
+            entry.Id, entry.ReceivedAt, entry.FilePath, null, null));
+        if (ActiveEditor == editor) SelectedTabIndex = TransmitTabIndex;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUseGalleryPicture))]
+    private void UseGalleryPicture()
+    {
+        LogWorkflow(_logger, "UseGalleryPicture");
+        if (!CanUseGalleryPicture()) return;
+        ActiveEditor!.UseReplyPicture(RxHistory.SelectedEntry!.Entry);
         SelectedTabIndex = TransmitTabIndex;
     }
 
     [RelayCommand]
-    private async Task InsertGalleryImageAsync()
+    private void ChooseReplyPicture()
     {
-        LogWorkflow(_logger, "InsertGalleryImage");
-        if (ActiveEditor is not { } editor || RxHistory.SelectedEntry?.Entry is not { } entry) return;
-        await editor.AddImageFromRxHistoryCommand.ExecuteAsync(new TxImageEditorPaneViewModel.RxHistoryPickerEntry(
-            entry.Id, entry.ReceivedAt, entry.FilePath, null, null));
-        if (ActiveEditor == editor) SelectedTabIndex = TransmitTabIndex;
+        LogWorkflow(_logger, "ChooseReplyPicture");
+        SelectedTabIndex = GalleryTabIndex;
     }
 
     [RelayCommand]

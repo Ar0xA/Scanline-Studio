@@ -136,6 +136,48 @@ public sealed class TemplateStoreRealFileSystemTests : IDisposable
         Assert.Equal("photo.png", importedImage.AssetFileName);
     }
 
+    [Fact]
+    public async Task ConvertedReplyFrame_ExportsGeometryAndFixedAssetsWithoutThePreviousStation()
+    {
+        var store = CreateStore();
+        var id = store.CreateTemplateId("Reply");
+        var old = new PersistedImageElement(0.7, 0.6, 0.3, 0.3, 1, false, "station.png",
+            ImageFitMode.Contain, PersistedImageSourceKind.RxHistory, "old-contact");
+        var fixedPhoto = old with { AssetFileName = "photo.png", OriginKind = PersistedImageSourceKind.File, OriginPayload = null, Z = 0 };
+        var writer = new ImageSourceWriter();
+        foreach (var image in new[] { old, fixedPhoto })
+            await writer.WritePngAsync(new FakeImageSource(4, 4, new Rgb24(50, 60, 70)), store.GetAssetPath(id, image.AssetFileName));
+        await store.SaveAsync(id, "Reply", new PersistedTemplateDocument([fixedPhoto, old]));
+        var frame = old with { AssetFileName = string.Empty, OriginKind = PersistedImageSourceKind.ReplyPicture, OriginPayload = null };
+        await store.SaveAsync(id, "Reply", new PersistedTemplateDocument([fixedPhoto, frame]));
+        var preview = Path.Combine(_root, id, "thumbnail.png");
+        var expectedPreview = await File.ReadAllBytesAsync(preview);
+        // Simulate a later save that overwrote the preview but failed to publish its manifest.
+        File.Copy(store.GetAssetPath(id, "station.png"), preview, overwrite: true);
+
+        var zip = Path.Combine(_root, "reply.sstemplate");
+        await store.ExportAsync(id, zip);
+        Assert.True(File.Exists(store.GetAssetPath(id, "station.png")));
+        using (var archive = System.IO.Compression.ZipFile.OpenRead(zip))
+        {
+            Assert.Null(archive.GetEntry("assets/station.png"));
+            Assert.NotNull(archive.GetEntry("assets/photo.png"));
+            using var actual = new MemoryStream();
+            await using var previewStream = archive.GetEntry("thumbnail.png")!.Open();
+            await previewStream.CopyToAsync(actual);
+            Assert.Equal(expectedPreview, actual.ToArray());
+        }
+
+        var imported = await store.ImportAsync(zip);
+        Assert.Equal(new PersistedTemplateElement[] { fixedPhoto, frame }, (await store.LoadAsync(imported)).Elements);
+
+        await store.SaveAsync(id, "Reply", new PersistedTemplateDocument([fixedPhoto]));
+        await store.ExportAsync(id, zip);
+        using var withoutFrame = System.IO.Compression.ZipFile.OpenRead(zip);
+        Assert.Null(withoutFrame.GetEntry("assets/station.png"));
+        Assert.NotNull(withoutFrame.GetEntry("assets/photo.png"));
+    }
+
     private static void CopyDirectory(string source, string destination)
     {
         Directory.CreateDirectory(destination);

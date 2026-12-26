@@ -125,6 +125,7 @@ public sealed partial class TxImageEditorPaneViewModel : ViewModelBase, IDisposa
     // file/last-RX/RX-history have real precedent to reuse; clipboard/drag-drop are deferred (no
     // precedent anywhere in this codebase).
     private readonly IFilePickerService _filePickerService;
+    private readonly IImageSourceWriter _imageSourceWriter;
     private readonly IImageFileLoader _imageFileLoader;
     private readonly IReceivedImageBuffer _receivedImageBuffer;
     private readonly IReceiveHistoryStore _receiveHistoryStore;
@@ -499,6 +500,7 @@ public sealed partial class TxImageEditorPaneViewModel : ViewModelBase, IDisposa
         _localization = localization;
         _logger = logger;
         _filePickerService = filePickerService;
+        _imageSourceWriter = imageSourceWriter;
         _imageFileLoader = imageFileLoader;
         _receivedImageBuffer = receivedImageBuffer;
         _receiveHistoryStore = receiveHistoryStore;
@@ -657,6 +659,7 @@ public sealed partial class TxImageEditorPaneViewModel : ViewModelBase, IDisposa
         // operation still in flight when Dispose() runs (Cancel/Apply have no busy gate) would Lock()
         // an already-disposed pooled WriteableBitmap and NRE on the UI thread with no observer.
         _disposed = true;
+        if (_observedReception is not null) _observedReception.Changed -= OnReplyPictureChanged;
         ++_templateLoadGeneration;
 
         foreach (var element in OverlayElements)
@@ -820,6 +823,7 @@ public sealed partial class TxImageEditorPaneViewModel : ViewModelBase, IDisposa
     public void RefreshOperatorSettings(OperatorSettings updated)
     {
         _operatorSettings = updated;
+        OnPropertyChanged(nameof(NeedsCallsign));
 
         foreach (var element in OverlayElements.OfType<OverlayElementViewModel>())
         {
@@ -1123,9 +1127,10 @@ public sealed partial class TxImageEditorPaneViewModel : ViewModelBase, IDisposa
     /// reachable for them.</summary>
     private RawElementSnapshot? _styleClipboardSnapshot;
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanRenderPicture))]
     private void Apply()
     {
+        if (!CanRenderPicture()) return;
         Log.ApplyInvoked(_logger, _target.Id);
         Applied?.Invoke(BuildFinalOutput());
     }
@@ -1134,11 +1139,12 @@ public sealed partial class TxImageEditorPaneViewModel : ViewModelBase, IDisposa
     /// readiness (see <see cref="_canTransmitNow"/>'s own doc comment) -- this editor's own output
     /// is always producible, so unlike <see cref="TxControlsPaneViewModel.CanTransmit"/> there is no
     /// "_loadedImage is not null" half to this check, only the transmitting/self-test half.</summary>
-    private bool CanApplyAndTransmit() => _canTransmitNow();
+    private bool CanApplyAndTransmit() => !LoadingReplyPicture && _canTransmitNow();
 
     [RelayCommand(CanExecute = nameof(CanApplyAndTransmit))]
     private void ApplyAndTransmit()
     {
+        if (!CanApplyAndTransmit()) return;
         Log.ApplyAndTransmitInvoked(_logger, _target.Id);
         AppliedAndTransmitRequested?.Invoke(BuildFinalOutput());
     }

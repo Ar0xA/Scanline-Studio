@@ -36,13 +36,13 @@ public sealed class DefaultTemplateSeederTests : IDisposable
     private static int StarterCount => DefaultTemplateSeeder.BuildStarterSet().Count;
 
     [Fact]
-    public void StarterSet_HasTwoCqTwoReplyTwoSeventyThree()
+    public void StarterSet_HasTwoCqThreeReplyTwoSeventyThree()
     {
         var keys = DefaultTemplateSeeder.BuildStarterSet().Select(s => s.NameKey).ToList();
 
-        Assert.Equal(6, keys.Count);
+        Assert.Equal(7, keys.Count);
         Assert.Equal(2, keys.Count(k => k.StartsWith("Templates.Default.Cq", StringComparison.Ordinal)));
-        Assert.Equal(2, keys.Count(k => k.StartsWith("Templates.Default.Reply", StringComparison.Ordinal)));
+        Assert.Equal(3, keys.Count(k => k.StartsWith("Templates.Default.Reply", StringComparison.Ordinal)));
         Assert.Equal(2, keys.Count(k => k.StartsWith("Templates.Default.SeventyThree", StringComparison.Ordinal)));
     }
 
@@ -81,7 +81,7 @@ public sealed class DefaultTemplateSeederTests : IDisposable
         foreach (var (key, elements) in DefaultTemplateSeeder.BuildStarterSet())
         {
             var loaded = await _store.LoadAsync(byName[key].Id);
-            Assert.Equal(elements, loaded.Elements.Where(e => e is not PersistedImageElement));
+            Assert.Equal(elements, loaded.Elements.Where(e => e is not PersistedImageElement { IsBackground: true }));
         }
     }
 
@@ -93,7 +93,7 @@ public sealed class DefaultTemplateSeederTests : IDisposable
         Assert.Equal(StarterCount / 2, DefaultTemplateSeeder.Backdrops.Count);
         foreach (var template in await _store.ListAsync())
         {
-            var images = (await _store.LoadAsync(template.Id)).Elements.OfType<PersistedImageElement>().ToList();
+            var images = (await _store.LoadAsync(template.Id)).Elements.OfType<PersistedImageElement>().Where(i => i.IsBackground).ToList();
             if (!DefaultTemplateSeeder.Backdrops.ContainsKey(template.Name))
             {
                 Assert.Empty(images);
@@ -118,7 +118,7 @@ public sealed class DefaultTemplateSeederTests : IDisposable
         Assert.Equal(StarterCount, added);
         foreach (var template in await _store.ListAsync())
         {
-            Assert.DoesNotContain((await _store.LoadAsync(template.Id)).Elements, e => e is PersistedImageElement);
+            Assert.DoesNotContain((await _store.LoadAsync(template.Id)).Elements, e => e is PersistedImageElement { IsBackground: true });
         }
     }
 

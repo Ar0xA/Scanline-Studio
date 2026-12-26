@@ -38,7 +38,7 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
     /// real silent field-drop nonetheless, exactly this sweep's tracked failure class.</summary>
     private string? _editingReceivedImageId;
 
-    /// <summary>Bumped by every action that changes WHAT the form represents -- <see cref="New"/>'s
+    /// <summary>Bumped by every action that changes WHAT the form represents -- <see cref="NewAsync"/>'s
     /// own click and a row-selection change (<see cref="OnSelectedEntryChanged"/>) -- never by
     /// <see cref="ResetForm"/> itself (called internally by <see cref="LogAsync"/>/<see cref="UpdateAsync"/>
     /// on their own success path, which must NOT look like a navigation event to this guard).
@@ -251,6 +251,7 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
         // maps Unknown to the same null-on-export behavior as an actual null Mode
         // (AdifRadioModeMapping.ToAdif), so offering both would be identical-behavior UI noise, not
         // a real distinction.
+        _cleanForm = FormState();
         AvailableModes = BuildAvailableModes(localization);
         AvailableSstvModes = sstvSession.AvailableModes;
 
@@ -388,15 +389,55 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
         return true;
     }
 
+    private (QsoRecord Record, string Frequency) _cleanForm;
+    private (QsoRecord, string) FormState() => (BuildRecordFromForm(string.Empty), FormFrequencyMhzText);
+    internal bool HasUnsavedChanges => _draft is not null || _cleanForm != FormState();
+
+    internal async Task<bool> CanDiscardAsync()
+    {
+        if (!HasUnsavedChanges) return true;
+        var generation = _formGeneration;
+        var current = FormState();
+        try
+        {
+            return await ConfirmDraftAsync("Workflow.DiscardDraft", "Workflow.Discard")
+                && generation == _formGeneration && current == FormState();
+        }
+        catch (Exception ex)
+        {
+            LogDiscardFailed(_logger, ex);
+            return false;
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Could not confirm discarding logbook changes")]
+    private static partial void LogDiscardFailed(ILogger logger, Exception ex);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Edit selected log entry")]
+    private static partial void LogEdit(ILogger logger);
+
+    private bool CanEditSelected() => SelectedEntry is not null;
+
+    [RelayCommand(CanExecute = nameof(CanEditSelected))]
+    private async Task EditSelectedAsync()
+    {
+        LogEdit(_logger);
+        if (SelectedEntry is not { } entry || !await CanDiscardAsync() || SelectedEntry != entry) return;
+        _formGeneration++;
+        ClearArmedDuplicateConfirm();
+        LoadIntoForm(entry);
+    }
+
     partial void OnSelectedEntryChanged(QsoRecord? value)
     {
-        if (value is null)
+        EditSelectedCommand.NotifyCanExecuteChanged();
+        if (value is not null) ClearArmedDuplicateConfirm();
+        if (value is null || HasUnsavedChanges)
         {
             return;
         }
 
         _formGeneration++;
-        ClearArmedDuplicateConfirm();
         LoadIntoForm(value);
     }
 
@@ -416,9 +457,10 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
     /// need the form reset without losing a just-set status line (<see cref="LogAsync"/>,
     /// <see cref="UpdateAsync"/>) call <see cref="ResetForm"/> directly instead.</summary>
     [RelayCommand]
-    private void New()
+    private async Task NewAsync()
     {
         Log.NewInvoked(_logger);
+        if (!await CanDiscardAsync()) return;
         _formGeneration++;
         ResetForm();
         StatusMessage = null;
@@ -426,7 +468,7 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
 
     /// <summary>Called from <c>MainWindow.axaml.cs</c>'s <c>RxImagePaneViewModel.LogQsoRequested</c>
     /// handler -- "Log QSO" on the RX pane switches to this tab with a fresh entry pre-filled from
-    /// what that pane already knows live. Uses <see cref="New"/>'s full "start clean" semantics
+    /// what that pane already knows live. Uses <see cref="NewAsync"/>'s full "start clean" semantics
     /// (clears <see cref="StatusMessage"/> too, not just <see cref="ResetForm"/>'s form fields) --
     /// landing on a freshly-prefilled form under a stale "Logged. ADIF forwarded 1/1..." message
     /// left over from a previous action would read as "this was already logged."
@@ -496,7 +538,6 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
         SelectedEntry = null;
         FormCallsign = null;
         FormStartUtc = DateTimeOffset.UtcNow;
-        _startEdited = false;
         FormEndUtc = null;
         FormFrequencyHz = null;
         // Code-review nit: an equal-value assignment above raises no PropertyChanged (source
@@ -518,6 +559,7 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
         FormQslReceived = false;
         ClearArmedDuplicateConfirm();
         UpdateCommand.NotifyCanExecuteChanged();
+        _cleanForm = FormState();
         DeleteSelectedCommand.NotifyCanExecuteChanged();
     }
 
@@ -530,7 +572,10 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
         FormCallsign = record.Callsign;
         FormStartUtc = record.StartUtc;
         FormEndUtc = record.EndUtc;
-        FormFrequencyHz = record.FrequencyHz;
+        // An invalid draft can have the same numeric value (null) as this record.
+        // Reformat even when the generated setter would suppress the change.
+        if (FormFrequencyHz == record.FrequencyHz) OnFormFrequencyHzChanged(record.FrequencyHz);
+        else FormFrequencyHz = record.FrequencyHz;
         FormMode = record.Mode;
         FormSstvModeId = record.SstvModeId;
         FormRstSent = record.RstSent;
@@ -544,6 +589,7 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
         FormQslReceived = record.QslReceived;
         StatusMessage = null;
         UpdateCommand.NotifyCanExecuteChanged();
+        _cleanForm = FormState();
         DeleteSelectedCommand.NotifyCanExecuteChanged();
     }
 
@@ -657,7 +703,7 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
 
         // ResetForm() (not New()) -- New() would null the status line this just set.
         var statusMessage = BuildLogStatusMessage(result);
-        if (formGeneration == _formGeneration)
+        if (formGeneration == _formGeneration && record == BuildRecordFromForm(record.Id, record.ReceivedImageId))
         {
             ResetForm();
         }
@@ -717,7 +763,7 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
         // Deliberately no ADIF-UDP/QRZ status line here -- UpdateQsoAsync never re-pushes (see
         // its own doc comment), so there is nothing to report beyond "saved." ResetForm() (not
         // New()) -- New() would null the status line just set below.
-        if (formGeneration == _formGeneration)
+        if (formGeneration == _formGeneration && record == BuildRecordFromForm(record.Id, record.ReceivedImageId))
         {
             ResetForm();
         }
@@ -906,7 +952,7 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
     /// so editing an already-linked QSO preserves that link instead of silently dropping it.</summary>
     private QsoRecord BuildRecordFromForm(string id, string? receivedImageId = null) => new(
         id,
-        FormCallsign!.Trim(),
+        FormCallsign?.Trim() ?? string.Empty,
         FormStartUtc,
         FormEndUtc,
         FormFrequencyHz,

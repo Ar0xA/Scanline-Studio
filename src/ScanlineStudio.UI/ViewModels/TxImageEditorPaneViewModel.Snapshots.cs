@@ -119,8 +119,9 @@ public sealed partial class TxImageEditorPaneViewModel
     /// <see cref="ImageSourceKind.Clipboard"/> (auditor usability review follow-up, 2026-08-18,
     /// Phase 2's own logged scope cut, picked back up) is the 4th source;
     /// <see cref="ImageSourceKind.Promoted"/> (background/backdrop naming work, 2026-09-15 --
-    /// <see cref="PromoteBackgroundToBackdrop"/>) is the 5th.</summary>
-    public enum ImageSourceKind { File, RxHistory, LastRx, Clipboard, Promoted }
+    /// <see cref="PromoteBackgroundToBackdrop"/>) is the 5th. ReplyPicture has no payload.
+    /// Its snapshot stores only a guide. The reply supplies the pixels.</summary>
+    public enum ImageSourceKind { File, RxHistory, LastRx, Clipboard, Promoted, ReplyPicture }
 
     public sealed record ImageSourceOrigin(ImageSourceKind Kind, string? Payload);
 

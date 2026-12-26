@@ -117,9 +117,11 @@ public sealed partial class SqliteReceiveHistoryStore : IReceiveHistoryStore
     private static RadioMode ParseRigMode(string value) =>
         Enum.TryParse<RadioMode>(value, out var parsed) ? parsed : RadioMode.Unknown;
 
+    private readonly ImageFileFormats _formats = new();
+
     public async Task<IImageSource> LoadThumbnailAsync(ReceiveHistoryEntry entry, int maxDimension, CancellationToken ct = default)
     {
-        using var image = await Image.LoadAsync<SixLabors.ImageSharp.PixelFormats.Rgb24>(entry.FilePath, ct).ConfigureAwait(false);
+        using var image = await Image.LoadAsync<SixLabors.ImageSharp.PixelFormats.Rgb24>(_formats.ForRead(_logger), entry.FilePath, ct).ConfigureAwait(false);
         // T1-15 (production_audit.md): this class used to skip AutoOrient entirely, the same bug
         // class already fixed once for StockImageLibrary (Core.Imaging) -- decoded SSTV images
         // rarely carry EXIF orientation, but a re-decoded WAV/image saved through a path that does

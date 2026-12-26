@@ -37,7 +37,7 @@ public sealed partial class MainViewModelTests
         ColorEncoding: ColorEncoding.RgbSequential, LineSegments: []);
 
     private static (MainViewModel ViewModel, FakeSstvSessionService SstvSession, FakeReceivedImageBuffer ReceivedImage, FakeReceiveHistoryStore ReceiveHistoryStore, FakeFilePickerService FilePicker, FakeUrlLauncher UrlLauncher)
-        CreateMainViewModel(FakeFeedbackFormLauncher? feedbackForms = null, FakeVersionNoticeService? versionNotice = null, FakeUpdateChecker? updateChecker = null, FakeUpdatePreferencesService? updatePreferences = null, IServiceProvider? services = null, FakeTemplateStore? templates = null)
+        CreateMainViewModel(FakeFeedbackFormLauncher? feedbackForms = null, FakeVersionNoticeService? versionNotice = null, FakeUpdateChecker? updateChecker = null, FakeUpdatePreferencesService? updatePreferences = null, IServiceProvider? services = null, FakeTemplateStore? templates = null, FakeImageFileLoader? loader = null, FakeImageSourceWriter? writer = null)
     {
         var sstvSession = new FakeSstvSessionService { AvailableModes = [TestMode] };
         var receiveHistoryStore = new FakeReceiveHistoryStore();
@@ -78,7 +78,7 @@ public sealed partial class MainViewModelTests
         // test adding one must share these two args instead of assuming they're already wired.
         var txControls = new TxControlsPaneViewModel(
             sstvSession,
-            new FakeImageFileLoader(),
+            loader ?? new FakeImageFileLoader(),
             new FakeStockImageLibrary(),
             new FakeTransmitImagePreparer(),
             new FakeFilePickerService(),
@@ -91,7 +91,7 @@ public sealed partial class MainViewModelTests
             new FakeReceivedImageBuffer(),
             new FakeReceiveHistoryStore(),
             templates ?? new FakeTemplateStore(),
-            new FakeImageSourceWriter(),
+            writer ?? new FakeImageSourceWriter(),
             NullLogger<ReadyRackViewModel>.Instance);
 
         var logbook = new LogbookPaneViewModel(
@@ -157,20 +157,19 @@ public sealed partial class MainViewModelTests
     }
 
     [AvaloniaFact]
-    public void SaveOrApply_TransmitTabWithActiveEditor_RunsEditorApply_NotSaveFrame()
+    public async Task SaveOrApply_TransmitTabWithActiveEditor_SavesLayout()
     {
-        var (viewModel, _, _, _, _, _) = CreateMainViewModel();
+        var templates = new FakeTemplateStore();
+        var (viewModel, _, received, _, _, _) = CreateMainViewModel(templates: templates);
         var editor = viewModel.ActiveEditor!;
-        var applyInvoked = false;
-        editor.Applied += _ => applyInvoked = true;
+        editor.AddBoxElementCommand.Execute(null);
         viewModel.SelectedTabIndex = MainViewModel.TransmitTabIndex;
-
-        viewModel.SaveOrApplyCommand.Execute(null);
-
-        Assert.True(applyInvoked);
-        // 2026-09-19 user request: Apply no longer closes the editor -- OnEditorApplied doesn't set
-        // IsEditorOpen = false or null _currentEditor anymore, so ActiveEditor stays pointed at the
-        // SAME still-open editor instance.
+        await viewModel.SaveOrApplyCommand.ExecuteAsync(null);
+        Assert.Single(await templates.ListAsync());
+        Assert.False(editor.IsDirtySinceLastCheckpoint);
+        await viewModel.SaveOrApplyCommand.ExecuteAsync(null);
+        Assert.Single(await templates.ListAsync());
+        Assert.Empty(received.SavedPaths);
         Assert.Same(editor, viewModel.ActiveEditor);
     }
 
@@ -200,10 +199,8 @@ public sealed partial class MainViewModelTests
     }
 
     [AvaloniaFact]
-    public void SaveOrApply_TransmitTabNoActiveEditor_FallsBackToSaveFrame()
+    public void SaveOrApply_TransmitTabNoActiveEditor_DoesNotSaveRx()
     {
-        // The original bug's exact fallthrough: Ctrl+S with no editor open must still save the RX
-        // frame.
         var (viewModel, sstvSession, receivedImage, _, filePicker, _) = CreateMainViewModel();
         filePicker.SaveImagePathToReturn = ("/tmp/chosen.png", ImageExportFormat.Png);
         // Setting ActiveEditor directly desyncs from TxControls' own internal IsEditorOpen/
@@ -219,7 +216,7 @@ public sealed partial class MainViewModelTests
         viewModel.SaveOrApplyCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
 
-        Assert.Equal(["/tmp/chosen.png"], receivedImage.SavedPaths);
+        Assert.Empty(receivedImage.SavedPaths);
     }
 
     [AvaloniaFact]

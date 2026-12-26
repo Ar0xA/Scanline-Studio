@@ -728,7 +728,7 @@ public sealed partial class AnalogFmSstvDecoder
             ? _consumedSamples + (int)Math.Round(0.5 * _sampleRate)
             : _consumedSamples);
 
-        _mode = null;
+        Volatile.Write(ref _mode, null);
         _lineDecoder = null;
         _pixels = null;
         _nextLine = 0;

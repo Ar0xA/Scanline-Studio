@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
 using ScanlineStudio.Abstractions.Imaging;
@@ -5,11 +7,14 @@ using ScanlineStudio.Abstractions.Imaging;
 namespace ScanlineStudio.Core.Imaging;
 
 /// <summary>ImageSharp-backed <see cref="IReceivedFrameExporter"/>.</summary>
-public sealed class ReceivedFrameExporter : IReceivedFrameExporter
+public sealed class ReceivedFrameExporter(ILogger<ReceivedFrameExporter>? logger = null) : IReceivedFrameExporter
 {
+    private readonly ImageFileFormats _formats = new();
+    private readonly ILogger<ReceivedFrameExporter> _logger = logger ?? NullLogger<ReceivedFrameExporter>.Instance;
+
     public async Task ExportAsync(string sourcePath, string destinationPath, int jpegQuality, CancellationToken ct = default)
     {
-        using var image = await Image.LoadAsync(sourcePath, ct).ConfigureAwait(false);
+        using var image = await Image.LoadAsync(_formats.ForRead(_logger), sourcePath, ct).ConfigureAwait(false);
 
         var extension = Path.GetExtension(destinationPath);
         if (extension.Equals(".jpg", StringComparison.OrdinalIgnoreCase) || extension.Equals(".jpeg", StringComparison.OrdinalIgnoreCase))

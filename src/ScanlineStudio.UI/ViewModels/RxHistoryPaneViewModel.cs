@@ -539,7 +539,6 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
         Entries.CollectionChanged += (_, _) =>
         {
             UpdateEntryCountText();
-            SelectLatestCommand.NotifyCanExecuteChanged();
             _entriesChangedSinceEviction = true;
             if (!_deferFilteredRebuild)
             {
@@ -641,6 +640,7 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
             var needle = SearchText.Trim();
             query = query.Where(e =>
                 (e.Entry.Note is not null && e.Entry.Note.Contains(needle, StringComparison.OrdinalIgnoreCase)) ||
+                e.Entry.DecodedCallsign?.Contains(needle, StringComparison.OrdinalIgnoreCase) == true ||
                 e.Entry.ModeId.Contains(needle, StringComparison.OrdinalIgnoreCase));
         }
 
@@ -659,6 +659,8 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
         }
 
         SyncFilteredEntries(displayed);
+        if (SelectedEntry is { } selected && !displayed.Contains(selected)) SelectedEntry = null;
+        SelectLatestCommand.NotifyCanExecuteChanged();
 
         CanShowOlder = hasMore;
         OnDisplayPublished();
@@ -963,7 +965,7 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
         _ = LoadFramesTodayCountAsync();
     });
 
-    private bool CanSelectLatest() => Entries.Count > 0;
+    private bool CanSelectLatest() => FilteredEntries.Count > 0;
 
     /// <summary>"Jump to most recent" -- port of legacy's real <c>SBPrim</c> speed button, NOT
     /// <c>SBLatest</c> despite that name's misleading English reading (auditor-caught citation error
@@ -979,10 +981,17 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
     /// wiring pass; added because the underlying "jump to newest" gap is real and legacy-documented,
     /// not invented. <see cref="Entries"/> is already newest-first
     /// (<c>SqliteReceiveHistoryStore.QueryAsync</c>'s own <c>ORDER BY ReceivedAtUtc DESC</c>), so
-    /// "newest" is simply the first entry already loaded -- no new query needed, unlike
+    /// "newest" is the first visible match -- no new query needed, unlike
     /// <see cref="RefreshAsync"/>.</summary>
     [RelayCommand(CanExecute = nameof(CanSelectLatest))]
-    private void SelectLatest() => SelectedEntry = Entries.FirstOrDefault();
+    private void SelectLatest()
+    {
+        LogSelectLatest(_logger);
+        SelectedEntry = FilteredEntries.FirstOrDefault();
+    }
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Select newest visible Gallery entry")]
+    private static partial void LogSelectLatest(ILogger logger);
 
     /// <summary>Not private: also called from <c>MainWindow.axaml.cs</c>'s own Storage settings
     /// dialog Closed handler (stub survey Tier 2, plan-review finding) so the Gallery Storage card
@@ -1261,7 +1270,7 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
             // preservation of the CASE that already worked.
             if (selectedEntryId is not null)
             {
-                SelectedEntry = Entries.FirstOrDefault(e => e.Entry.Id == selectedEntryId);
+                SelectedEntry = FilteredEntries.FirstOrDefault(e => e.Entry.Id == selectedEntryId);
             }
         }
         finally

@@ -116,17 +116,12 @@ public sealed record PersistedLineElement(
     Rgb24 StrokeColor, double StrokeThickness, double Opacity = 1.0)
     : PersistedTemplateElement(X, Y, Width, Height, Z, Locked);
 
-/// <summary>Persistence-layer counterpart to <c>TxImageEditorPaneViewModel.ImageSourceKind</c> (a
-/// UI-layer nested type this project cannot reference from here) — informational only, recording
-/// WHERE an image element's pixels originally came from. Never used to re-resolve pixels on load
-/// (see <see cref="PersistedImageElement.AssetFileName"/>'s own doc comment for why); kept only so a
-/// possible future "re-resolve from RX history" feature has something to read.
-/// <see cref="Promoted"/> (background/backdrop naming work, 2026-09-15): the editor's own background
-/// photo, baked and turned into a backdrop element via "Turn into backdrop" — same "ephemeral, never
-/// re-resolved" tier as <see cref="Clipboard"/>/<see cref="LastRx"/>.</summary>
-public enum PersistedImageSourceKind { File, RxHistory, LastRx, Clipboard, Promoted }
+/// <summary>Fixed images record their original source for information and load the bundled
+/// asset. ReplyPicture is an explicit field whose pixels come from the current reply.</summary>
+public enum PersistedImageSourceKind { File, RxHistory, LastRx, Clipboard, Promoted, ReplyPicture }
 
-/// <summary><paramref name="AssetFileName"/> is a generated GUID-based name (e.g.
+/// <summary>ReplyPicture stores only the frame geometry, with an empty asset name and no payload.
+/// For all fixed snapshots, <paramref name="AssetFileName"/> is a generated GUID-based name (e.g.
 /// <c>"3f9c2b1a....png"</c>), relative to the template's own <c>assets/</c> folder — deliberately
 /// NOT derived from the element's list index (plan-review finding: index-derived names are fragile
 /// against any future reordering/filtering between writing the manifest and writing assets, or a
@@ -220,6 +215,8 @@ public sealed record TemplateManifest(string Id, string Name, DateTimeOffset Sav
     /// the document actually contains a line -- <see cref="TemplateStore.ExportAsync"/> byte-copies
     /// <c>template.json</c> from disk rather than re-serializing it, though, so this only actually
     /// affects a template SAVED (or re-saved) after this change; an already-saved, never-touched-again
-    /// template keeps exporting/importing at whatever version it was already written at.</para></summary>
-    public const int CurrentSchemaVersion = 2;
+    /// template keeps exporting/importing at whatever version it was already written at.</para>
+    /// <para>Version 3 adds ReplyPicture. Older readers require an asset for every image
+    /// and cannot safely load a reusable frame with no bitmap.</para></summary>
+    public const int CurrentSchemaVersion = 3;
 }

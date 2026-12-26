@@ -169,6 +169,8 @@ public sealed partial class TxImageEditorPaneViewModel
         }
 
         OnPropertyChanged(nameof(HasNoTemplateVariableRows));
+        SyncReplyPicture();
+        OnPropertyChanged(nameof(MissingFieldNames));
         OnPropertyChanged(nameof(ReplyWarning));
         OnPropertyChanged(nameof(ReplyCall));
         OnPropertyChanged(nameof(HasReply));

@@ -1078,6 +1078,17 @@ public sealed class RestartableSstvDecoder : ISstvDecoder, ISstvDecoderMaintenan
         }
     }
 
+    public SstvModeDefinition? ActiveReceiveMode
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _inner.ActiveReceiveMode;
+            }
+        }
+    }
+
     /// <summary>See <see cref="ISstvDecoder.LiveSnrDb"/>. Forwards to whichever inner is current; a
     /// freshly swapped-in inner reads NaN until it measures.</summary>
     public double LiveSnrDb

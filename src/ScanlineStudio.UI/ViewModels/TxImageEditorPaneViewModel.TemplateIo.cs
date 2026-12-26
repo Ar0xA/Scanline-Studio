@@ -21,6 +21,42 @@ namespace ScanlineStudio.UI.ViewModels;
 
 public sealed partial class TxImageEditorPaneViewModel
 {
+    [RelayCommand(CanExecute = nameof(CanRenderPicture))]
+    private async Task ExportOutgoingAsync()
+    {
+        if (!CanRenderPicture()) return;
+        LogExportOutgoing(_logger);
+        try
+        {
+            var compose = CaptureFinalOutputComposer();
+            if (await _filePickerService.PickSavePngFileAsync($"TX_{DateTime.UtcNow:yyyyMMdd_HHmmss}.png") is not { } path) return;
+            await _imageSourceWriter.WritePngAsync(await Task.Run(compose), path);
+            StatusMessage = null;
+        }
+        catch (Exception ex)
+        {
+            LogExportFailed(_logger, ex);
+            StatusMessage = _localization.GetString("Workflow.ExportFailed");
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Export outgoing picture")]
+    private static partial void LogExportOutgoing(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Export outgoing picture failed")]
+    private static partial void LogExportFailed(ILogger logger, Exception ex);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Skipped empty template save")]
+    private static partial void LogEmptyTemplate(ILogger logger);
+
+    private bool HasTemplateContent()
+    {
+        if (OverlayElements.Count > 0) return true;
+        LogEmptyTemplate(_logger);
+        StatusMessage = _localization.GetString("Workflow.EmptyTemplate");
+        return false;
+    }
+
     private bool CanSaveTemplate() => !string.IsNullOrWhiteSpace(NewTemplateName) && !IsSavingTemplate;
 
     /// <summary>Canvas right-click "Save Template" entry point (called from
@@ -37,6 +73,7 @@ public sealed partial class TxImageEditorPaneViewModel
     /// always wins, auto-naming only fills a genuinely empty field.</summary>
     public async Task SaveTemplateWithAutoNameAsync()
     {
+        if (IsSavingTemplate || !HasTemplateContent()) return;
         if (string.IsNullOrWhiteSpace(NewTemplateName))
         {
             try
@@ -77,7 +114,7 @@ public sealed partial class TxImageEditorPaneViewModel
     private async Task SaveTemplateAsync()
     {
         var name = NewTemplateName.Trim();
-        if (name.Length == 0)
+        if (name.Length == 0 || !HasTemplateContent())
         {
             return;
         }
@@ -124,6 +161,7 @@ public sealed partial class TxImageEditorPaneViewModel
             // which doesn't exist today and is out of scope for this fix.
             // The checkpoint must identify exactly the state that gets serialized: snapshot the elements
             // and read the state id in the same synchronous block, after the last await before it.
+            if (!HasTemplateContent()) return;
             var elementsToSave = RawOverlayElements;
             stateIdOfSavedContent = _stateId;
             var elements = new List<PersistedTemplateElement>(elementsToSave.Count);

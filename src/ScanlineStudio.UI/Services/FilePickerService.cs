@@ -23,6 +23,30 @@ public sealed partial class FilePickerService : IFilePickerService
         _localization = localization;
     }
 
+    // A native picker cannot host our Stop command. Keep the owner enabled.
+    private bool PickerBlocked(Window owner)
+    {
+        if (owner.OwnedWindows.Any(w => w.DataContext is OptionsWindowViewModel { IsKeyingTestActive: true }))
+        {
+            PickerUnavailable(_logger);
+            return true;
+        }
+
+        if (owner is not MainWindow { DataContext: MainViewModel vm } main || vm.TxControls.CanChangeMode) return false;
+        PickerUnavailable(_logger);
+        var notice = new Window
+        {
+            Title = vm.StopLabel, SizeToContent = SizeToContent.WidthAndHeight,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new TextBlock { Text = _localization.GetString("Workflow.PickerBusy"), Margin = new Thickness(14) },
+        };
+        main.WithStop(notice).Show(owner);
+        return true;
+    }
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Native file picker unavailable during TX or Tune")]
+    private static partial void PickerUnavailable(ILogger logger);
+
     public async Task<string?> PickImageFileAsync()
     {
         // Fully qualified: bare "Application" resolves to the sibling ScanlineStudio.Application namespace
@@ -34,6 +58,8 @@ public sealed partial class FilePickerService : IFilePickerService
             Log.NoMainWindow(_logger);
             return null;
         }
+
+        if (PickerBlocked(mainWindow)) return null;
 
         var files = await mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
@@ -111,6 +137,8 @@ public sealed partial class FilePickerService : IFilePickerService
             return null;
         }
 
+        if (PickerBlocked(mainWindow)) return null;
+
         var files = await mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             AllowMultiple = false,
@@ -127,6 +155,8 @@ public sealed partial class FilePickerService : IFilePickerService
             Log.NoMainWindow(_logger);
             return null;
         }
+
+        if (PickerBlocked(mainWindow)) return null;
 
         var file = await mainWindow.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
@@ -151,6 +181,8 @@ public sealed partial class FilePickerService : IFilePickerService
             return null;
         }
 
+        if (PickerBlocked(mainWindow)) return null;
+
         var files = await mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             AllowMultiple = false,
@@ -167,6 +199,8 @@ public sealed partial class FilePickerService : IFilePickerService
             Log.NoMainWindow(_logger);
             return null;
         }
+
+        if (PickerBlocked(mainWindow)) return null;
 
         var file = await mainWindow.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
@@ -199,6 +233,8 @@ public sealed partial class FilePickerService : IFilePickerService
             Log.NoMainWindow(_logger);
             return null;
         }
+
+        if (PickerBlocked(mainWindow)) return null;
 
         var result = await mainWindow.StorageProvider.SaveFilePickerWithResultAsync(new FilePickerSaveOptions
         {
@@ -245,6 +281,8 @@ public sealed partial class FilePickerService : IFilePickerService
             Log.NoMainWindow(_logger);
             return null;
         }
+
+        if (PickerBlocked(mainWindow)) return null;
 
         var file = await mainWindow.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
@@ -319,6 +357,8 @@ public sealed partial class FilePickerService : IFilePickerService
             return null;
         }
 
+        if (PickerBlocked(mainWindow)) return null;
+
         var files = await mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             AllowMultiple = false,
@@ -352,6 +392,8 @@ public sealed partial class FilePickerService : IFilePickerService
             return null;
         }
 
+        if (PickerBlocked(mainWindow)) return null;
+
         var files = await mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             AllowMultiple = false,
@@ -374,6 +416,8 @@ public sealed partial class FilePickerService : IFilePickerService
             return null;
         }
 
+        if (PickerBlocked(mainWindow)) return null;
+
         var file = await mainWindow.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             SuggestedFileName = suggestedFileName,
@@ -391,6 +435,8 @@ public sealed partial class FilePickerService : IFilePickerService
             Log.NoMainWindow(_logger);
             return null;
         }
+
+        if (PickerBlocked(mainWindow)) return null;
 
         var files = await mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
@@ -416,6 +462,8 @@ public sealed partial class FilePickerService : IFilePickerService
             Log.NoMainWindow(_logger);
             return null;
         }
+
+        if (PickerBlocked(mainWindow)) return null;
 
         var files = await mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
@@ -455,6 +503,8 @@ public sealed partial class FilePickerService : IFilePickerService
                 Log.SuggestedFolderResolveFailed(_logger, suggestedStartDirectory, ex);
             }
         }
+
+        if (PickerBlocked(mainWindow)) return null;
 
         var folders = await mainWindow.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {

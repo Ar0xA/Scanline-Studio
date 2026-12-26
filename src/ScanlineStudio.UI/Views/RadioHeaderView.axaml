@@ -388,61 +388,23 @@
                 </StackPanel>
             </HeaderedContentControl>
 
-            <!-- Transceiver card: Receiving (real IsReceiving two-way) is real. RX level: user-
-                 directed redesign (same session) — NOT a volume slider at all any more (that whole
-                 real-OS-device-volume/mute design was reverted for RX), it's a plain incoming-audio-
-                 LEVEL meter, WSJT-X-style: green while RadioStatusViewModel.RxLevelInGoodRange, red
-                 otherwise (too quiet or clipping-hot).
-                 Pwr (TX): app-internal playback gain again (TxVolumePercent, same WSJT-X/fldigi-
-                 style shape this app started with), NOT OS device volume — that reversal is the
-                 other half of the same user direction. TxIsMuted/TxVolumeDisplay still show a real
-                 OS mute readout for the TX device (independent of the Pwr gain, see
-                 RadioStatusViewModel.TxIsMuted's own doc comment for why that one piece stayed).
-                 Receiving used to intentionally stay a fixed accent-blue regardless of state (a
-                 pre-Phase-2 decision, "not a green state color... preserved, not 'improved' toward a
-                 green/red status pair") — directly superseded by a later, more specific user request
-                 (2026-09-15): color it the SAME way the status bar's own "Receiving" LED+lozenge chip
-                 already does (IndustryBtnRxStatus, Atoms.axaml — reuses that chip's own exact
-                 healthyTint/rest token pair), so the two agree visually, not just in wording. Content
-                 also flips text between RECEIVING/RX MUTED (RadioStatusViewModel.ReceivingButtonLabel)
-                 since a state-only toggle with no visible change at all read as "does nothing" —
-                 user-reported (2026-09-15), same session as the color change.
-                 STOP TX (user-reported rename+rewire, 2026-09-15): this button already carried the
-                 spec §7 fixed-exception "HALT TX" always-red styling (mockups/colors/SSTV-Color-
-                 Scheme.md) and the shared IndustryBtnDangerAlwaysOn class documented in Atoms.axaml
-                 as one of "the two genuine kill-an-active-transmission actions" — but its Command
-                 was only ever wired to HaltReceivingCommand (RX-only), never actually to a TX
-                 cancel. Now bound straight to the sibling TxControlsPaneViewModel's own real
-                 StopTransmitCommand (RadioStatusViewModel.TxControls, mirroring the existing reverse
-                 reference TxControlsPaneViewModel.RadioStatus already uses for TuneCommand) — this
-                 completes what the styling already promised. The sidebar's own redundant Stop TX
-                 button (TxControlsPaneView.axaml) is removed now that this is the single stop-TX
-                 control; RX-stop duplicate HaltReceivingCommand removed too, since unchecking
-                 Receiving already does the exact same StopReceivingAsync() call. -->
             <HeaderedContentControl Grid.Column="2" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}"
-                             Padding="{StaticResource IndustryGbPaddingFav}" ClipToBounds="False">
+                                    Padding="{StaticResource IndustryGbPaddingFav}" ClipToBounds="False">
                 <HeaderedContentControl.Header>
-                    <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate RadioStatus.TransceiverHeader}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Classes="IndustryGbTitle" VerticalAlignment="Center" Text="{loc:Translate RadioStatus.TransceiverHeader}" />
+                        <Border Classes="Industry IndustryStatus" Classes.healthyTint="{Binding IsReceivingIdle}" Classes.attentionTint="{Binding IsDecodingBlinkOn}"
+                                MaxWidth="132" Padding="4,0" ToolTip.Tip="{Binding ReceivingButtonLabel}">
+                            <TextBlock x:Name="RxState" Text="{Binding ReceivingButtonLabel}" TextTrimming="CharacterEllipsis" />
+                        </Border>
+                    </StackPanel>
                 </HeaderedContentControl.Header>
-                <!-- Spacing=3, not 5 (fix): the mockup's Transceiver .gb has no gap override in its
-                     own inline style, so it uses .gb's CSS default gap:3px — unlike Favourites,
-                     which explicitly overrides to gap:5px (PADDING-NORMALIZATION.md/LAYOUT-SPEC §3
-                     "5 (Favourites), 3 (Transceiver)"). -->
                 <StackPanel Spacing="3">
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
-                        <!-- User-reported gap (2026-08-18): "while TX lights up, receiving should
-                             not stay green" — Opacity dims this purely visually while capture is
-                             paused for an in-flight local transmission (IsCapturePausedForTx), a
-                             SEPARATE flag from IsChecked/Command below — unchecking this toggle
-                             still really stops capture either way, that click-handling contract is
-                             deliberately unchanged (see RadioStatusViewModel.IsCapturePausedForTx's
-                             own doc comment for why this is scoped as a visual-only fix). -->
-                        <ToggleButton Classes="Industry IndustryBtn26 IndustryBtnRxStatus"
-                                      Classes.searchPaused="{Binding SearchPaused}" Classes.decodingIdle="{Binding IsDecodingImage}" Classes.decoding="{Binding IsDecodingBlinkOn}"
-                                      IsChecked="{Binding IsReceiving}" Content="{Binding ReceivingButtonLabel}"
-                                      Opacity="{Binding IsCapturePausedForTx, Converter={x:Static conv:BoolToOpacityConverter.Instance}}"
-                                      ToolTip.Tip="{loc:Translate RadioStatus.ReceivingPausedForTx.Help}"
-                                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                        <Button x:Name="ToggleRx" Classes="Industry IndustryBtn IndustryBtn26 IndustryBtnSecondary"
+                                Command="{Binding ToggleCaptureCommand}" IsEnabled="{Binding CanToggleCapture}"
+                                Content="{Binding CaptureActionLabel}" ToolTip.Tip="{loc:Translate RadioStatus.ReceivingPausedForTx.Help}"
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                         <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn26 IndustryBtnDanger IndustryBtnDangerAlwaysOn"
                                 Content="{loc:Translate RadioStatus.StopTx}" Command="{Binding TxControls.StopTransmitCommand}"
                                 ToolTip.Tip="{loc:Translate RadioStatus.StopTx.Help}"

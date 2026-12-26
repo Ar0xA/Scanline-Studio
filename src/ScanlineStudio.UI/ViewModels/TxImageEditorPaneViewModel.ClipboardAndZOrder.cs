@@ -235,17 +235,30 @@ public sealed partial class TxImageEditorPaneViewModel
     /// held (NOT Alt -- Alt+drag moves windows on many Linux desktop environments, Ctrl+drag matches
     /// Illustrator/Inkscape/Sketch's own convention instead). Reuses <see cref="InsertClonedSnapshot"/>
     /// wholesale (its harmless +0.02 seed offset is immediately overridden by the drag that follows).
-    /// <see cref="InsertClonedSnapshot"/>'s own <see cref="PushUndoSnapshot"/> call resets
-    /// <see cref="_pendingCoalesceProperty"/> to null; re-arming it to the <c>"OverlayGeometry"</c> key
-    /// folds a move that arrives before the UI thread goes idle into the clone-insert step. In practice
-    /// the first move comes after the idle clear, so a Ctrl-drag is usually two undo steps (move, then
-    /// the clone), the same as a plain drag that pauses; Esc (<c>CancelActiveDrag</c>, one Undo) then
-    /// puts the clone back at its start and one more Undo removes it.</summary>
+    /// The view groups all moves and the final snap with the clone insertion, even
+    /// when the dispatcher goes idle between pointer events.</summary>
     public ITemplateElementViewModel DuplicateElementForDrag(ITemplateElementViewModel element)
     {
         var clone = InsertClonedSnapshot(element.ToSnapshot());
         ArmCoalescing("OverlayGeometry");
         return clone;
+    }
+
+    internal void MoveDragClone(ITemplateElementViewModel clone, double dx, double dy)
+    {
+        // Only these writes belong to the existing undo step. Restore normal
+        // geometry tracking immediately, including on loss of pointer capture.
+        var previous = _pendingCoalesceProperty;
+        _pendingCoalesceProperty = "OverlayGeometry";
+        try
+        {
+            clone.X += dx;
+            clone.Y += dy;
+        }
+        finally
+        {
+            _pendingCoalesceProperty = previous;
+        }
     }
 
     private bool CanCopyOrCutSelectedElement() => SelectedOverlayElement is not null;

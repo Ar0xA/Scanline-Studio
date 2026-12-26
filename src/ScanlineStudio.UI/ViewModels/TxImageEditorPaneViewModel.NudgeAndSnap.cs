@@ -150,7 +150,7 @@ public sealed partial class TxImageEditorPaneViewModel
     /// unsnapped drag, one for the snap) -- not the "one gesture, one undo step" convention every
     /// other structural mutation in this editor follows (see <see cref="SetAsBackdrop"/> for the
     /// same <c>_suspendPreview</c> + single explicit push pattern this mirrors).</summary>
-    public void ApplySnappedElementBounds(ITemplateElementViewModel element, double x, double y, double width, double height)
+    public void ApplySnappedElementBounds(ITemplateElementViewModel element, double x, double y, double width, double height, bool partOfCloneDrag = false)
     {
         if (element is LineElementViewModel line)
         {
@@ -195,7 +195,7 @@ public sealed partial class TxImageEditorPaneViewModel
                 return;
             }
 
-            PushUndoSnapshot();
+            if (!partOfCloneDrag) PushUndoSnapshot();
             _suspendPreview = true;
             try
             {
@@ -223,7 +223,7 @@ public sealed partial class TxImageEditorPaneViewModel
             return;
         }
 
-        PushUndoSnapshot();
+        if (!partOfCloneDrag) PushUndoSnapshot();
         _suspendPreview = true;
         try
         {

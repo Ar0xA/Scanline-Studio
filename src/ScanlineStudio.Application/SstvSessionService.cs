@@ -643,6 +643,8 @@ public sealed partial class SstvSessionService : ISstvSessionService
     /// <summary>See <see cref="ISstvSessionService.SyncSource"/> / <see cref="ISstvDecoder.SyncSource"/>.</summary>
     public SstvSyncSource SyncSource => _decoder.SyncSource;
 
+    public SstvModeDefinition? ActiveReceiveMode => _decoder.ActiveReceiveMode;
+
     /// <summary>See <see cref="ISstvSessionService.SyncOffsetSamples"/> / <see cref="ISstvDecoder.SyncOffsetSamples"/>.</summary>
     public int? SyncOffsetSamples => _decoder.SyncOffsetSamples;
 

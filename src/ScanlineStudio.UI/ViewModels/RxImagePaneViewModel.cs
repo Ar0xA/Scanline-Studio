@@ -839,6 +839,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         sstvSession.ReconfigurationRejected += OnReconfigurationRejected;
 
         _telemetryTimer = new DispatcherTimer(TelemetryPollInterval, DispatcherPriority.Background, Dispatcher.UIThread, (_, _) => PollTelemetry());
+        CanUseModeButtons = CanSelectMode();
         _telemetryTimer.Start();
 
         BuildQuickModeSlots(QuickModeGridDefaults.Ids);
@@ -1434,38 +1435,41 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         _sstvSession.AbortReception();
     }
 
-    /// <summary>Backs the quick-mode-button grid (spec/18-path-to-1.0.md High item 7) --
-    /// <see cref="ISstvSessionService.ForceMode"/> is a one-shot "start decoding as this mode
-    /// right now" kick (see its own doc comment), not a persistent lock, so this is safe to fire
-    /// repeatedly. Gated on <see cref="ISstvSessionService.IsReceiving"/>: <c>ForceMode</c>'s
-    /// request is otherwise deferred until whatever <c>PushSamples</c> call happens next, which
-    /// while not receiving could be an arbitrarily-later, surprising moment -- a body-level check,
-    /// not a view-layer <c>IsEnabled</c>/<c>CanExecute</c> binding, since this pane doesn't track
-    /// <see cref="ISstvSessionService.IsReceiving"/> reactively (only <c>RadioStatusViewModel</c>
-    /// does). A <paramref name="modeId"/> with no matching entry in
-    /// <see cref="ISstvSessionService.AvailableModes"/> logs a warning and no-ops (defensive
-    /// against a mistyped XAML <c>CommandParameter</c>, matching this file's existing style).
-    ///
-    /// <b>Code-review-noted divergence from legacy</b>: `Main.cpp:6114`'s real `SBMClick` gate
-    /// (`!pDem-&gt;m_Sync || (SSTVSET.m_Mode != m_ModeAssignRX[m_ExtMode])`) skips the restart
-    /// entirely when the clicked mode is ALREADY the one actively decoding -- this port's own
-    /// call is unconditional, so re-clicking the mode already in progress abandons and restarts
-    /// the current image rather than being a no-op. Not fixed: <see cref="DetectedMode"/> is
-    /// deliberately never nulled at end-of-reception (its only assignment is
-    /// <c>OnModeDetected</c>; nothing nulls it), so a naive `DetectedMode?.Id == modeId` check
-    /// would also wrongly block a legitimate re-force after a PREVIOUS reception ended, and
-    /// <see cref="ISstvSessionService"/> exposes no "currently synced" flag distinct from
-    /// <see cref="ISstvSessionService.IsReceiving"/> to disambiguate the two cases correctly. A
-    /// real, accepted UX rough edge -- LIMITED data loss, not none:
-    /// <c>ReceiveHistoryRecorder</c>'s own <see cref="ISstvSessionService.DecodeRestarted"/>
-    /// handler only saves the abandoned partial when it was already &gt;=65% complete
-    /// (<c>ReceiveHistoryRecorder.cs</c>'s own completeness threshold); an early re-click
-    /// discards it. Not silently missed, just not fixed here.</summary>
+    // Refresh availability on the existing UI telemetry timer, and recheck at click time.
+    private bool CanSelectMode() => _sstvSession.IsReceiving && !_sstvSession.IsTransmitting;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(QuickSelectModeCommand))]
+    private bool _canUseModeButtons;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RestartModeLabel))]
+    private SstvModeDefinition? _restartTarget;
+
+    public string? RestartModeLabel => RestartTarget is { } mode
+        ? _localization.GetString("Workflow.RestartMode", QuickModeShortNames.GetShortName(mode))
+        : null;
+
     [RelayCommand]
+    private void RestartMode()
+    {
+        if (!CanSelectMode() || IsAutoDetectPaused || RestartTarget is not { } target ||
+            _sstvSession.ActiveReceiveMode?.Id != target.Id) return;
+
+        Log.RestartModeInvoked(_logger, target.Id);
+        _sstvSession.ForceMode(target);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanSelectMode))]
     private void QuickSelectMode(string modeId)
     {
-        if (!_sstvSession.IsReceiving)
+        if (!CanSelectMode()) return;
+
+        // YONIQ Main.cpp 6114–6119. DetectedMode can refer to the last completed
+        // frame or lag a new lock. Pausing already requested abandonment.
+        if (!IsAutoDetectPaused && _sstvSession.ActiveReceiveMode?.Id == modeId)
         {
+            Log.ModeAlreadyActive(_logger, modeId);
             return;
         }
 
@@ -1679,6 +1683,8 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     /// interval.</summary>
     public void PollTelemetry()
     {
+        CanUseModeButtons = CanSelectMode();
+        RestartTarget = CanUseModeButtons && !IsAutoDetectPaused ? _sstvSession.ActiveReceiveMode : null;
         SlantPpm = _sstvSession.SlantPpm;
         SyncSource = _sstvSession.SyncSource;
         SyncOffsetSamples = _sstvSession.SyncOffsetSamples;
@@ -1733,6 +1739,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
             _currentReceptionSequence = receptionSequence;
             SuggestedCallsign = null;
             Reception = new();
+            OnPropertyChanged(nameof(Reception));
             foreach (var pair in _pendingPictures)
             {
                 if (!pair.Value.TryGetTarget(out _)) _pendingPictures.Remove(pair.Key);
@@ -2218,6 +2225,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
             && pending.TryGetTarget(out var reception))
         {
             reception.Record(entry);
+            if (reception == Reception) OnPropertyChanged(nameof(Reception));
         }
 
         _ = AddPreviousFrameAsync(entry);
@@ -2891,6 +2899,12 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
 
         [LoggerMessage(Level = LogLevel.Information, Message = "Decode restarted, abandoning mode {AbandonedModeId} (new sync lock found mid-reception, forced mode, or Auto-Stop)")]
         public static partial void DecodeRestarted(ILogger logger, string abandonedModeId);
+
+        [LoggerMessage(Level = LogLevel.Information, Message = "Operator restarted RX mode {ModeId}")]
+        public static partial void RestartModeInvoked(ILogger logger, string modeId);
+
+        [LoggerMessage(Level = LogLevel.Debug, Message = "Kept active RX mode {ModeId}")]
+        public static partial void ModeAlreadyActive(ILogger logger, string modeId);
 
         [LoggerMessage(Level = LogLevel.Information, Message = "Quick-mode button forced mode {ModeId}")]
         public static partial void QuickSelectModeInvoked(ILogger logger, string modeId);

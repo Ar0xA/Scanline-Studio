@@ -916,6 +916,12 @@ public sealed class TxImageEditorPaneViewModelTests
 
         vm.NewTemplateName = "Carried Over Template";
         await vm.SaveTemplateCommand.ExecuteAsync(null);
+        Assert.True(vm.IsDirtySinceLastCheckpoint);
+        Assert.Empty(templateStore.Templates);
+        Assert.Equal("Workflow.EmptyTemplate", vm.StatusMessage);
+
+        vm.AddBoxElementCommand.Execute(null);
+        await vm.SaveTemplateCommand.ExecuteAsync(null);
 
         Assert.False(vm.IsDirtySinceLastCheckpoint);
 

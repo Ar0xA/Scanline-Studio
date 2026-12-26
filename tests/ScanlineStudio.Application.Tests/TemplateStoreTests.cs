@@ -119,6 +119,10 @@ public sealed class TemplateStoreTests : IDisposable
         var assetPath = store.GetAssetPath(id, "locked.png");
         Directory.CreateDirectory(Path.GetDirectoryName(assetPath)!);
         await File.WriteAllTextAsync(assetPath, "asset bytes");
+        _imageFileLoader.Sources[assetPath] = new FakeImageSource(4, 4, new Rgb24(50, 60, 70));
+        var image = new PersistedImageElement(0.5, 0.5, 1, 1, 0, false, "locked.png",
+            ImageFitMode.Contain, PersistedImageSourceKind.File, null);
+        await store.SaveAsync(id, "Replacement", new PersistedTemplateDocument([image]));
         using (var locked = new FileStream(assetPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
             await Assert.ThrowsAsync<IOException>(() => store.ExportAsync(id, destination));
@@ -688,6 +692,28 @@ public sealed class TemplateStoreTests : IDisposable
 
         Assert.NotNull(manifest);
         Assert.Equal(1, manifest!.SchemaVersion);
+    }
+
+    [Fact]
+    public async Task ExportThenImport_OlderBackupRemainsReadableAndOnlyImportedCopyUpgrades()
+    {
+        var store = CreateStore();
+        var id = store.CreateTemplateId("Backup");
+        var directory = Path.Combine(_root, id);
+        Directory.CreateDirectory(directory);
+        var original = MinimalManifestJson("Backup", schemaVersion: 2);
+        var path = Path.Combine(directory, "template.json");
+        await File.WriteAllBytesAsync(path, original);
+        var zip = Path.Combine(_root, "backup.sstemplate");
+        await store.ExportAsync(id, zip);
+        var copy = await store.ImportAsync(zip);
+        Assert.Equal(original, await File.ReadAllBytesAsync(path));
+        using var archive = ZipFile.OpenRead(zip);
+        await using var saved = archive.GetEntry("template.json")!.Open();
+        using var backup = await JsonDocument.ParseAsync(saved);
+        Assert.Equal(2, backup.RootElement.GetProperty("SchemaVersion").GetInt32());
+        using var imported = JsonDocument.Parse(await File.ReadAllBytesAsync(Path.Combine(_root, copy, "template.json")));
+        Assert.Equal(TemplateManifest.CurrentSchemaVersion, imported.RootElement.GetProperty("SchemaVersion").GetInt32());
     }
 
     [Fact]

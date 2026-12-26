@@ -19,6 +19,7 @@ public partial class OptionsWindowView : Window
                 {
                     var dialogVm = new RestartRequiredDialogViewModel();
                     var dialog = new RestartRequiredDialogView { DataContext = dialogVm };
+                    if (vm.IsKeyingTestActive) vm.StopKeyingTestCommand.Execute(null);
                     await dialog.ShowDialog(this);
                 };
                 // See OptionsWindowViewModel.SampleRateChangeDeferredWarningRequested's own doc
@@ -27,6 +28,7 @@ public partial class OptionsWindowView : Window
                 {
                     var dialogVm = new SampleRateChangeDeferredDialogViewModel();
                     var dialog = new SampleRateChangeDeferredDialogView { DataContext = dialogVm };
+                    if (vm.IsKeyingTestActive) vm.StopKeyingTestCommand.Execute(null);
                     await dialog.ShowDialog(this);
                 };
                 // See OptionsWindowViewModel.HamlibLibraryReloadFailedWarningRequested's own doc
@@ -37,6 +39,7 @@ public partial class OptionsWindowView : Window
                 {
                     var dialogVm = new HamlibLibraryReloadFailedDialogViewModel(vm.HamlibLibraryReloadFailedMessage ?? string.Empty);
                     var dialog = new HamlibLibraryReloadFailedDialogView { DataContext = dialogVm };
+                    if (vm.IsKeyingTestActive) vm.StopKeyingTestCommand.Execute(null);
                     await dialog.ShowDialog(this);
                 };
                 // Tier C audit finding (risk): unguarded before this fix -- RequestClose can fire

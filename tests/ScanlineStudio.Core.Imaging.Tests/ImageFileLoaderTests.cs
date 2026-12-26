@@ -6,6 +6,27 @@ namespace ScanlineStudio.Core.Imaging.Tests;
 
 public sealed class ImageFileLoaderTests
 {
+    [Fact]
+    public async Task TiffRenamedAsPng_IsRejectedBeforePixelDecode()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"ss-formats-{Guid.NewGuid():N}.png");
+        try
+        {
+            using var image = new Image<Rgb24>(4, 4);
+            await image.SaveAsTiffAsync(path);
+            var failure = await Assert.ThrowsAsync<ScanlineStudio.Abstractions.Imaging.ImageLoadException>(
+                () => new ImageFileLoader().LoadOriginalAsync(path));
+            Assert.IsType<UnknownImageFormatException>(failure.InnerException);
+            await Assert.ThrowsAsync<UnknownImageFormatException>(() =>
+                new ReceivedFrameExporter().ExportAsync(path, path + ".jpg", 90));
+        }
+        finally
+        {
+            File.Delete(path);
+            File.Delete(path + ".jpg");
+        }
+    }
+
     // spec/18-path-to-1.0.md High item 3: a phone photo with EXIF orientation used to load sideways
     // with no in-app remedy -- neither loader called AutoOrient(). Orientation=6 ("rotate 90 CW
     // needed for correct display") on a 4-wide x 2-tall stored source should come out 2-wide x

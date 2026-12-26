@@ -29,7 +29,7 @@ public partial class MainViewModel : ViewModelBase
     public const int GalleryTabIndex = 2;
 
     /// <summary>Same reasoning/guard-test convention as <see cref="LogbookTabIndex"/> -- drives
-    /// <see cref="SaveOrApply"/>'s contextual Ctrl+S routing (ui_transition_plan.md step 2,
+    /// <see cref="SaveOrApplyAsync"/>'s contextual Ctrl+S routing (ui_transition_plan.md step 2,
     /// T1-3).</summary>
     public const int TransmitTabIndex = 1;
 
@@ -539,43 +539,28 @@ public partial class MainViewModel : ViewModelBase
         ExitRequested?.Invoke();
     }
 
-    /// <summary>ui_transition_plan.md step 2 (T1-3): Ctrl+S used to always mean "save the current RX
-    /// frame" (see the former `MainWindow.axaml` File &gt; Export received frame… gesture, now moved
-    /// to Ctrl+Shift+E), even while editing a TX card -- undo/redo/paste/templates establish an editor
-    /// mental model where Ctrl+S means "save my edit," a real risk of the operator believing a
-    /// template was preserved when the RX save dialog silently opened behind/over it instead.
-    /// Dispatches by SELECTED TAB, matching how the rest of this shell already reasons about "what
-    /// is the operator doing right now" (there is no per-control focus-scoped key handling
-    /// elsewhere to hook into instead). Auditor-caught (2026-08-28): unlike
-    /// <see cref="TxImageEditorPaneViewModel.ApplyCommand"/> (always safe to run -- Apply has no
-    /// internal guard because it needs none), <see cref="RxImagePaneViewModel.SaveFrameCommand"/>'s
-    /// own body has NO "nothing decoded yet" guard -- it goes straight to the file picker. A bare
-    /// <c>Execute(null)</c> would open a save dialog and silently write a blank placeholder image on
-    /// a fresh launch, before anything has ever been received. Both branches now check CanExecute
-    /// first, same as a real button click would.</summary>
+    /// <summary>Ctrl+S follows the active pane. An unavailable action never falls through to RX.</summary>
     [RelayCommand]
-    private void SaveOrApply()
+    private async Task SaveOrApplyAsync()
     {
         if (SelectedTabIndex == TransmitTabIndex && ActiveEditor is { } editor)
         {
-            if (!editor.ApplyCommand.CanExecute(null))
-            {
-                return;
-            }
-
-            Log.SaveOrApplyInvoked(_logger, "Apply");
-            editor.ApplyCommand.Execute(null);
+            if (!editor.IsDirtySinceLastCheckpoint) return;
+            Log.SaveOrApplyInvoked(_logger, "SaveTemplate");
+            await editor.SaveTemplateWithAutoNameAsync();
+            return;
         }
-        else
+
+        IAsyncRelayCommand? command = SelectedTabIndex switch
         {
-            if (!RxImage.SaveFrameCommand.CanExecute(null))
-            {
-                return;
-            }
-
-            Log.SaveOrApplyInvoked(_logger, "SaveFrame");
-            RxImage.SaveFrameCommand.Execute(null);
-        }
+            0 => RxImage.SaveFrameCommand,
+            GalleryTabIndex => RxHistory.ExportFrameCommand,
+            LogbookTabIndex => Logbook.IsEditing ? Logbook.UpdateCommand : Logbook.LogCommand,
+            _ => null,
+        };
+        if (command?.CanExecute(null) != true) return;
+        Log.SaveOrApplyInvoked(_logger, SelectedTabIndex switch { 0 => "SaveFrame", GalleryTabIndex => "Export", _ => "Logbook" });
+        await command.ExecuteAsync(null);
     }
 
     /// <summary>Not private: also called from <c>MainWindow.axaml.cs</c>'s <see cref="OptionsRequested"/>

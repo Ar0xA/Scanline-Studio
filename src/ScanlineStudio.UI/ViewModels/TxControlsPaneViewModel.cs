@@ -332,7 +332,11 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(CanChangeMode))]
     private bool _isTransmitting;
 
-    partial void OnIsTransmittingChanged(bool value) => QuickSelectModeCommand.NotifyCanExecuteChanged();
+    partial void OnIsTransmittingChanged(bool value)
+    {
+        QuickSelectModeCommand.NotifyCanExecuteChanged();
+        _radioStatus?.TuneCommand.NotifyCanExecuteChanged();
+    }
 
     /// <summary>spec/18-path-to-1.0.md Medium item: "No TX send-progress feedback during
     /// transmit." Nullable, mirroring <c>RxImagePaneViewModel.Progress</c>'s own pattern -- null
@@ -701,6 +705,10 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(CanChangeMode));
         QuickSelectModeCommand.NotifyCanExecuteChanged();
         StopTransmitCommand.NotifyCanExecuteChanged();
+        TransmitCommand.NotifyCanExecuteChanged();
+        ResendSentFrameCommand.NotifyCanExecuteChanged();
+        RunLoopbackSelfTestCommand.NotifyCanExecuteChanged();
+        _currentEditor?.NotifyTransmitAvailabilityChanged();
     }
 
     private const int StockThumbnailMaxDimension = 64;
@@ -1751,7 +1759,10 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         // immediate output was correct (used the editor's own live rotated source), but the
         // re-derivation reverted to the unrotated image while still applying the ROTATED crop
         // rect/overlay coordinates to it. CurrentSource always reflects every Rotate call so far.
-        _editState = new EditState(editor.CurrentSource, editor.CropRect, editor.PreserveAspect, editor.Document, editor.Adjustments, editor.RawOverlayElements, editor.TemplateVariables, editor.CaptureReply(LiveContact?.Invoke()));
+        // Macro refresh indexes raw text alongside the rendered document. Both skip empty reply guides.
+        _editState = new EditState(editor.CurrentSource, editor.CropRect, editor.PreserveAspect,
+            editor.Document, editor.Adjustments, editor.OutputElements.Select(e => e.ToSnapshot()).ToList(),
+            editor.TemplateVariables, editor.CaptureReply(LiveContact?.Invoke()));
         _loadedImage = final;
         _loadedImageSourcePath = CurrentBackgroundSourcePath(editor);
         PreviewImage = ImageSourceBitmapConverter.ToBitmap(final);
@@ -2019,7 +2030,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     private bool CanTransmit() => _loadedImage is not null && CanTransmitNowForEditor();
 
     /// <summary>The editor's own TRANSMIT gate: not busy, and DRM only once its codec is known to load.</summary>
-    private bool CanTransmitNowForEditor() => !IsTransmitting && !IsRunningLoopbackSelfTest && (!IsDrmSelected || IsDrmTransmitAvailable);
+    private bool CanTransmitNowForEditor() => !IsTargetLocked && !IsRunningLoopbackSelfTest && (!IsDrmSelected || IsDrmTransmitAvailable);
 
     [RelayCommand(CanExecute = nameof(CanTransmit))]
     private async Task TransmitAsync()
@@ -2065,7 +2076,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     /// <see cref="CanResendSentFrame"/> is never actually consulted at runtime.</para></summary>
     private async Task TransmitCoreAsync(IImageSource image, TxTarget target, TargetGeometry geometry, string? sourceFileName, bool refreshMacros, DrmSend? drm)
     {
-        if (IsTransmitting || IsRunningLoopbackSelfTest)
+        if (IsTargetLocked || IsRunningLoopbackSelfTest)
         {
             return;
         }
@@ -2262,7 +2273,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     /// decorative -- see <see cref="TransmitCoreAsync"/>'s own doc comment on why its OWN busy
     /// backstop is the real gate for this path, since the Resend button bypasses
     /// <c>CanExecute</c>).</summary>
-    private bool CanResendSentFrame() => !IsTransmitting && !IsRunningLoopbackSelfTest;
+    private bool CanResendSentFrame() => !IsTargetLocked && !IsRunningLoopbackSelfTest;
 
     /// <summary>TX history plan (2026-09-01): re-transmits a <see cref="SentFrames"/> entry exactly
     /// as it went out originally. Rewritten 2026-09-19 (3-round `yoniq-auditor` + `yoniq-principal`
@@ -2460,12 +2471,12 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     public event Action<LoopbackSelfTestResultWindowViewModel>? LoopbackSelfTestCompleted;
 
     /// <summary>SSTV only: the self-test decodes with the SSTV decoder, which has no DRM path.</summary>
-    private bool CanRunLoopbackSelfTest() => _loadedImage is not null && IsSstvSelected && !IsTransmitting && !IsRunningLoopbackSelfTest;
+    private bool CanRunLoopbackSelfTest() => _loadedImage is not null && IsSstvSelected && !IsTargetLocked && !IsRunningLoopbackSelfTest;
 
     [RelayCommand(CanExecute = nameof(CanRunLoopbackSelfTest))]
     private async Task RunLoopbackSelfTestAsync()
     {
-        if (_loadedImage is not { } image || SelectedMode is not { } mode || IsDrmSelected)
+        if (_loadedImage is not { } image || SelectedMode is not { } mode || IsDrmSelected || IsTargetLocked)
         {
             return;
         }
@@ -2584,6 +2595,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         _localization.CultureChanged -= OnCultureChanged;
+        if (_radioStatus is not null) _radioStatus.PropertyChanged -= OnRadioStatusPropertyChanged;
         _drmEstimateTimer?.Stop();
         if (_drmTargetKbPersist.IsPending)
         {

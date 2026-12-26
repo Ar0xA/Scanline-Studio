@@ -30,6 +30,7 @@ public class ForceModeTests
 
         Assert.Equal(0, decodeRestartedCount); // idle -> no old mode to report
         Assert.Equal(0, modeDetectedCount); // deferred: anchor not resolved yet
+        Assert.Same(mode, decoder.ActiveReceiveMode);
         Assert.Equal(mode.Id, decoder.ModeForTests?.Id); // but already locked internally
         Assert.NotNull(decoder.PendingAnchorCorrectionModeForTests);
 

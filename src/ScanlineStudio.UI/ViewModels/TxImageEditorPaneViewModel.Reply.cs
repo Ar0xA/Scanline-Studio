@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
+using ScanlineStudio.Application;
 
 namespace ScanlineStudio.UI.ViewModels;
 
@@ -12,6 +13,16 @@ public sealed partial class TxImageEditorPaneViewModel
         ? reply with { Grid = _templateVariables.GetValueOrDefault("his_grid") }
         : null;
 
+    public bool NeedsCallsign => string.IsNullOrWhiteSpace(_operatorSettings.Callsign) ||
+        string.Equals(_operatorSettings.Callsign.Trim(), OperatorSettings.CallsignFallback, StringComparison.OrdinalIgnoreCase);
+
+    public string SetCallLabel => _localization.GetString("Workflow.SetMyCall", OperatorSettings.CallsignFallback);
+    public string SetCallHelp => _localization.GetString("Workflow.SetMyCallHelp", OperatorSettings.CallsignFallback);
+
+    public string? MissingFieldNames => TemplateVariableRows.Any(row => row.IsMissing)
+        ? string.Join(", ", TemplateVariableRows.Where(row => row.IsMissing).Select(row => row.Label))
+        : null;
+
     public string? ReplyWarning
     {
         get
@@ -20,8 +31,7 @@ public sealed partial class TxImageEditorPaneViewModel
                 return _localization.GetString("Workflow.CallChanged");
             if (Reply is not null && !UsesField("his_call"))
                 return _localization.GetString("Workflow.NoCallField", Reply.Callsign!);
-            return TemplateVariableRows.Any(row => row.IsMissing)
-                ? _localization.GetString("Workflow.MissingFields") : null;
+            return MissingFieldNames is { } names ? _localization.GetString("Workflow.MissingFields", names) : null;
         }
     }
 
@@ -38,6 +48,9 @@ public sealed partial class TxImageEditorPaneViewModel
             _templateVariables.Remove("his_grid");
             _templateVariables.Remove("rsv");
         }
+        // Reopening the same reception should not discard a deliberate Gallery choice.
+        if (Reply is { } previous && previous.Reception == contact.Reception && previous.Matches(contact.Callsign))
+            contact = contact with { ChosenPicture = previous.ChosenPicture };
         Reply = contact;
         _templateVariables["his_call"] = contact.Callsign;
         if (!string.IsNullOrWhiteSpace(contact.Grid)) _templateVariables["his_grid"] = contact.Grid;
@@ -64,6 +77,7 @@ public sealed partial class TxImageEditorPaneViewModel
         LogStarter(_logger, family);
         var names = family switch
         {
+            "Picture" => new[] { "ReplyPicture" },
             "CQ" => new[] { "CqBanner", "CqClassic" },
             "73" => new[] { "SeventyThreeBanner", "SeventyThreeBig" },
             _ => new[] { "ReplyRstBanner", "ReplyBigCall" },

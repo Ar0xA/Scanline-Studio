@@ -768,6 +768,7 @@ internal sealed class FakeSstvSessionService : ISstvSessionService
 
     public int ForceModeCallCount { get; private set; }
 
+    public SstvModeDefinition? ActiveReceiveMode { get; set; }
     public SstvModeDefinition? LastForcedMode { get; private set; }
 
     public void ForceMode(SstvModeDefinition mode)

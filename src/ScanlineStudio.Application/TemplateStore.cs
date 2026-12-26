@@ -153,6 +153,11 @@ public sealed partial class TemplateStore : ITemplateStore
     {
         var manifest = await ReadManifestAsync(GetTemplateDirectory(templateId), ct).ConfigureAwait(false);
 
+        return ReadDocument(manifest);
+    }
+
+    private static PersistedTemplateDocument ReadDocument(TemplateManifest manifest)
+    {
         // Tier B audit finding: manifest.Elements can be null (a missing or explicitly-null
         // "Elements" property in a hand-edited template.json deserializes with no JsonException --
         // this format explicitly supports hand-copying/editing template folders, per this class's
@@ -281,20 +286,45 @@ public sealed partial class TemplateStore : ITemplateStore
             await using (var zipStream = new FileStream(temporaryPath, FileMode.CreateNew, FileAccess.Write))
             {
                 using var archive = new ZipArchive(zipStream, ZipArchiveMode.Create, leaveOpen: true);
-                await AddFileEntryAsync(archive, manifestPath, "template.json", ct).ConfigureAwait(false);
-
-                var thumbnailPath = Path.Combine(directory, "thumbnail.png");
-                if (File.Exists(thumbnailPath))
+                // Read once so the bundled manifest and its asset selection always agree.
+                var bytes = await File.ReadAllBytesAsync(manifestPath, ct).ConfigureAwait(false);
+                var manifest = JsonSerializer.Deserialize(bytes, PersistedTemplateJsonContext.Default.TemplateManifest)
+                    ?? throw new InvalidOperationException("Empty template manifest.");
+                if (manifest.SchemaVersion > TemplateManifest.CurrentSchemaVersion)
+                    throw new InvalidOperationException("Cannot determine the assets of a newer template format.");
+                await using (var stream = archive.CreateEntry("template.json").Open())
                 {
-                    await AddFileEntryAsync(archive, thumbnailPath, "thumbnail.png", ct).ConfigureAwait(false);
+                    await stream.WriteAsync(bytes, ct).ConfigureAwait(false);
+                }
+
+                var document = ReadDocument(manifest);
+                if (File.Exists(Path.Combine(directory, "thumbnail.png")))
+                {
+                    // A failed overwrite can leave a cached thumbnail from a different contact.
+                    var thumbnail = await RenderThumbnailAsync(templateId, document, ct).ConfigureAwait(false);
+                    var thumbnailPath = temporaryPath + ".png";
+                    try
+                    {
+                        await _imageSourceWriter.WritePngAsync(thumbnail, thumbnailPath, ct).ConfigureAwait(false);
+                        await AddFileEntryAsync(archive, thumbnailPath, "thumbnail.png", ct).ConfigureAwait(false);
+                    }
+                    finally
+                    {
+                        DeleteTemporaryFile(thumbnailPath);
+                    }
                 }
 
                 var assetsDirectory = Path.Combine(directory, "assets");
                 if (Directory.Exists(assetsDirectory))
                 {
+                    // Overwriting an inset with a reply frame leaves the original PNG on disk.
+                    // Exclude obsolete photos from shared cards without deleting local files.
+                    var assets = ReferencedAssets(document);
                     foreach (var assetPath in Directory.EnumerateFiles(assetsDirectory))
                     {
-                        await AddFileEntryAsync(archive, assetPath, $"assets/{Path.GetFileName(assetPath)}", ct).ConfigureAwait(false);
+                        var name = Path.GetFileName(assetPath);
+                        if (!assets.Contains(name)) continue;
+                        await AddFileEntryAsync(archive, assetPath, $"assets/{name}", ct).ConfigureAwait(false);
                     }
                 }
             }
@@ -307,6 +337,20 @@ public sealed partial class TemplateStore : ITemplateStore
         {
             DeleteTemporaryFile(temporaryPath);
         }
+    }
+
+    private static HashSet<string> ReferencedAssets(PersistedTemplateDocument document)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var element in document.Elements)
+        {
+            if (element is PersistedImageElement { OriginKind: not PersistedImageSourceKind.ReplyPicture } image)
+                names.Add(image.AssetFileName);
+            if (element is PersistedTextElement { BitmapFillEnabled: true, BitmapFillAssetFileName: { } fill })
+                names.Add(fill);
+        }
+
+        return names;
     }
 
     private void DeleteTemporaryFile(string path)
@@ -765,6 +809,8 @@ public sealed partial class TemplateStore : ITemplateStore
         var elements = new List<TemplateElement>(document.Elements.Count);
         foreach (var element in document.Elements)
         {
+            // The thumbnail has no contact. Leave the reusable picture area transparent.
+            if (element is PersistedImageElement { OriginKind: PersistedImageSourceKind.ReplyPicture }) continue;
             elements.Add(await ToTemplateElementAsync(templateId, element, ct).ConfigureAwait(false));
         }
 

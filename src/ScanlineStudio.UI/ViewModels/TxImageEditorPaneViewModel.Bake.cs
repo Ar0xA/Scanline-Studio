@@ -215,7 +215,7 @@ public sealed partial class TxImageEditorPaneViewModel
     }
 
     private bool CanFlattenElement(ITemplateElementViewModel? element) =>
-        !_isFlattening && element is not null && OverlayElements.Contains(element);
+        !_isFlattening && element is not null and not ImageElementViewModel { IsReplyPicture: true } && OverlayElements.Contains(element);
 
     /// <summary>TX workflow modernization plan, Phase 7 -- rasterise one element into the photo and
     /// drop it from the document. Async + <see cref="Task.Run"/>-offloaded because the bake is a
@@ -230,7 +230,7 @@ public sealed partial class TxImageEditorPaneViewModel
     [RelayCommand(CanExecute = nameof(CanFlattenElement))]
     private async Task FlattenElementAsync(ITemplateElementViewModel? element)
     {
-        if (element is null || !OverlayElements.Contains(element))
+        if (!CanFlattenElement(element) || element is null)
         {
             return;
         }

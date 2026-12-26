@@ -39,16 +39,7 @@
     <HeaderedContentControl Classes="Industry blueprint" Theme="{StaticResource IndustryGroupBoxTheme}" Padding="{StaticResource IndustryGbPaddingWideDeep}" ClipToBounds="False" Margin="0,6,0,0">
         <Grid RowDefinitions="Auto,Auto,*,Auto">
 
-            <!-- Context bar (design-fidelity Phase B, mockups/Editwindow lines 24-37): title + mono
-                 frame readout + unsaved-edits chip, then right-grouped Undo/Redo/Revert. Undo/Redo
-                 stay ALSO usable from the stage toolbar below (Row 1) — this is an added, more
-                 discoverable location, not a relocation; removing them from the toolbar would be a
-                 real functional regression for muscle memory built on the toolbar-Ctrl+Z pattern. -->
-            <!-- design-fidelity Phase I (minor #2): hairline under the context bar (mock line 24's
-                 own border-bottom) — was a bare bottom Margin with no rule at all, sampled as
-                 uniform background across the full span in a real-window pixel check. Border wraps
-                 the row instead of adding a sibling, so the rule spans the same Padding-inset width
-                 the row's own content already does. -->
+            <!-- Keep the status readout independent of the wrapping toolbar. -->
             <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource IndustryChromeBorder}" Padding="0,0,0,6" Margin="0,0,0,6">
             <StackPanel Spacing="{StaticResource IndustrySpacingTight}">
             <!-- Backlog item (auditor usability review, 2026-08-17, item 11): "No error surface
@@ -61,7 +52,7 @@
                     Background="{DynamicResource IndustryDangerTint}" BorderBrush="{DynamicResource IndustryDangerTintBorder}">
                 <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource IndustryDangerTintText}" TextWrapping="Wrap" />
             </Border>
-            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto" VerticalAlignment="Center">
+            <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*" VerticalAlignment="Center">
                 <TextBlock Classes="IndustryGbTitle" VerticalAlignment="Center" Text="{loc:Translate Panes.TxImageEditor.ContextBarTitle}" />
                 <Border Grid.Column="1" Width="1" Height="16" Margin="10,0" Background="{DynamicResource IndustryChromeBorder}" />
                 <!-- design-fidelity Phase H (final confirming pass finding #5): IndustryRowValue is
@@ -102,7 +93,8 @@
                                  Value="{Binding TransmitProgress, TargetNullValue=0}" />
                     <TextBlock Grid.Column="2" Classes="IndustryKicker" Margin="8,0,0,0" Text="{Binding TransmitProgressText}" />
                 </Grid>
-                <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="{StaticResource IndustrySpacingTight}">
+            </Grid>
+            <WrapPanel ItemSpacing="4" LineSpacing="4">
                     <Button Classes="Industry IndustryBtn IndustryBtn26 IndustryBtnSecondary" Command="{Binding UndoCommand}" Content="{loc:Translate Panes.TxImageEditor.Undo}" />
                     <Button Classes="Industry IndustryBtn IndustryBtn26 IndustryBtnSecondary" Command="{Binding RedoCommand}" Content="{loc:Translate Panes.TxImageEditor.Redo}" />
                     <Border Width="1" Height="18" Margin="6,0" Background="{DynamicResource IndustryChromeBorder}" />
@@ -116,8 +108,11 @@
                     <!-- Same handler as the canvas right-click Save (auto-names "tmpN" when the name box is empty). IndustryBtnPrimary is blue when enabled and grey when disabled, so it lights up exactly while the UNSAVED EDITS chip beside it shows. -->
                     <Button x:Name="ContextBarSaveButton" Classes="Industry IndustryBtn IndustryBtn26 IndustryBtnPrimary" Click="OnSaveTemplateContextMenuClick"
                             IsEnabled="{Binding IsDirtySinceLastCheckpoint}" Content="{loc:Translate Panes.TxImageEditor.SaveTemplate}" />
-                </StackPanel>
-            </Grid>
+                    <Button Classes="Industry IndustryBtn IndustryBtn26 IndustryBtnSecondary" Command="{Binding PromoteBackgroundToBackdropCommand}"
+                            Content="{loc:Translate Workflow.IncludePhoto}" IsVisible="{Binding HasRealBackground}" ToolTip.Tip="{loc:Translate Panes.TxImageEditor.PromoteBackgroundToBackdrop.Help}" />
+                    <Button x:Name="ExportOutgoing" Classes="Industry IndustryBtn IndustryBtn26 IndustryBtnSecondary"
+                            Command="{Binding ExportOutgoingCommand}" Content="{loc:Translate Workflow.ExportOutgoing}" />
+            </WrapPanel>
             </StackPanel>
             </Border>
 
@@ -128,14 +123,6 @@
                  non-wrapping row would clip; WrapPanel degrades to extra lines instead (containment
                  over an exact 1-line match, this project's #1 priority). -->
             <WrapPanel Grid.Row="1" Margin="0,0,0,6">
-                <!-- Phase 1 (spec/15-template-designer.md): the old EditorTool RadioButton group
-                     (Move/Crop/Scale/Text/Box/Line/Mask/Pick) removed outright — 7 of its 8
-                     members were already dead stubs implying tool-switching that doesn't exist, and
-                     the 8th (Move) had no distinct behavior of its own to keep (drag always works
-                     regardless of any "tool" selection) — a lone surviving radio with no group
-                     siblings would look broken, not minimal. -->
-                <Button Classes="Industry IndustryBtn IndustryBtn26 IndustryBtnSecondary" Command="{Binding UndoCommand}" Margin="0,0,4,4" Content="{loc:Translate Panes.TxImageEditor.Undo}" />
-                <Button Classes="Industry IndustryBtn IndustryBtn26 IndustryBtnSecondary" Command="{Binding RedoCommand}" Margin="0,0,4,4" Content="{loc:Translate Panes.TxImageEditor.Redo}" />
                 <!-- Phase 7 (spec/15-template-designer.md): Fit needs the ScrollViewer's own runtime
                      viewport size (View knowledge), which a plain Command binding can't supply, so
                      Click reads EditorScrollViewer.Bounds in code-behind and calls vm.ApplyFit(w,h)
@@ -1900,6 +1887,8 @@
                                                          contract). -->
                                                     <Image Source="{Binding WarpedCanvasBitmap}" Stretch="Fill"
                                                            IsHitTestVisible="False" IsVisible="{Binding PerspectiveEnabled}" />
+                                                    <TextBlock Text="{loc:Translate Workflow.TheirPicture}" IsVisible="{Binding EmptyFrame}" IsHitTestVisible="False"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                                 </Grid>
                                             </Border>
                                             <Border Canvas.Left="0" Canvas.Top="0"
@@ -2244,6 +2233,8 @@
                                     <Button.Flyout>
                                         <Flyout Placement="Bottom">
                                             <StackPanel Spacing="4" MinWidth="180">
+                                                <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                                                        Content="{loc:Translate Workflow.AddFrame}" Command="{Binding AddReplyFrameCommand}" />
                                                 <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary"
                                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                                         Content="{loc:Translate Panes.TxImageEditor.AddImageFromFile}"
@@ -2981,6 +2972,7 @@
                             <StackPanel Spacing="{StaticResource IndustrySpacingTight}"
                                         IsVisible="{Binding SelectedImageElement, Converter={x:Static ObjectConverters.IsNotNull}}">
                                 <TextBlock Classes="IndustryGbTitle" Margin="0,4,0,0" Text="{loc:Translate Panes.TxImageEditor.ImageStyleHeader}" />
+                                <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Content="{loc:Translate Workflow.MakeFrame}" Command="{Binding MakeReplyFrameCommand}" />
                                 <Border Classes="IndustryRow"><Grid ColumnDefinitions="Auto,*">
                                     <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.TxImageEditor.FitModeLabel}" />
                                     <ComboBox Grid.Column="1" Classes="Industry IndustryInput" HorizontalAlignment="Stretch"
@@ -3133,6 +3125,12 @@
                              a grey box hard against the CLEAR button instead of reading as a plain
                              message under the QSO FILL title. -->
                         <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.TxImageEditor.NoQsoFields}" IsVisible="{Binding HasNoTemplateVariableRows}" />
+                        <DockPanel IsVisible="{Binding HasReplyFrame}">
+                            <Button DockPanel.Dock="Left" Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Margin="0,0,6,0"
+                                    Content="{loc:Translate Workflow.TheirPicture}" Command="{Binding $parent[Window].DataContext.ChooseReplyPictureCommand}" IsEnabled="{Binding HasReply}" />
+                            <TextBlock Classes="IndustryRowLabel" Text="{Binding ReplyPictureStatus}" ToolTip.Tip="{Binding ReplyPictureStatus}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </DockPanel>
                         <ItemsControl ItemsSource="{Binding TemplateVariableRows}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -3150,7 +3148,7 @@
                         </ItemsControl>
                     </StackPanel>
                     <Border Grid.Column="1" Width="1" Background="{DynamicResource IndustryChromeBorder}" />
-                    <Grid Grid.Column="2" RowDefinitions="Auto,*" RowSpacing="{StaticResource IndustrySpacingTight}">
+                    <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*" RowSpacing="{StaticResource IndustrySpacingTight}">
                         <Grid ColumnDefinitions="Auto,*">
                             <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.TxImageEditor.SendHeader}" />
                             <TextBlock Grid.Column="1" Classes="IndustryKicker" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{Binding SendMetaText}" />
@@ -3177,7 +3175,18 @@
                              close+stage step reuses that same code path internally, and this project's
                              test suite exercises it directly) — only this now-unreachable BUTTON is
                              removed. -->
-                        <Grid Grid.Row="1">
+                        <StackPanel Grid.Row="1" Spacing="2">
+                            <Button x:Name="SetMyCall" Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}"
+                                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" IsVisible="{Binding NeedsCallsign}"
+                                    Content="{Binding SetCallLabel}" ToolTip.Tip="{Binding SetCallHelp}"
+                                    Command="{Binding $parent[Window].DataContext.OpenOptionsToTxTabCommand}" />
+                            <Border Background="{DynamicResource IndustryAttentionTint}" Padding="4,1"
+                                    IsVisible="{Binding MissingFieldNames, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Text="{Binding MissingFieldNames}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding MissingFieldNames}"
+                                           Foreground="{DynamicResource IndustryAttentionTintText}" />
+                            </Border>
+                        </StackPanel>
+                        <Grid Grid.Row="2">
                             <!-- Fills the whole column height under the header (near-square) now that NEW TEMPLATE lives in the context bar. -->
                             <Button x:Name="TransmitButton" Classes="Industry IndustryBtn IndustryBtn36 IndustryBtnTransmit" Height="NaN" MinHeight="72" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                                     Content="{loc:Translate Panes.TxImageEditor.Transmit}"
