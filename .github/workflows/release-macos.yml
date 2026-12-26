@@ -16,18 +16,14 @@ permissions:
 jobs:
   build-macos:
     name: Publish (${{ matrix.rid }})
-    runs-on: macos-15
+    runs-on: macos-15-intel
     env:
       # Match the bundled OpenJPEG library even when the runner has a newer SDK.
       MACOSX_DEPLOYMENT_TARGET: "14.0"
     strategy:
       fail-fast: false
       matrix:
-        # osx-x64 deliberately excluded: ScanlineStudio.Core.Audio.MiniAudio's BuildNativeShimMacOS
-        # target invokes clang with no -arch flag, so it always compiles for the runner's own
-        # architecture (arm64 on macos-15). A cross-published osx-x64 build would ship that
-        # arm64 .dylib next to x64 managed assemblies -- a native-load failure on real Intel
-        # hardware, not a working artifact. Revisit if the native shim target adds -arch x86_64.
+        # OpenJPEG is bundled for Apple Silicon only.
         rid: [osx-arm64]
 
     steps:
@@ -51,11 +47,24 @@ jobs:
       - name: Publish
         run: dotnet publish src/ScanlineStudio.Host -c Release -r ${{ matrix.rid }} -o publish/${{ matrix.rid }}
 
-      - name: Check native audio architecture and deployment target
+      # The tagged BuildNativeShimMacOS target defaults to the runner architecture.
+      # Rebuild its output for the same architecture as the self-contained app.
+      - name: Build Apple Silicon audio library
         run: |
-          lib="publish/${{ matrix.rid }}/libscanlineaudio.dylib"
-          lipo -verify_arch arm64 "$lib"
-          xcrun vtool -show-build "$lib" | grep -Eq 'minos[[:space:]]+14\.0(\.0)?$'
+          xcrun clang -arch arm64 -O2 -fPIC -dynamiclib \
+            src/ScanlineStudio.Core.Audio.MiniAudio/native/scanline_audio.c \
+            -o "publish/${{ matrix.rid }}/libscanlineaudio.dylib" \
+            -install_name @rpath/libscanlineaudio.dylib \
+            -lpthread -lm -framework CoreAudio -framework CoreFoundation
+
+      - name: Check Apple Silicon binaries and audio deployment target
+        run: |
+          cd "publish/${{ matrix.rid }}"
+          for binary in ScanlineStudio.Host *.dylib; do
+            xcrun lipo "$binary" -verify_arch arm64
+          done
+          xcrun vtool -show-build libscanlineaudio.dylib | tee "$RUNNER_TEMP/audio-build.txt"
+          grep -Eq 'minos[[:space:]]+14\.0(\.0)?[[:space:]]*$' "$RUNNER_TEMP/audio-build.txt"
 
       # HamDRM pictures need OpenJPEG beside the executable; release workflows run no tests, so check it here.
       - name: Check bundled OpenJPEG
