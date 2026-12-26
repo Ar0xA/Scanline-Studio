@@ -80,6 +80,7 @@ public class SstvModeRegistryTests
         ["pd180"] = new(96, null, null, 640, 496),
         ["pd240"] = new(97, null, null, 640, 496),
         ["pd290"] = new(94, null, null, 800, 616),
+        ["pd120w"] = new(101, null, null, 768, 432), // QSSTV-Experimental 10.3
         ["mn73"] = new(0, null, 0x02, 320, 256),
         ["mn110"] = new(0, null, 0x04, 320, 256),
         ["mn140"] = new(0, null, 0x05, 320, 256),

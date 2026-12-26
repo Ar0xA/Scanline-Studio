@@ -191,6 +191,7 @@ public class SlantTests
     [InlineData("robot-36", 64, 128, 160, 240 - 36)] // default group, Robot36.ImageHeight=240
     [InlineData("mn73", 48, 64, 72, 110)] // override group A
     [InlineData("pd160", 48, 80, 126, 160)]
+    [InlineData("pd120w", 64, 128, 160, 180)]
     [InlineData("pd290", 64, 128, 160, 240)]
     [InlineData("p3", 64, 200, 360, 448)]
     [InlineData("p5", 64, 200, 300, 380)]

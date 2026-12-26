@@ -51,6 +51,9 @@ internal sealed class PixelSampleReader
         _neverPeakPicks = neverPeakPicks;
     }
 
+    // A final rounded midpoint can land just beyond a short fractional-rate replay line.
+    public double ReadWithinLine(int index) => _rawSampleAt(Math.Min(index, _lineEndSampleExclusive - 1));
+
     /// <summary>Direct port of <c>GetPixelLevel</c>'s bare dereference (<c>*ip</c>) -- the second
     /// argument is accepted but ignored, matching this method's pre-piece-10 shape exactly (kept so
     /// callers can pass either endpoint of a computed window without restructuring call sites).</summary>

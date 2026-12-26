@@ -475,6 +475,11 @@ public sealed class AnalogFmSstvEncoder : ISstvEncoder
             }
         }
 
+        foreach (var tone in mode.PictureEndTones)
+        {
+            yield return (tone.FrequencyHz, tone.DurationMs);
+        }
+
         foreach (var segment in GenerateFooterSegments(mode, stationId.FskIdEnabled))
         {
             yield return segment;

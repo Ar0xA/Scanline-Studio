@@ -461,6 +461,13 @@ public static class SstvModeRegistry
     public static readonly SstvModeDefinition Pd50 = CreatePdMode("pd50", "PD50", 93, 320, 128, 91.520);
     public static readonly SstvModeDefinition Pd90 = CreatePdMode("pd90", "PD90", 99, 320, 128, 170.240);
     public static readonly SstvModeDefinition Pd120 = CreatePdMode("pd120", "PD120", 95, 640, 248, 121.600);
+
+    // QSSTV-Experimental 10.3, sstvparam.cpp:277. Same 190 µs pixels as PD120,
+    // with 768 samples per scan and 216 row pairs. 130.84416 s rounds to its 130.8442 s.
+    public static readonly SstvModeDefinition Pd120W = CreatePdMode("pd120w", "PD120W", 0x65, 768, 216, 145.920) with
+    {
+        PictureEndTones = [new(20, 1200), new(2.08, 1500)],
+    };
     public static readonly SstvModeDefinition Pd160 = CreatePdMode("pd160", "PD160", 98, 512, 200, 195.584);
     public static readonly SstvModeDefinition Pd180 = CreatePdMode("pd180", "PD180", 96, 640, 248, 183.040);
     public static readonly SstvModeDefinition Pd240 = CreatePdMode("pd240", "PD240", 97, 640, 248, 244.480);
@@ -665,6 +672,7 @@ public static class SstvModeRegistry
         Mn73, Mn110, Mn140, Mc110, Mc140, Mc180,
         Rm8, Rm12,
         Sc2180, Sc2120, Sc260,
+        Pd120W,
     ];
 
     public static SstvModeDefinition? FindByExtendedCode(int extendedCode) =>
@@ -756,7 +764,7 @@ public static class SstvModeRegistry
     internal static PeakPickParameters GetPeakPickParameters(SstvModeDefinition mode)
     {
         // Group A: m_KSS = m_KS - m_KS/480; m_KS2S = m_KS2 - m_KS2/480; m_KSB = m_KSS/1280 (sstv.cpp:1111-1118)
-        if (mode == Pd120 || mode == Pd160 || mode == Pd180 || mode == Pd240 || mode == Pd290
+        if (mode == Pd120 || mode == Pd120W || mode == Pd160 || mode == Pd180 || mode == Pd240 || mode == Pd290
             || mode == P3 || mode == P5 || mode == P7)
         {
             return new PeakPickParameters(479.0 / 480.0, 479.0 / 480.0, 1280.0);
@@ -881,7 +889,7 @@ public static class SstvModeRegistry
         // use the doubled ImageHeight (496) instead of legacy's real transmitted line count `m_L`
         // (248 for all three, sstv.cpp:792/812/822) -- permanently placing the finest-tier threshold
         // (212, not 460) out of reach for a mode that only ever transmits 248 lines.
-        if (mode == Pd120 || mode == Pd180 || mode == Pd240)
+        if (mode == Pd120W || mode == Pd120 || mode == Pd180 || mode == Pd240)
         {
             return [64, 128, 160, mode.ImageHeight / 2 - 36];
         }
@@ -1001,6 +1009,7 @@ public static class SstvModeRegistry
         if (mode == Pd50) return 19.3;
         if (mode == Pd90) return 18.9;
         if (mode == Pd120) return 19.4;
+        if (mode == Pd120W) return 19.4;
         if (mode == Pd160) return 18.9;
         if (mode == Pd180) return 18.9;
         if (mode == Pd240) return 18.9;
@@ -1048,6 +1057,7 @@ public static class SstvModeRegistry
         Sc2180, Sc2120, Sc260, Pd50, Pd90, Pd120, Pd160, Pd180, Pd240, Pd290, P3, P5, P7,
         Mr73, Mr90, Mr115, Mr140, Mr175, Mp73, Mp115, Mp140, Mp175,
         Ml180, Ml240, Ml280, Ml320, R24, Rm8, Rm12, Mn73, Mn110, Mn140, Mc110, Mc140, Mc180,
+        Pd120W, // Keep legacy precedence for interval-only acquisition.
     ];
 
     /// <summary>Legacy's per-mode expected sync-repeat interval, <c>SSTVSET.m_MS[i] = GetTiming(i) *
