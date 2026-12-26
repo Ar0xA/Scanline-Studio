@@ -161,3 +161,9 @@ starting after the 2.08 ms opening of its 247.04 ms line, round to the nearest s
 The same harness and PCM sampling produced `jb60-pairs.wav`. Its source is 640×496 grayscale,
 repeating rows with left half levels 40, 80, 190, 130, 60, 150, 90, 120, 210, 180, 60, 70
 and the inverse levels on the right half.
+
+## Optional NDS-500 reference tools
+
+The offline NDS-500 commands call the user-installed `nds_enc` and `nds_dec` programs from
+[HG0MV's SSTV Next nds500-1.2-test2](https://github.com/hg0mv/SSTV-Next/tree/nds500-1.2-test2)
+(GPL-3.0). The modem source and binaries are external and are not distributed in this branch.
