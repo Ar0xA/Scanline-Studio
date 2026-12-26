@@ -37,6 +37,9 @@ public enum ColorEncoding
     /// <see cref="YCbCrLinePaired"/>, those 2 rows are never independently distinguishable, only a
     /// shared average. See <c>MonoAveragedPairedScanlineEncoder</c>/<c>Decoder</c>.</summary>
     MonoAveragedPaired,
+
+    /// <summary>QSSTV-Experimental mean luminance, vertical detail and subsampled chroma for two rows.</summary>
+    Jb60,
 }
 
 /// <summary>One timed segment of an SSTV scanline: a fixed-frequency sync/porch/separator pulse, a
@@ -118,5 +121,10 @@ public sealed record SstvModeDefinition(
     /// <c>ScanlineStudio.Core.Sstv.VisHeader.GenerateNarrowModeSegments</c>.</summary>
     int? NarrowModeCode = null)
 {
+    /// <summary>Mode-specific tones after the last row, before the station ID or footer.</summary>
+    public IReadOnlyList<SyncSegment> PictureEndTones { get; init; } = Array.Empty<SyncSegment>();
+
+    public double PictureEndDurationMs => PictureEndTones.Sum(s => s.DurationMs);
+
     public double LineDurationMs => LineSegments.Sum(s => s.DurationMs);
 }

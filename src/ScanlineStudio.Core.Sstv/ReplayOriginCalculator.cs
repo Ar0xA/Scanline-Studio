@@ -59,6 +59,11 @@ internal static class ReplayOriginCalculator
     public static int AdjustPosition(int histogramArgmaxBin, double ofpSamples, double correctedLineWidthSamples, SstvModeDefinition mode, int wStgLineCount, double sampleRate)
     {
         var n = (int)(histogramArgmaxBin - ofpSamples); // Main.cpp:5430, single truncation point
+        if (mode.ColorEncoding == ColorEncoding.Jb60)
+        {
+            return -Jb60Pair.NearestOffset(n, correctedLineWidthSamples);
+        }
+
         n = -n; // Main.cpp:5431, exact negation, no new truncation
 
         if (mode == SstvModeRegistry.ScottieS1 || mode == SstvModeRegistry.ScottieS2 || mode == SstvModeRegistry.ScottieDx)

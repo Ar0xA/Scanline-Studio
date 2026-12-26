@@ -103,8 +103,10 @@ public sealed class SstvSessionServiceCwIdTests
         Assert.Equal(0, cwIdDecoder.DecodeCallCount);
     }
 
-    [Fact]
-    public async Task Enabled_CapturesExactlyTheWindowAndHandsItToTheDecoder()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Enabled_CapturesExactlyTheWindowAndHandsItToTheDecoder(bool experimental)
     {
         var (service, audioEngine, decoder, cwIdDecoder, settingsStore) = CreateService();
         WithCwIdRxEnabled(settingsStore);
@@ -114,9 +116,14 @@ public sealed class SstvSessionServiceCwIdTests
         var decodedTcs = new TaskCompletionSource<CwIdDecodedInfo>(TaskCreationOptions.RunContinuationsAsynchronously);
         service.CwIdDecoded += info => decodedTcs.TrySetResult(info);
 
-        ArmAtImageStartZero(audioEngine, decoder, PreArmSamples);
+        var mode = experimental ? SstvModeRegistry.Jb60 : Mode;
+        decoder.AnchorLagSamples = PreArmSamples;
+        decoder.OnPushSamples = _ => decoder.RaiseModeDetected(mode);
+        audioEngine.PushCapturedSamples(new float[PreArmSamples]);
+        decoder.OnPushSamples = null;
 
-        var windowOpen = ImageDurationSamples(TinySampleRate);
+        // JB60 has 248 pairs plus the final porch, rounded to the nearest sample at 100 Hz.
+        var windowOpen = experimental ? 6127 : ImageDurationSamples(TinySampleRate);
         var windowSamples = StationIdSettings.MinCwIdRxWindowSeconds * TinySampleRate;
 
         // Filler, all zeros -- must NOT be captured (before windowOpen). windowOpen is an ABSOLUTE

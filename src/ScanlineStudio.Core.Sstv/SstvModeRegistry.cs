@@ -466,6 +466,21 @@ public static class SstvModeRegistry
     public static readonly SstvModeDefinition Pd240 = CreatePdMode("pd240", "PD240", 97, 640, 248, 244.480);
     public static readonly SstvModeDefinition Pd290 = CreatePdMode("pd290", "PD290", 94, 800, 308, 228.800);
 
+    // QSSTV-Experimental 10.3 modeJB60 sends a porch, four unequal scans at
+    // 190 µs per slot and a trailing sync. There is no leading sync after VIS.
+    public static readonly SstvModeDefinition Jb60 = new(
+        Id: "jb60", DisplayName: "JB60", VisCode: 0x66, ImageWidth: 640, ImageHeight: 496,
+        ColorEncoding: ColorEncoding.Jb60,
+        LineSegments:
+        [
+            new SyncSegment(2.08, 1500),
+            new ScanSegment("L", 121.60),
+            new ScanSegment("D", 27.36),
+            new ScanSegment("Cr", 42.56),
+            new ScanSegment("Cb", 33.44),
+            new SyncSegment(20, 1200),
+        ]) { PictureEndTones = [new(2.08, 1500)] };
+
     // MN family: read from TMmsstv::LineMN (Main.cpp:6803-6825) -- same Y1-RY-BY-Y2 line-paired
     // shape as MP (fits YCbCrLinePaired as-is), but the "narrow" frequency range (NARROW_SYNC via
     // ColorToFreqNarrow, sstv.h:440-442 -- sync=1900Hz, low=2044Hz, high=2300Hz) instead of the
@@ -665,6 +680,7 @@ public static class SstvModeRegistry
         Mn73, Mn110, Mn140, Mc110, Mc140, Mc180,
         Rm8, Rm12,
         Sc2180, Sc2120, Sc260,
+        Jb60,
     ];
 
     public static SstvModeDefinition? FindByExtendedCode(int extendedCode) =>
@@ -881,7 +897,7 @@ public static class SstvModeRegistry
         // use the doubled ImageHeight (496) instead of legacy's real transmitted line count `m_L`
         // (248 for all three, sstv.cpp:792/812/822) -- permanently placing the finest-tier threshold
         // (212, not 460) out of reach for a mode that only ever transmits 248 lines.
-        if (mode == Pd120 || mode == Pd180 || mode == Pd240)
+        if (mode == Jb60 || mode == Pd120 || mode == Pd180 || mode == Pd240)
         {
             return [64, 128, 160, mode.ImageHeight / 2 - 36];
         }
@@ -1001,6 +1017,7 @@ public static class SstvModeRegistry
         if (mode == Pd50) return 19.3;
         if (mode == Pd90) return 18.9;
         if (mode == Pd120) return 19.4;
+        if (mode == Jb60) return 19.4;
         if (mode == Pd160) return 18.9;
         if (mode == Pd180) return 18.9;
         if (mode == Pd240) return 18.9;
@@ -1048,6 +1065,7 @@ public static class SstvModeRegistry
         Sc2180, Sc2120, Sc260, Pd50, Pd90, Pd120, Pd160, Pd180, Pd240, Pd290, P3, P5, P7,
         Mr73, Mr90, Mr115, Mr140, Mr175, Mp73, Mp115, Mp140, Mp175,
         Ml180, Ml240, Ml280, Ml320, R24, Rm8, Rm12, Mn73, Mn110, Mn140, Mc110, Mc140, Mc180,
+        Jb60, // Keep legacy precedence for interval-only acquisition.
     ];
 
     /// <summary>Legacy's per-mode expected sync-repeat interval, <c>SSTVSET.m_MS[i] = GetTiming(i) *

@@ -33,6 +33,7 @@ public class SyncPeakOffsetTests
         { SstvModeRegistry.Pd180, 18.9 },
         { SstvModeRegistry.Pd240, 18.9 },
         { SstvModeRegistry.Pd290, 18.9 },
+        { SstvModeRegistry.Jb60, 19.4 }, // QSSTV-Experimental
         { SstvModeRegistry.P3, 7.8 },
         { SstvModeRegistry.P5, 9.2 },
         { SstvModeRegistry.P7, 11.5 },

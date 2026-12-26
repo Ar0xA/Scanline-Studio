@@ -45,6 +45,7 @@ public class PeakPickParametersTests
         { SstvModeRegistry.Pd180, GroupAFactor, GroupAFactor, GroupADivisor },
         { SstvModeRegistry.Pd240, GroupAFactor, GroupAFactor, GroupADivisor },
         { SstvModeRegistry.Pd290, GroupAFactor, GroupAFactor, GroupADivisor },
+        { SstvModeRegistry.Jb60, GroupEFactor, GroupEFactor, GroupEDivisor }, // QSSTV-Experimental
         { SstvModeRegistry.P3, GroupAFactor, GroupAFactor, GroupADivisor },
         { SstvModeRegistry.P5, GroupAFactor, GroupAFactor, GroupADivisor },
         { SstvModeRegistry.P7, GroupAFactor, GroupAFactor, GroupADivisor },

@@ -148,6 +148,11 @@ public sealed partial class AnalogFmSstvDecoder
     {
         var ofp = ComputeSyncPeakOffsetSamples(mode);
         var raw = syncPos - ofp;
+        if (mode.ColorEncoding == ColorEncoding.Jb60)
+        {
+            return Jb60Pair.NearestOffset(raw, _effectiveSamplesPerLine);
+        }
+
         var half = (int)(_effectiveSamplesPerLine / 2.0);
         return raw > half ? (int)(raw - _effectiveSamplesPerLine) : raw;
     }

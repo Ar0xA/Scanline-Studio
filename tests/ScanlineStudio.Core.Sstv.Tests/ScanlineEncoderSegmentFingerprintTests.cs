@@ -50,6 +50,7 @@ public class ScanlineEncoderSegmentFingerprintTests
         ["pd160"] = (410000, "E8FA20F79A904873FFBE64A19A103E90DDE0C76A63CB2179C2524651DA5BB8B0"),
         ["pd180"] = (635376, "A2BCAD29F3F841964EDE0610FE10740994E266F346DB949D1E93C0CF25E60DC4"),
         ["pd240"] = (635376, "B959B18BFC61DDCEAA25837C510A23F5449BFB97EFA3DA6D4E656A0328AD9CCF"),
+        ["jb60"] = (294128, "DF314626ED41310DFF2ACA6B700DB5AE2D19E94E789DA7483F704CEB4CCF7327"),
         ["pd290"] = (986216, "C6CF584971FB6D66A0B1D4848EE9099081989ED56E3102FBA19558F9FE004E8B"),
         ["pd50"] = (164096, "D51C0FEE63C1BE277ADC1FC7690DD71955757A9E3C304E5B39B6E2AF6D5D5548"),
         ["pd90"] = (164096, "B1BE883D26EE1AB007D56BF77CCD72653D6568A60010CC58179F43164CB777B6"),
@@ -78,9 +79,9 @@ public class ScanlineEncoderSegmentFingerprintTests
     }
 
     [Fact]
-    public void Registry_HasFortyThreeModes_AllFingerprinted()
+    public void Registry_AllModesAreFingerprinted()
     {
-        Assert.Equal(43, SstvModeRegistry.All.Count);
+        Assert.Equal(44, SstvModeRegistry.All.Count);
         Assert.Equal(SstvModeRegistry.All.Select(m => m.Id).Order(), Expected.Keys.Order());
     }
 

@@ -306,7 +306,7 @@ public sealed class TxControlsAutoFollowAndQuickModeGridTests
         for (var i = 0; i < QuickModeGridDefaults.Ids.Count; i++)
         {
             Assert.Equal(QuickModeGridDefaults.Ids[i], vm.QuickModeSlots[i].CurrentMode.Id);
-            Assert.Equal(43, vm.QuickModeSlots[i].MenuEntries.Count);
+            Assert.Equal(SstvModeRegistry.All.Count, vm.QuickModeSlots[i].MenuEntries.Count);
         }
     }
 

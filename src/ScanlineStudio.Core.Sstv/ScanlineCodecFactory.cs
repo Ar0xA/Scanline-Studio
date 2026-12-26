@@ -14,6 +14,7 @@ internal static class ScanlineCodecFactory
         ColorEncoding.YCbCrSequential => new YCbCrSequentialScanlineEncoder(),
         ColorEncoding.YCbCrLinePaired => new YCbCrLinePairedScanlineEncoder(),
         ColorEncoding.MonoAveragedPaired => new MonoAveragedPairedScanlineEncoder(),
+        ColorEncoding.Jb60 => new Jb60ScanlineEncoder(),
         _ => throw new NotSupportedException($"No scanline encoder for {colorEncoding}."),
     };
 
@@ -24,6 +25,7 @@ internal static class ScanlineCodecFactory
         ColorEncoding.YCbCrSequential => new YCbCrSequentialScanlineDecoder(),
         ColorEncoding.YCbCrLinePaired => new YCbCrLinePairedScanlineDecoder(),
         ColorEncoding.MonoAveragedPaired => new MonoAveragedPairedScanlineDecoder(),
+        ColorEncoding.Jb60 => new Jb60ScanlineDecoder(),
         _ => throw new NotSupportedException($"No scanline decoder for {colorEncoding}."),
     };
 }
