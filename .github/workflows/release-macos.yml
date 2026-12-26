@@ -16,13 +16,16 @@ permissions:
 jobs:
   build-macos:
     name: Publish (${{ matrix.rid }})
-    runs-on: macos-latest
+    runs-on: macos-15
+    env:
+      # Match the bundled OpenJPEG library even when the runner has a newer SDK.
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
     strategy:
       fail-fast: false
       matrix:
         # osx-x64 deliberately excluded: ScanlineStudio.Core.Audio.MiniAudio's BuildNativeShimMacOS
         # target invokes clang with no -arch flag, so it always compiles for the runner's own
-        # architecture (arm64 on macos-latest). A cross-published osx-x64 build would ship that
+        # architecture (arm64 on macos-15). A cross-published osx-x64 build would ship that
         # arm64 .dylib next to x64 managed assemblies -- a native-load failure on real Intel
         # hardware, not a working artifact. Revisit if the native shim target adds -arch x86_64.
         rid: [osx-arm64]
@@ -47,6 +50,12 @@ jobs:
       # RuntimeIdentifier being set -- same publish shape as the verified linux-x64 release build.
       - name: Publish
         run: dotnet publish src/ScanlineStudio.Host -c Release -r ${{ matrix.rid }} -o publish/${{ matrix.rid }}
+
+      - name: Check native audio architecture and deployment target
+        run: |
+          lib="publish/${{ matrix.rid }}/libscanlineaudio.dylib"
+          lipo -verify_arch arm64 "$lib"
+          xcrun vtool -show-build "$lib" | grep -Eq 'minos[[:space:]]+14\.0(\.0)?$'
 
       # HamDRM pictures need OpenJPEG beside the executable; release workflows run no tests, so check it here.
       - name: Check bundled OpenJPEG
