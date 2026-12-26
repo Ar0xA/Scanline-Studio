@@ -89,7 +89,8 @@
 
   header nav {
     display: flex;
-    gap: 22px;
+    flex-wrap: wrap;
+    gap: 8px 22px;
     font-size: 0.92rem;
   }
 
@@ -577,9 +578,10 @@
         <p class="lede">
           Scanline Studio sends and receives SSTV pictures over amateur radio. Build a QSL-style
           card once and reuse it for every contact. Every picture you receive goes into a searchable
-          history linked to your logbook. All 43 MMSSTV-family modes work, so you can swap pictures
-          with stations already using them. It also sends and receives HamDRM, the digital picture
-            mode of EasyPal and QSSTV. It's a rewrite of YONIQ, the MMSSTV fork.
+          history linked to your logbook. It works with all 43 MMSSTV-family modes and adds two
+          experimental modes, PD120W for widescreen pictures and JB60 for colour in about a minute.
+          It also sends and receives HamDRM, the digital picture mode of EasyPal and QSSTV.
+          It's a rewrite of YONIQ, the MMSSTV fork.
         </p>
         <div class="buttons">
           <a class="btn btn-primary" data-download-btn href="https://github.com/Ar0xA/Scanline-Studio/releases">Download</a>
@@ -668,10 +670,10 @@
     <section id="modes">
       <div class="wrap">
         <div class="section-head">
-          <h2>All 43 modes</h2>
+          <h2>45 SSTV modes</h2>
           <p>
-            Each one was checked against YONIQ's own encoder and decoder code, so a picture sent
-            from Scanline Studio decodes on other MMSSTV-family stations, and theirs decode here.
+            All 43 MMSSTV-family modes were checked against YONIQ's encoder and decoder code.
+            You can swap pictures with stations already using them.
           </p>
         </div>
         <div class="modes">
@@ -683,6 +685,18 @@
           <span class="mode-chip">MP / MR / ML</span>
           <span class="mode-chip">MN / MC (narrow)</span>
           <span class="mode-chip">and more</span>
+        </div>
+        <div class="modes-sub">
+          <h3>Two experimental SSTV modes</h3>
+          <p>
+            Use PD120W for a widescreen picture or JB60 to send a colour picture in about a minute.
+            Both stations need software that supports the mode. We tested sending and receiving
+            with QSSTV-Experimental 10.3 using WAV recordings.
+          </p>
+          <div class="modes">
+            <span class="mode-chip">PD120W · 768 × 432 · 131 s</span>
+            <span class="mode-chip">JB60 · 640 × 496 · 61 s</span>
+          </div>
         </div>
         <div class="modes-sub">
           <h3>Plus HamDRM</h3>
@@ -697,6 +711,14 @@
             <span class="mode-chip">4 / 16 / 64-QAM</span>
             <span class="mode-chip">Robust / Normal / Fast profiles</span>
           </div>
+        </div>
+        <div class="modes-sub">
+          <h3>NDS-500 recordings</h3>
+          <p>
+            The experimental <code>--nds500</code> command turns a picture into a WAV file or
+            decodes a recording back into a picture. It works offline with the separately installed
+            SSTV Next tools. <a href="https://github.com/Ar0xA/Scanline-Studio/blob/v0.9.5-beta/README.md#experimental-nds-500-wav-conversion">See the setup and examples</a>.
+          </p>
         </div>
       </div>
     </section>
@@ -782,11 +804,11 @@
             <div>
               <h3 style="font-family: inherit; font-size: 1.05rem; font-weight: 600;">Latest release<span id="card-release"></span></h3>
               <!-- Hand-written: edit the bullets and data-release together at each release. The script hides the list when the newest release differs. -->
-              <ul class="release-notes" data-release="0.9.3-beta">
-                <li>Send and receive HamDRM digital pictures, compatible with EasyPal and QSSTV</li>
-                <li>Calling-frequency menu in the header for SSTV and HamDRM</li>
-                <li>Separate TX power levels for SSTV and HamDRM</li>
-                <li>A failed settings load no longer erases your settings, and a backup is kept. <a href="https://github.com/Ar0xA/Scanline-Studio/releases/tag/v0.9.3-beta">See the release notes</a> for details.</li>
+              <ul class="release-notes" data-release="0.9.5-beta">
+                <li>Send and receive PD120W and JB60 pictures, or try NDS-500 with WAV files from the command line</li>
+                <li>Prepare a reply while the picture is coming in. The Reply + picture template fills in the frame when reception finishes</li>
+                <li>Start and stop reception from the header and stop a transmission even with a dialog open</li>
+                <li>Export a backup of older templates before editing them. <a href="https://github.com/Ar0xA/Scanline-Studio/releases/tag/v0.9.5-beta">See the release notes</a> for details.</li>
               </ul>
               <p>The releases page has a file for Windows, Linux (x64, glibc 2.34 or newer, for example Ubuntu 22.04 or Debian 12) and macOS (Apple Silicon, macOS 14 or newer). To go on the air you need a radio and a sound card connected to it, and rig control is optional. No radio handy? Open a saved .wav recording and decode that.</p>
             </div>
