@@ -22,23 +22,23 @@ public sealed class SstvSessionServiceCwIdTests
     private const int PreArmSamples = 10;
     private static readonly SstvModeDefinition Mode = SstvModeRegistry.Robot36;
 
-    private static (SstvSessionService Service, FakeAudioEngine AudioEngine, FakeSstvDecoder Decoder, FakeCwIdDecoder CwIdDecoder, FakeSettingsStore SettingsStore) CreateService()
+    private static (SstvSessionService Service, FakeAudioEngine AudioEngine, FakeSstvDecoder Decoder, FakeCwIdDecoder CwIdDecoder, FakeSettingsStore SettingsStore) CreateService(int sampleRate = TinySampleRate)
     {
         var audioEngine = new FakeAudioEngine();
         var deviceEnumerator = new FakeAudioDeviceEnumerator
         {
-            InputDevices = [new AudioDeviceInfo("capture-1", "Capture", 1, 0, [TinySampleRate])],
-            OutputDevices = [new AudioDeviceInfo("playback-1", "Playback", 0, 1, [TinySampleRate])],
+            InputDevices = [new AudioDeviceInfo("capture-1", "Capture", 1, 0, [sampleRate])],
+            OutputDevices = [new AudioDeviceInfo("playback-1", "Playback", 0, 1, [sampleRate])],
         };
         var deviceMuteQuery = new FakeAudioDeviceMuteQuery();
         var settingsStore = new FakeSettingsStore
         {
             Settings = new AppSettings().WithSection(
                 AudioDeviceSettings.SectionKey,
-                new AudioDeviceSettings { CaptureDeviceId = "capture-1", PlaybackDeviceId = "playback-1", SampleRate = TinySampleRate },
+                new AudioDeviceSettings { CaptureDeviceId = "capture-1", PlaybackDeviceId = "playback-1", SampleRate = sampleRate },
                 AudioSettingsJsonContext.Default.AudioDeviceSettings),
         };
-        var decoder = new FakeSstvDecoder { SampleRate = TinySampleRate };
+        var decoder = new FakeSstvDecoder { SampleRate = sampleRate };
         var encoder = new FakeSstvEncoder();
         var waterfall = new FakeWaterfallSource();
         var receivedImage = new FakeReceivedImageBuffer();
@@ -105,11 +105,12 @@ public sealed class SstvSessionServiceCwIdTests
 
     [Theory]
     [InlineData("robot-36", null)]
-    [InlineData("pd120w", 13087)]
-    [InlineData("jb60", 6127)]
+    [InlineData("pd120w", 130866)]
+    [InlineData("jb60", 61268)]
     public async Task Enabled_CapturesExactlyTheWindowAndHandsItToTheDecoder(string modeId, int? expectedSamples)
     {
-        var (service, audioEngine, decoder, cwIdDecoder, settingsStore) = CreateService();
+        const int sampleRate = 1000;
+        var (service, audioEngine, decoder, cwIdDecoder, settingsStore) = CreateService(sampleRate);
         WithCwIdRxEnabled(settingsStore);
         cwIdDecoder.Result = new CwDecodeResult("DE W1AW", 0.9, 1000, 28, []);
         await service.StartReceivingAsync();
@@ -123,9 +124,9 @@ public sealed class SstvSessionServiceCwIdTests
         audioEngine.PushCapturedSamples(new float[PreArmSamples]);
         decoder.OnPushSamples = null;
 
-        // Independent expected lengths at 100 Hz, including each experimental mode's end tones.
-        var windowOpen = expectedSamples ?? ImageDurationSamples(TinySampleRate);
-        var windowSamples = StationIdSettings.MinCwIdRxWindowSeconds * TinySampleRate;
+        // At 1 kHz even JB60's final 2.08 ms porch changes the expected sample count.
+        var windowOpen = expectedSamples ?? ImageDurationSamples(sampleRate);
+        var windowSamples = StationIdSettings.MinCwIdRxWindowSeconds * sampleRate;
 
         // Filler, all zeros -- must NOT be captured (before windowOpen). windowOpen is an ABSOLUTE
         // pushed-sample-count target; the arm chunk itself already consumed PreArmSamples of that
@@ -143,7 +144,7 @@ public sealed class SstvSessionServiceCwIdTests
 
         Assert.Equal(windowSamples, cwIdDecoder.LastSamples.Length);
         Assert.All(cwIdDecoder.LastSamples.ToArray(), s => Assert.Equal(0.5f, s));
-        Assert.Equal(TinySampleRate, cwIdDecoder.LastSampleRate);
+        Assert.Equal(sampleRate, cwIdDecoder.LastSampleRate);
         Assert.Equal(1L, info.ReceptionSequence);
         Assert.Equal("DE W1AW", info.Text);
         Assert.Equal("W1AW", info.Callsign);
