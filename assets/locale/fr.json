@@ -171,7 +171,7 @@
   "GuidedQso.Conflict": "Les ID décodées ont changé ou divergent. Vérifiez l’indicatif et le report sur l’image.",
   "GuidedQso.CheckSender": "Vérifiez que l’indicatif sur l’image est celui de votre correspondant.",
   "GuidedQso.CheckAck": "Vérifiez que le correspondant a bien reçu votre report. S’il l’a répété, les chiffres doivent correspondre.",
-  "GuidedQso.CheckId": "Vérifiez votre indicatif et les ID activées dans Options. La CW doit contenir votre indicatif. Les fichiers audio nécessitent une émission manuelle.",
+  "GuidedQso.CheckId": "Vérifiez votre indicatif et les ID activées dans Options. La CW doit contenir votre indicatif. Pour un ID par fichier audio, utilisez l’onglet Émission.",
   "GuidedQso.CheckPtt": "Relâchement du PTT non confirmé. Vérifiez le poste immédiatement. L’image a peut-être été envoyée. Ne la renvoyez pas.",
   "GuidedQso.Unsent": "Émission interrompue ou échouée. Vérifiez la radio et les réglages, puis revoyez l’envoi.",
   "GuidedQso.Station": "Utiliser l’ID de la station",

@@ -171,7 +171,7 @@
   "GuidedQso.Conflict": "Odczyty ID zmieniły się lub są rozbieżne. Sprawdź znak i raport na obrazie.",
   "GuidedQso.CheckSender": "Sprawdź, czy znak na obrazie zgadza się ze znakiem korespondenta.",
   "GuidedQso.CheckAck": "Sprawdź, czy korespondent potwierdził odbiór Twojego raportu. Jeśli powtórzył raport, cyfry muszą się zgadzać.",
-  "GuidedQso.CheckId": "Sprawdź w Opcjach swój znak wywoławczy i włączone rodzaje identyfikacji. Tekst CW musi zawierać Twój znak. Pliki dźwiękowe można nadawać tylko ręcznie.",
+  "GuidedQso.CheckId": "Sprawdź w Opcjach swój znak wywoławczy i włączone rodzaje identyfikacji. Tekst CW musi zawierać Twój znak. Do identyfikacji z pliku dźwiękowego użyj karty Nadawanie.",
   "GuidedQso.CheckPtt": "Nie potwierdzono zwolnienia PTT. Natychmiast sprawdź radiostację. Obraz mógł już zostać nadany. Nie wysyłaj go ponownie.",
   "GuidedQso.Unsent": "Nadawanie przerwano lub nie powiodło się. Sprawdź radio i ustawienia, a następnie ponownie sprawdź obraz przed nadaniem.",
   "GuidedQso.Station": "Użyj ustawień ID stacji",

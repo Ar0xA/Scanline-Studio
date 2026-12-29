@@ -171,7 +171,7 @@
   "GuidedQso.Conflict": "ID readings changed or disagree. Check the callsign and report on the picture.",
   "GuidedQso.CheckSender": "Check the sender against the picture and the current contact.",
   "GuidedQso.CheckAck": "Confirm the acknowledgement. If they echoed your report, the digits must match.",
-  "GuidedQso.CheckId": "Check your call and enabled IDs in Options. CW must include your call. Sound files require manual TX.",
+  "GuidedQso.CheckId": "Check your call and enabled IDs in Options. CW must include your call. Use the Transmit tab for a sound-file ID.",
   "GuidedQso.CheckPtt": "PTT release unconfirmed. Check the radio now. The image may have been sent. Do not retry.",
   "GuidedQso.Unsent": "Send stopped or failed. Check the radio and settings, then review again.",
   "GuidedQso.Station": "Use station ID settings",

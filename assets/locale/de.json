@@ -171,7 +171,7 @@
   "GuidedQso.Conflict": "Kennungen geändert oder widersprüchlich. Prüfe Rufzeichen und Rapport im Bild.",
   "GuidedQso.CheckSender": "Prüfe den Absender anhand des Bildes und des laufenden QSOs.",
   "GuidedQso.CheckAck": "Bestätige die Empfangsbestätigung. Ein wiederholter Rapport muss übereinstimmen.",
-  "GuidedQso.CheckId": "Prüfe Rufzeichen und aktive Kennungen in den Optionen. CW muss dein Rufzeichen enthalten. Audiodateien erfordern manuelles Senden.",
+  "GuidedQso.CheckId": "Prüfe Rufzeichen und aktive Kennungen in den Optionen. CW muss dein Rufzeichen enthalten. Für eine Audiodatei als Kennung nutze den Reiter „Senden“.",
   "GuidedQso.CheckPtt": "PTT-Freigabe unbestätigt. Funkgerät sofort prüfen. Das Bild wurde möglicherweise gesendet. Nicht erneut senden.",
   "GuidedQso.Unsent": "Senden gestoppt oder fehlgeschlagen. Prüfe Funkgerät und Einstellungen und kontrolliere das Bild erneut.",
   "GuidedQso.Station": "Stationskennung übernehmen",

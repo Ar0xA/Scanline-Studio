@@ -171,7 +171,7 @@
   "GuidedQso.Conflict": "Gli ID decodificati sono cambiati o non coincidono. Verifica nominativo e rapporto sull’immagine.",
   "GuidedQso.CheckSender": "Verifica che il mittente sull’immagine sia il corrispondente attuale.",
   "GuidedQso.CheckAck": "Verifica la conferma di ricezione del tuo rapporto. Se il corrispondente lo ha ripetuto, le cifre devono coincidere.",
-  "GuidedQso.CheckId": "Verifica il tuo nominativo e gli ID attivi in Opzioni. Il CW deve includere il tuo nominativo. I file audio richiedono la trasmissione manuale.",
+  "GuidedQso.CheckId": "Verifica il tuo nominativo e gli ID attivi in Opzioni. Il CW deve includere il tuo nominativo. Per gli ID da file audio usa la scheda Trasmissione.",
   "GuidedQso.CheckPtt": "Rilascio del PTT non confermato. Controlla subito la radio. L’immagine potrebbe essere già stata trasmessa. Non ritrasmettere.",
   "GuidedQso.Unsent": "Trasmissione interrotta o non riuscita. Controlla radio e impostazioni, poi verifica di nuovo.",
   "GuidedQso.Station": "Usa impostazioni ID di stazione",

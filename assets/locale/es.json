@@ -171,7 +171,7 @@
   "GuidedQso.Conflict": "Las ID decodificadas cambiaron o no coinciden. Verifique el indicativo y el reporte en la imagen.",
   "GuidedQso.CheckSender": "Compruebe que el indicativo en la imagen sea el de su corresponsal.",
   "GuidedQso.CheckAck": "Verifique que hayan confirmado su reporte. Si lo repitieron, las cifras deben coincidir.",
-  "GuidedQso.CheckId": "Compruebe su indicativo y las ID activas en Opciones. El texto CW debe incluir su indicativo. Los archivos de audio requieren transmisión manual.",
+  "GuidedQso.CheckId": "Compruebe su indicativo y las ID activas en Opciones. El texto CW debe incluir su indicativo. Para identificarse con un archivo de audio, use la pestaña Transmisión.",
   "GuidedQso.CheckPtt": "No se confirmó la liberación del PTT. Compruebe el equipo ahora. Es posible que la imagen se haya enviado. No la reenvíe.",
   "GuidedQso.Unsent": "Transmisión interrumpida o fallida. Compruebe la radio y los ajustes y vuelva a revisar.",
   "GuidedQso.Station": "Usar ajustes de ID de estación",

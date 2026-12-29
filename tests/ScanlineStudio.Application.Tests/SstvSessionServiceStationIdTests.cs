@@ -125,7 +125,8 @@ public sealed class SstvSessionServiceStationIdTests
             Assert.Null(await service.ReviewGuidedAsync(GuidedMode, GuidedImage, "PA1ABC", choice));
         Assert.NotNull(await service.ReviewGuidedAsync(GuidedMode, GuidedImage, "PA1ABC", GuidedIdentification.Station));
         WithStationIdSettings(store, new() { FskIdTxEnabled = true, CwIdMode = CwIdMode.SoundFile, SoundFileMmvPath = "id.mmv" });
-        Assert.Null(await service.ReviewGuidedAsync(GuidedMode, GuidedImage, "PA1ABC", GuidedIdentification.Fsk));
+        foreach (var choice in Enum.GetValues<GuidedIdentification>())
+            Assert.Null(await service.ReviewGuidedAsync(GuidedMode, GuidedImage, "PA1ABC", choice));
         Assert.Equal(0, encoder.TransmissionRefCount);
     }
 
