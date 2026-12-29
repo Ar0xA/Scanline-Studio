@@ -605,7 +605,14 @@
                                 <ToggleButton x:Name="ShowPlot" IsChecked="True" Classes="Industry IndustryMini"
                                               Theme="{StaticResource IndustryMiniToggleTheme}" Content="{loc:Translate Workflow.Plot}" />
                             </HeaderedContentControl.Header>
-                            <Grid RowDefinitions="Auto,*" Height="140" IsVisible="{Binding #ShowPlot.IsChecked}">
+                            <Grid RowDefinitions="Auto,*" Height="140">
+                                <!-- Leave the operator's toggle untouched while the tour needs its targets. -->
+                                <Grid.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                        <Binding Path="#ShowPlot.IsChecked"/>
+                                        <Binding Path="Tour.ShowingSpectrum"/>
+                                    </MultiBinding>
+                                </Grid.IsVisible>
                                 <TextBlock Grid.Row="0" FontFamily="{StaticResource IndustryMonoFontFamily}" FontSize="{DynamicResource IndustryRangeCaptionFontSize}"
                                            Foreground="{DynamicResource IndustryLabel}" HorizontalAlignment="Right"
                                            Margin="0,0,0,4" Text="{Binding Waterfall.RangeCaptionDisplay}" />

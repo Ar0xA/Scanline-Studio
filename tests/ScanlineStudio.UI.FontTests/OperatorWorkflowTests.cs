@@ -708,8 +708,16 @@ public sealed class OperatorWorkflowTests
             RealWindowTestSupport.PumpDispatcher();
             Assert.True(owner.Tour.OfferSetup);
             await owner.Tour.EndCommand.ExecuteAsync(null);
+            var toggle = main.FindControl<Avalonia.Controls.Primitives.ToggleButton>("ShowPlot")!;
+            var plot = main.FindControl<StackPanel>("PlotView")!;
+            toggle.IsChecked = false;
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.False(plot.IsEffectivelyVisible);
             owner.Tour.ShowReceiveToolCommand.Execute("Spectrum");
             Walk(main, owner.Tour, 4);
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.False(toggle.IsChecked);
+            Assert.False(plot.IsEffectivelyVisible);
             owner.Tour.ShowReceiveToolCommand.Execute("Wav");
             Walk(main, owner.Tour, 3);
             Assert.Empty(session.TuneCalls);

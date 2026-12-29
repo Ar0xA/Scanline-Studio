@@ -161,6 +161,7 @@ public sealed partial class GuidedTourViewModel : ViewModelBase
     private int _index;
     private Step? Current => _route?.Steps[_index];
     public bool Active => _route != null;
+    public bool ShowingSpectrum => Active && _routeId == Spectrum;
     public bool First => _index == 0;
     public bool Last => _index + 1 == _route?.Steps.Length;
     public string Target => Current?.Target ?? "";
