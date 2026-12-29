@@ -120,7 +120,35 @@ The [MMSSTV FSKID description](https://www.slowscantv.com/information/mmsstv/fsk
 - The local QSSTV reference `src/sstv/visfskid.cpp` 165–198 (UTF-8) emits a call at the checksum and clears a string longer than nine characters. Appending data to a call risks losing even the sender. Test long and portable calls against the same receiver's ordinary baseline. Include `W1G`, whose checksum is also the end marker `0x01`. This QSSTV source checks for the marker before processing a checksum. The effect on an actual receiver needs testing.
 - YONIQ `Main.cpp` 7016–7026 orders FSK before CW or sound-file ID. Its `sstv.cpp` 2942–2949 sends the least significant bit first, despite the order pictured in `fskid.txt`. Follow actual code and captured audio.
 
-### Proposed exchange, version 1 for lab testing
+### Current experiment · FSK v2
+
+The [implementer guide](assets/help/index.html#guided-fsk) and [German guide](assets/help/de/index.html#guided-fsk) specify the packet, waveform, rejection rules and five hex vectors. The format is experimental and file-only. It has no assigned identifier. The [packet codec](src/ScanlineStudio.Application/GuidedFskPacket.cs) carries the five turns below. The [modem](src/ScanlineStudio.Core.Sstv/GuidedFskModem.cs) is independent of ordinary FSK-ID. Neither is called by the live audio paths. The structured CW strings in the table are a separate proposal.
+
+Leave the complete image, FSK callsign, optional NR and final guard intact. Append 200 ms silence, Manchester-coded v2 at 1500/1700 Hz and 10 ms per tone, then 200 ms silence. The ordinary 1900/2100 Hz receiver can still be looking for a start after its closing guard, so avoid an immediate new burst. Use pilot `0x977` and version 2. A two-call 150-bit message takes 3.40 s including gaps. No CW or sound file in this profile. Do not mix it with the retired v1 experiment.
+
+The reference receiver scans a maximum of 30 seconds in eight timing phases, trying both pair alignments. It compares Goertzel power for both tones in each chip. It rejects weak or ambiguous symbols, equal tone pairs, bad fields, bad CRCs and multiple bursts. Timing hypotheses within one chip of the same packet count once. The receiver can decode a tail without silence. A decoded packet is an observation. `Offer` also requires the ordinary sender on the same picture and checks the expected exchange state. The UI never transmits based on decoded data alone.
+
+### Reproduce the compatibility checks
+
+Run the [reference utility](tools/ScanlineStudio.GuidedFsk/Program.cs) from the checkout with the .NET 10 SDK, .NET 8 runtime and Python 3. The sample command creates a new subdirectory and runs both stations through one example contact. It checks final Robot 36 rows, a single expected FSK call per picture, unchanged PCM prefixes, separately saved tails, packet readback and exchange state. The independent Python implementation uses polynomial long division and precomputed tone tables. Use an unused directory for its output.
+
+```sh
+dotnet run --project tools/ScanlineStudio.GuidedFsk -- samples ./lab
+python3 scripts/guided_fsk_vectors.py --wav ./vectors
+dotnet run --project tools/ScanlineStudio.GuidedFsk -- read ./vectors/2-tail.wav
+```
+
+| Check | Evidence | Limits |
+|---|---|---|
+| Current Scanline | The five Robot 36 standard and combined pairs all passed the sample command. Five independently generated 48 kHz tails decoded exactly. | Controlled examples. The tool has no audio device or rig connection. |
+| Current Scanline MN73 | The ordinary sender ID and absent, compact 123 or text ABC NR matched. No extra starts or restarts. Relative next picture anchor within one sample. | Synthetic 11,025 Hz probes in [GuidedFskAudioTests](tests/ScanlineStudio.Application.Tests/GuidedFskAudioTests.cs). |
+| Scanline tags v0.9.3-beta (f972952a) and v0.9.5-beta (24e6becd) | Each decoded all five consecutive Robot 36 frames and identical ordinary calls in order, without restarts. All pixels matched the equal-duration silence control. | Core decoders built from tags. Input chunks of 935 and 1024 samples respectively. The zero-gap control differed on frames 2 and 4, with mean absolute RGB channel deltas 0.761 and 0.788 on a 0–255 scale. Equal silence reproduced those differences. |
+| YONIQ component | The original `CSSTVDEM::DecodeFSK` (CP932 `sstv.cpp` 2378–2606) returned the same five calls and no extra NR or narrow mode events for both sequences with filter offsets 0 and ±25 Hz. | Standalone C++ harness using Scanline LevelAgc and SyncEnvelopeDetector, stubbed string helpers and mode notifications. No test of the Windows executable, front end or UI. |
+| QSSTV 9.5.11 component | The original FSK state machine (UTF-8 `src/sstv/visfskid.cpp` 36–344) returned the same five calls for both sequences at 0 and ±25 Hz. | Standalone C++ with Qt signals and strings substituted. Frequency input from SciPy polyphase resampling to 12 kHz then Hilbert phase differences, zero below amplitude 500 in signed 16-bit units. No test of QSSTV's own demodulator or UI. |
+
+Keep v2 out of live TX until independent full-receiver checks pass. Import the paired files in MMSSTV, YONIQ and QSSTV. Record version, picture, ordinary ID, NR, duplicate events and following-frame acquisition. Check additional modes, longer calls, actual radio noise and imperfect timing. Do not enable a CW combination based on FSK-only tests.
+
+### Exchange semantics and future CW trials
 
 Use a single immutable message to render the card and the selected ID tails. A starts a fresh exchange token on CQ. Enhanced FSK answers echo that token. CW-only replies require manual association. A selects one caller, then both calls and the token must match. A deliberate repeat reuses the turn and token. A new CQ starts afresh. Acknowledgement means the previous report was received. FSK can also echo its exact value.
 
@@ -134,25 +162,9 @@ Use a single immutable message to render the card and the selected ID tails. A s
 
 **CW.** Keep `DE <sender>` first for the [existing extractor](src/ScanlineStudio.Core.Cw/CwIdCallsignExtractor.cs). Its pattern accepts at most 15 characters and misses prefix forms such as `EA8/PA1ABC`. Preserve the full written call and allow manual entry. Send ordinary spaced letters, including S and K. The short form acknowledges by step, with no token or numeric echo. Require the complete grammar, end marker, valid calls, correct addressee and valid report. A truncated message may still provide an ordinary ID. CW by itself can propose a turn but needs explicit confirmation. Never rewrite custom CW text, change WPM, enable a disabled ID or replace sound-file ID behind the operator's back. Offer the structured CW preset explicitly.
 
-**FSK.** First test a separately framed burst **after** the unchanged standard FSK packet, any NR and the entire CW message. This protects the start time of legacy CW. With no CW, place the burst after the ordinary FSK guard and a tested reset gap. Keep one PTT cycle. Never emit a second ordinary callsign, encode data inside NR or borrow narrow-mode sync. Do not append anything to a sound-file ID until separately qualified.
+### Retired FSK v1 · historical results only
 
-A candidate for measuring feasibility, with no marker claimed as allocated
-
-| Field | Bits | Rule |
-|---|---:|---|
-| Distinct sync | 12 | Fresh guard/start. Select against existing receivers and false triggers. |
-| Version and step | 3 + 3 | Reject unknown versions and steps. |
-| Exchange token | 18 | Random per new CQ, scoped by calls and active exchange. |
-| Call lengths | 5 + 5 | 1–16 characters each, zero destination only for CQ. |
-| Calls | 6 per character | Full uppercase calls including slash. Reject unrepresentable or truncated calls. |
-| New and acknowledged RSV | 8 + 8 | Each uses 225 valid combinations, plus absent. Reject reserved values and invalid step combinations. |
-| Error check | 16 | CRC over header fields and payload. Publish exact parameters, packing, bit order and independent test vectors before adoption. |
-
-Use byte buffers for protocol data. Test Manchester coding across sync through CRC at 22 ms per transmitted tone. This costs 6.60 s for two six-character calls (150 data bits) or 11.88 s for two 16-character calls, **before** reset and guards. Two consecutive equal tones last 44 ms, close to the legacy 50 ms guard detector. An unknown marker only resets an aligned decoder. Check shifted starts, the first six transmitted bits against `0x2A` and `0x2D`, field boundaries, dropouts, clock error, false VIS, false NR and next-frame acquisition. See [the receiver state machine](src/ScanlineStudio.Core.Sstv/NarrowFskHeaderDecoder.cs). Reject this framing if old receivers misbehave.
-
-### Offline results on this branch
-
-The [test-only packet](tests/ScanlineStudio.Application.Tests/GuidedFskExperiment.cs) uses pilot `0xD53`, version 1 and steps 0–4 in table order. Write each field most significant bit first, sender before recipient, then new report before echo. Calls use ASCII minus 32. Encode RSV as `1 + ((R − 1) × 9 + S − 1) × 5 + V − 1` or zero for absent. Use CRC-16 with polynomial `0x1021`, initial value `0xffff`, no reflection or final XOR, over the pilot through the echo, excluding padding. Only stored bytes have trailing zero padding. Encode logical 0 as 01 and 1 as 10. Symbol 0 is 2100 Hz and 1 is 1900 Hz. The [independent vector generator](scripts/guided_fsk_vectors.py) uses polynomial long division.
+The original experiment used pilot `0xD53`, version 1 and the same logical fields as v2, with a different physical layer. The [negative control](tests/ScanlineStudio.Application.Tests/GuidedFskAudioTests.cs) retains a fixed v1 report. These results explain why the v1 tones and CW combination were rejected.
 
 **Keep the pilot offline.** At symbol offset 17 the test stream contains a six-symbol legacy narrow sync pattern when read least significant bit first. That identifies a risk, not an observed receiver lock. The [audio probe](tests/ScanlineStudio.Application.Tests/GuidedFskAudioTests.cs) sends no audio to a device. It feeds two MN73 pictures into Scanline at 11,025 Hz. Between them it inserts nothing, matched silence or the trial tones (100 ms at 2100 Hz, 22 ms at 1900 Hz, Manchester data and 100 ms at 2100 Hz). The test checks the second line-zero anchor against matched silence within one sample, and matched silence against the ordinary baseline within one sample.
 
@@ -169,6 +181,8 @@ These are deliberately overlapping audio windows. A [live session](src/ScanlineS
 For an independent check, import the standard, silence and trial files into each receiver offline with transmission disabled. Compare within each mode and ID setting. Expect W1AW, optional compact NR 123 and CW `DE W1AW`, then DL2XYZ. Record the program version, supported mode, decoded text and image, duplicate or spurious events, and whether the next frame was acquired. A receiver that cannot handle the ordinary control is inconclusive. Keep MMSSTV, YONIQ, QSSTV and older Scanline results open until measured. Obtain independent legacy capture fixtures as described in [the CW and FSK plan](fsk_cwid.md) before changing decoder defaults.
 
 **Timing matters.** The 28 WPM report above takes 13.18 s including the 300 ms footer, ordinary six-character FSK call without NR and 11.47 s of Morse. Adding 6.60 s of new FSK and 222 ms of guards/start brings it to about 20 s before a reset gap. Show total airtime before Send. Use actual encoder sample counts, including filters, NR and tails, for preview, playback and completion. Give enhanced RX a separate bounded capture budget. Check long calls and slow speeds before keying. When over budget offer **Send standard** or a qualified single channel. Never clip a message, key again or silently change settings.
+
+### Future live operation
 
 **Compatibility policy.** Keep **Include exchange data** off by default in Options → Identification. This is separate from **Reply ID**. With it off, an FSK-ID reply contains ordinary identification and the report stays visible in the picture. Only a valid enhanced FSK offer or an explicit operator choice can enable enhanced replies. Ordinary configurable CW can also say `DE PA1ABC CQ K`. Never negotiate capabilities from CW alone. An FSK token confirms the exchange context only. For each optional channel require a specific capability indication or explicit operator selection. For the first experiments select the channel pair manually at both ends. With ordinary stations, missing capability or a lost extension, stay on the standard picture path. Keep passive detection optional. Treat all claims as untrusted. Confirm both IDs agree on shared fields before combining them. A missing channel leaves one labelled suggestion. An explicit conflict, incorrect echoed report, wrong token, unexpected step or a message addressed elsewhere cannot advance the exchange. No decoded data ever keys the radio.
 

@@ -391,6 +391,7 @@ input {
 }
 
 .hero h1 {
+  overflow-wrap: anywhere;
   max-width: 18ch;
   margin: 0;
   font: 700 clamp(2.1rem, 5.5vw, 4.3rem)/0.98 var(--font-condensed);
@@ -516,6 +517,10 @@ input {
 
 .help-topic li + li {
   margin-top: 0.35rem;
+}
+
+#guided-fsk code {
+  overflow-wrap: anywhere;
 }
 
 .help-topic code,

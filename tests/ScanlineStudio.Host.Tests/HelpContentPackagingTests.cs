@@ -1,7 +1,34 @@
+using ScanlineStudio.Application;
+
 namespace ScanlineStudio.Host.Tests;
 
 public sealed class HelpContentPackagingTests
 {
+    [Theory]
+    [InlineData("index.html")]
+    [InlineData("de/index.html")]
+    public void GuidedFskExamplesInPackagedHelpMatchTheReferenceCodec(string relativePath)
+    {
+        var index = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "help", relativePath));
+        Assert.Contains("id=\"guided-qso\"", index, StringComparison.Ordinal);
+        Assert.Contains("id=\"guided-fsk\"", index, StringComparison.Ordinal);
+        const string a = "PA1ABC";
+        const string b = "DL2XYZ";
+        QsoCard[] turns =
+        [
+            new(QsoTurn.Cq, a, null),
+            new(QsoTurn.Report, b, a, "574"),
+            new(QsoTurn.ConfirmAndReport, a, b, "585", true, "574"),
+            new(QsoTurn.ConfirmAndClose, b, a, null, true, "585"),
+            new(QsoTurn.Final73, a, b),
+        ];
+        foreach (var turn in turns)
+        {
+            var packet = new GuidedFskPacket(0x23456, turn);
+            Assert.Contains($"<code>{Convert.ToHexString(packet.Pack())}</code>", index, StringComparison.Ordinal);
+        }
+    }
+
     [Fact]
     public void OfflineUserGuide_IsPackagedWithAllRuntimeAssets()
     {

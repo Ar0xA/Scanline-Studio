@@ -153,6 +153,8 @@ if (searchEngine) {
     ["cat ptt", "radio-cat"],
     ["slanted image", "troubleshooting"],
     ["template overlays", "templates-overlays"],
+    ["guided qso", "guided-qso"],
+    ["fsk v2 wire format", "guided-fsk"],
     ["qrz password", "qrz-forwarding"],
     ["wav re-decode", "record-redecode"],
     ["dark mode font size", "appearance-options"],

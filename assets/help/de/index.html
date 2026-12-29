@@ -106,7 +106,7 @@
           Neuentwicklung von YONIQ, einem MMSSTV-Fork, mit einem modernen Audio-, CAT-, Bild- und Logbuch-Workflow.
         </p>
 
-        <h3>Die vier Hauptregisterkarten</h3>
+        <h3>Die fünf Hauptregisterkarten</h3>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Registerkarte</th><th>Verwendung</th></tr></thead>
@@ -115,6 +115,7 @@
               <tr><td>Senden</td><td>SSTV-Modus und Bild wählen, das ausgehende Bild bearbeiten, die Kennung festlegen und senden.</td></tr>
               <tr><td>Galerie</td><td>Automatisch gespeicherte Empfangsbilder durchblättern, suchen und markieren, Notizen hinzufügen, exportieren und mit QSOs verknüpfen.</td></tr>
               <tr><td>Logbuch</td><td>QSO-Einträge anlegen und bearbeiten, das Log durchsuchen sowie ADIF importieren oder exportieren.</td></tr>
+              <tr><td><a href="#guided-qso">Geführtes QSO</a></td><td>Kontakte üben, Karten auswählen und jede Sendung bestätigen.</td></tr>
             </tbody>
           </table>
         </div>
@@ -178,7 +179,7 @@
       <article id="workspace" class="help-topic" data-help-topic data-category="Erste Schritte" data-keywords="hauptfenster layout aufbau arbeitsbereich menü kopfzeile frequenz favoriten voreinstellungen rx pegel leistung pwr status registerkarten tabs empfang senden galerie logbuch datei konfigurationen kalibrierung werkzeuge optionen hilfe website github über anwendungsprotokoll log protokoll menüleiste anruffrequenzen easypal drm hamdrm">
         <p class="topic-category">Erste Schritte</p>
         <h2>Rundgang durch den Arbeitsbereich</h2>
-        <p>Das Hauptfenster mit fester Aufteilung zeigt oben den Stationsstatus und darunter die aufgabenbezogenen Werkzeuge in vier Registerkarten.</p>
+        <p>Das Hauptfenster mit fester Aufteilung zeigt oben den Stationsstatus und darunter die aufgabenbezogenen Werkzeuge in fünf Registerkarten.</p>
 
         <h3>Menüleiste</h3>
         <div class="table-wrap">
@@ -509,6 +510,22 @@
         </ol>
         <footer class="article-footer"><a href="#guide-title">Nach oben</a></footer>
       </article>
+      <article id="guided-qso" class="help-topic" data-help-topic data-category="Senden" data-keywords="geführtes qso cq antwort rapport rsv 73 vorlagen kontakt üben fsk-id cw-id">
+        <p class="topic-category">Senden</p>
+        <h2>Geführtes QSO</h2>
+        <p>Öffne die fünfte Registerkarte hinter dem Logbuch. Mit <strong>Antwort üben</strong> kannst du ein QSO mit simulierten Bildern durchspielen. Die Übung sendet nichts und legt keinen Logeintrag an.</p>
+        <ol>
+          <li>Prüfe und speichere die fünf Karten unter <strong>Vorlagen und Antwortkennung</strong>. Wer CQ ruft, sendet den Aufruf, die Bestätigung mit Rapport und auf Wunsch eine letzte 73. Wer antwortet, sendet den Rapport und später die Bestätigung mit 73.</li>
+          <li>Für Antworten ist <strong>FSK-ID</strong> voreingestellt. CW-ID oder Beide stehen bei entsprechender <a href="#identification">Stationskennung</a> zur Verfügung. Beim CQ-Ruf gelten die Stationseinstellungen. Für eine Audiodatei als Kennung nutze das manuelle Senden.</li>
+          <li>Trage für ein Live-QSO dein Rufzeichen ein. Wähle eine Betriebsart und <strong>Live-CQ vorbereiten</strong> oder antworte über <strong>Live-CQ auswählen</strong> in der empfangenen Betriebsart. Öffne ein vollständig empfangenes Live-Bild und prüfe Absender und Empfänger. Eine WAV-Wiedergabe zählt nicht als Live-Empfang.</li>
+          <li>Lies den erhaltenen Rapport im Bild ab. Bei einer vollständigen, an dich gerichteten CW-Nachricht kannst du den CW-Rapport übernehmen. Prüfe die Bestätigung. Gib die Wiederholung nur ein, wenn die Gegenstation deinen Rapport wiederholt hat. Deinen ausgehenden RSV-Rapport kannst du mit dem Stationsstandard vorbelegen und ändern. Das Sync-SNR allein reicht zur Bewertung von Lesbarkeit, Stärke und Bildqualität nicht aus.</li>
+          <li>Prüfe beide Bilder. Über <strong>Bild wechseln</strong> verwirfst du die ungesendete Antwort und wählst das Empfangsbild erneut aus. Klicke auf <strong>Sendung prüfen</strong>, kontrolliere Dauer und Kennung und höre, ob die Frequenz frei ist. Jede Sendung braucht deine Freigabe. Prüfe nach einem Stopp erneut. Mit <strong>Logeintrag prüfen</strong> öffnest du den Entwurf zum Speichern.</li>
+        </ol>
+        <p>Bearbeite die Vorlagen unter Senden. Verwende <code>%m</code> für dein Rufzeichen und <code>{his_call}</code> für die Gegenstation. Nutze <code>UR RSV {rsv}</code> für deinen Rapport, <code>R {rsv_received}</code> für die Wiederholung des erhaltenen Rapports oder nur <code>R</code> zur Bestätigung. Ergänze auf den Abschlusskarten <code>73</code>. Prüfe die Lesbarkeit im fertigen Bild.</p>
+        <p>Beim Live-QSO stehen die Angaben im Bild. Die gewöhnliche FSK-ID kennzeichnet weiterhin den Absender. Entwickler können eine <a href="#guided-fsk">getrennte experimentelle FSK-Nachricht</a> mit WAV-Dateien testen.</p>
+        <footer class="article-footer"><a href="#guide-title">Nach oben</a></footer>
+      </article>
+
       <article id="identification" class="help-topic" data-help-topic data-category="Senden" data-keywords="kennung identifikation stationskennung id fsk fsk-id cw cw-id morse morsecode audiodatei sounddatei mmv rufzeichen nr rst nachlauf tail frequenz ton wpm senden decodieren decoder empfang rx hören gehörte stationen erfassungsfenster sekunden">
         <p class="topic-category">Senden</p>
         <h2>Stationskennung</h2>
@@ -869,6 +886,65 @@
         </ul>
         <footer class="article-footer"><a href="#guide-title">Nach oben</a></footer>
       </article>
+      <article id="guided-fsk" class="help-topic" data-help-topic data-category="Werkzeuge und Referenz" data-keywords="geführtes qso fsk-id v2 protokoll datenformat kompatibilität entwickler manchester crc testvektoren">
+        <p class="topic-category">Werkzeuge und Referenz</p>
+        <h2>Protokoll für geführte QSOs · FSK v2</h2>
+        <div class="note"><strong>Offline-Versuch für Entwickler.</strong> Im Funkbetrieb verwendet Scanline die gewöhnliche <a href="#identification">FSK-ID</a>. Das Referenzprogramm schreibt ausschließlich WAV-Dateien. Der Entwurf hat keine offiziell zugeteilte Kennung. Die Kompatibilität mit anderen Empfängern ist ungeprüft. Trenne die Testaudioausgabe vom Sender.</div>
+        <h3>Gewöhnliche Kennung erhalten</h3>
+        <p>Beginne mit einem vollständigen analogen SSTV-Bild einschließlich FSK-Rufzeichen, optionaler NR und abschließendem Schutzton. Erhalte sämtliche Abtastwerte unverändert. Verlängere das Rufzeichen nicht und trage keinen Rapport in die NR ein. Verwende für diesen Versuch ausschließlich FSK ohne CW oder Audiodatei. Hänge 200 ms Stille, das Paket und weitere 200 ms Stille an. Diese Pausen dienen dem zeitlichen Abstand beim Senden. Der Decoder kann auch das Paket allein auswerten.</p>
+        <p>Die Felder folgen in Tabellenreihenfolge. Alle Zahlen sind vorzeichenlos, höchstwertiges Bit zuerst. Jedes Bit besteht aus zwei Tönen von je 10 ms. Null ergibt 1500 und dann 1700 Hz, Eins ergibt 1700 und dann 1500 Hz. Verwende kontinuierliche Phase, 100 Töne pro Sekunde und 50 logische Bit pro Sekunde, ohne zusätzlichen Startton. Runde jede kumulative Grenze auf den nächsten Abtastwert, halbe Werte aufwärts. Ton k ab null beginnt im Anhang bei <code>floor((20+k) × Abtastrate / 100 + 0,5)</code>. Das C#-Programm startet bei 11 025 Hz mit Phase null, der Python-Generator bei 48 kHz mit 0,53 Radiant. Beide verwenden eine Sinusamplitude von 0,65 der Vollaussteuerung. Empfänger müssen mit beliebiger Anfangsphase arbeiten.</p>
+        <h3>Paketaufbau</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Startbit</th><th>Bit</th><th>Wert</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>12</td><td>Synchronwort <code>0x977</code>. Das alte v1-Muster <code>0xD53</code> verwerfen.</td></tr>
+              <tr><td>12</td><td>3</td><td>Version 2, binär 010.</td></tr>
+              <tr><td>15</td><td>3</td><td>Schritt 0–4 gemäß Tabelle unten.</td></tr>
+              <tr><td>18</td><td>18</td><td>QSO-Kennung 0–262143. Beim CQ-Ruf zufällig neu wählen, für Antworten und Wiederholungen beibehalten.</td></tr>
+              <tr><td>36</td><td>5 + 5</td><td>Länge A des Absenders, Länge B des Empfängers. Je 1–16 Zeichen. Nur bei CQ muss B null sein.</td></tr>
+              <tr><td>46</td><td>6 × (A+B)</td><td>Absender und Empfänger ohne Trennzeichen. Pro Zeichen den ASCII-Code minus 32 übertragen.</td></tr>
+              <tr><td>46 + 6 × (A+B)</td><td>8 + 8</td><td>Neuer Rapport, dann Wiederholung des vorherigen Rapports. Null steht für ein leeres Feld.</td></tr>
+              <tr><td>62 + 6 × (A+B)</td><td>16</td><td>CRC über alle vorangehenden Bits einschließlich Synchronwort.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Erlaubt sind A–Z, Ziffern und Schrägstriche. Jedes Rufzeichen braucht einen Buchstaben und eine Ziffer. Schrägstriche am Anfang, am Ende oder direkt hintereinander, gleiche Rufzeichen und der Platzhalter <code>N0CALL</code> sind ungültig. Niemals kürzen. Beim RSV gilt R 1–5, S 1–9 und V 1–5. Die Codierung lautet <code>1 + ((R−1) × 9 + S−1) × 5 + V−1</code>. Werte 226–255 verwerfen. Aus 574 wird 214, aus 585 wird 220.</p>
+        <p>CRC mit <code>0xFFFF</code> initialisieren. Jedes Eingangsbit mit Bit 15 des Registers per XOR verknüpfen. Register um ein Bit nach links schieben und nur 16 Bit behalten. War das XOR-Ergebnis 1, das Register per XOR mit <code>0x1021</code> verknüpfen. Keine Spiegelung, kein abschließendes XOR und keine zusätzlichen Nullbits. Die 16 Ergebnisbits anhängen. Gesamtlänge <code>78 + 6 × (A+B)</code> logische Bit. Für die Byte- oder Hexdarstellung das letzte Byte rechts mit Nullen auffüllen. Diese Nullen gehen weder in die CRC noch in das Audiosignal ein.</p>
+        <h3>Fünf gültige Testvektoren</h3>
+        <p>PA1ABC ruft CQ, DL2XYZ antwortet. QSO-Kennung <code>0x23456</code>. Ein Strich steht für ein leeres Feld. Die Felder müssen genau wie angegeben belegt sein. Eine Wiederholung bestätigt den Rapport. Der CQ-Anhang dauert mit Pausen 2,68 s, die Beispiele mit zwei Rufzeichen je 3,40 s.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Schritt</th><th>Von → an</th><th>Neu</th><th>Wiederholung</th><th>Bit</th></tr></thead>
+            <tbody>
+              <tr><td>0 · CQ</td><td>PA1ABC → —</td><td>—</td><td>—</td><td>114</td></tr>
+              <tr><td colspan="5">Hex <code>97742345630308518628C0003FAD80</code></td></tr>
+              <tr><td>1 · Rapport</td><td>DL2XYZ → PA1ABC</td><td>574</td><td>—</td><td>150</td></tr>
+              <tr><td colspan="5">Hex <code>97746345631A4B12E39EB08518628F5800FE4C</code></td></tr>
+              <tr><td>2 · Bestätigung + Rapport</td><td>PA1ABC → DL2XYZ</td><td>585</td><td>574</td><td>150</td></tr>
+              <tr><td colspan="5">Hex <code>9774A345631B08518628E4B12E39EB735A069C</code></td></tr>
+              <tr><td>3 · Bestätigung + 73</td><td>DL2XYZ → PA1ABC</td><td>—</td><td>585</td><td>150</td></tr>
+              <tr><td colspan="5">Hex <code>9774E345631A4B12E39EB08518628C03705FDC</code></td></tr>
+              <tr><td>4 · Letzte 73</td><td>PA1ABC → DL2XYZ</td><td>—</td><td>—</td><td>150</td></tr>
+              <tr><td colspan="5">Hex <code>97752345631B08518628E4B12E39E80003352C</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Prüfungen im Empfänger</h3>
+        <p>Suche in beiden möglichen Paarlagen nach Synchronwort und Version. Verwirf unklare Töne und Paare gleicher Töne. Lies vor der Feldextraktion die Längen. Prüfe Länge, CRC, Schritt und alle Feldregeln. Fasse mehrere zeitlich versetzte Erkennungen desselben Pakets zusammen. Verwirf zwei getrennte gültige Pakete oder widersprüchliche Ergebnisse im selben Anhang. Die maximale Dauer mit Pausen beträgt 5,80 s.</p>
+        <p>Der Absender muss zur normalen FSK-ID desselben Bildes passen. Übernimm die QSO-Kennung erst beim Akzeptieren eines CQ-Rufs. Prüfe den erwarteten Schritt, beide Rufzeichen, die Kennung und jede Bestätigung anhand des laufenden Kontakts. Wiederholungen dürfen keinen weiteren Schritt auslösen. Die Kennung dient der Zuordnung und bietet keine Authentifizierung. Bei fehlenden oder widersprüchlichen Daten bleibt die normale FSK-ID erhalten. Der Bediener prüft das Bild. Aus der Decodierung allein darf keine Sendung oder Logbuchspeicherung folgen.</p>
+        <h3>Dateien reproduzieren</h3>
+        <p>Führe die Befehle mit dem .NET 10 SDK, der .NET 8-Laufzeit und Python 3 im Projektverzeichnis aus. Verwende für die Python-Ausgabe ein neues Verzeichnis.</p>
+        <ol>
+          <li><code>dotnet run --project tools/ScanlineStudio.GuidedFsk -- samples ./lab</code></li>
+          <li><code>python3 scripts/guided_fsk_vectors.py --wav ./vectors</code></li>
+          <li><code>dotnet run --project tools/ScanlineStudio.GuidedFsk -- read ./vectors/2-tail.wav</code></li>
+        </ol>
+        <p><code>samples</code> schreibt fünf Robot-36-Sätze mit Standardbild, einzelnem Anhang und kombinierter WAV-Datei. Geprüft werden normale Kennung, Bildabschluss, identische Abtastwerte und QSO-Reihenfolge. Der unabhängige Python-Generator erzeugt Anhänge mit 48 kHz. <code>read</code> prüft die letzten 30 s einer 16-Bit-Mono-PCM-WAV-Datei bis 64 MiB mit 8–96 kHz und gibt ein Paket ohne Stations- oder Kontaktprüfung aus. Rückgabewert 0 bedeutet Erfolg, 1 kein eindeutiges gültiges Paket und 2 Eingabe- oder Programmfehler.</p>
+        <p>Vergleiche jede Standarddatei und die zugehörige kombinierte Datei im selben Empfänger. Protokolliere Version, Bild, Rufzeichen, NR, doppelte Ereignisse und Erkennung des nächsten Bildes. Funktioniert bereits die Standarddatei nicht, bleibt das Ergebnis offen. Die Referenztests decken nur Scanline ab.</p>
+        <footer class="article-footer"><a href="#guide-title">Nach oben</a></footer>
+      </article>
+
       <article id="sstv-modes" class="help-topic" data-help-topic data-category="Werkzeuge und Referenz" data-keywords="sstv modi modus liste martin scottie robot avt pasokon pd mr ml mn mc mp sc2 vis code unterstützt welche modi betriebsarten übersicht">
         <p class="topic-category">Werkzeuge und Referenz</p>
         <h2>Unterstützte SSTV-Modi</h2>
