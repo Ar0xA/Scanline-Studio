@@ -103,7 +103,7 @@
               <tr><td>Trasmissione</td><td>Scegliere una modalità e un'immagine SSTV, modificare la cornice in uscita, impostare l'identificazione e trasmetterla.</td></tr>
               <tr><td>Galleria</td><td>Sfoglia automaticamente salvato ricevimenti, cercare e contrassegnarli, aggiungere note, esportare e collegarli a QSOs.</td></tr>
               <tr><td>Log</td><td>Crea e modifica i record QSO, cerca il registro e importa o esporta ADIF.</td></tr>
-              <tr><td><a href="#guided-qso">QSO guidato</a></td><td>Praticare un contatto, scegliere layout e approvare ogni immagine dal vivo.</td></tr>
+              <tr><td><a href="#guided-qso">QSO guidato</a></td><td>Avvia un QSO o esercitati offline. Verifica ogni invio o scegli la trasmissione automatica.</td></tr>
             </tbody>
           </table>
         </div>
@@ -514,15 +514,23 @@
       <article id="guided-qso" class="help-topic" data-help-topic data-category="In trasmissione" data-keywords="guided qso cq responder report rsv 73 template contact practice fsk-id cw-id QSO guidato">
         <p class="topic-category">In trasmissione</p>
         <h2>QSO guidato</h2>
-        <p>Avvia un QSO in aria o esercitati offline. Conferma ogni immagine prima di trasmetterla. <strong>Prova a rispondere</strong> · Prova · Nessuna trasmissione o registrazione nel log</p>
+        <p><strong>Imposta i modelli per il QSO guidato</strong> · Il salvataggio verifica tutte e cinque le schede. Ometti <code>{his_grid}</code> in aria.</p>
+        <p><strong>Sfondo…</strong> · Scegli un’immagine per scheda o più immagini per uno sfondo casuale a ogni nuova scheda. Non spostare i file. <strong>×</strong> · Usa lo sfondo del modello.</p>
+        <h3>TX automatico · FSK-ID</h3>
+        <p>Prima di iniziare verifica il rapporto RSV della stazione. La trasmissione automatica richiede la ricezione in diretta e il CAT con frequenza, modo, PTT e S-meter. Un segnale debole può sfuggire al rilevamento.</p>
+        <p><strong>Avvia CQ automatico</strong> / <strong>Avvia risposta automatica</strong> · Inserisci i rapporti ricevuti. Avviando CQ o confermando un’immagine prenoti l’invio senza ulteriori conferme. Resta alla radio.</p>
+        <p>TX in coda. In attesa di audio RX e letture CAT aggiornate. Segnale rilevato. In attesa che la frequenza si liberi per trasmettere. TX in coda. Controllo di 5 s di silenzio. Annulla se senti attività.</p>
+        <div class="note">CAT · −60 … −42 dB (S9) · 5 s · max. 120 s. <strong>Annulla TX automatico</strong> / <strong>Ferma TX</strong>.</div>
+        <h3>Verifica trasmissione</h3>
+        <p>Avvia un QSO o esercitati offline. Verifica ogni invio o scegli la trasmissione automatica. <strong>Prova a rispondere</strong> · Prova · Nessuna trasmissione o registrazione nel log</p>
         <ol>
-          <li><strong>Modelli e ID di risposta</strong> · Scegli modelli salvati o schede integrate. Invia 1, 3 e 5 se chiami CQ, 2 e 4 se rispondi. Modifica i modelli in Trasmissione. Chiama CQ, dai il rapporto e, se vuoi, termina con 73. Verifica il CQ ricevuto, dai il rapporto e conferma con 73.</li>
+          <li><strong>Imposta i modelli per il QSO guidato</strong> · Scegli modelli salvati o schede integrate. Invia 1, 3 e 5 se chiami CQ, 2 e 4 se rispondi. Modifica i modelli in Trasmissione. Chiama CQ, dai il rapporto e, se vuoi, termina con 73. Verifica il CQ ricevuto, dai il rapporto e conferma con 73.</li>
           <li><a href="#identification">ID di risposta</a> · La risposta usa FSK-ID come predefinito. Puoi scegliere CW-ID o entrambi se abilitati. Chi chiama CQ usa le impostazioni di stazione. Gli ID da file audio richiedono la trasmissione manuale.</li>
-          <li>Prima di andare in aria imposta il tuo nominativo in Opzioni. Scegli una modalità SSTV supportata. <strong>Prepara CQ</strong> / <strong>Scegli CQ ricevuto</strong>. Scegli un’immagine ricevuta per intero via radio. Le registrazioni e le fasi precedenti sono escluse. Verifica che il mittente sull’immagine sia il corrispondente attuale.</li>
+          <li>Prima di andare in aria imposta il tuo nominativo in Opzioni. Scegli una modalità SSTV supportata. <strong>Lancia CQ manualmente</strong> / <strong>Rispondi al CQ manualmente</strong>. Scegli un’immagine ricevuta per intero via radio. Le registrazioni e le fasi precedenti sono escluse. Verifica che il mittente sull’immagine sia il corrispondente attuale.</li>
           <li>Leggi il rapporto sull’immagine. Un messaggio CW completo a te indirizzato può suggerire un rapporto. Il solo SNR di sincronismo non determina il RSV. Verifica la conferma di ricezione del tuo rapporto. Se il corrispondente lo ha ripetuto, le cifre devono coincidere. Inserisci il RSV da inviare. Inserisci tre cifre per il rapporto RSV (1–5, 1–9 e 1–5).</li>
           <li><strong>Cambia immagine</strong> → <strong>Verifica trasmissione</strong> · Verifica i nominativi, il rapporto e l’immagine. Il riepilogo mostra durata e ID. Ascolta la frequenza prima di trasmettere. Autorizza ogni invio. Dopo un arresto ripeti la verifica. → <strong>Verifica voce del log</strong></li>
         </ol>
-        <p>Usa <code>%m</code> per il tuo nominativo e <code>{his_call}</code> per l’altro. In prova <code>{his_grid}</code> vale JO62. Dai il rapporto con <code>UR RSV {rsv}</code>. Conferma con <code>R</code> o <code>R {rsv_received}</code>. Includi <code>73</code> in chiusura.</p>
+        <p>Usa <code>%m</code> per il tuo nominativo e <code>{his_call}</code> per l’altro. Dai il rapporto con <code>UR RSV {rsv}</code>. Conferma con <code>R</code> o <code>R {rsv_received}</code>. Includi <code>73</code> in chiusura.</p>
         <p>FSK-ID · <a href="#guided-fsk">FSK v2 (WAV)</a></p>
         <footer class="article-footer"><a href="#guide-title">Torna all'inizio</a></footer>
       </article>

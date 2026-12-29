@@ -2,14 +2,24 @@
 
 Implementation plan · 29 December 2026 · base `0.9.5-beta` at `007a09b5`
 
-**Give the operator one next picture to review.** Start with **Call CQ** or **Answer CQ**. Scanline chooses the template, fills it, keeps the contact together across pictures and prepares the next reply. The operator checks the picture, listens for the end of the other station's transmission and presses **Send** each time. Either station can use ordinary SSTV throughout.
+**Give the operator one next picture to review.** Start with **Call CQ** or **Answer CQ**. Scanline chooses the template, fills it, keeps the contact together across pictures and prepares the next reply. In manual mode the operator checks the picture, listens for the end of the other station's transmission and presses **Send** each time. Either station can use ordinary SSTV throughout.
 
-[Open the interactive walkthrough](sstv-qso-walkthrough.html) locally to try the five pictures, change a report and compare an ordinary reception with matching or conflicting IDs. This early concept alternates between stations. In the app, open **Guided QSO** after Logbook and practice from one station throughout. Practice uses simulated pictures and never transmits or logs.
+[Open the interactive walkthrough](sstv-qso-walkthrough.html) locally to try the five pictures, change a report and compare an ordinary reception with matching or conflicting IDs. This early concept alternates between stations. In the app, open **Guided QSO** before Logbook and practice from one station throughout. Practice uses simulated pictures and never transmits or logs.
 
-## Try the current branch
+## Template setup and automatic TX
 
-1. Open **Guided QSO** after **Logbook**. In **Templates and reply ID**, preview each of the five cards and save your choices. The responder starts with **FSK-ID**. **CW-ID** and **Both** are available when enabled in station settings. The caller uses the station settings.
-2. Try **Practice answering** first. For live use, set your callsign in Options and choose **Prepare live CQ** or **Choose a live CQ**. A responder takes the mode from the accepted CQ.
+**Set Guided QSO templates** is the first action. Save renders all five turns with representative data through the same field checks as a live send. A failure identifies the slot, shows a valid example and leaves the previous profile intact. A live render checks the actual calls and reports again. The operator checks legibility.
+
+Each slot can keep its own template background, use a single local photo or choose randomly from multiple selected files. Scanline saves the paths with the slot and verifies every file before saving. A new card picks once, crops the photo to cover the canvas and keeps the same image through report edits, review and TX. Clearing the selection restores the original template. If a selected photo is missing, fix the selection before sending.
+
+**Automatic TX · FSK-ID…** applies to one attended contact. It displays the station RSV before arming and uses ordinary FSK-ID for both roles. Existing station settings, NR text and the on-air format stay unchanged. Start CQ or confirm a completed live picture from the expected FSK sender on the current channel. Read any incoming report and acknowledgement from the picture. That action queues one send without another approval. An ID event alone cannot queue a turn.
+
+[GuidedChannelWatch](src/ScanlineStudio.Application/GuidedChannelWatch.cs) requires five continuous seconds of fresh live audio, an idle decoder and CAT readings between −60 and −42 dB relative to S9, with gaps of at most one second. This heuristic can miss weak stations. The banner distinguishes activity from missing data. Stop TX, cancellation and leaving the tab disarm the queue. A permit belongs to one turn and is checked before pausing RX and immediately before the transmit slot. There is no unattended repeat. The queue expires in two minutes and the contact authorization in 30 minutes. For operational steps see the [operator guide](assets/help/index.html#guided-qso).
+
+## Try a manual contact
+
+1. Open **Guided QSO** before **Logbook**. In **Set Guided QSO templates**, preview each of the five cards and save your choices. The responder starts with **FSK-ID**. **CW-ID** and **Both** are available when enabled in station settings. The caller uses the station settings.
+2. Try **Practice answering** first. For live use, set your callsign in Options and choose **Call CQ manually** or **Answer CQ manually**. A responder takes the mode from the accepted CQ.
 3. Pick a completed live picture, press **Open picture**, check the sender and confirm the picture is a CQ or addressed to you. Only recent saved live receptions are eligible. Use manual Transmit if the picture was never saved or the ID uses a sound file.
 4. Check the report they gave you against the picture. **Use CW report** appears for a complete matching directed message when CW reception is enabled. Confirm acknowledgements yourself. Leave the echo blank unless they repeated your report.
 5. Enter the RSV you give them. The optional station default fills this field once and stays editable. Sync SNR is shown separately. **Change picture** clears your pending reply and lets you reopen or replace the received picture before sending. A missing or unsuitable layout can be replaced for this turn with **Use built-in card**.
@@ -39,9 +49,9 @@ A's log is sent 585, received 574. B's is sent 574, received 585. No report is i
 
 ### Give Guided QSO its own tab
 
-Add **Guided QSO** after **Logbook** in the [fixed window](src/ScanlineStudio.UI/Views/MainWindow.axaml). Keep all existing tab positions and shortcuts. The operator stays at one station for the entire contact. Keep practice and live actions visually distinct.
+Add **Guided QSO** before **Logbook** in the [fixed window](src/ScanlineStudio.UI/Views/MainWindow.axaml). Keep the Logbook shortcut and draft routing tied to its new index. The operator stays at one station for the entire contact. Keep practice and live actions visually distinct.
 
-- **Guided QSO** — choose **Call CQ**, **Answer a CQ** or **Templates and reply ID**. Compare the last received picture on the left with the next outgoing picture on the right. Show the contact, step, reports and one primary action. While waiting, keep the last sent picture labelled as such. Show mode, duration including IDs, keying method and global Stop TX before a live send. The operator approves each transmission.
+- **Guided QSO** — choose **Call CQ**, **Answer a CQ** or **Set Guided QSO templates**. Compare the last received picture on the left with the next outgoing picture on the right. Show the contact, step, reports and one primary action. While waiting, keep the last sent picture labelled as such. Show mode, duration including IDs, keying method and global Stop TX before a live send. The operator approves each transmission.
 - **Receive** — offer **Answer CQ** for a selected live picture. For replies to our CQ, list recent candidates in Guided QSO with time, call, source and thumbnail. The operator chooses the station. New frames never steal focus or change tabs.
 - **Transmit** — create and edit layouts in the existing editor. The guided preview loads its own copy and leaves manual work alone.
 - **Gallery** — preserve **Use for reply** as an explicit inset override. A historical picture can supply artwork or start an ordinary manual reply. It cannot satisfy a live turn.
@@ -67,7 +77,7 @@ Use compact rows, text alongside colour, keyboard focus in reading order and no 
 
 ### Choose how to answer
 
-In **Templates and reply ID**, show **Reply ID** with three choices. Start on **FSK-ID** for a new responder profile. Remember the choice for both responder pictures, the report and the closing 73. Show it beside the outgoing preview so the operator can change it for this contact. Receiving CW or both IDs never changes that preference. The caller’s own CQ settings remain independent.
+In **Set Guided QSO templates**, show **Reply ID** with three choices. Start on **FSK-ID** for a new responder profile. Remember the choice for both responder pictures, the report and the closing 73. Show it beside the outgoing preview so the operator can change it for this contact. Receiving CW or both IDs never changes that preference. The caller’s own CQ settings remain independent.
 
 | Reply ID | What the responder sends | When to choose it |
 |---|---|---|
@@ -79,7 +89,7 @@ Show the effective outgoing ID, whether extra exchange data will be sent, and to
 
 ### Set up once
 
-Show five thumbnail rows in **Templates and reply ID** in on-air order. Each has a role, saved template, **Choose**, **Edit a copy** and a preview with sample data. Show which rows I send as caller (1, 3, 5) or responder (2, 4). Allow one saved layout for multiple rows. Include a switch to offer the last 73 and a report preference. A dry run previews both sides without keying.
+Show five thumbnail rows in **Set Guided QSO templates** in on-air order. Each has a role, saved template, **Choose**, **Edit a copy** and a preview with sample data. Show which rows I send as caller (1, 3, 5) or responder (2, 4). Allow one saved layout for multiple rows. Include a switch to offer the last 73 and a report preference. A dry run previews both sides without keying.
 
 | Slot | Required visible information | Initial layout |
 |---|---|---|

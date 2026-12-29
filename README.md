@@ -15,10 +15,11 @@ Options dialog covering audio devices, CAT backends, and station identification 
 
 ## Guided SSTV contacts
 
-Use **Guided QSO** after Logbook to practice offline or work a station one picture at a time.
-Assign five layouts, review the reports and approve each live transmission. Replies default to
-ordinary FSK-ID. CW-ID and both identifiers are available when enabled in station settings.
-The picture carries the exchange. No received ID can key the radio or save a contact.
+Open **Guided QSO** between Gallery and Logbook. **Set Guided QSO templates** checks all five
+cards before saving. Practice offline, review each send manually or choose **Automatic TX**
+for one contact with ordinary FSK-ID. Check your station RSV before starting and enter incoming
+reports from the pictures. Confirming a picture queues TX after five quiet seconds on a compatible
+CAT S-meter. Stay at the radio. A weak signal can go undetected. Stop TX cancels the queue.
 
 - [Operator guide](assets/help/index.html#guided-qso) and [interactive design walkthrough](sstv-qso-walkthrough.html)
 - [Experimental FSK v2 packet format and test vectors](assets/help/index.html#guided-fsk)

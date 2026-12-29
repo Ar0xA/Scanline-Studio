@@ -119,7 +119,7 @@
               <tr><td>Transmit</td><td>Choose an SSTV mode and image, edit the outgoing frame, set identification, and transmit it.</td></tr>
               <tr><td>Gallery</td><td>Browse automatically saved receptions, search and flag them, add notes, export, and link them to QSOs.</td></tr>
               <tr><td>Logbook</td><td>Create and edit QSO records, search the log, and import or export ADIF.</td></tr>
-              <tr><td><a href="#guided-qso">Guided QSO</a></td><td>Practice a contact, choose layouts and approve each live picture.</td></tr>
+              <tr><td><a href="#guided-qso">Guided QSO</a></td><td>Check your templates, practice a contact or set up automatic TX.</td></tr>
             </tbody>
           </table>
         </div>
@@ -527,18 +527,31 @@
         <footer class="article-footer"><a href="#guide-title">Back to top</a></footer>
       </article>
 
-      <article id="guided-qso" class="help-topic" data-help-topic data-category="Transmitting" data-keywords="guided qso cq responder report rsv 73 template contact practice fsk-id cw-id">
+      <article id="guided-qso" class="help-topic" data-help-topic data-category="Transmitting" data-keywords="guided qso cq responder report rsv 73 template contact practice fsk-id cw-id automatic tx busy frequency templates">
         <p class="topic-category">Transmitting</p>
         <h2>Guided QSO</h2>
-        <p>Open the fifth tab after Logbook. Choose <strong>Practice answering</strong> to try a contact with simulated pictures. Practice never keys the radio or creates a log entry.</p>
+        <p>Open <strong>Guided QSO</strong> between Gallery and Logbook. Try <strong>Practice answering</strong> with simulated pictures. Practice never keys the radio or creates a log entry.</p>
+        <h3>Set Guided QSO templates</h3>
+        <p>Choose a saved template or a built-in card for each turn. The caller sends CQ, confirms and reports, then can send a final 73. The responder gives a report and later confirms with 73.</p>
+        <p>Preview each card. Saving checks all five with sample calls and reports, even if you skipped the preview. If a check fails, the message names the turn and shows an example of the required text. Correct the template on Transmit or choose the built-in card. Your previous choices stay saved. Check contrast and text placement yourself.</p>
+        <p>Include <code>%m</code> for your call and <code>{his_call}</code> for the other station on replies. Write <code>CQ</code> on the first card. Use <code>UR RSV {rsv}</code> for your report, <code>R {rsv_received}</code> to repeat theirs, or just <code>R</code> to acknowledge. Add <code>73</code> on closing cards. Leave out <code>{his_grid}</code> because live Guided QSO has no locator for the other station.</p>
+        <p><strong>Background…</strong> · Pick one background per card or select several for a random choice each time a card is prepared. Keep the files in place. Choosing several files stores their paths. A new preview can pick a different photo. Changing a report or reviewing the prepared live picture keeps its background. The image is cropped to fill the card. The saved template remains unchanged. <strong>×</strong> · Use template background.</p>
+        <h3>Automatic TX for one contact</h3>
         <ol>
-          <li>In <strong>Templates and reply ID</strong>, preview and save the five layouts. The caller sends CQ, confirms and reports, then optionally sends 73. The responder gives a report and later confirms with 73.</li>
+          <li>Set your callsign, enable ordinary FSK-ID and start live reception with automatic detection. Connect CAT with frequency, mode, PTT and a working S-meter. Stay at the radio and listen throughout the contact.</li>
+          <li>Choose <strong>Automatic TX · FSK-ID…</strong>. Check the displayed station RSV before starting. This is the report you give. Scanline uses it even if manual prefill is off. Change it in your station settings if needed.</li>
+          <li>Select the SSTV mode and <strong>Start automatic CQ</strong> to queue your first picture. To answer instead, choose <strong>Start automatic reply</strong>, open the received CQ and verify its sender before you confirm it.</li>
+          <li>Check each received picture and its FSK-ID. Enter their report and confirm any acknowledgement. Confirming a picture queues your next turn without a separate send approval. An ID alone never queues a reply. Ordinary FSK-ID carries no Guided QSO turn or reliable report. The exchange is in the image.</li>
+        </ol>
+        <div class="note"><strong>Signal detected?</strong> The banner stays up while TX waits for fresh receiver audio and CAT readings. Activity restarts the five-second quiet check. A weak signal can go undetected. If you hear traffic, choose <strong>Cancel automatic TX</strong> or <strong>Stop TX</strong>. Leaving the tab also cancels automatic TX.</div>
+        <p>Scanline requires an idle decoder and continuous S-meter readings from −60 to −42 dB relative to S9. A busy channel or missing readings can hold the queue for up to two minutes. Tuning away, losing the connection or receiving a newer picture can cancel the turn. Automatic TX expires after 30 minutes. A cancelled send does not retry. Check the picture and frequency again before sending manually.</p>
+        <h3>Manual transmission</h3>
+        <ol>
           <li>The responder defaults to <strong>FSK-ID</strong>. Select CW-ID or Both if enabled in <a href="#identification">station identification</a>. Callers use their station settings. Sound-file IDs require manual transmission.</li>
-          <li>For a live contact, set your callsign. Select a mode and <strong>Prepare live CQ</strong>, or use <strong>Choose a live CQ</strong> to answer in the received mode. Select a completed live reception, open its picture and check the call and intended recipient. A WAV replay cannot advance a live contact.</li>
+          <li>For a live contact, set your callsign. Select a mode and <strong>Call CQ manually</strong>, or use <strong>Answer CQ manually</strong> to answer in the received mode. Select a completed live reception, open its picture and check the call and intended recipient. A WAV replay cannot advance a live contact.</li>
           <li>Read their report from the picture. A complete addressed CW message can offer <strong>Use CW report</strong>. Confirm any acknowledgement and type an echo only if they repeated your digits. Enter the RSV you give them. The optional station default is editable. Sync SNR alone cannot establish readability, strength and video quality.</li>
           <li>Check both pictures. <strong>Change picture</strong> cancels the unsent reply so you can select again. Choose <strong>Review transmission</strong>, check the duration and IDs, listen for a clear frequency, then transmit. Each send requires your approval. After a stop, review again. Use <strong>Review log entry</strong> to check and save one contact.</li>
         </ol>
-        <p>Edit saved layouts on Transmit. Include <code>%m</code> for your call and <code>{his_call}</code> for the other station. Use <code>UR RSV {rsv}</code> for your report, <code>R {rsv_received}</code> to repeat theirs, or just <code>R</code> to acknowledge. Add <code>73</code> on closing cards. Check legibility in the rendered picture.</p>
         <p>Live pictures carry the exchange. Ordinary FSK-ID still identifies the sender. Developers can test <a href="#guided-fsk">a separate experimental FSK message</a> in WAV files.</p>
         <footer class="article-footer"><a href="#guide-title">Back to top</a></footer>
       </article>

@@ -115,7 +115,7 @@
               <tr><td>Senden</td><td>SSTV-Modus und Bild wählen, das ausgehende Bild bearbeiten, die Kennung festlegen und senden.</td></tr>
               <tr><td>Galerie</td><td>Automatisch gespeicherte Empfangsbilder durchblättern, suchen und markieren, Notizen hinzufügen, exportieren und mit QSOs verknüpfen.</td></tr>
               <tr><td>Logbuch</td><td>QSO-Einträge anlegen und bearbeiten, das Log durchsuchen sowie ADIF importieren oder exportieren.</td></tr>
-              <tr><td><a href="#guided-qso">Geführtes QSO</a></td><td>Kontakte üben, Karten auswählen und jede Sendung bestätigen.</td></tr>
+              <tr><td><a href="#guided-qso">Geführtes QSO</a></td><td>Starte ein Live-QSO oder übe offline. Prüfe jede Sendung selbst oder wähle automatisches Senden.</td></tr>
             </tbody>
           </table>
         </div>
@@ -514,11 +514,19 @@
       <article id="guided-qso" class="help-topic" data-help-topic data-category="Senden" data-keywords="geführtes qso cq antwort rapport rsv 73 vorlagen kontakt üben fsk-id cw-id">
         <p class="topic-category">Senden</p>
         <h2>Geführtes QSO</h2>
-        <p>Öffne die fünfte Registerkarte hinter dem Logbuch. Mit <strong>Antwort üben</strong> kannst du ein QSO mit simulierten Bildern durchspielen. Die Übung sendet nichts und legt keinen Logeintrag an.</p>
+        <p><strong>Vorlagen für geführte QSOs festlegen</strong> · Beim Speichern werden alle fünf Karten geprüft. Lass <code>{his_grid}</code> im Funkbetrieb weg.</p>
+        <p><strong>Hintergrund…</strong> · Wähle pro Karte ein Bild oder mehrere für einen zufälligen Hintergrund bei jeder neuen Karte. Verschiebe die Dateien danach nicht. <strong>×</strong> · Vorlagenhintergrund verwenden.</p>
+        <h3>Automatisch senden · FSK-ID</h3>
+        <p>Prüfe vor dem Start deinen eingestellten RSV-Rapport. Automatisches Senden erfordert Live-Empfang und CAT mit Frequenz, Betriebsart, PTT und S-Meter. Schwache Signale können unbemerkt bleiben.</p>
+        <p><strong>Automatischen CQ-Ruf starten</strong> / <strong>Automatische Antwort starten</strong> · Empfangene Rapporte selbst eingeben. CQ oder Bildbestätigung löst die Sendung ohne weitere Rückfrage aus. Bleib am Funkgerät.</p>
+        <p>TX vorgemerkt. Warte auf Empfangston und aktuelle CAT-Signalwerte. Signal erkannt. Senden erst, wenn die Frequenz frei ist. TX vorgemerkt. Prüfe 5 Sekunden Ruhe. Bei Aktivität abbrechen.</p>
+        <div class="note">CAT · −60 … −42 dB (S9) · 5 s · max. 120 s. <strong>Automatik stoppen</strong> / <strong>TX stoppen</strong>.</div>
+        <h3>Sendung prüfen</h3>
+        <p>Öffne die Registerkarte vor dem Logbuch. Mit <strong>Antwort üben</strong> kannst du ein QSO mit simulierten Bildern durchspielen. Die Übung sendet nichts und legt keinen Logeintrag an.</p>
         <ol>
-          <li>Prüfe und speichere die fünf Karten unter <strong>Vorlagen und Antwortkennung</strong>. Wer CQ ruft, sendet den Aufruf, die Bestätigung mit Rapport und auf Wunsch eine letzte 73. Wer antwortet, sendet den Rapport und später die Bestätigung mit 73.</li>
+          <li>Prüfe und speichere die fünf Karten unter <strong>Vorlagen für geführte QSOs festlegen</strong>. Wer CQ ruft, sendet den Aufruf, die Bestätigung mit Rapport und auf Wunsch eine letzte 73. Wer antwortet, sendet den Rapport und später die Bestätigung mit 73.</li>
           <li>Für Antworten ist <strong>FSK-ID</strong> voreingestellt. CW-ID oder Beide stehen bei entsprechender <a href="#identification">Stationskennung</a> zur Verfügung. Beim CQ-Ruf gelten die Stationseinstellungen. Für eine Audiodatei als Kennung nutze das manuelle Senden.</li>
-          <li>Trage für ein Live-QSO dein Rufzeichen ein. Wähle eine Betriebsart und <strong>Live-CQ vorbereiten</strong> oder antworte über <strong>Live-CQ auswählen</strong> in der empfangenen Betriebsart. Öffne ein vollständig empfangenes Live-Bild und prüfe Absender und Empfänger. Eine WAV-Wiedergabe zählt nicht als Live-Empfang.</li>
+          <li>Trage für ein Live-QSO dein Rufzeichen ein. Wähle eine Betriebsart und <strong>CQ manuell rufen</strong> oder antworte über <strong>CQ manuell beantworten</strong> in der empfangenen Betriebsart. Öffne ein vollständig empfangenes Live-Bild und prüfe Absender und Empfänger. Eine WAV-Wiedergabe zählt nicht als Live-Empfang.</li>
           <li>Lies den erhaltenen Rapport im Bild ab. Bei einer vollständigen, an dich gerichteten CW-Nachricht kannst du den CW-Rapport übernehmen. Prüfe die Bestätigung. Gib die Wiederholung nur ein, wenn die Gegenstation deinen Rapport wiederholt hat. Deinen ausgehenden RSV-Rapport kannst du mit dem Stationsstandard vorbelegen und ändern. Das Sync-SNR allein reicht zur Bewertung von Lesbarkeit, Stärke und Bildqualität nicht aus.</li>
           <li>Prüfe beide Bilder. Über <strong>Bild wechseln</strong> verwirfst du die ungesendete Antwort und wählst das Empfangsbild erneut aus. Klicke auf <strong>Sendung prüfen</strong>, kontrolliere Dauer und Kennung und höre, ob die Frequenz frei ist. Jede Sendung braucht deine Freigabe. Prüfe nach einem Stopp erneut. Mit <strong>Logeintrag prüfen</strong> öffnest du den Entwurf zum Speichern.</li>
         </ol>

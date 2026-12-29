@@ -103,7 +103,7 @@
               <tr><td>Pemancaran</td><td>Pilih mode dan gambar SSTV, sunting bingkai keluar, set identifikasi, dan mengirimkannya.</td></tr>
               <tr><td>Galeri</td><td>Ramban penerimaan secara otomatis disimpan, cari dan tandai, tambahkan catatan, ekspor, dan hubungkan ke QSOs.</td></tr>
               <tr><td>Logbook</td><td>Membuat dan menyunting catatan QSO, cari log, dan impor atau ekspor ADIF.</td></tr>
-              <tr><td><a href="#guided-qso">QSO terpandu</a></td><td>Praktek kontak, memilih tata letak dan menyetujui setiap gambar hidup.</td></tr>
+              <tr><td><a href="#guided-qso">QSO terpandu</a></td><td>Mulai kontak atau berlatih luring. Periksa setiap pengiriman atau pilih TX otomatis.</td></tr>
             </tbody>
           </table>
         </div>
@@ -514,15 +514,23 @@
       <article id="guided-qso" class="help-topic" data-help-topic data-category="Memancar" data-keywords="guided qso cq responder report rsv 73 template contact practice fsk-id cw-id QSO terpandu">
         <p class="topic-category">Memancar</p>
         <h2>QSO terpandu</h2>
-        <p>Mulai kontak di udara atau berlatih luring. Anda harus menyetujui setiap gambar sebelum memancarkannya. <strong>Latihan menjawab</strong> · Latihan · Tanpa memancar atau mencatat di log</p>
+        <p><strong>Atur templat QSO terpandu</strong> · Kelima kartu diperiksa saat disimpan. Jangan gunakan <code>{his_grid}</code> saat mengudara.</p>
+        <p><strong>Latar…</strong> · Pilih satu gambar latar per kartu atau beberapa gambar agar satu dipilih secara acak saat kartu disiapkan. Jangan pindahkan berkas. <strong>×</strong> · Gunakan latar templat.</p>
+        <h3>TX otomatis · FSK-ID</h3>
+        <p>Periksa RSV di pengaturan stasiun sebelum memulai. TX otomatis memerlukan penerimaan langsung dan CAT yang mendukung frekuensi, mode, PTT, dan S-meter. Sinyal lemah bisa luput dari deteksi.</p>
+        <p><strong>Mulai CQ otomatis</strong> / <strong>Mulai balasan otomatis</strong> · Masukkan laporan yang diterima. Memulai CQ atau mengonfirmasi gambar mengantrekan TX tanpa konfirmasi lagi. Tetap di dekat radio.</p>
+        <p>TX dalam antrean. Menunggu audio RX dan pembacaan sinyal CAT terbaru. Sinyal terdeteksi. Menunggu frekuensi kosong sebelum memancar. TX dalam antrean. Menunggu 5 detik tanpa sinyal. Batalkan jika terdengar aktivitas.</p>
+        <div class="note">CAT · −60 … −42 dB (S9) · 5 s · max. 120 s. <strong>Batalkan TX otomatis</strong> / <strong>Hentikan TX</strong>.</div>
+        <h3>Periksa transmisi</h3>
+        <p>Mulai kontak atau berlatih luring. Periksa setiap pengiriman atau pilih TX otomatis. <strong>Latihan menjawab</strong> · Latihan · Tanpa memancar atau mencatat di log</p>
         <ol>
-          <li><strong>Templat dan ID balasan</strong> · Pilih templat tersimpan atau kartu bawaan. Saat memanggil CQ, Anda mengirim kartu 1, 3 dan 5. Saat menjawab, Anda mengirim kartu 2 dan 4. Edit templat di tab Pemancaran. Pancarkan CQ, berikan laporan sinyal, lalu kirim 73 sebagai penutup jika diinginkan. Periksa CQ yang diterima, beri laporan sinyal dan konfirmasikan dengan 73.</li>
+          <li><strong>Atur templat QSO terpandu</strong> · Pilih templat tersimpan atau kartu bawaan. Saat memanggil CQ, Anda mengirim kartu 1, 3 dan 5. Saat menjawab, Anda mengirim kartu 2 dan 4. Edit templat di tab Pemancaran. Pancarkan CQ, berikan laporan sinyal, lalu kirim 73 sebagai penutup jika diinginkan. Periksa CQ yang diterima, beri laporan sinyal dan konfirmasikan dengan 73.</li>
           <li><a href="#identification">ID balasan</a> · Balasan memakai FSK-ID secara bawaan. Pilih CW-ID atau keduanya jika diaktifkan. Pemanggil CQ memakai pengaturan stasiun. ID dari berkas audio harus dipancarkan secara manual.</li>
-          <li>Atur tanda panggil Anda di Opsi sebelum mengudara. Pilih mode SSTV yang didukung. <strong>Siapkan CQ</strong> / <strong>Pilih CQ yang diterima</strong>. Pilih gambar yang diterima lengkap lewat radio. Rekaman audio dan langkah terdahulu tidak dihitung. Pastikan tanda panggil pengirim pada gambar sesuai dengan stasiun lawan saat ini.</li>
+          <li>Atur tanda panggil Anda di Opsi sebelum mengudara. Pilih mode SSTV yang didukung. <strong>Panggil CQ secara manual</strong> / <strong>Jawab CQ secara manual</strong>. Pilih gambar yang diterima lengkap lewat radio. Rekaman audio dan langkah terdahulu tidak dihitung. Pastikan tanda panggil pengirim pada gambar sesuai dengan stasiun lawan saat ini.</li>
           <li>Baca laporan pada gambar. Pesan CW lengkap yang ditujukan kepada Anda dapat menyarankan laporan. SNR sinkronisasi saja tidak cukup untuk menentukan RSV. Pastikan stasiun lawan telah mengonfirmasi penerimaan laporan Anda. Jika laporan itu diulang, angkanya harus sama. Masukkan laporan RSV yang ingin Anda berikan. Masukkan tiga angka RSV (1–5, 1–9 dan 1–5).</li>
           <li><strong>Ganti gambar</strong> → <strong>Periksa transmisi</strong> · Periksa tanda panggil, laporan sinyal dan gambar. Tinjauan menampilkan durasi dan ID. Pantau frekuensi sebelum memancar. Setujui setiap pengiriman. Setelah berhenti, periksa kembali. → <strong>Periksa entri log</strong></li>
         </ol>
-        <p>Gunakan <code>%m</code> untuk tanda panggil Anda dan <code>{his_call}</code> untuk tanda panggil stasiun lawan. Dalam latihan, <code>{his_grid}</code> bernilai JO62. Berikan laporan dengan <code>UR RSV {rsv}</code>. Konfirmasikan penerimaan laporan stasiun lawan dengan <code>R</code> atau <code>R {rsv_received}</code>. Cantumkan <code>73</code> pada kartu penutup.</p>
+        <p>Gunakan <code>%m</code> untuk tanda panggil Anda dan <code>{his_call}</code> untuk tanda panggil stasiun lawan. Berikan laporan dengan <code>UR RSV {rsv}</code>. Konfirmasikan penerimaan laporan stasiun lawan dengan <code>R</code> atau <code>R {rsv_received}</code>. Cantumkan <code>73</code> pada kartu penutup.</p>
         <p>FSK-ID · <a href="#guided-fsk">FSK v2 (WAV)</a></p>
         <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
       </article>

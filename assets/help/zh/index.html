@@ -103,7 +103,7 @@
               <tr><td>发射</td><td>选择一个 SSTV 模式和图像,编辑出站框,设置标识并传送。</td></tr>
               <tr><td>图库</td><td>浏览自动保存接收,搜索并标记它们,添加注释,导出,并链接到QSOs.</td></tr>
               <tr><td>日志</td><td>创建并编辑 QSO 记录,搜索日志,并导入或导出 ADIF。</td></tr>
-              <tr><td><a href="#guided-qso">引导式通联</a></td><td>练习一个联系人,选择布局,批准每个直播图片。</td></tr>
+              <tr><td><a href="#guided-qso">引导式通联</a></td><td>开始实际通联或离线练习。可逐次核对发射内容，也可选择自动发射。</td></tr>
             </tbody>
           </table>
         </div>
@@ -514,15 +514,23 @@
       <article id="guided-qso" class="help-topic" data-help-topic data-category="发射中" data-keywords="guided qso cq responder report rsv 73 template contact practice fsk-id cw-id 引导式通联">
         <p class="topic-category">发射中</p>
         <h2>引导式通联</h2>
-        <p>开始实际通联或离线练习。每次发射图像前都需您确认。 <strong>练习应答</strong> · 练习 · 不发射，不记入日志</p>
+        <p><strong>设置引导式通联模板</strong> · 保存时会检查全部五张卡片。实际通联时请勿使用 <code>{his_grid}</code>。</p>
+        <p><strong>背景…</strong> · 每张卡片可选一张背景图，也可多选，每次准备卡片时随机抽取一张。请勿移动原文件。 <strong>×</strong> · 恢复模板背景.</p>
+        <h3>自动发射 · FSK-ID</h3>
+        <p>开始前请核对本站设置的 RSV。自动发射需要实时接收音频，以及支持频率、模式、PTT 和 S 表读数的 CAT 连接。弱信号可能无法检测到。</p>
+        <p><strong>开始自动呼叫 CQ</strong> / <strong>启动自动应答</strong> · 请手动输入收到的报告。开始呼叫 CQ 或确认图像后将排队发射，不再询问。请勿离开电台。</p>
+        <p>发射已排队。正在等待最新的接收音频和 CAT 信号读数。 检测到信号。正在等待频率空闲后再发射。 发射已排队。正在检查是否连续空闲 5 秒。如听到信号请取消。</p>
+        <div class="note">CAT · −60 … −42 dB (S9) · 5 s · max. 120 s. <strong>取消自动发射</strong> / <strong>停止发射</strong>.</div>
+        <h3>检查发射内容</h3>
+        <p>开始实际通联或离线练习。可逐次核对发射内容，也可选择自动发射。 <strong>练习应答</strong> · 练习 · 不发射，不记入日志</p>
         <ol>
-          <li><strong>模板和应答标识</strong> · 选择已保存的模板或内置卡片。呼叫 CQ 时发送第 1、3、5 张图像，应答时发送第 2、4 张。可在“发射”选项卡中编辑模板。 呼叫 CQ，发送信号报告，最后可选择发送 73。 核对收到的 CQ，发送信号报告，最后确认收到对方的报告并发送 73。</li>
+          <li><strong>设置引导式通联模板</strong> · 选择已保存的模板或内置卡片。呼叫 CQ 时发送第 1、3、5 张图像，应答时发送第 2、4 张。可在“发射”选项卡中编辑模板。 呼叫 CQ，发送信号报告，最后可选择发送 73。 核对收到的 CQ，发送信号报告，最后确认收到对方的报告并发送 73。</li>
           <li><a href="#identification">应答标识</a> · 应答默认使用 FSK-ID。如已启用，也可选 CW-ID 或两者。呼叫方使用本站设置。音频文件标识需手动发射。</li>
-          <li>通联前请在“选项”中设置本台呼号。 选择一个支持的 SSTV 模式。 <strong>准备呼叫 CQ</strong> / <strong>选择收到的 CQ</strong>. 请选择通过电台完整接收的图像。录音回放和之前步骤的图像不计入。 请核对图像中的发送方是否为正在通联的电台。</li>
+          <li>通联前请在“选项”中设置本台呼号。 选择一个支持的 SSTV 模式。 <strong>手动呼叫 CQ</strong> / <strong>手动应答 CQ</strong>. 请选择通过电台完整接收的图像。录音回放和之前步骤的图像不计入。 请核对图像中的发送方是否为正在通联的电台。</li>
           <li>从图像中读取报告。发给本台的完整 CW 消息可提供报告建议。不能仅凭同步信噪比确定 RSV。 请确认对方已收到您发出的报告。如果对方复述了报告，数字必须与您发出的一致。 请输入要发给对方的 RSV 报告。 请输入三位 RSV 报告（1–5、1–9、1–5）。</li>
           <li><strong>更换图像</strong> → <strong>检查发射内容</strong> · 请核对双方呼号、信号报告和图像。点击“检查发射内容”可查看发射时长和电台标识。 发射前请先监听，确认频率空闲。每次发射都需要您批准。停止后需重新检查。 → <strong>核对日志</strong></li>
         </ol>
-        <p>本台呼号用 <code>%m</code>，对方呼号用 <code>{his_call}</code>。练习时 <code>{his_grid}</code> 使用 JO62。用 <code>UR RSV {rsv}</code> 给出信号报告，用 <code>R</code> 或 <code>R {rsv_received}</code> 确认收到对方的报告。结束通联的卡片应包含 <code>73</code>。</p>
+        <p>本台呼号用 <code>%m</code>，对方呼号用 <code>{his_call}</code>。用 <code>UR RSV {rsv}</code> 给出信号报告，用 <code>R</code> 或 <code>R {rsv_received}</code> 确认收到对方的报告。结束通联的卡片应包含 <code>73</code>。</p>
         <p>FSK-ID · <a href="#guided-fsk">FSK v2 (WAV)</a></p>
         <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
       </article>

@@ -103,7 +103,7 @@
               <tr><td>Transmissão</td><td>Escolha um modo e imagem SSTV, edite o quadro de saída, defina a identificação e transmita-o.</td></tr>
               <tr><td>Galeria</td><td>Navegue automaticamente nas recepções salvas, pesquise e marque-as, adicione notas, exporte e ligue-as ao QSOs.</td></tr>
               <tr><td>Registro</td><td>Crie e edite registros QSO, pesquise o log e importe ou exporte ADIF.</td></tr>
-              <tr><td><a href="#guided-qso">QSO guiado</a></td><td>Pratique um contato, escolha layouts e aprove cada imagem ao vivo.</td></tr>
+              <tr><td><a href="#guided-qso">QSO guiado</a></td><td>Inicie um contato ou treine offline. Revise cada envio ou escolha TX automático.</td></tr>
             </tbody>
           </table>
         </div>
@@ -514,15 +514,23 @@
       <article id="guided-qso" class="help-topic" data-help-topic data-category="Transmitindo" data-keywords="guided qso cq responder report rsv 73 template contact practice fsk-id cw-id QSO guiado">
         <p class="topic-category">Transmitindo</p>
         <h2>QSO guiado</h2>
-        <p>Inicie um contato no ar ou treine offline. Confirme cada imagem antes de transmitir. <strong>Treinar resposta</strong> · Treino · Sem transmitir nem registrar</p>
+        <p><strong>Configurar modelos do QSO guiado</strong> · Os cinco cartões são verificados ao salvar. Não use <code>{his_grid}</code> no ar.</p>
+        <p><strong>Fundo…</strong> · Escolha uma imagem por cartão ou várias para sortear o fundo de cada novo cartão. Mantenha os arquivos no mesmo local. <strong>×</strong> · Usar o fundo do modelo.</p>
+        <h3>TX automático · FSK-ID</h3>
+        <p>Confira o RSV configurado na estação antes de começar. A transmissão automática requer recepção ao vivo e CAT com frequência, modo, PTT e medidor de sinal. Um sinal fraco pode passar despercebido.</p>
+        <p><strong>Iniciar CQ automático</strong> / <strong>Iniciar resposta automática</strong> · Digite as reportagens recebidas. Iniciar CQ ou confirmar uma imagem programa a transmissão sem novo aviso. Fique junto ao rádio.</p>
+        <p>TX na fila. Aguardando áudio de recepção e leituras atuais do CAT. Sinal detectado. Aguardando a frequência ficar livre para transmitir. TX na fila. Aguardando 5 s sem sinal. Cancele se ouvir atividade.</p>
+        <div class="note">CAT · −60 … −42 dB (S9) · 5 s · max. 120 s. <strong>Cancelar TX automático</strong> / <strong>Parar TX</strong>.</div>
+        <h3>Revisar transmissão</h3>
+        <p>Inicie um contato ou treine offline. Revise cada envio ou escolha TX automático. <strong>Treinar resposta</strong> · Treino · Sem transmitir nem registrar</p>
         <ol>
-          <li><strong>Modelos e ID da resposta</strong> · Escolha modelos salvos ou cartões internos. Envie 1, 3 e 5 ao chamar CQ ou 2 e 4 ao responder. Edite os modelos em Transmissão. Chame CQ, dê a reportagem e, se quiser, encerre com 73. Confira o CQ recebido, dê a reportagem e confirme com 73.</li>
+          <li><strong>Configurar modelos do QSO guiado</strong> · Escolha modelos salvos ou cartões internos. Envie 1, 3 e 5 ao chamar CQ ou 2 e 4 ao responder. Edite os modelos em Transmissão. Chame CQ, dê a reportagem e, se quiser, encerre com 73. Confira o CQ recebido, dê a reportagem e confirme com 73.</li>
           <li><a href="#identification">ID da resposta</a> · A resposta usa FSK-ID por padrão. Se habilitados, escolha CW-ID ou ambos. Quem chama CQ usa os ajustes da estação. IDs em arquivo de áudio exigem transmissão manual.</li>
-          <li>Defina seu indicativo em Opções antes de entrar no ar. Escolha um modo SSTV suportado. <strong>Preparar CQ no ar</strong> / <strong>Escolher CQ recebido</strong>. Escolha uma imagem recebida por inteiro pelo rádio. Gravações e etapas anteriores não contam. Confira se o indicativo na imagem é o da estação em contato.</li>
+          <li>Defina seu indicativo em Opções antes de entrar no ar. Escolha um modo SSTV suportado. <strong>Chamar CQ manualmente</strong> / <strong>Responder ao CQ manualmente</strong>. Escolha uma imagem recebida por inteiro pelo rádio. Gravações e etapas anteriores não contam. Confira se o indicativo na imagem é o da estação em contato.</li>
           <li>Leia a reportagem na imagem. Uma mensagem CW completa dirigida a você pode sugerir uma reportagem. O SNR de sincronismo sozinho não determina o RSV. Confira se a outra estação confirmou o recebimento da sua reportagem. Se ela repetiu os números, eles devem coincidir. Digite o RSV a enviar. Digite três dígitos para o RSV (1–5, 1–9 e 1–5).</li>
           <li><strong>Trocar imagem</strong> → <strong>Revisar transmissão</strong> · Confira os indicativos, a reportagem e a imagem. A revisão mostra a duração e as IDs. Escute a frequência antes de transmitir. Confirme cada envio. Após uma parada, revise novamente. → <strong>Revisar registro</strong></li>
         </ol>
-        <p>Use <code>%m</code> para seu indicativo e <code>{his_call}</code> para o da outra estação. No treino, <code>{his_grid}</code> vale JO62. Envie <code>UR RSV {rsv}</code>. Confirme com <code>R</code> ou <code>R {rsv_received}</code>. Inclua <code>73</code> no encerramento.</p>
+        <p>Use <code>%m</code> para seu indicativo e <code>{his_call}</code> para o da outra estação. Envie <code>UR RSV {rsv}</code>. Confirme com <code>R</code> ou <code>R {rsv_received}</code>. Inclua <code>73</code> no encerramento.</p>
         <p>FSK-ID · <a href="#guided-fsk">FSK v2 (WAV)</a></p>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
