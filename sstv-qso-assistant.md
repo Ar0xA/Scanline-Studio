@@ -6,7 +6,7 @@ Design proposal · 29 December 2026 · base `0.9.5-beta` at `007a09b5`
 
 [Open the interactive walkthrough](sstv-qso-walkthrough.html) locally to try the five pictures, change a report and compare an ordinary reception with matching or conflicting IDs. It uses fictional exchanges and has no radio connection.
 
-Build the guided exchange first. Develop **both FSK and CW exchange messages** against recordings in parallel. Keep normal identification unchanged by default. Offer enhanced transmission only after testing it against existing receivers. A station that receives just the image must be able to finish the entire QSO.
+Build the guided exchange first. Default to **FSK-ID** when answering a CQ. Offer **CW-ID** and **Both** as alternatives. Qualify FSK first, then test CW and the combined transmission separately. Keep normal identification unchanged by default. Offer enhanced transmission only after testing it against existing receivers. A station that receives just the image must be able to finish the entire QSO.
 
 ## 1. What the operator sees
 
@@ -41,12 +41,12 @@ Example at A after choosing B, with enhanced data available
 
 ```text
 RECEIVE  ·  Waiting for a report               PA1ABC
-DL2XYZ   14:06 UTC   Martin M1   FSK + CW agree
+DL2XYZ   14:06 UTC   Martin M1   FSK-ID
 To PA1ABC   ·   They gave me 574        [Review reply]
 
 TRANSMIT  ·  3 of 5   Confirm + report   [View RX] [End QSO]
 To DL2XYZ     They gave me [574]          I give them [585]
-              From both IDs              Suggested · Edit
+              From FSK-ID                Suggested · Edit
 ┌─────────────────────────────────────────────────────────┐
 │ DL2XYZ DE PA1ABC              [Their received picture]  │
 │ R 574                    UR RSV 585                     │
@@ -58,6 +58,18 @@ Martin M1   ·   Full duration incl. IDs   ·   CAT
 **Ordinary ID only** shows “DL2XYZ sent this picture. Is it for PA1ABC?” with **For me**, **Another station** and a blank received report. While an ID is pending the operator can already read the picture and type a call. A matching enhanced frame can fill and prepare in the background. A disagreement shows the two readings alongside the picture and requires **Use picture / correct fields**. Never silently replace a typed value.
 
 Use compact rows, text alongside colour, keyboard focus in reading order and no default Enter-to-transmit. Collapse details before shrinking the pictures. Check both locales at 1280 × 720, normal and Large. Keep identification switches in Options → Identification. No new permanent pane or fifth tab.
+
+### Choose how to answer
+
+In **Set up exchange**, show **Reply ID** with three choices. Start on **FSK-ID** for a new responder profile. Remember the choice for both responder pictures, the report and the closing 73. Show it beside the outgoing preview so the operator can change it for this contact. Receiving CW or both IDs never changes that preference. The caller’s own CQ settings remain independent.
+
+| Reply ID | What the responder sends | When to choose it |
+|---|---|---|
+| **FSK-ID** (default) | Ordinary FSK callsign and any configured NR. With a compatible peer, the separate FSK message can also carry the step, calls, token and reports. | Routine replies. The checked packet and explicit fields make it the first choice to test. No Morse tail is needed. |
+| **CW-ID** | Morse identification. The optional structured version gives the step and report in readable Morse. | CW preference or a station without FSK. Associate the exchange manually because CW lacks the token. |
+| **Both** | The same reply over both selected channels, with one picture and one PTT cycle. | Deliberate redundancy when the additional airtime is acceptable. |
+
+Show the effective outgoing ID, whether extra exchange data will be sent, and total duration before Send. If the chosen ID is disabled or conflicts with custom CW or a sound file, offer **Review identification settings** or **Use current station settings**. Never silently enable a transmitter option, substitute another ID or overwrite saved settings. The choice is a responder preference. The decoder comparison below measures CW only, so relative FSK reliability still needs field testing.
 
 ### Set up once
 
@@ -104,7 +116,7 @@ The [MMSSTV FSKID description](https://www.slowscantv.com/information/mmsstv/fsk
 
 ### Proposed exchange, version 1 for lab testing
 
-Use a single immutable message to render the card and both tails. A starts a fresh exchange token on CQ. Enhanced FSK answers echo that token. CW-only replies require manual association. A selects one caller, then both calls and the token must match. A deliberate repeat reuses the turn and token. A new CQ starts afresh. Acknowledgement means the previous report was received. FSK can also echo its exact value.
+Use a single immutable message to render the card and the selected ID tails. A starts a fresh exchange token on CQ. Enhanced FSK answers echo that token. CW-only replies require manual association. A selects one caller, then both calls and the token must match. A deliberate repeat reuses the turn and token. A new CQ starts afresh. Acknowledgement means the previous report was received. FSK can also echo its exact value.
 
 | Step | FSK from → to | New RSV | Acknowledged RSV | Human-readable CW candidate |
 |---|---|---|---|---|
@@ -134,7 +146,7 @@ Use byte buffers for protocol data. Test Manchester coding across sync through C
 
 **Timing matters.** The 28 WPM report above takes 13.18 s including the 300 ms footer, ordinary six-character FSK call without NR and 11.47 s of Morse. Adding 6.60 s of new FSK and 222 ms of guards/start brings it to about 20 s before a reset gap. Show total airtime before Send. Use actual encoder sample counts, including filters, NR and tails, for preview, playback and completion. Give enhanced RX a separate bounded capture budget. Check long calls and slow speeds before keying. When over budget offer **Send standard** or a qualified single channel. Never clip a message, key again or silently change settings.
 
-**Compatibility policy.** Options → Identification offers Standard (default), then qualified enhanced FSK, CW or Both. Both is the preferred enhanced profile. Only a valid enhanced FSK offer or an explicit operator choice can enable enhanced replies. Ordinary configurable CW can also say `DE PA1ABC CQ K`. Never negotiate capabilities from CW alone. An FSK token confirms the exchange context only. For each optional channel require a specific capability indication or explicit operator selection. For the first experiments select the channel pair manually at both ends. With ordinary stations, missing capability or a lost extension, stay on the standard picture path. Keep passive detection optional. Treat all claims as untrusted. Confirm both IDs agree on shared fields before combining them. A missing channel leaves one labelled suggestion. An explicit conflict, incorrect echoed report, wrong token, unexpected step or a message addressed elsewhere cannot advance the exchange. No decoded data ever keys the radio.
+**Compatibility policy.** Keep **Include exchange data** off by default in Options → Identification. This is separate from **Reply ID**. With it off, an FSK-ID reply contains ordinary identification and the report stays visible in the picture. Only a valid enhanced FSK offer or an explicit operator choice can enable enhanced replies. Ordinary configurable CW can also say `DE PA1ABC CQ K`. Never negotiate capabilities from CW alone. An FSK token confirms the exchange context only. For each optional channel require a specific capability indication or explicit operator selection. For the first experiments select the channel pair manually at both ends. With ordinary stations, missing capability or a lost extension, stay on the standard picture path. Keep passive detection optional. Treat all claims as untrusted. Confirm both IDs agree on shared fields before combining them. A missing channel leaves one labelled suggestion. An explicit conflict, incorrect echoed report, wrong token, unexpected step or a message addressed elsewhere cannot advance the exchange. No decoded data ever keys the radio.
 
 ## 4. Does Scanline need a better CW decoder?
 
@@ -192,5 +204,7 @@ The September project review ruled out bundling the old AGPL version and dropped
 - Freeze image, fields, RF settings summary, mode, IDs, revision and attempt before sending. Recheck after asynchronous preparation and on settings or auto-follow changes. Invalidate stale previews. Route every assisted send through [TxControls](src/ScanlineStudio.UI/ViewModels/TxControlsPaneViewModel.cs) and [session TX](src/ScanlineStudio.Application/SstvSessionService.Transmit.cs). Add one correlated outcome for CQ as well as replies. Existing `ReplySent` alone misses CQ. Advance once on matching success only. Stop, SWR cutoff, cancellation, failure or unrelated TX leave the card available for review. Never equate local success with remote acknowledgement.
 - No changes on audio callbacks beyond bounded handoff. Decode off the audio/UI threads. Coalesce live telemetry, buffer ordered exchange events in a bounded queue and suspend suggestions on overflow. Cancel stale work on source change or disposal. UI uses Application services, DI and localized strings. Add source-generated `[LoggerMessage]` events for commands, I/O and failures. No raw audio in logs.
 - Test default-off audio byte-for-byte against the baseline. For enhanced operation compare ordinary image, ID, NR, CW, false triggers, duplicate log effects and acquisition of the immediately following frame on older Scanline, MMSSTV, YONIQ and QSSTV. Record exact versions and mode support. Include short, long, narrow and AVT pictures, no ID, custom CW, sound-file ID, all NR variants, partial tails and different sample rates. Use independent WAV captures, documented tolerances and rounding, plus two plan reviews and staged code audits for DSP or threading changes. No compatibility claim until measured.
+
+**Responder checks.** Start a fresh profile and confirm FSK-ID on turns 2 and 4, even after a dual-ID CQ. Repeat with CW-ID and Both. Check that changing the incoming ID never changes the saved preference, that the preview matches the actual transmitted channels and that ordinary peers receive no experimental burst. Verify disabled and custom ID settings remain intact.
 
 **First operator trial.** Let one person call CQ and a second answer using only the ordinary image. Introduce a second caller, a wrong CW digit, a stopped send and a changed report. Then reverse roles. Each operator should be able to say who will receive the next picture, what it will say and which report will be logged without opening settings. Repeat with enhanced metadata. Record corrections, inadvertent sends, time to prepare and time on air separately.

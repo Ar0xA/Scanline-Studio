@@ -37,11 +37,11 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600}
 </style>
 <main>
 <header><h1>Scanline Studio · Guided SSTV QSO</h1><strong>Design study · No radio connected</strong></header>
-<p>Follow both operators, one picture at a time. Try changing a report or switching to ordinary identification.</p>
+<p>Follow both operators, one picture at a time. Select Report to choose the responder’s ID. Enhanced examples assume a compatible pair.</p>
 <nav aria-label="Picture to prepare"></nav>
 <article>
 <div class="row"><strong id="role"></strong>
-<label>Incoming data <select id="source"><option value="dual">FSK + CW agree</option><option value="plain">Ordinary ID only</option><option value="clash">IDs disagree</option></select></label></div>
+<label>Incoming data <select id="source"><option value="fsk">FSK-ID exchange</option><option value="cw">CW-ID exchange</option><option value="dual">FSK + CW agree</option><option value="plain">Ordinary ID only</option><option value="clash">IDs disagree</option></select></label></div>
 <div id="scene">
 <section>
 <h2 id="heading"></h2>
@@ -55,6 +55,9 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600}
 <p id="hint"></p>
 <label id="confirm"><input type="checkbox" id="checked" style="width:18px;height:18px">I checked the call and turn on the picture</label>
 <p id="meter"></p>
+<label id="replyChoice">Reply ID <select id="replyId">
+<option value="fsk">FSK-ID</option><option value="cw">CW-ID</option><option value="dual">Both</option>
+</select></label>
 <details><summary>Set up exchange · Sample layouts</summary><div id="setup"></div>
 <p>These sample layouts change the text position. The proposed app uses your saved templates.</p></details>
 </section>
@@ -123,7 +126,8 @@ function card(i,outgoing,received){
 function show(i,keepEdits=false){
  step=i;
  const mine=i%2,other=1-mine,needs=i===2||i===3,send=i===1||i===2;
- const source=el('source').value,review=i>0&&source!=='dual';
+ const source=el('source').value,review=i>0&&['plain','clash','cw'].includes(source);
+ el('replyChoice').hidden=mine!==1;
  [...nav.children].forEach((b,j)=>b.setAttribute('aria-current',j===i?'step':'false'));
  el('role').textContent=names[mine]+' · You are '+stations[mine];
  el('heading').textContent=(i+1)+' of 5 · '+turns[i];
@@ -131,19 +135,29 @@ function show(i,keepEdits=false){
  el('caption').textContent=i?'Text on the picture received':'Starting a contact';
  el('incoming').textContent=i?card(i-1,reports[other],reports[mine]).join(' · '):'Listen first. Is the frequency clear?';
  el('status').className=review?'attention':'';
- el('status').textContent=!i?'Your CQ invites any station to answer.':source==='plain'?'Only the sender is known. Read the picture and confirm the turn.':source==='clash'?'FSK says '+stations[other]+'. CW says G3TEST. Check the picture before continuing.':'FSK and CW agree · '+stations[other]+(i===1?' is calling CQ.':' addressed this to you.');
+ const messages={
+  plain:'Only the sender is known. Read the picture and confirm the turn.',
+  clash:'FSK says '+stations[other]+'. CW says G3TEST. Check the picture before continuing.',
+  cw:'CW-ID suggests '+stations[other]+'. Confirm the turn manually.',
+  fsk:'FSK-ID · '+stations[other]+(i===1?' is calling CQ.':' addressed this to you.'),
+  dual:'FSK and CW agree · '+stations[other]+(i===1?' is calling CQ.':' addressed this to you.')
+ };
+ el('status').textContent=i?messages[source]:'Your CQ invites any station to answer.';
  el('ours').hidden=!send;
  el('their').hidden=!needs;
  el('confirm').hidden=!review;
  el('checked').checked=false;
  if(!keepEdits) el('sent').value=reports[mine];
- el('received').value=review?'':reports[other];
+ el('received').value=review&&source!=='cw'?'':reports[other];
  el('hint').textContent=send?'Edit the suggested RSV. R is readability (1–5), S strength (1–9) and V video (1–5).':i===3?'Acknowledge the report they gave you and close the contact.':i===4?'The exchange is complete. Sending the last 73 is optional.':'The preview uses your saved CQ layout and callsign.';
  el('meter').textContent=send?'Example only · Sync SNR 17 dB · Verify the picture yourself.':'';
  el('skip').hidden=i!==4;
  el('advance').textContent=i===4?'Simulate final 73':'Simulate '+turns[i]+' →';
  el('advance').onclick=advance;
  draw();
+}
+function replyData(){
+ return ['fsk','dual'].includes(el('source').value)?el('replyId').value:'plain';
 }
 function draw(){
  const send=!el('ours').hidden,needs=!el('their').hidden;
@@ -159,6 +173,10 @@ function draw(){
  el('line2').textContent=second;
  el('pictureText').textContent=first+' · '+second;
  el('preview').textContent=step?'To '+stations[1-step%2]+' · '+turns[step]:'CQ · Open call';
+ if(step%2===1){
+  const id=el('replyId').selectedOptions[0].text;
+  el('preview').textContent+=' · '+id+(replyData()==='plain'?' · Ordinary ID only':' · Exchange data');
+ }
  el('advance').disabled=!ok;
  el('summary').textContent=!ok?'Check the picture and required fields.':step<4?'Ready for operator review':'Review log · Sent '+reports[0]+' · Received '+reports[1];
 }
@@ -168,6 +186,8 @@ function advance(){
   return;
  }
  if(step===1||step===2) reports[step%2]=el('sent').value;
+ if(step%2===1) el('source').value=replyData();
+ else if(step===2&&el('source').value==='cw') el('source').value='plain';
  if(step<4) show(step+1);
  else finish(true);
 }
@@ -178,6 +198,7 @@ function finish(sent){
  el('advance').textContent='Start again';
  el('advance').onclick=()=>show(0);
 }
+el('replyId').onchange=draw;
 el('skip').onclick=()=>finish(false);
 el('source').onchange=()=>show(step,true);
 for(const id of ['checked','received','sent']) el(id).oninput=draw;
