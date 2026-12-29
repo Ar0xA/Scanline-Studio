@@ -22,6 +22,59 @@ public sealed partial class MainViewModelTests
         return vm;
     }
 
+    [AvaloniaFact]
+    public async Task StationWizard_WaitsForLoadAndNeverSavesOnNavigation()
+    {
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var store = new FakeSettingsStore { Gate = gate.Task };
+        using var options = TourOptions(store);
+        options.StartWizardCommand.Execute(null);
+        Assert.True(options.WizardActive);
+        Assert.False(options.WizardReady);
+        options.WizardNextCommand.Execute(null);
+        Assert.Equal(OptionsWindowViewModel.AudioTabIndex, options.SelectedTabIndex);
+        var ready = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        options.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(options.WizardReady) && options.WizardReady) ready.TrySetResult();
+        };
+        gate.SetResult();
+        await ready.Task.WaitAsync(TimeSpan.FromSeconds(4));
+        options.WizardNextCommand.Execute(null);
+        Assert.Equal(OptionsWindowViewModel.TxTabIndex, options.SelectedTabIndex);
+        options.Callsign = "PA1ABC";
+        options.WizardNextCommand.Execute(null);
+        options.WizardBackCommand.Execute(null);
+        Assert.Equal("PA1ABC", options.Callsign);
+        options.ExitWizardCommand.Execute(null);
+        Assert.False(options.WizardActive);
+        Assert.Empty(store.Settings.Sections);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(GuidedTourViewModel.Qrz, 8, 9, "QrzForward")]
+    [InlineData(GuidedTourViewModel.HamDrm, 5, 4, "DrmVox")]
+    public async Task OptionsTours_NavigateAcrossPagesAndRespectBack(int id, int firstTab, int nextTab, string thirdTarget)
+    {
+        using var store = new FakeSettingsStore();
+        using var options = TourOptions(store);
+        options.SelectedTourTab = id;
+        options.ShowTourNextVisit = true;
+        await options.SaveCommand.ExecuteAsync("Tour");
+        Assert.Equal(firstTab, options.SelectedTabIndex);
+        Assert.True(options.Tour.Active);
+        await options.Tour.NextCommand.ExecuteAsync(null);
+        await options.Tour.NextCommand.ExecuteAsync(null);
+        Assert.Equal(nextTab, options.SelectedTabIndex);
+        Assert.Equal(thirdTarget, options.Tour.Target);
+        options.Tour.PreviousCommand.Execute(null);
+        options.Tour.PreviousCommand.Execute(null);
+        Assert.Equal(firstTab, options.SelectedTabIndex);
+        Assert.True(options.Tour.First);
+        await options.Tour.EndCommand.ExecuteAsync(null);
+        Assert.False(options.ShowTourNextVisit);
+    }
+
     [AvaloniaTheory]
     [InlineData(null, true)]
     [InlineData(false, false)]

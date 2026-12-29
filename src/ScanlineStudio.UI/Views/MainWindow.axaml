@@ -168,6 +168,9 @@
             <!-- Help moved behind Options (user request, 2026-08-26) — Options no longer dangles
                  as the sole trailing item. -->
             <MenuItem Header="{loc:Translate MainWindow.Menu.Help}">
+                <MenuItem Header="{loc:Translate Tours.Wizard}" Command="{Binding OpenSetupCommand}"/>
+                <MenuItem Header="{loc:Translate Tours.Spectrum}" Command="{Binding Tour.ShowReceiveToolCommand}" CommandParameter="Spectrum"/>
+                <MenuItem Header="{loc:Translate Tours.Wav}" Command="{Binding Tour.ShowReceiveToolCommand}" CommandParameter="Wav"/>
                 <MenuItem Header="{loc:Translate Tours.ThisTab}" Command="{Binding Tour.ShowCommand}" />
                 <MenuItem Header="{loc:Translate Tours.EditorTour}" Command="{Binding Tour.ShowEditorCommand}" />
                 <MenuItem Header="{loc:Translate MainWindow.Menu.Help.UserGuide}" Command="{Binding OpenUserGuideCommand}" />
@@ -636,7 +639,7 @@
                                         </Grid></Border>
                                         <Border Classes="IndustryRow"><Grid ColumnDefinitions="Auto,*">
                                             <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.Waterfall.Span}" />
-                                            <NumericUpDown Grid.Column="1" Classes="Industry" Theme="{StaticResource IndustryStepperTheme}" MinWidth="72" HorizontalAlignment="Right" Increment="100" Value="{Binding Waterfall.SpanHz}" />
+                                            <NumericUpDown x:Name="PlotSpan" Grid.Column="1" Classes="Industry" Theme="{StaticResource IndustryStepperTheme}" MinWidth="72" HorizontalAlignment="Right" Increment="100" Value="{Binding Waterfall.SpanHz}" />
                                         </Grid></Border>
                                         <!-- Gain/Zero share one row (mockup's own layout, not two
                                              full-width slider rows), real now (batch 8a); drive
@@ -651,7 +654,7 @@
                                              the clamped value back into the view-model. -->
                                         <Border Classes="IndustryRow"><Grid ColumnDefinitions="Auto,38,Auto,38" ColumnSpacing="6">
                                             <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.Waterfall.Gain}" VerticalAlignment="Center" />
-                                            <Slider Grid.Column="1" Classes="Industry" Theme="{StaticResource IndustrySliderTheme}" Minimum="20" Maximum="80" Value="{Binding Waterfall.GainDb}" />
+                                            <Slider x:Name="PlotGain" Grid.Column="1" Classes="Industry" Theme="{StaticResource IndustrySliderTheme}" Minimum="20" Maximum="80" Value="{Binding Waterfall.GainDb}" />
                                             <TextBlock Grid.Column="2" Classes="IndustryRowLabel" Text="{loc:Translate Panes.Waterfall.Zero}" VerticalAlignment="Center" />
                                             <Slider Grid.Column="3" Classes="Industry" Theme="{StaticResource IndustrySliderTheme}" Minimum="-70" Maximum="30" Value="{Binding Waterfall.ZeroDb}" />
                                         </Grid></Border>
@@ -663,8 +666,8 @@
                                              the header row's CAT-linked chip). Own row, since the
                                              mockup's segment row (below) has no Peak-hold sibling to
                                              model a combined layout on. -->
-                                        <ToggleButton Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniToggleTheme}" HorizontalAlignment="Left" Margin="0,2,0,0" IsChecked="{Binding Waterfall.PeakHoldEnabled}" Content="{loc:Translate Panes.Waterfall.PeakHold}" />
-                                        <StackPanel Orientation="Horizontal" Spacing="2" Margin="0,2,0,0">
+                                        <ToggleButton x:Name="PlotPeak" Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniToggleTheme}" HorizontalAlignment="Left" Margin="0,2,0,0" IsChecked="{Binding Waterfall.PeakHoldEnabled}" Content="{loc:Translate Panes.Waterfall.PeakHold}" />
+                                        <StackPanel x:Name="PlotView" Orientation="Horizontal" Spacing="2" Margin="0,2,0,0">
                                             <RadioButton Classes="Industry IndustrySeg" Theme="{StaticResource IndustrySegTheme}" GroupName="PlotView" IsChecked="{Binding Waterfall.IsViewBoth}" Content="{loc:Translate Panes.Waterfall.ViewBoth}" />
                                             <RadioButton Classes="Industry IndustrySeg" Theme="{StaticResource IndustrySegTheme}" GroupName="PlotView" IsChecked="{Binding Waterfall.IsViewSpectrumOnly}" Content="{loc:Translate Panes.Waterfall.ViewSpec}" />
                                             <RadioButton Classes="Industry IndustrySeg" Theme="{StaticResource IndustrySegTheme}" GroupName="PlotView" IsChecked="{Binding Waterfall.IsViewWaterfallOnly}" Content="{loc:Translate Panes.Waterfall.ViewWf}" />
@@ -686,7 +689,7 @@
                                 <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
                                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="{StaticResource IndustrySpacingSnug}">
                                         <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{loc:Translate Panes.RxImage.Abort}" Command="{Binding RxImage.AbortCommand}" />
-                                        <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{Binding RxImage.RecordButtonLabel}" Command="{Binding RxImage.ToggleRecordingCommand}" />
+                                        <Button x:Name="WavRecord" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{Binding RxImage.RecordButtonLabel}" Command="{Binding RxImage.ToggleRecordingCommand}" />
                                         <Button x:Name="PictureActions" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{loc:Translate Workflow.PictureActions}">
                                             <Button.Flyout>
                                                 <MenuFlyout>

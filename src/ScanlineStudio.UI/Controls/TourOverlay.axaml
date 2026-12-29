@@ -8,7 +8,7 @@
        KeyboardNavigation.TabNavigation="Cycle">
     <Border x:Name="PopupCard" MaxWidth="440" Background="{DynamicResource IndustryBg}"
             BorderThickness="2" BorderBrush="{DynamicResource IndustryAccent}" BoxShadow="0 6 22 0 #55000000">
-        <Grid RowDefinitions="Auto,*,Auto">
+        <Grid RowDefinitions="Auto,*,Auto,Auto">
             <Border Background="{DynamicResource IndustryAccent100}" Padding="14,10">
                 <TextBlock Foreground="{DynamicResource IndustryText}" FontSize="{DynamicResource IndustryDialogTitleFontSize}"
                            LineHeight="NaN" FontWeight="SemiBold" Text="{Binding Heading}" TextWrapping="Wrap" />
@@ -17,7 +17,9 @@
                 <TextBlock FontSize="{DynamicResource IndustryBtn36FontSize}" Foreground="{DynamicResource IndustryText}" Text="{Binding Explanation}" TextWrapping="Wrap"
                            AutomationProperties.LiveSetting="Polite" />
             </ScrollViewer>
-            <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="14,2,14,12">
+            <Button Grid.Row="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" HorizontalAlignment="Left"
+                    Margin="14,0,14,8" Content="{loc:Translate Tours.Wizard}" Command="{Binding SetupCommand}" IsVisible="{Binding OfferSetup}"/>
+            <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="14,2,14,12">
                 <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" HorizontalAlignment="Left"
                         IsVisible="{Binding !Last}" Command="{Binding EndCommand}" Content="{loc:Translate GuidedQso.TourSkip}"/>
                 <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"

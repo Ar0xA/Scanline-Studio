@@ -10,6 +10,10 @@ Implementation plan · 29 December 2026 · base `0.9.5-beta` at `007a09b5`
 
 On the first visit without saved Guided QSO settings, a five-step tour highlights the two simulation buttons, templates, calling CQ, answering and automatic TX. **Skip tour** and **Finish tour** remember the choice independently of the card setup. **Take a tour** replays it from the start screen. The **[?]** buttons support hover, click and keyboard activation. A tour cannot start a real or simulated contact.
 
+### Station setup wizard
+
+Choose **Help → Station setup wizard** or the wizard button in the first Receive step or Options → General. Move between Audio, Station, Radio / CAT and Identification with Back and Next. These are the editable Options pages. **Exit setup** leaves edits in the open dialog. **Save** commits settings and closes it. Connect saves changes immediately, and TX audio sliders apply directly. Test PTT and Tune can key the radio. The wizard never runs those commands for you.
+
 ### Tours on the main tabs and in setup
 
 Choose **Help → Tour this tab**. Each popup points to the actual controls. Use **Next**, **Back** or **Esc**. To restart any tour, choose **Options → General → Guided tours**, pick a tour and select **Save and run tour**. This saves the other changes in Options too. To see the tour later, tick **Show the tour next time I open this screen** and save. Skip or finish clears that tour’s reminder.
@@ -25,6 +29,16 @@ Choose **Help → Tour this tab**. Each popup points to the actual controls. Use
 | Radio / CAT | Backend, connection tests, TX audio level and SWR cutoff |
 | Calibration → Tone generator | Frequency, duration, current level and Tune |
 | Template editor | New layout, text, inspector, QSO fields and saving |
+| Station | Callsign, locator and default report |
+| Identification | CW and FSK transmission, decoding and optional fixed NR/RST text |
+| Decoder | Squelch, filters, buffering and slant |
+| Spectrum and waterfall | Views, frequency span, contrast and peak hold |
+| Favourites | Add, frequency, mode, filter and save |
+| Macros | Tokens, custom fields and sample text |
+| QRZ.com and forwarding | Lookup, testing and separate UDP destinations |
+| WAV | Recording, decoding and reviewing a picture |
+| HamDRM | Receive setting, transmit profiles and VOX tone |
+| Storage | Image and audio folders, profiles and database backups |
 
 Choose **Take a tour** on the Audio or Radio / CAT page in Options or in the Tone Generator dialog. **Help → Template editor tour** opens Transmit. If both Transmit and Template Editor reminders are enabled, complete or skip the Transmit overview first. The editor tour starts the next time you open Transmit.
 

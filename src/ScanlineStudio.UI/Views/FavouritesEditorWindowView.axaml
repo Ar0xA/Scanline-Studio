@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:ScanlineStudio.UI.Localization"
+        xmlns:controls="using:ScanlineStudio.UI.Controls"
         xmlns:vm="using:ScanlineStudio.UI.ViewModels"
         x:Class="ScanlineStudio.UI.Views.FavouritesEditorWindowView"
         x:DataType="vm:RadioStatusViewModel"
@@ -37,8 +38,8 @@
                          button's own width. -->
                     <Grid ColumnDefinitions="*,90,100,Auto,Auto" ColumnSpacing="{StaticResource IndustrySpacingTight}" Margin="0,0,0,3">
                         <TextBlock Classes="IndustryTableHeader" Text="{loc:Translate FavouritesEditor.LabelColumn}" />
-                        <TextBlock Grid.Column="1" Classes="IndustryTableHeader" Text="{loc:Translate FavouritesEditor.FrequencyColumn}" />
-                        <TextBlock Grid.Column="2" Classes="IndustryTableHeader" Text="{loc:Translate FavouritesEditor.ModeColumn}" />
+                        <TextBlock x:Name="FavMHz" Grid.Column="1" Classes="IndustryTableHeader" Text="{loc:Translate FavouritesEditor.FrequencyColumn}" />
+                        <TextBlock x:Name="FavMode" Grid.Column="2" Classes="IndustryTableHeader" Text="{loc:Translate FavouritesEditor.ModeColumn}" />
                         <TextBlock Grid.Column="3" Classes="IndustryTableHeader" Width="{DynamicResource IndustryBandwidthComboWidth}"
                                    Text="{loc:Translate FavouritesEditor.BandwidthColumn}" />
                         <Button Grid.Column="4" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0"
@@ -85,7 +86,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0"
+                    <Button x:Name="FavAdd" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0"
                             Content="{loc:Translate FavouritesEditor.AddButton}" Command="{Binding AddPresetRowCommand}"
                             HorizontalAlignment="Left" />
 
@@ -97,11 +98,14 @@
             </ScrollViewer>
 
             <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource IndustrySpacingTight}" Margin="{StaticResource IndustryPaddingGroup}">
-                <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnPrimary" Padding="7,0"
+                <Button x:Name="ReplayTour" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" HorizontalAlignment="Left"
+                        IsVisible="False" Content="{loc:Translate GuidedQso.TourReplay}"/>
+                <Button x:Name="FavSave" Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnPrimary" Padding="7,0"
                         Content="{loc:Translate FavouritesEditor.SaveButton}" Command="{Binding SavePresetsCommand}" />
                 <Button Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0"
                         Content="{loc:Translate FavouritesEditor.CloseButton}" Click="CloseButton_OnClick" />
             </Grid>
+            <controls:TourOverlay x:Name="DialogTour" Grid.RowSpan="2" ZIndex="10" IsVisible="False"/>
         </Grid>
     </Border>
 </Window>

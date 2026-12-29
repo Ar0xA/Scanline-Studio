@@ -38,6 +38,8 @@ public partial class MainViewModel : ViewModelBase
     private readonly OptionsSettingsService _optionsSettingsService;
     public GuidedTourViewModel Tour { get; }
     public GuidedTourViewModel CalibrationTour { get; }
+    public GuidedTourViewModel FavouritesTour { get; }
+    public GuidedTourViewModel MacrosTour { get; }
 
     internal void LaunchTour(int id)
     {
@@ -47,7 +49,17 @@ public partial class MainViewModel : ViewModelBase
             CalibrationTour.Start(id);
             RadioStatus.OpenToneGeneratorCommand.Execute(null);
         }
-        else Tour.Start(id);
+        else if (id == GuidedTourViewModel.Favourites)
+        {
+            FavouritesTour.Start(id);
+            RadioStatus.OpenFavouritesEditorCommand.Execute(null);
+        }
+        else if (id == GuidedTourViewModel.Macros)
+        {
+            MacrosTour.Start(id);
+            OpenMacrosReferenceCommand.Execute(null);
+        }
+        else if (GuidedTourViewModel.OptionsPage(id) < 0) Tour.Start(id);
     }
     private readonly ISettingsStore _settingsStore;
     private readonly ILocalizationService _localization;
@@ -202,8 +214,17 @@ public partial class MainViewModel : ViewModelBase
 
         CalibrationTour = new(settingsStore, localization, logger, () => GuidedTourViewModel.Calibration,
             id => id == GuidedTourViewModel.Calibration && !RadioStatus.IsTuning && Tour.Available(id));
+        FavouritesTour = new(settingsStore, localization, logger, () => GuidedTourViewModel.Favourites,
+            id => id == GuidedTourViewModel.Favourites && Tour.Available(id));
+        MacrosTour = new(settingsStore, localization, logger, () => GuidedTourViewModel.Macros,
+            id => id == GuidedTourViewModel.Macros && Tour.Available(id));
         // CanChangeMode notifications already marshal the rig's tuning changes onto the UI thread.
-        Tour.ShowCommand.CanExecuteChanged += (_, _) => CalibrationTour.UpdateAvailability();
+        Tour.ShowCommand.CanExecuteChanged += (_, _) =>
+        {
+            CalibrationTour.UpdateAvailability();
+            FavouritesTour.UpdateAvailability();
+            MacrosTour.UpdateAvailability();
+        };
 
         // Plain reference hand-off, not an XAML ancestor-lookup binding -- see
         // TxControlsPaneViewModel.RadioStatus's own doc comment for why.
@@ -251,6 +272,8 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(string.Empty);
         Tour.RefreshLanguage();
         CalibrationTour.RefreshLanguage();
+        FavouritesTour.RefreshLanguage();
+        MacrosTour.RefreshLanguage();
     }
 
     // Tier B audit finding: OpenBlankEditorCommand.ExecuteAsync's own try/catch (inside
@@ -323,6 +346,17 @@ public partial class MainViewModel : ViewModelBase
         options.IsReceivingPicture = () => RadioStatus.IsDecodingImage;
         options.SelectedTourTab = SelectedTabIndex;
         return options;
+    }
+
+    [RelayCommand]
+    private void OpenSetup()
+    {
+        if (!Tour.Available(GuidedTourViewModel.Audio)) return;
+        Log.OpenOptionsInvoked(_logger);
+        Tour.Leave();
+        var options = CreateOptionsViewModel();
+        options.StartWizardCommand.Execute(null);
+        OptionsRequested?.Invoke(options);
     }
 
     [RelayCommand]

@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:ScanlineStudio.UI.Localization"
+        xmlns:controls="using:ScanlineStudio.UI.Controls"
         xmlns:vm="using:ScanlineStudio.UI.ViewModels"
         x:Class="ScanlineStudio.UI.Views.MacrosReferenceWindowView"
         x:DataType="vm:MacrosReferenceWindowViewModel"
@@ -21,7 +22,7 @@
 
                     <HeaderedContentControl Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}">
                         <HeaderedContentControl.Header>
-                            <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Macros.TokensHeader}" />
+                            <TextBlock x:Name="MacroTokens" Classes="IndustryGbTitle" Text="{loc:Translate Macros.TokensHeader}" />
                         </HeaderedContentControl.Header>
                         <ItemsControl ItemsSource="{Binding Tokens}">
                             <ItemsControl.ItemTemplate>
@@ -42,7 +43,7 @@
                          (fixed examples, not a dynamic list). -->
                     <HeaderedContentControl Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}">
                         <HeaderedContentControl.Header>
-                            <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Macros.VariablesHeader}" />
+                            <TextBlock x:Name="MacroFields" Classes="IndustryGbTitle" Text="{loc:Translate Macros.VariablesHeader}" />
                         </HeaderedContentControl.Header>
                         <StackPanel Spacing="{StaticResource IndustrySpacingSnug}">
                             <TextBlock Classes="IndustryRowValue" TextWrapping="Wrap" Text="{loc:Translate Macros.VariablesExplanation}" />
@@ -66,7 +67,7 @@
                             <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Macros.PreviewHeader}" />
                         </HeaderedContentControl.Header>
                         <StackPanel Spacing="{StaticResource IndustrySpacingSnug}">
-                            <TextBox Classes="Industry IndustryInput" Text="{Binding SampleText}" />
+                            <TextBox x:Name="MacroSample" Classes="Industry IndustryInput" Text="{Binding SampleText}" />
                             <TextBlock Classes="IndustryRowValue" TextWrapping="Wrap" Text="{Binding PreviewText}" />
                         </StackPanel>
                     </HeaderedContentControl>
@@ -74,9 +75,12 @@
             </ScrollViewer>
 
             <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="{StaticResource IndustryPaddingGroup}">
+                <Button x:Name="ReplayTour" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" HorizontalAlignment="Left"
+                        IsVisible="False" Content="{loc:Translate GuidedQso.TourReplay}"/>
                 <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0"
                         Content="{loc:Translate Macros.CloseButton}" Command="{Binding CloseCommand}" />
             </Grid>
+            <controls:TourOverlay x:Name="DialogTour" Grid.RowSpan="2" ZIndex="10" IsVisible="False"/>
         </Grid>
     </Border>
 </Window>

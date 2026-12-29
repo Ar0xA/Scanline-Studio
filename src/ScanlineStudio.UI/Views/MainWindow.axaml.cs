@@ -1013,6 +1013,8 @@ public partial class MainWindow : Window
                     try
                     {
                         var window = new MacrosReferenceWindowView { DataContext = macrosViewModel };
+                        window.DialogTour.AttachDialog(window, window.ReplayTour, vm.MacrosTour,
+                            GuidedTourViewModel.Macros, () => vm.RadioStatus.IsDecodingImage);
                         WithStop(window).ShowDialog(this);
                         if (logger is not null)
                         {
@@ -1257,6 +1259,8 @@ public partial class MainWindow : Window
                     try
                     {
                         var window = new FavouritesEditorWindowView { DataContext = vm.RadioStatus };
+                        window.DialogTour.AttachDialog(window, window.ReplayTour, vm.FavouritesTour,
+                            GuidedTourViewModel.Favourites, () => vm.RadioStatus.IsDecodingImage);
                         WithStop(window).ShowDialog(this);
                         if (logger is not null)
                         {

@@ -127,11 +127,18 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
     {
         AudioTabIndex => GuidedTourViewModel.Audio,
         RadioTabIndex => GuidedTourViewModel.Radio,
+        TxTabIndex => GuidedTourViewModel.Station,
+        5 => GuidedTourViewModel.Decode,
+        6 => GuidedTourViewModel.Identification,
+        8 or 9 => GuidedTourViewModel.Qrz,
+        0 => GuidedTourViewModel.Storage,
         _ => -1,
     };
 
     partial void OnSelectedTabIndexChanged(int value)
     {
+        if (_followingTour || WizardActive && value == WizardPage) return;
+        if (WizardActive) ExitWizard();
         Tour.Leave();
         TryShowReminder();
     }
@@ -144,11 +151,14 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
 
     private void TryShowReminder()
     {
-        if (!_loadSucceeded || CurrentTour < 0 || IsReceivingPicture?.Invoke() == true) return;
+        if (!_loadSucceeded || WizardActive || Tour.Active || CurrentTour < 0 || IsReceivingPicture?.Invoke() == true) return;
         if (_tourSettings.NextVisit.GetValueOrDefault(GuidedTourViewModel.TabKey(CurrentTour)))
             Tour.Start(CurrentTour);
+        else if (SelectedTabIndex == 5 && _tourSettings.NextVisit.GetValueOrDefault(nameof(GuidedTourViewModel.HamDrm)))
+            Tour.Start(GuidedTourViewModel.HamDrm);
     }
 
+    private bool _followingTour;
     private TourSettings _tourSettings = new();
     private TourSettings _tourDefaults = new();
     private bool _tourSettingsChanged;
@@ -801,8 +811,16 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
         _appearanceSettings = appearanceSettings;
         _logger = logger;
         Tour = new(settingsStore, localization, logger, () => CurrentTour, id =>
-            id >= 0 && id == CurrentTour && _loadSucceeded && !IsKeyingTestActive &&
+            GuidedTourViewModel.OptionsPage(id) >= 0 && _loadSucceeded && !IsKeyingTestActive &&
             !IsConnectingRadio && (CanRunTour?.Invoke(id) ?? true));
+        Tour.PropertyChanged += (_, _) =>
+        {
+            var page = Tour.CurrentOptionsPage;
+            if (page < 0 || page == SelectedTabIndex) return;
+            _followingTour = true;
+            try { SelectedTabIndex = page; }
+            finally { _followingTour = false; }
+        };
         Tour.Dismissed += id =>
         {
             _tourSettings = _tourSettings.With(GuidedTourViewModel.TabKey(id), false);
@@ -811,7 +829,11 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
         PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is nameof(IsKeyingTestActive) or nameof(IsConnectingRadio))
+            {
                 Tour.UpdateAvailability();
+                OnPropertyChanged(nameof(WizardCanNavigate));
+                OnPropertyChanged(nameof(WizardHasBack));
+            }
         };
 
         _isRadioConnected = radioSession.RigId != "none";

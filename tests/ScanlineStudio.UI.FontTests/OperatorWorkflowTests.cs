@@ -222,7 +222,7 @@ public sealed class OperatorWorkflowTests
             RealWindowTestSupport.PumpDispatcher();
             vm.Callsign = "N0CALL";
             var picker = window.GetVisualDescendants().OfType<ComboBox>().Single(b => b.Name == "TourTab");
-            Assert.Equal(9, picker.ItemCount);
+            Assert.Equal(19, picker.ItemCount);
             var reminder = window.GetVisualDescendants().OfType<CheckBox>().Single(b => Equals(b.Content, locale.GetString("Tours.NextVisit")));
             picker.SelectedIndex = MainViewModel.GuidedQsoTabIndex;
             RealWindowTestSupport.PumpDispatcher();
@@ -623,30 +623,135 @@ public sealed class OperatorWorkflowTests
             App.Services = original;
         }
 
-        static void Walk(Window window, GuidedTourViewModel tour, int steps)
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(LanguageScales))]
+    public async Task SetupToursAndWizard(string language, AppFontScale scale)
+    {
+        var original = App.Services;
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        await locale.SetCultureAsync(CultureInfo.GetCultureInfo(language));
+        using var services = new ServiceCollection().AddSingleton<ILocalizationService>(locale).BuildServiceProvider();
+        App.Services = services;
+        using var store = new FakeSettingsStore();
+        var session = new FakeSstvSessionService { AvailableModes = [RealWindowTestSupport.TestMode] };
+        var radio = new FakeRadioSessionService();
+        var windows = new List<Window>();
+        try
         {
-            for (var i = 1; i <= steps; i++)
+            App.ApplyFontScale(scale);
+            using var vm = new OptionsWindowViewModel(TestOptionsSettings.Create(store),
+                locale, new FakeAudioDeviceEnumerator(), new FakeLogbookSessionService(), store,
+                radio, new FakeHamlibDiscoveryService(), new FakeFilePickerService(), session,
+                new FakeSerialPortEnumerator(), new FakeReceiveHistoryStore(),
+                new FakeAppLocationsService(), new FakeApplicationRestarter(), new FakeAppearanceSettingsService(),
+                NullLogger<OptionsWindowViewModel>.Instance);
+            var options = new OptionsWindowView { DataContext = vm, Width = 660, Height = 420 };
+            windows.Add(options);
+            options.Show();
+            RealWindowTestSupport.PumpDispatcher();
+            Button Find(object command) => options.GetVisualDescendants().OfType<Button>().Single(b => b.Command == command);
+            vm.FontScale = scale;
+            var start = Find(vm.StartWizardCommand);
+            start.BringIntoView();
+            RealWindowTestSupport.PumpDispatcher();
+            Click(start, options);
+            Assert.True(vm.WizardActive);
+            foreach (var page in new[] { 2, 4, 3, 6 })
             {
                 RealWindowTestSupport.PumpDispatcher();
-                Assert.True(tour.Active, $"No popup in {window.GetType().Name} at step {i}.");
-                Assert.Contains($"{i} / {steps}", tour.Heading, StringComparison.Ordinal);
-                CheckPopup(window, tour, 1);
-                var target = window.GetVisualDescendants().OfType<Control>()
-                    .Single(c => c.Name == tour.Target && c.IsEffectivelyVisible);
-                foreach (var viewport in target.GetVisualAncestors().OfType<ScrollViewer>())
-                {
-                    var center = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), viewport)!.Value;
-                    Assert.True(new Rect(viewport.Bounds.Size).Contains(center), $"{tour.Target} scrolled out of view at {center}.");
-                }
-                var overlay = window.GetVisualDescendants().OfType<ScanlineStudio.UI.Controls.TourOverlay>().Single();
-                var spot = overlay.TranslatePoint(overlay.Highlights.Single().Center, window)!.Value;
-                Assert.Same(overlay, window.InputHitTest(spot));
-                var next = window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == tour.NextCommand);
-                CheckVisible(next, window);
-                Click(next, window);
+                Assert.Equal(page, vm.SelectedTabIndex);
+                Assert.NotEmpty(vm.WizardHint);
+                CheckVisible(Find(vm.ExitWizardCommand), options);
+                if (page == 4) vm.Callsign = "PA1ABC";
+                if (page < 6) Click(Find(vm.WizardNextCommand), options);
             }
-            Assert.False(tour.Active);
+            Click(Find(vm.WizardBackCommand), options);
+            Assert.Equal(3, vm.SelectedTabIndex);
+            Assert.Equal("PA1ABC", vm.Callsign);
+            Click(Find(vm.ExitWizardCommand), options);
+            Assert.False(vm.WizardActive);
+            foreach (var (id, steps) in new[] { (9,3), (10,5), (11,4), (15,4), (17,3), (18,4) })
+            {
+                vm.SelectedTabIndex = 0;
+                vm.SelectedTourTab = id;
+                await vm.SaveCommand.ExecuteAsync("Tour");
+                Assert.Null(vm.SaveErrorMessage);
+                Walk(options, vm.Tour, steps);
+            }
+            options.Close();
+            var owner = CreateMain(session, locale, services, new FakeTemplateStore(), realImages: true);
+            var favourites = new FavouritesEditorWindowView { DataContext = owner.RadioStatus, Width = 560, Height = 360 };
+            var macros = new MacrosReferenceWindowView
+            {
+                DataContext = new MacrosReferenceWindowViewModel(new MacroTextResolver(), store, locale, NullLogger<MacrosReferenceWindowViewModel>.Instance),
+                Width = 420, Height = 420,
+            };
+            foreach (var (dialog, tour, id, steps) in new[] {
+                ((Window)favourites, owner.FavouritesTour, GuidedTourViewModel.Favourites, 4),
+                (macros, owner.MacrosTour, GuidedTourViewModel.Macros, 3) })
+            {
+                windows.Add(dialog);
+                var play = dialog.FindControl<Button>("ReplayTour")!;
+                dialog.FindControl<ScanlineStudio.UI.Controls.TourOverlay>("DialogTour")!.AttachDialog(dialog, play, tour, id, () => false);
+                dialog.Show();
+                RealWindowTestSupport.PumpDispatcher();
+                Click(play, dialog);
+                Walk(dialog, tour, steps);
+                dialog.Close();
+            }
+            var main = new MainWindow { Width = 1280, Height = 640, DataContext = owner };
+            windows.Add(main);
+            main.Show();
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.True(owner.Tour.OfferSetup);
+            await owner.Tour.EndCommand.ExecuteAsync(null);
+            owner.Tour.ShowReceiveToolCommand.Execute("Spectrum");
+            Walk(main, owner.Tour, 4);
+            owner.Tour.ShowReceiveToolCommand.Execute("Wav");
+            Walk(main, owner.Tour, 3);
+            Assert.Empty(session.TuneCalls);
+            Assert.Empty(session.TransmitCalls);
+            Assert.Empty(radio.TestPttCalls);
         }
+        finally
+        {
+            foreach (var window in windows.Where(w => w.IsVisible)) window.Close();
+            Dispatcher.UIThread.RunJobs();
+            App.ApplyFontScale(AppFontScale.Normal);
+            App.Services = original;
+        }
+    }
+
+    private static void Walk(Window window, GuidedTourViewModel tour, int steps)
+    {
+        // The popup is positioned from LayoutUpdated after the underlying tab is arranged.
+        // Commit both the scroll and overlay before checking the compositor's input surface.
+        for (var i = 1; i <= steps; i++)
+        {
+            RealWindowTestSupport.PumpDispatcher();
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.True(tour.Active, $"No popup in {window.GetType().Name} at step {i}.");
+            Assert.Contains($"{i} / {steps}", tour.Heading, StringComparison.Ordinal);
+            CheckPopup(window, tour, 1);
+            var target = window.GetVisualDescendants().OfType<Control>()
+                .Single(c => c.Name == tour.Target && c.IsEffectivelyVisible);
+            foreach (var viewport in target.GetVisualAncestors().OfType<ScrollViewer>())
+            {
+                var center = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), viewport)!.Value;
+                Assert.True(new Rect(viewport.Bounds.Size).Contains(center), $"{tour.Target} scrolled out of view at {center}.");
+            }
+            var overlay = window.GetVisualDescendants().OfType<ScanlineStudio.UI.Controls.TourOverlay>().Single();
+            var spot = overlay.TranslatePoint(overlay.Highlights.Single().Center, window)!.Value;
+            var hit = window.InputHitTest(spot);
+            Assert.True(ReferenceEquals(overlay, hit), $"{tour.Target} at {spot} hit {hit}, {string.Join("/", (hit as Control)?.GetVisualAncestors().OfType<Control>().Take(6).Select(c => c.Name ?? c.GetType().Name) ?? [])}.");
+            var next = window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == tour.NextCommand);
+            CheckVisible(next, window);
+            Click(next, window);
+        }
+        Assert.False(tour.Active);
     }
 
     private static void CheckPopup(Window window, GuidedTourViewModel tour, int expected)

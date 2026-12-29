@@ -132,6 +132,8 @@ public sealed partial class OptionsWindowViewModel
             }
 
             _loadSucceeded = true;
+            OnPropertyChanged(nameof(WizardReady));
+            OnPropertyChanged(nameof(WizardCanNavigate));
             Tour.UpdateAvailability();
             TryShowReminder();
         }
@@ -315,10 +317,9 @@ public sealed partial class OptionsWindowViewModel
         if (await SaveCoreAsync())
         {
             await ShowPostSaveWarningsAsync();
-            if (launch is GuidedTourViewModel.Audio or GuidedTourViewModel.Radio)
+            if (launch is { } route && GuidedTourViewModel.OptionsPage(route) >= 0)
             {
-                SelectedTabIndex = launch == GuidedTourViewModel.Audio ? AudioTabIndex : RadioTabIndex;
-                if (!Tour.Active) Tour.Start(launch.Value);
+                Tour.Start(route);
                 return;
             }
             LaunchTourOnClose = launch;

@@ -34,6 +34,26 @@ public partial class TourOverlay : Decorator
         };
     }
 
+    public void AttachDialog(Window dialog, Button replay, GuidedTourViewModel tour, int route, Func<bool> receiving)
+    {
+        DataContext = tour;
+        replay.Command = tour.ShowCommand;
+        replay.IsVisible = true;
+        void Sync(object? sender, System.ComponentModel.PropertyChangedEventArgs args) => IsVisible = tour.Active;
+        tour.PropertyChanged += Sync;
+        IsVisible = tour.Active;
+        dialog.Opened += (_, _) =>
+        {
+            tour.UpdateAvailability();
+            if (!tour.Active) _ = tour.VisitAsync(route, receiving);
+        };
+        dialog.Closed += (_, _) =>
+        {
+            tour.PropertyChanged -= Sync;
+            tour.Leave();
+        };
+    }
+
     private void UpdateTargets(object? sender, EventArgs args)
     {
         if (!IsEffectivelyVisible || DataContext is not GuidedTourViewModel { Active: true } tour)

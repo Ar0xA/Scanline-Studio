@@ -13,9 +13,10 @@ OmniRig (Windows-only) for frequency and PTT. Also built: RX history + logbook (
 ADIF UDP forwarding to GridTracker2/N1MM/Log4OM), QRZ lookup, a waterfall/spectrum display, and an
 Options dialog covering audio devices, CAT backends, and station identification (CW-ID/FSK, NR/RST).
 
+Start **Help → Station setup wizard** to configure audio, station details, optional CAT and identification.
 The **Receive** walkthrough appears once after the welcome notice, or at startup if the notice is hidden.
 Choose **Help → Tour this tab** on any of the five main tabs for a walkthrough with arrows.
-In **Options → General → Guided tours**, choose any of nine tours to run now or on your next visit.
+In **Options → General → Guided tours**, choose any of 19 tours to run now or on your next visit.
 Audio, Radio / CAT and the Tone Generator also offer **Take a tour**. Choose **Help → Template editor tour**
 to walk through the editing controls on Transmit.
 
