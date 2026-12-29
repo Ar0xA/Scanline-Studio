@@ -298,4 +298,42 @@ public sealed partial class FlrigClientProtocolTests
         Assert.NotNull(capturedBody);
         Assert.Contains("<double>14070000.0</double>", capturedBody);
     }
+
+    [Fact]
+    public async Task GuardedKeyRequiresAuthorizationBeforeXmlRpc()
+    {
+        var rig = "TS-2000";
+        var keyed = false;
+        var handler = new FakeHttpMessageHandler
+        {
+            ResponseFactory = (_, body) =>
+            {
+                if (MethodNameOf(body) == "rig.set_ptt") keyed = true;
+                return MethodNameOf(body) switch
+                {
+                    "rig.get_xcvr" => StringResponse(rig),
+                    "rig.get_vfoA" => StringResponse("14070000"),
+                    "rig.get_mode" => StringResponse("USB"),
+                    "rig.get_ptt" => IntResponse(keyed ? 1 : 0),
+                    "rig.set_ptt" => EmptyResponse(),
+                    _ => throw new InvalidOperationException(),
+                };
+            },
+        };
+        await using var sut = CreateProtocol(handler);
+        var first = await sut.PollAsync(CancellationToken.None);
+        var owner = sut.ConnectionIdentity;
+        rig = "IC-7300";
+        var second = await sut.PollAsync(CancellationToken.None);
+        Assert.NotSame(owner, sut.ConnectionIdentity);
+        Assert.NotEqual(first.ControlRevision, second.ControlRevision);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            sut.KeyGuardedAsync(_ => throw new InvalidOperationException(), CancellationToken.None));
+        Assert.False(keyed);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            sut.KeyGuardedAsync(_ => Assert.Fail("Poll already consumed"), CancellationToken.None));
+        var last = await sut.PollAsync(CancellationToken.None);
+        await sut.KeyGuardedAsync(state => Assert.Equal(last, state), CancellationToken.None);
+        Assert.True(keyed);
+    }
 }

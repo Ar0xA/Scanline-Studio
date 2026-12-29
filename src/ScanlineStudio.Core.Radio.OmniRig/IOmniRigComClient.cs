@@ -47,7 +47,7 @@ internal interface IOmniRigComClient : IAsyncDisposable
 
     /// <summary><c>IRigX.set_Tx</c>, DISPID 17. <paramref name="value"/> must be <c>PM_TX</c> or
     /// <c>PM_RX</c> -- never a mode flag.</summary>
-    Task SetTxAsync(RigParamX value, CancellationToken ct);
+    Task SetTxAsync(RigParamX value, CancellationToken ct, Action? beforeWrite = null);
 
     /// <summary><c>IRigX.get_Mode</c>, DISPID 18 -- OmniRig's own mode flag
     /// (<c>PM_SSB_U</c>/<c>PM_SSB_L</c>/<c>PM_CW_U</c>/<c>PM_CW_L</c>/<c>PM_AM</c>/<c>PM_FM</c>/

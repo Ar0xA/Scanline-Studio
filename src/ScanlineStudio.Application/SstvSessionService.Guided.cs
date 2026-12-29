@@ -50,7 +50,8 @@ public sealed partial class SstvSessionService
         bool Bpf, int Taps, bool Lpf, double Cutoff);
 
     private sealed record ReviewedPicture(SstvSessionService Owner, SstvModeDefinition Mode, IImageSource Image, string Station,
-        GuidedIdentification Choice, GuidedAudio Audio, long Samples, GuidedRig Rig, GuidedChannelWatch.Permit? Automatic) : IGuidedTransmission
+        GuidedIdentification Choice, GuidedAudio Audio, long Samples, GuidedRig Rig, object? Connection, long? ControlRevision,
+        GuidedChannelWatch.Permit? Automatic) : IGuidedTransmission
     {
         public long ReceptionCutoff { get; set; }
         public bool ReleaseFailed { get; set; }
@@ -99,6 +100,8 @@ public sealed partial class SstvSessionService
             throw new ArgumentException("Select a registered SSTV mode.", nameof(mode));
         if (image.Width != mode.ImageWidth || image.Height != mode.ImageHeight)
             throw new ArgumentException("Image dimensions must match the selected mode.", nameof(image));
+        var connection = _radioSession.ConnectionIdentity;
+        var revision = _radioSession.LastKnownState?.ControlRevision;
         var rig = GuidedRig.Capture(_radioSession);
         var permit = automatic?.CurrentPermit();
         if (automatic != null && (permit == null || choice != GuidedIdentification.Fsk || automatic.Rig != rig || !automatic.CanContinue))
@@ -113,9 +116,10 @@ public sealed partial class SstvSessionService
             var count = await Task.Run(() => _encoder.EstimateSampleCount(mode, pixels, audio.Id, audio.Offset), ct)
                 .ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
-            if (GuidedRig.Capture(_radioSession) != rig)
+            if (GuidedRig.Capture(_radioSession) != rig || connection != _radioSession.ConnectionIdentity ||
+                revision != _radioSession.LastKnownState?.ControlRevision)
                 throw new InvalidOperationException("The radio changed during review.");
-            return new ReviewedPicture(this, mode, pixels, station, choice, audio, count, rig, permit);
+            return new ReviewedPicture(this, mode, pixels, station, choice, audio, count, rig, connection, revision, permit);
         }
         finally
         {
@@ -171,8 +175,8 @@ public sealed partial class SstvSessionService
     // Before publishing a guided key attempt, a backend switch must not issue OFF to
     // the replacement or clear a previous failure. Re-evaluate this for each retry.
     // Once a key may have occurred, preserve the normal emergency cleanup unconditionally.
-    private bool ShouldUnkey(GuidedRig? guidedRig, PttSafetyCoordinator.PttKeyAttempt attempt) =>
-        guidedRig == null || attempt.KeyedCompletion != null ||
+    private bool ShouldUnkey(GuidedRig? guidedRig) =>
+        guidedRig == null ||
         (_pttCoordinator.BelievesKeyed() && guidedRig.Value.SameBackend(_radioSession));
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Reviewing guided picture for mode {ModeId}, ID selection {Choice}")]

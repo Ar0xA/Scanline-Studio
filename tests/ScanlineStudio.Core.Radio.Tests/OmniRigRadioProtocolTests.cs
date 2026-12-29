@@ -180,4 +180,22 @@ public sealed class OmniRigRadioProtocolTests
 
         await Assert.ThrowsAsync<ObjectDisposedException>(() => sut.PollAsync(CancellationToken.None));
     }
+
+    [Fact]
+    public async Task GuardedKeyRequiresAuthorizationInsideTxDispatch()
+    {
+        var client = new FakeOmniRigComClient();
+        await using var sut = CreateSut(client);
+        await sut.PollAsync(CancellationToken.None);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            sut.KeyGuardedAsync(_ => throw new InvalidOperationException(), CancellationToken.None));
+        Assert.Equal(RigParamX.PM_RX, client.Tx);
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            sut.KeyGuardedAsync(_ => Assert.Fail("Poll already consumed"), CancellationToken.None));
+        var last = await sut.PollAsync(CancellationToken.None);
+        await sut.KeyGuardedAsync(state => Assert.Equal(last, state), CancellationToken.None);
+        Assert.Equal(RigParamX.PM_TX, client.Tx);
+        await sut.SetPttAsync(false, CancellationToken.None);
+        Assert.Equal(RigParamX.PM_RX, client.Tx);
+    }
 }

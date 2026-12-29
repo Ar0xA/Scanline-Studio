@@ -126,8 +126,13 @@ internal sealed class OmniRigComClient : IOmniRigComClient
     public Task<RigParamX> GetTxAsync(CancellationToken ct) =>
         RunOnThreadPoolAsync(() => (RigParamX)Rig1.Tx, ct);
 
-    public Task SetTxAsync(RigParamX value, CancellationToken ct) =>
-        RunOnThreadPoolAsync(() => Rig1.Tx = (int)value, ct);
+    public Task SetTxAsync(RigParamX value, CancellationToken ct, Action? beforeWrite = null) =>
+        RunOnThreadPoolAsync(() =>
+        {
+            var rig = Rig1;
+            beforeWrite?.Invoke();
+            rig.Tx = (int)value;
+        }, ct);
 
     public Task<RigParamX> GetModeAsync(CancellationToken ct) =>
         RunOnThreadPoolAsync(() => (RigParamX)Rig1.Mode, ct);

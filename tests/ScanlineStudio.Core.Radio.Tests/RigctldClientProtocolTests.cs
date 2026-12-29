@@ -668,4 +668,37 @@ public class RigctldClientProtocolTests
             sut.KeyGuardedAsync(_ => Assert.Fail("Poll already consumed."), CancellationToken.None));
         Assert.DoesNotContain("T 1", transport.WrittenText, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task GuardedKeyCanSendOnUnchangedPoll()
+    {
+        var script = Script(["14074000", "USB", "0", "0", .. MetersUnsupportedProbe],
+            ["14074000", "USB", "0", "0", "RPRT 0", "RPRT 0"]);
+        var transport = new FakeRadioTransport(script);
+        await using var sut = new RigctldClientProtocol(transport, ConnectTimeout);
+        var last = await sut.PollAsync(CancellationToken.None);
+        await sut.KeyGuardedAsync(state => Assert.Equal(last, state), CancellationToken.None);
+        await sut.SetPttAsync(false, CancellationToken.None);
+        Assert.EndsWith("T 1\nT 0\n",transport.WrittenText);
+    }
+
+    [Fact]
+    public async Task OffOnReopenedTransportHasDifferentOwner()
+    {
+        var first = Script(["14074000", "USB", "0", "0", .. MetersUnsupportedProbe],
+            ["14074000", "USB", "0", "0"]);
+        var second = Script(["14074000", "USB", "0", "0", .. MetersUnsupportedProbe, "RPRT 0"]);
+        var transport = new ReconnectingEofTransport(first, second);
+        await using var sut = new RigctldClientProtocol(transport, ConnectTimeout);
+        var last = await sut.PollAsync(CancellationToken.None);
+        var owner = sut.ConnectionIdentity;
+        var attempted = false;
+        var error = await Record.ExceptionAsync(() => sut.KeyGuardedAsync(_ => attempted = true, CancellationToken.None));
+        Assert.True(attempted);
+        Assert.NotNull(error);
+        await transport.CloseAsync(); // simulate TCP closing on lost reply
+        await sut.SetPttAsync(false, CancellationToken.None);
+        Assert.Equal(2, transport.OpenCount);
+        Assert.NotSame(owner, sut.ConnectionIdentity);
+    }
 }

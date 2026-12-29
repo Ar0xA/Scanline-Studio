@@ -101,6 +101,9 @@ public sealed partial class RigctldClientProtocol : IRadioProtocol
         _logger = logger ?? NullLogger.Instance;
     }
 
+    private object _connectionIdentity = new();
+    public object ConnectionIdentity => Volatile.Read(ref _connectionIdentity);
+
     public string RigId => "rigctld-client";
 
     public RadioCapabilities Capabilities { get; private set; }
@@ -347,6 +350,7 @@ public sealed partial class RigctldClientProtocol : IRadioProtocol
         try
         {
             await _transport.OpenAsync(connectCts.Token).ConfigureAwait(false);
+            Volatile.Write(ref _connectionIdentity, new object());
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {

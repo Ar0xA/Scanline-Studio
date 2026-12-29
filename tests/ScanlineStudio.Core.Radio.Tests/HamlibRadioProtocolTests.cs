@@ -588,4 +588,46 @@ public class HamlibRadioProtocolTests
             sut.KeyGuardedAsync(_ => Assert.Fail("Poll already consumed."), CancellationToken.None));
         Assert.Equal(0, native.Ptt);
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OnlyGuardedKeyRefusesQueuedRetune(bool guarded)
+    {
+        var native = new FakeHamlibNative { Frequency = 14230000, Mode = 1UL << 2 };
+        await using var sut = new HamlibRadioProtocol(native, model: 1);
+        var original = await sut.PollAsync(CancellationToken.None);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var release = new ManualResetEventSlim();
+        native.OnCallStarting = () =>
+        {
+            native.OnCallStarting = null;
+            entered.TrySetResult();
+            if (!release.Wait(TimeSpan.FromSeconds(4))) throw new TimeoutException();
+        };
+        var tune = sut.SetFrequencyAsync(14233000, CancellationToken.None);
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
+        var on = guarded ? sut.KeyGuardedAsync(state => Assert.Equal(original, state), CancellationToken.None)
+                         : sut.SetPttAsync(true, CancellationToken.None);
+        Assert.False(on.IsCompleted);
+        release.Set();
+        await tune;
+        var error = await Record.ExceptionAsync(() => on);
+        Assert.Equal(14233000d, native.Frequency);
+        if (guarded) Assert.IsType<InvalidOperationException>(error);
+        else Assert.Null(error);
+        Assert.Equal(guarded ? 0 : 1, native.Ptt);
+    }
+
+    [Fact]
+    public async Task GuardedKeyCanSendOnUnchangedPoll()
+    {
+        var native = new FakeHamlibNative { Frequency = 14230000, Mode = 1UL << 2 };
+        await using var sut = new HamlibRadioProtocol(native, model: 1);
+        var last = await sut.PollAsync(CancellationToken.None);
+        await sut.KeyGuardedAsync(state => Assert.Equal(last, state), CancellationToken.None);
+        Assert.Equal(1, native.Ptt);
+        await sut.SetPttAsync(false, CancellationToken.None);
+        Assert.Equal(0, native.Ptt);
+    }
 }

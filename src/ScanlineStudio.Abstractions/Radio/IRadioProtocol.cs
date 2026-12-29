@@ -25,6 +25,10 @@ public interface IRadioProtocol : IAsyncDisposable
     /// per-rig <c>RigId</c> registry).</summary>
     string RigId { get; }
 
+    /// <summary>Opaque owner for reviewed key commands and their OFF acknowledgements.
+    /// Rotate on transport reopen or detected transceiver replacement.</summary>
+    object ConnectionIdentity => this;
+
     RadioCapabilities Capabilities { get; }
 
     Task<RadioState> PollAsync(CancellationToken ct);

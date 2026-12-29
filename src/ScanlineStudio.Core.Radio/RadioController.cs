@@ -393,7 +393,7 @@ public sealed partial class RadioController : IRadioController, IAsyncDisposable
         RequireProtocol().SetModeAsync(mode, ct);
 
     public object? ConnectionIdentity =>
-        Volatile.Read(ref _pollLoopCts) == null ? null : Volatile.Read(ref _protocol);
+        Volatile.Read(ref _pollLoopCts) == null ? null : Volatile.Read(ref _protocol)?.ConnectionIdentity;
 
     public Task KeyGuardedAsync(Action<RadioState> authorize, CancellationToken ct)
     {

@@ -61,8 +61,9 @@ internal sealed class FakeOmniRigComClient : IOmniRigComClient
 
     public Task<RigParamX> GetTxAsync(CancellationToken ct) => Task.FromResult(Tx);
 
-    public Task SetTxAsync(RigParamX value, CancellationToken ct)
+    public Task SetTxAsync(RigParamX value, CancellationToken ct, Action? beforeWrite = null)
     {
+        beforeWrite?.Invoke();
         Tx = value;
         return Task.CompletedTask;
     }

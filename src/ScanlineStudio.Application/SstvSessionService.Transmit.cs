@@ -333,7 +333,7 @@ public sealed partial class SstvSessionService
             // physically keyed transmitter as the benign "no radio, nothing to unkey" case and swallowed
             // it.
             var pttKeyedOnRealRig = false;
-            var automaticClaimed = false;
+            var guidedClaimed = false;
             object? keyedConnection = null;
 
             // Declared out here, not alongside its own snapshot assignment inside the try below -- the
@@ -435,16 +435,15 @@ public sealed partial class SstvSessionService
                     // each sit in a per-core store buffer while the OTHER side's read runs first -- this call
                     // reads _disposed as false, DisposeAsync reads this field as null, and neither side sees
                     // the other. PublishKeyedSlot's Interlocked.Exchange is a full fence, closing that gap.
-                    if (automatic != null)
+                    if (guided != null)
                     {
-                        if (pttKeyedOnRealRig) throw new InvalidOperationException("PTT is still active.");
+                        if (pttKeyedOnRealRig || !guided.Rig.Connected || guided.Connection == null ||
+                            guided.Connection != _radioSession.ConnectionIdentity || guided.ControlRevision == null)
+                            throw new InvalidOperationException("The reviewed radio is unavailable or PTT is still active.");
                         ct.ThrowIfCancellationRequested();
                     }
                     else
                     {
-                        if (guided != null)
-                            keyedConnection = _radioSession.ConnectionIdentity ??
-                                throw new InvalidOperationException("The monitored radio disconnected.");
                         _pttCoordinator.PublishKeyedSlot(attempt);
                     }
 
@@ -452,7 +451,7 @@ public sealed partial class SstvSessionService
                     // have physically keyed the rig, so "keyed" is the only safe assumption for the
                     // cleanup un-key's own failure reporting. Erring true costs at most one spurious
                     // Warning; erring false is the blocker-2 silent swallow.
-                    pttKeyedOnRealRig = automatic == null;
+                    pttKeyedOnRealRig = guided == null;
 
                     // Publish-then-recheck: either DisposeAsync's read of _keyedTransmitCompletion (its own
                     // very first line sets _disposed before that read) sees THIS call's just-published
@@ -498,29 +497,38 @@ public sealed partial class SstvSessionService
                     // A queued request may outlive WaitAsync. The callback and abandonment
                     // compete for the same short critical section. No I/O under this lock.
                     bool abandoned = false;
-                    void CommitAutomaticKey(ScanlineStudio.Abstractions.Radio.RadioState poll)
+                    var queuedAt = System.Diagnostics.Stopwatch.GetTimestamp();
+                    void CommitGuidedKey(ScanlineStudio.Abstractions.Radio.RadioState poll)
                     {
-                        automatic!.RequireClear(this, _radioSession, paused: true);
+                        automatic?.RequireClear(this, _radioSession, paused: true);
+                        // Manual sends also require the reviewed channel at dispatch.
+                        // A new poll of the same channel is fine, an intervening CAT write is not.
+                        if (guided == null || poll.IsTransmitting || poll.ControlRevision != guided.ControlRevision ||
+                            poll.FrequencyHz != guided.Rig.FrequencyHz || poll.Mode != guided.Rig.Mode ||
+                            !guided.Rig.SameBackend(_radioSession))
+                            throw new InvalidOperationException("The reviewed radio changed before PTT.");
                         lock (attempt)
                         {
                             ct.ThrowIfCancellationRequested();
-                            if (abandoned || poll != _radioSession.LastKnownState || _disposed)
+                            if (abandoned || System.Diagnostics.Stopwatch.GetElapsedTime(queuedAt) >= _cleanupTimeout ||
+                                guided.Connection != _radioSession.ConnectionIdentity ||
+                                poll != _radioSession.LastKnownState || _disposed)
                                 throw new InvalidOperationException("The monitored channel changed before PTT.");
                             _pttCoordinator.PublishKeyedSlot(attempt);
                             ct.ThrowIfCancellationRequested();
                             ObjectDisposedException.ThrowIf(_disposed, this);
-                            if (automatic.Connection != _radioSession.ConnectionIdentity)
+                            if (guided.Connection != _radioSession.ConnectionIdentity)
                                 throw new InvalidOperationException("The monitored radio disconnected.");
-                            keyedConnection = automatic.Connection;
-                            automaticClaimed = pttKeyedOnRealRig = true;
+                            keyedConnection = guided.Connection;
+                            guidedClaimed = pttKeyedOnRealRig = true;
                         }
                     }
 
                     Task? keyCommand = null;
                     try
                     {
-                        keyCommand = automatic == null ? _radioSession.SetPttAsync(true, ct)
-                            : _radioSession.KeyGuardedAsync(CommitAutomaticKey, ct);
+                        keyCommand = guided == null ? _radioSession.SetPttAsync(true, ct)
+                            : _radioSession.KeyGuardedAsync(CommitGuidedKey, ct);
                         await keyCommand.WaitAsync(_cleanupTimeout, ct).ConfigureAwait(false);
                     }
                     catch (Exception)
@@ -666,7 +674,7 @@ public sealed partial class SstvSessionService
                     // DisposeAsync's own equivalent gap, since this is the PTT-off record itself, not
                     // just teardown. Each step now gets its own try/catch, matching DisposeAsync's
                     // already-established per-step shape (see its own comment).
-                    if (abnormalTermination && (automatic == null ? ShouldUnkey(guidedRig, attempt) : automaticClaimed))
+                    if (abnormalTermination && (guidedClaimed || ShouldUnkey(guidedRig)))
                     {
                         try
                         {
@@ -721,7 +729,7 @@ public sealed partial class SstvSessionService
                     // behind it and get their own turn once it clears), just not via the two
                     // "independent" attempts the removed wording implied.
                     if ((!unkeyAlreadyAttempted || (pttKeyedOnRealRig && !unkeyConfirmed))
-                        && (automatic == null ? ShouldUnkey(guidedRig, attempt) : automaticClaimed))
+                        && (guidedClaimed || ShouldUnkey(guidedRig)))
                     {
                         // Skip the attempt when a confirmed un-key already happened anywhere since this
                         // call's own key phase AND nobody re-keyed since (see the epoch snapshots' own

@@ -28,6 +28,9 @@ public sealed partial class OmniRigRadioProtocol : IRadioProtocol
     private readonly TimeSpan _requestTimeout;
     private readonly TimeSpan _connectTimeout;
     private readonly ILogger _logger;
+    // Owned by _requestLock. A failed poll or any control write revokes the last observation.
+    private RadioState? _lastPoll;
+    private long _controlRevision;
     private readonly SemaphoreSlim _requestLock = new(1, 1);
     private volatile bool _disposed;
     private bool _connected;
@@ -52,6 +55,7 @@ public sealed partial class OmniRigRadioProtocol : IRadioProtocol
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
             await EnsureConnectedAsync(ct).ConfigureAwait(false);
             return await WithTransactionTimeoutAsync(async requestCt =>
             {
@@ -107,7 +111,10 @@ public sealed partial class OmniRigRadioProtocol : IRadioProtocol
                 var modeFlag = await _client.GetModeAsync(requestCt).ConfigureAwait(false);
                 var mode = RigParamXMapper.ToRadioMode(modeFlag);
 
-                return new RadioState(hz, mode, isTransmitting, null, DateTimeOffset.UtcNow);
+                var state = new RadioState(hz, mode, isTransmitting, null, DateTimeOffset.UtcNow)
+                    { ControlRevision = _controlRevision };
+                _lastPoll = state;
+                return state;
             }, ct).ConfigureAwait(false);
         }
         finally
@@ -121,6 +128,8 @@ public sealed partial class OmniRigRadioProtocol : IRadioProtocol
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
+            _controlRevision++;
             await EnsureConnectedAsync(ct).ConfigureAwait(false);
             await WithTransactionTimeoutAsync(async requestCt =>
             {
@@ -148,6 +157,8 @@ public sealed partial class OmniRigRadioProtocol : IRadioProtocol
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
+            _controlRevision++;
             await EnsureConnectedAsync(ct).ConfigureAwait(false);
             await WithTransactionTimeoutAsync(async requestCt =>
             {
@@ -170,15 +181,29 @@ public sealed partial class OmniRigRadioProtocol : IRadioProtocol
     /// documented to be), so an immediate readback would likely just echo the value this method
     /// itself just set rather than confirm real hardware state -- **unverified assumption, not
     /// confirmed against any OmniRig source in this tree**, flagged per CLAUDE.md §3.</summary>
-    public async Task SetPttAsync(bool tx, CancellationToken ct)
+    public Task SetPttAsync(bool tx, CancellationToken ct) => SetPttCoreAsync(tx, null, ct);
+
+    public Task KeyGuardedAsync(Action<RadioState> authorize, CancellationToken ct) =>
+        SetPttCoreAsync(true, authorize ?? throw new ArgumentNullException(nameof(authorize)), ct);
+
+    private async Task SetPttCoreAsync(bool tx, Action<RadioState>? authorize, CancellationToken ct)
     {
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            var poll = _lastPoll;
+            _lastPoll = null;
+            _controlRevision++;
             await EnsureConnectedAsync(ct).ConfigureAwait(false);
             await WithTransactionTimeoutAsync(async requestCt =>
             {
-                await _client.SetTxAsync(tx ? RigParamX.PM_TX : RigParamX.PM_RX, requestCt).ConfigureAwait(false);
+                void CheckKey()
+                {
+                    requestCt.ThrowIfCancellationRequested();
+                    authorize?.Invoke(poll ?? throw new InvalidOperationException("No valid poll for PTT."));
+                }
+                await _client.SetTxAsync(tx ? RigParamX.PM_TX : RigParamX.PM_RX, requestCt,
+                    authorize == null ? null : CheckKey).ConfigureAwait(false);
                 return true;
             }, ct).ConfigureAwait(false);
         }

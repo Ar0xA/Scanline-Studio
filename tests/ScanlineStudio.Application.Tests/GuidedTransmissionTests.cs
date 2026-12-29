@@ -365,6 +365,8 @@ public sealed class GuidedTransmissionTests
         var image = Image(mode.ImageWidth, mode.ImageHeight);
         var normal = new Station(fsk, cw, realEncoder: true);
         var guided = new Station(true, true, realEncoder: true);
+        guided.Radio.IsGenuinelyConnected = true;
+        guided.Radio.LastKnownState = new(14230000, RadioMode.Usb, false, null, DateTimeOffset.UtcNow);
         await using var a = normal.Session;
         await using var b = guided.Session;
         var review = Assert.IsAssignableFrom<IGuidedTransmission>(await b.ReviewGuidedAsync(mode, image, "PA1ABC", choice));
@@ -568,5 +570,56 @@ public sealed class GuidedTransmissionTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.TransmitGuidedAsync(tx));
         Assert.Empty(h.Radio.PttCalls);
         Assert.Empty(h.Audio.PlaybackSamples);
+    }
+
+    [Theory]
+    [InlineData("cancel")]
+    [InlineData("retune")]
+    [InlineData("revision")]
+    [InlineData("reconnect")]
+    [InlineData("disconnect")]
+    [InlineData("timeout")]
+    [InlineData("success")]
+    public async Task ManualGuidedRequiresSameReviewThroughKeyDispatch(string scenario)
+    {
+        var h = new Station(true, false, false, scenario == "timeout" ? TimeSpan.FromMilliseconds(350) : null);
+        await using var service = h.Session;
+        var mode = SstvModeRegistry.Rm12;
+        var initial = new RadioState(14230000, RadioMode.Usb, false, -50, DateTimeOffset.UtcNow);
+        h.Radio.LastKnownState = initial;
+        h.Radio.IsGenuinelyConnected = true;
+        await service.StartReceivingAsync();
+        var tx = (await service.ReviewGuidedAsync(mode, Image(mode.ImageWidth, mode.ImageHeight), "PA1ABC", GuidedIdentification.Fsk))!;
+        var queued = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        h.Radio.Gate = gate.Task;
+        h.Radio.GateOnCallNumber = 1;
+        h.Radio.OnCallStarted = n => { if (n == 1) queued.TrySetResult(); };
+        using var cancel = new CancellationTokenSource();
+        var send = service.TransmitGuidedAsync(tx, cancel.Token);
+        await queued.Task.WaitAsync(TimeSpan.FromSeconds(4));
+        switch (scenario)
+        {
+            case "cancel": cancel.Cancel(); break;
+            case "timeout": await Assert.ThrowsAsync<TimeoutException>(() => send); break;
+            case "retune": h.Radio.LastKnownState = initial with { FrequencyHz = 14233000 }; break;
+            case "revision": h.Radio.LastKnownState = initial with { ControlRevision = 2 }; break;
+            case "reconnect": h.Radio.ConnectionIdentity = new object(); break;
+            case "disconnect": h.Radio.IsGenuinelyConnected = false; break;
+            case "success": h.Radio.LastKnownState = initial with { ObservedAt = DateTimeOffset.UtcNow }; break;
+        }
+        gate.SetResult();
+        if (scenario == "success")
+        {
+            await send;
+            Assert.Equal([true, false], h.Radio.PttCalls);
+            Assert.NotEmpty(h.Audio.PlaybackSamples);
+            return;
+        }
+        if (scenario == "cancel") await Assert.ThrowsAnyAsync<OperationCanceledException>(() => send);
+        else await Assert.ThrowsAsync<InvalidOperationException>(() => scenario == "timeout" ? h.Radio.GuardedKey! : send);
+        Assert.Empty(h.Radio.PttCalls);
+        Assert.Empty(h.Audio.PlaybackSamples);
+        Assert.True(service.IsReceiving);
     }
 }

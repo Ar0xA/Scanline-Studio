@@ -38,6 +38,9 @@ public sealed partial class FlrigClientProtocol : IRadioProtocol
     private readonly TimeSpan _requestTimeout;
     private readonly TimeSpan _verifyPollTimeout;
     private readonly ILogger _logger;
+    // Owned by _requestLock. A failed poll or any control write revokes the last observation.
+    private RadioState? _lastPoll;
+    private long _controlRevision;
     private readonly SemaphoreSlim _requestLock = new(1, 1);
     private volatile bool _disposed;
 
@@ -54,6 +57,9 @@ public sealed partial class FlrigClientProtocol : IRadioProtocol
         _logger = logger ?? NullLogger.Instance;
     }
 
+    private object _connectionIdentity = new();
+    public object ConnectionIdentity => Volatile.Read(ref _connectionIdentity);
+
     public string RigId => "flrig-client";
 
     public RadioCapabilities Capabilities { get; private set; }
@@ -63,6 +69,7 @@ public sealed partial class FlrigClientProtocol : IRadioProtocol
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
             return await WithTransactionTimeoutAsync(async requestCt =>
             {
                 // Cheap (no serial I/O, no mutex_serial on flrig's side) and checked every poll --
@@ -116,7 +123,10 @@ public sealed partial class FlrigClientProtocol : IRadioProtocol
 
                 // No SignalStrengthDb/SwrRatio/AlcLevel/PowerPercent -- meter RPCs are out of scope
                 // for this backend (see the implementation plan's "explicitly out of scope" note).
-                return new RadioState(hz, mode, isTransmitting, null, DateTimeOffset.UtcNow);
+                var state = new RadioState(hz, mode, isTransmitting, null, DateTimeOffset.UtcNow)
+                    { ControlRevision = _controlRevision };
+                _lastPoll = state;
+                return state;
             }, ct).ConfigureAwait(false);
         }
         finally
@@ -130,6 +140,8 @@ public sealed partial class FlrigClientProtocol : IRadioProtocol
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
+            _controlRevision++;
             await WithTransactionTimeoutAsync(async requestCt =>
             {
                 var setResult = await CallAsync("rig.set_vfoA", [(double)hz], requestCt).ConfigureAwait(false);
@@ -178,6 +190,8 @@ public sealed partial class FlrigClientProtocol : IRadioProtocol
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
+            _controlRevision++;
             await WithTransactionTimeoutAsync(async requestCt =>
             {
                 if (!FlrigModeTokens.Candidates.TryGetValue(mode, out var candidates))
@@ -234,13 +248,23 @@ public sealed partial class FlrigClientProtocol : IRadioProtocol
     /// undetectable via this readback alone. The app-level un-key retry in
     /// <c>RadioSessionService.TryUnkeyWithRetryAsync</c> is the real safety net regardless of this
     /// backend's own readback outcome.</summary>
-    public async Task SetPttAsync(bool tx, CancellationToken ct)
+    public Task SetPttAsync(bool tx, CancellationToken ct) => SetPttCoreAsync(tx, null, ct);
+
+    public Task KeyGuardedAsync(Action<RadioState> authorize, CancellationToken ct) =>
+        SetPttCoreAsync(true, authorize ?? throw new ArgumentNullException(nameof(authorize)), ct);
+
+    private async Task SetPttCoreAsync(bool tx, Action<RadioState>? authorize, CancellationToken ct)
     {
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            var poll = _lastPoll;
+            _lastPoll = null;
+            _controlRevision++;
             await WithTransactionTimeoutAsync(async requestCt =>
             {
+                requestCt.ThrowIfCancellationRequested();
+                authorize?.Invoke(poll ?? throw new InvalidOperationException("No valid poll for PTT."));
                 var result = await CallAsync("rig.set_ptt", [tx ? 1 : 0], requestCt).ConfigureAwait(false);
                 if (result == "0")
                 {
@@ -301,6 +325,8 @@ public sealed partial class FlrigClientProtocol : IRadioProtocol
         if (_lastKnownXcvrName is not null && !string.Equals(_lastKnownXcvrName, xcvrName, StringComparison.Ordinal))
         {
             _cachedModes = null;
+            _controlRevision++;
+            Volatile.Write(ref _connectionIdentity, new object());
             Log.RigSwapDetected(_logger, _lastKnownXcvrName, xcvrName);
         }
 
