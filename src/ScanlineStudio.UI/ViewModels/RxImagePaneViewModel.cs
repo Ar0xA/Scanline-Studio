@@ -1875,7 +1875,12 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     /// scope (one-line note, not chased further per this project's ADHD-scoping rule).</summary>
     private void OnStationIdDecoded(FskStationIdDecodedInfo info)
     {
-        Dispatcher.UIThread.Post(() => _ = ApplyStationIdDecodedAsync(info));
+        var evidence = _sstvSession.CurrentGuidedIdentity;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (evidence?.Sequence == info.ReceptionSequence) GuidedInbox?.Identify(evidence);
+            _ = ApplyStationIdDecodedAsync(info);
+        });
     }
 
     /// <summary>The actual auto-fill logic, split from <see cref="OnStationIdDecoded"/> so that
@@ -1887,7 +1892,6 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     {
         // fsk_cwid.md A4: logged first, unconditionally -- see AddStationHeard's own doc comment for
         // why this runs before the stale-guard/self-filter checks below.
-        GuidedInbox?.Identify(info.ReceptionSequence, info.Callsign);
         AddStationHeard(
             info switch
             {
@@ -2025,7 +2029,12 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     /// a background continuation, never assume a UI-thread caller" contract.</summary>
     private void OnCwIdDecoded(CwIdDecodedInfo info)
     {
-        Dispatcher.UIThread.Post(() => _ = ApplyCwIdDecodedAsync(info));
+        var evidence = _sstvSession.CurrentGuidedIdentity;
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (evidence?.Sequence == info.ReceptionSequence) GuidedInbox?.Identify(evidence);
+            _ = ApplyCwIdDecodedAsync(info);
+        });
     }
 
     /// <summary>fsk_cwid.md §9's routing rule: the CW ID row itself is filled unconditionally (once
@@ -2043,7 +2052,6 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         // (not split into a separate row for info.Callsign) -- unlike FSK's callsign packet and
         // NR/RST sub-packet (two genuinely separate wire transmissions), CW-ID's Text and Callsign
         // both come from the SAME single decode event.
-        GuidedInbox?.Identify(info.ReceptionSequence, info.Callsign, info.Text);
         AddStationHeard(info.Text, "CW", info.ReceptionSequence);
 
         if (info.ReceptionSequence != _currentReceptionSequence)

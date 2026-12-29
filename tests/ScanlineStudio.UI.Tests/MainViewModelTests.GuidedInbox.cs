@@ -34,8 +34,9 @@ public sealed partial class MainViewModelTests
         Assert.Null(inbox.Pictures[0].Suggested);
         Assert.Equal("PA1ABC", inbox.Pictures[1].Suggested);
         session.RaiseCwIdDecoded(new(3, "DE DL2XYZ", "DL2XYZ", .9, 800, 28, CwDecoderBackend.Classical));
+        Assert.True(session.CurrentGuidedIdentity?.Conflict == true, $"source = {session.CurrentGuidedIdentity}, starts {session.StartReceivingCallCount}");
         Dispatcher.UIThread.RunJobs();
-        Assert.True(inbox.Pictures[1].Conflict);
+        Assert.True(inbox.Pictures[1].Conflict, $"target = {inbox.Pictures[1].Label}");
         Assert.Null(inbox.Pictures[1].Suggested);
         session.RaiseStationIdDecoded(new("W1AW", ReceptionSequence: 4));
         session.ReceptionSourceEpoch++;
@@ -57,5 +58,24 @@ public sealed partial class MainViewModelTests
         session.ReceptionSourceEpoch++;
         Dispatcher.UIThread.RunJobs();
         Assert.Empty(inbox.Pictures);
+    }
+
+    [AvaloniaFact]
+    public async Task GuidedInbox_RestartCannotRelabelPreviousPicture()
+    {
+        var (main, session, _, history, _, _) = CreateMainViewModel();
+        var inbox = main.TxControls.GuidedQso.Inbox;
+        await session.StartReceivingAsync();
+        session.IsLiveReceptionStart = true;
+        session.CurrentReceptionSequence = 1;
+        session.RaiseModeDetected(TestMode);
+        history.RaiseRecorded(LiveEntry(1));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Null(Assert.Single(inbox.Pictures).Suggested);
+        await session.StopReceivingAsync();
+        await session.StartReceivingAsync();
+        session.RaiseStationIdDecoded(new("PA1ABC", ReceptionSequence: 1));
+        Dispatcher.UIThread.RunJobs();
+        Assert.DoesNotContain(inbox.Pictures, p => p.Suggested == "PA1ABC" && inbox.Eligible(p));
     }
 }

@@ -16,33 +16,19 @@ public sealed class GuidedPicture : ObservableObject
     internal long Epoch { get; }
     internal string Mode { get; }
     internal ReceiveHistoryEntry? Entry { get; set; }
-    internal string? Fsk { get; private set; }
-    internal string? Cw { get; private set; }
-    internal QsoCard? CwCard { get; private set; }
-    private bool _inconsistent;
-    public bool Conflict => _inconsistent || (Fsk != null && Cw != null && Fsk != Cw);
+    internal GuidedIdentity? Evidence { get; private set; }
+    internal string? Fsk => Evidence?.Fsk;
+    internal string? Cw => Evidence?.Cw;
+    internal QsoCard? CwCard => Evidence?.CwCard;
+    public bool Conflict => Evidence?.Conflict == true;
     public string? Suggested => Conflict ? null : Fsk ?? Cw;
     public string Label => _strings.GetString("GuidedQso.Picture", Entry?.ReceivedAt.UtcDateTime.ToString("HH:mm:ss",
         System.Globalization.CultureInfo.InvariantCulture) ?? "", Mode, Fsk ?? "—", Cw ?? "—");
 
-    internal void Identify(string? call, string? cwText)
+    internal void Identify(GuidedIdentity evidence)
     {
-        var normalized = call?.ToUpperInvariant();
-        if (cwText != null)
-        {
-            var parsed = GuidedCw.Parse(cwText);
-            if (parsed != null && normalized != null && parsed.From != normalized) _inconsistent = true;
-            if (CwCard != null && parsed != null && CwCard != parsed) _inconsistent = true;
-            CwCard = parsed;
-            normalized ??= parsed?.From;
-            if (Cw != null && normalized != null && Cw != normalized) _inconsistent = true;
-            if (GuidedQso.IsCall(normalized)) Cw = normalized;
-        }
-        else if (GuidedQso.IsCall(normalized))
-        {
-            if (Fsk != null && Fsk != normalized) _inconsistent = true;
-            Fsk = normalized;
-        }
+        if (evidence.Epoch != Epoch || evidence.Revision <= (Evidence?.Revision ?? 0)) return;
+        Evidence = evidence;
         OnPropertyChanged(nameof(Label));
     }
 }
@@ -74,10 +60,7 @@ public sealed class GuidedInbox
         _starts.Add(new(sequence, epoch, mode, _strings));
     }
 
-    internal void Identify(long sequence, string? call, string? cwText = null)
-    {
-        if (call != null || cwText != null) Find(sequence)?.Identify(call, cwText);
-    }
+    internal void Identify(GuidedIdentity evidence) => Find(evidence.Sequence)?.Identify(evidence);
 
     internal void Recorded(ReceiveHistoryEntry entry)
     {

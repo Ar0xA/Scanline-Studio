@@ -1,0 +1,88 @@
+using ScanlineStudio.Abstractions.Sstv;
+
+namespace ScanlineStudio.Application;
+
+/// <summary>Immutable sender evidence for a single live picture. Conflicts persist across
+/// later matches. A change replaces the snapshot, even when UI delivery is delayed.</summary>
+public sealed record GuidedIdentity(long Sequence, long Capture, long Epoch)
+{
+    public string? Fsk { get; private init; }
+    public string? Cw { get; private init; }
+    public QsoCard? CwCard { get; private init; }
+    public bool Conflict { get; private init; }
+    public int Revision { get; private init; }
+
+    public GuidedIdentity WithId(string? call, string? cwText = null)
+    {
+        var normalized = call?.ToUpperInvariant();
+        var parsed = cwText == null ? null : GuidedCw.Parse(cwText);
+        normalized ??= parsed?.From;
+        if (cwText == null && !GuidedQso.IsCall(normalized)) return this;
+        var fsk = cwText == null ? normalized : Fsk;
+        var cw = cwText != null && GuidedQso.IsCall(normalized) ? normalized : Cw;
+        return this with
+        {
+            Fsk = fsk, Cw = cw, CwCard = cwText == null ? CwCard : parsed, Revision = Revision + 1,
+            Conflict = Conflict || (Fsk != null && Fsk != fsk) || (Cw != null && Cw != cw) ||
+                (cw != null && fsk != null && cw != fsk) || (parsed != null &&
+                (parsed.From != normalized || (CwCard != null && CwCard != parsed))),
+        };
+    }
+}
+
+public sealed partial class SstvSessionService
+{
+    // Decoder callbacks own the sample window. The CW worker only updates the immutable
+    // identity via CAS. Neither path waits for the dispatcher or changes ordinary ID routing.
+    private GuidedIdentity? _identity;
+    private int _lastRow;
+    private int _identityRate;
+    private long? _tailStart;
+    private long _inputEpoch;
+    private long _identityInputEpoch;
+
+    public GuidedIdentity? CurrentGuidedIdentity
+    {
+        get
+        {
+            var id = Volatile.Read(ref _identity);
+            return id != null && id.Capture == CaptureGeneration && id.Epoch == ReceptionSourceEpoch &&
+                id.Sequence == CurrentReceptionSequence ? id : null;
+        }
+    }
+
+    private void StartIdentity(SstvModeDefinition mode)
+    {
+        _tailStart = null;
+        _identityInputEpoch = Interlocked.Read(ref _inputEpoch);
+        _identityRate = _liveRate;
+        _lastRow = mode.ImageHeight - RowsPerTransmissionLine(mode);
+        Volatile.Write(ref _identity, IsLiveReceptionStart
+            ? new GuidedIdentity(CurrentReceptionSequence, CaptureGeneration, ReceptionSourceEpoch) : null);
+    }
+
+    private void ObserveIdentityLine(DecodedImageUpdate update)
+    {
+        if (_inLivePush && _tailStart == null && update.Line >= _lastRow && CurrentGuidedIdentity != null)
+            _tailStart = Interlocked.Read(ref _pushedSampleCount);
+    }
+
+    private void ObserveFsk(FskStationIdDecodedInfo info)
+    {
+        // A missed VIS leaves the previous sequence in place. Only accept calls in the
+        // five seconds of live samples following the first completed image, never NR alone.
+        if (_identityInputEpoch != Interlocked.Read(ref _inputEpoch) ||
+            info.Callsign == null || !_inLivePush || _liveRate != _identityRate ||
+            _tailStart is not { } start || Interlocked.Read(ref _pushedSampleCount) - start > 5L * _liveRate) return;
+        RecordIdentity(info.ReceptionSequence, info.Callsign, null);
+    }
+
+    private void RecordIdentity(long sequence, string? call, string? cwText)
+    {
+        while (CurrentGuidedIdentity is { } current && current.Sequence == sequence)
+        {
+            var next = current.WithId(call, cwText);
+            if (ReferenceEquals(Interlocked.CompareExchange(ref _identity, next, current), current)) return;
+        }
+    }
+}

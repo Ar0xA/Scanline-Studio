@@ -394,4 +394,45 @@ public sealed class GuidedTransmissionTests
         Assert.Empty(h.Radio.PttCalls);
         Assert.Empty(h.Audio.PlaybackSamples);
     }
+
+    [Theory]
+    [InlineData("pause")]
+    [InlineData("gap")]
+    [InlineData("early")]
+    [InlineData("tail")]
+    [InlineData("late")]
+    [InlineData("restart")]
+    public async Task GuidedIdentity_BoundsFskToLiveTailWithoutFilteringOrdinaryIds(string scenario)
+    {
+        var clock = new MeterClock();
+        var h = new Station(true, false, false, clock: clock);
+        await using var service = h.Session;
+        await service.StartReceivingAsync();
+        var mode = SstvModeRegistry.Rm12;
+        var ordinary = 0;
+        service.StationIdDecoded += _ => ordinary++;
+        h.Decoder.OnPushSamples = _ =>
+        {
+            h.Decoder.RaiseModeDetected(mode);
+            if (scenario != "early")
+                h.Decoder.RaiseLineDecoded(new(mode.ImageHeight - 2, Image(1, 1)));
+        };
+        h.Audio.PushCapturedSamples(new float[64]);
+        Assert.NotNull(service.CurrentGuidedIdentity);
+        if (scenario == "pause")
+        {
+            service.SetAutoDetectPaused(true);
+            service.SetAutoDetectPaused(false);
+        }
+        if (scenario == "gap") clock.Advance(1001);
+        if (scenario == "restart")
+        {
+            await service.StopReceivingAsync();
+            await service.StartReceivingAsync();
+        }
+        h.Decoder.OnPushSamples = _ => h.Decoder.RaiseStationIdDecoded(new("PA1ABC"));
+        h.Audio.PushCapturedSamples(new float[scenario == "late" ? 6 * 11025 : 64]);
+        Assert.Equal(1, ordinary);
+        Assert.Equal(scenario == "tail" ? "PA1ABC" : null, service.CurrentGuidedIdentity?.Fsk);
+    }
 }

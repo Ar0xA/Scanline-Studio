@@ -185,13 +185,13 @@ public sealed partial class SstvSessionService
             SafeLog(() => Log.CleanupStepFailed(_logger, "ResetAgc (RX start)", ex));
         }
 
+        Interlocked.Increment(ref _captureGeneration);
         _audioEngine.SamplesCaptured += _decoderHandler;
         _audioEngine.SamplesCaptured += _waterfallHandler;
         _audioEngine.SamplesCaptured += _levelMeterHandler;
         _audioEngine.SamplesCaptured += _audioAutoSaveHandler;
         _audioEngine.SamplesCaptured += _cwIdHandler;
         StartDrmWorkerLocked();
-        Interlocked.Increment(ref _captureGeneration);
         _isReceiving = true;
         // Configurations-preset backlog, Phase 1 (2026-08-28): latched here, at the exact point
         // capture is confirmed genuinely open -- see this field's own doc comment for why it isn't

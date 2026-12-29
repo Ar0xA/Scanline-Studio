@@ -322,6 +322,8 @@ public sealed partial class SstvSessionService : ISstvSessionService
 
                 // Remember an interruption even if audio resumes between CAT observations.
                 // Publish the discontinuity before the next heartbeat, with no UI dispatch.
+                if (InputClock.GetElapsedTime(LiveInputTimestamp) > GuidedChannelWatch.Gap)
+                    Interlocked.Increment(ref _inputEpoch);
                 var wasDecoding = _decoder.ActiveReceiveMode != null;
                 PushSamplesToDecoder(samples, fromFile: false);
                 if (!samples.IsEmpty)
@@ -336,6 +338,7 @@ public sealed partial class SstvSessionService : ISstvSessionService
             catch (Exception ex)
             {
                 Interlocked.Increment(ref _inputInterruptions);
+                Interlocked.Increment(ref _inputEpoch);
                 // Deliberately swallowed here, not rethrown into the audio engine's own forwarder
                 // (which has no exception isolation of its own -- see IWaterfallSource's doc
                 // comment) -- silently continuing beats corrupting the other fan-out target or
@@ -455,6 +458,9 @@ public sealed partial class SstvSessionService : ISstvSessionService
         // is NOT tied to StartReceivingLockedAsync/StopReceivingLockedAsync the way the SamplesCaptured
         // handler above is. OnAudioAutoSaveModeDetected/OnAudioAutoSaveDecodeRestarted gate themselves
         // on _fileDecodeInFlight internally -- see their own doc comments.
+        _decoder.ModeDetected += StartIdentity;
+        _decoder.LineDecoded += ObserveIdentityLine;
+        _decoder.StationIdDecoded += ObserveFsk;
         _decoder.ModeDetected += OnAudioAutoSaveModeDetected;
         _decoder.DecodeRestarted += OnAudioAutoSaveDecodeRestarted;
 
@@ -522,7 +528,11 @@ public sealed partial class SstvSessionService : ISstvSessionService
     /// untouched either way.</summary>
     public void SetAutoDetectPaused(bool paused)
     {
-        if (paused != _autoDetectPaused) Interlocked.Increment(ref _inputInterruptions);
+        if (paused != _autoDetectPaused)
+        {
+            Interlocked.Increment(ref _inputEpoch);
+            Interlocked.Increment(ref _inputInterruptions);
+        }
         if (paused)
         {
             _decoder.RequestAbandonReception();

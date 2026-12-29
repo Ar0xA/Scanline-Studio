@@ -311,6 +311,7 @@ public sealed partial class SstvSessionService
     {
         try
         {
+            RecordIdentity(info.ReceptionSequence, info.Callsign, info.Text);
             CwIdDecoded?.Invoke(info);
         }
         catch (Exception ex)

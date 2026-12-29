@@ -811,6 +811,8 @@ internal sealed class FakeSstvSessionService : ISstvSessionService
         }
 
         IsReceiving = false;
+        _captureGeneration++;
+        CurrentGuidedIdentity = null;
         return Task.CompletedTask;
     }
 
@@ -1187,13 +1189,38 @@ internal sealed class FakeSstvSessionService : ISstvSessionService
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    public void RaiseModeDetected(SstvModeDefinition mode) => ModeDetected?.Invoke(mode);
+    public void RaiseModeDetected(SstvModeDefinition mode)
+    {
+        CurrentGuidedIdentity = IsLiveReceptionStart
+            ? _identities[CurrentReceptionSequence] = new(CurrentReceptionSequence, _captureGeneration, ReceptionSourceEpoch)
+            : null;
+        ModeDetected?.Invoke(mode);
+    }
 
     public void RaiseDecodeRestarted(SstvModeDefinition mode) => DecodeRestarted?.Invoke(mode);
 
-    public void RaiseStationIdDecoded(FskStationIdDecodedInfo info) => StationIdDecoded?.Invoke(info);
+    private long _captureGeneration;
+    private readonly Dictionary<long, GuidedIdentity> _identities = [];
+    public GuidedIdentity? CurrentGuidedIdentity { get; private set; }
 
-    public void RaiseCwIdDecoded(CwIdDecodedInfo info) => CwIdDecoded?.Invoke(info);
+    private void ObserveId(long sequence, string? call, string? text)
+    {
+        var current = _identities.GetValueOrDefault(sequence);
+        CurrentGuidedIdentity = current != null && current.Capture == _captureGeneration
+            ? _identities[sequence] = current.WithId(call, text) : null;
+    }
+
+    public void RaiseStationIdDecoded(FskStationIdDecodedInfo info)
+    {
+        ObserveId(info.ReceptionSequence, info.Callsign, null);
+        StationIdDecoded?.Invoke(info);
+    }
+
+    public void RaiseCwIdDecoded(CwIdDecodedInfo info)
+    {
+        ObserveId(info.ReceptionSequence, info.Callsign, info.Text);
+        CwIdDecoded?.Invoke(info);
+    }
 
     public void RaiseTransmitProgress(TransmitProgressInfo info) => TransmitProgressChanged?.Invoke(info);
 

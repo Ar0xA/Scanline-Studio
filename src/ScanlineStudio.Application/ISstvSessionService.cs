@@ -116,6 +116,9 @@ public interface ISstvSessionService : IAsyncDisposable
     /// the UI thread drains its queue.</summary>
     long CurrentReceptionSequence { get; }
 
+    /// <summary>Read on receipt of ID events, before dispatch. Null outside a live reception.</summary>
+    GuidedIdentity? CurrentGuidedIdentity => null;
+
     /// <summary>Read synchronously inside ModeDetected only. False for file input and
     /// acquisition spanning a file/live boundary.</summary>
     bool IsLiveReceptionStart { get; }
