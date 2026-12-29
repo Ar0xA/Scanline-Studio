@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Offline przewodnik użytkownika dla Scanline Studio, cross- platform SSTV otrzymuje, edytuje, transmituje, galeria i dziennik łączności aplikacji.">
+  <meta name="help-version" content="2026.09">
+  <title>Scanline Studio · Podręcznik użytkownika</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script>
+    window.ScanlineHelpStrings = {
+      noResultsTemplate: "Nie znaleziono tematów pomocy dla Hamilton{query}”. Spróbuj mniej lub inne słowa.",
+      unversioned: "niemodyfikowane"
+    };
+  </script>
+  <script src="../help-search.js" defer></script>
+  <script src="../help.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Pomiń, aby pomóc treści</a>
+
+  <header class="app-header">
+    <div class="brand" aria-label="Podręcznik użytkownika Scanline Studio">
+      <span class="brand-mark" aria-hidden="true">S▥</span>
+      <span>
+        <span class="brand-name">Scanline Studio</span>
+        <span class="brand-subtitle">Przewodnik użytkownika offline</span>
+      </span>
+    </div>
+
+    <div class="search-shell" role="search">
+      <label class="search-label" for="help-search">Szukaj tego przewodnika</label>
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="help-search" type="search" placeholder="Wyszukiwanie odbieranie, CAT, szablony, błędy…" autocomplete="off" spellcheck="false" role="combobox" aria-haspopup="listbox" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+        <kbd class="search-shortcut" aria-hidden="true">Ctrl K</kbd>
+      </div>
+      <div id="search-results" class="search-results" role="listbox" aria-label="Pomoc w wyszukiwaniu" hidden></div>
+    </div>
+
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="help-sidebar" aria-expanded="false">
+      Spis treści
+    </button>
+  </header>
+
+  <noscript>
+    <p class="noscript-note">Wyszukiwarka i wygenerowane menu treści potrzebują JavaScript. Wszystkie tematy pomocy pozostają czytelne poniżej bez niego.</p>
+  </noscript>
+
+  <div class="layout">
+    <aside id="help-sidebar" class="sidebar" aria-label="Zawartość pomocy">
+      <h2 class="toc-heading">Spis treści</h2>
+      <nav id="help-toc">
+        <p>Wczytywanie treści…</p>
+      </nav>
+    </aside>
+
+    <main id="main-content" class="content">
+      <section class="hero" aria-labelledby="guide-title">
+        <p class="kicker">Podręcznik operatora SSTV</p>
+        <h1 id="guide-title">Scanline Studio · Podręcznik użytkownika</h1>
+        <p class="hero-lede">
+          Ustaw swój stacja, odbieraj i przeglądaj zdjęcia SSTV, przygotowuj mode- dokładne transmisje, zarządzaj otrzymanymi zdjęciami i przechowuj przeszukiwalny dziennik QSO z jednego miejsca pracy.
+        </p>
+        <div class="hero-meta">
+          <span>Przegląd przewodnika: <span data-help-version>current</span></span>
+          <span>Roboty offline</span>
+          <span>Windows · Linux · macOS</span>
+        </div>
+      </section>
+
+      <nav class="quick-links" aria-label="Wspólne punkty wyjściowe">
+        <a class="quick-link" href="#first-time-setup">
+          <span class="quick-link-label">Zacznij tutaj.</span>
+          <span class="quick-link-title">Konfiguracja aplikacji</span>
+          <span class="quick-link-copy">Wybierz urządzenia audio, wprowadź szczegóły stacja i opcjonalnie podłącz radio.</span>
+        </a>
+        <a class="quick-link" href="#receive-first-picture">
+          <span class="quick-link-label">On the air</span>
+          <span class="quick-link-title">Otrzymuj obraz</span>
+          <span class="quick-link-copy">Sprawdzić poziomy, zacząć słuchać i niech wykrywanie trybu VIS zrobić resztę.</span>
+        </a>
+        <a class="quick-link" href="#troubleshooting">
+          <span class="quick-link-label">Coś nie tak?</span>
+          <span class="quick-link-title">Rozwiązywanie problemów</span>
+          <span class="quick-link-copy">Praca z objawów, takich jak brak dekodowania, zniekształcone obrazy lub nieudany PTT.</span>
+        </a>
+      </nav>
+
+      <article id="welcome" class="help-topic" data-help-topic data-category="Rozpoczynanie" data-keywords="about overview purpose sstv yoniq mmsstv cross platform user interface tabs Witamy w Scanline Studio">
+        <p class="topic-category">Rozpoczynanie</p>
+        <h2>Witamy w Scanline Studio</h2>
+        <p>
+          Scanline Studio to wieloplatformowa aplikacja amatorsko-radiowa do odbierania, przygotowywania, transmisji, organizowania i logowania analogowych zdjęć SSTV. Jest to przełomowa wersja YONIQ, widelec MMSSTV, z nowoczesnym strumieniem audio, CAT, obrazu i dziennik łączności.
+        </p>
+
+        <h3>Pięć głównych kart</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tab</th><th>Użyj go do</th></tr></thead>
+            <tbody>
+              <tr><td>Odbiór</td><td>Monitor audio, dekodowanie zdjęć, kontrola synchronizacji i jakości sygnału, i działać na bieżącej ramce.</td></tr>
+              <tr><td>Nadawanie</td><td>Wybierz tryb SSTV i obraz, edytuj ramkę wychodzącą, ustaw identyfikację i transmituj ją.</td></tr>
+              <tr><td>Galeria</td><td>Przeglądaj automatycznie zapisane przyjęcia, wyszukaj je i oznacz, dodaj notatki, eksportuj i podłącz do QSOs.</td></tr>
+              <tr><td>Dziennik</td><td>Tworzenie i edytowanie rekordów QSO, wyszukiwanie dziennika oraz import lub eksport ADIF.</td></tr>
+              <tr><td><a href="#guided-qso">Asystent QSO</a></td><td>Ćwicz kontakt, wybierz układy i zatwierdzaj każdy obraz na żywo.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note"><strong>Offline z designu.</strong> Odbieranie, edycja, transmisja, galeria i praca dziennik łączności nie zależy od usługi w chmurze. Przeszukiwanie QRZ.com znak wywoławczy jest opcjonalną funkcją online.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="requirements" class="help-topic" data-help-topic data-category="Rozpoczynanie" data-keywords="requirements hardware sound card interface radio transceiver cable audio operating system hamlib rigctld flrig Czego potrzebujesz?">
+        <p class="topic-category">Rozpoczynanie</p>
+        <h2>Czego potrzebujesz?</h2>
+        <p>Dokładny stacja się zmienia, ale typowa konfiguracja powietrza zawiera te części.</p>
+        <ul>
+          <li>Komputer Windows, Linux lub macOS z zainstalowanym Scanline Studio.</li>
+          <li>Dźwięk z radiem odebrany.</li>
+          <li>Wyjście dźwiękowe podłączone do wejścia audio nadajnika.</li>
+          <li>Amatorsko-radio transceiver nadaje się do aktywności SSTV, które planujesz wykorzystać.</li>
+          <li>Prawne uprawnienia licencyjne stacja i operacyjne dla częstotliwości, trybu i lokalizacji.</li>
+          <li>Opcjonalnie <a class="term" href="#glossary-cat">CAT</a>/<a class="term" href="#glossary-ptt">PTT</a> sterowanie za pomocą połączonego Hamlib, <code>rigctld</code>lub <code>flrig</code>.</li>
+        </ul>
+        <div class="safety"><strong>Bezpieczeństwo RF.</strong> Test z sztuczne obciążenie, jeśli praktyczne. Rozpocznij od niskiego napędu transmisyjnego, oglądaj ALC i SWR w radiu i postępuj zgodnie z wytycznymi producenta radia i interfejsu dotyczącymi uziemienia, izolacji i cyklu dutycycle.</div>
+        <p>CAT jest opcjonalne. Z <strong>Brak (brak sterowania radiowego)</strong> wybrany, możesz nadal odbierać i generować dźwięk TX, ale musisz nastroić i zakleić radio poza Scanline Studio.</p>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="first-time-setup" class="help-topic" data-help-topic data-category="Rozpoczynanie" data-keywords="initial first setup configure options audio capture playback callsign grid language storage cat save Konfiguracja czasu początkowego">
+        <p class="topic-category">Rozpoczynanie</p>
+        <h2>Konfiguracja czasu początkowego</h2>
+        <p>Ukończ najpierw kroki audio i stacja. Dodaj kontrolę CAT tylko wtedy, gdy chcesz, aby Scanline Studio odczytał i kontrolował radio.</p>
+
+        <ol class="steps">
+          <li>Otwórz <strong>Opcje</strong> z menu głównego.</li>
+          <li>Wł. <strong>Dźwięk</strong>, wybrać urządzenie przechwytywania podłączone do dźwięku RX i urządzenie odtwarzania podłączone do audio TX.</li>
+          <li>Pozostawić wskaźnik próbki w stanie domyślnym, chyba że masz określony wymóg częstotliwości DSP. Zmierzona korekcja czasu akustycznego transmisji należy do <strong>Przesunięcie zegara TX</strong>- Nie próbka. Wybierz odpowiednie źródło przechwytywania stereo, jeśli Twój interfejs ujawnia dwa kanały.</li>
+          <li>Wł. <strong>Stacja</strong>, wprowadzić znak wywoławczy, nazwa, i kwadratu siatki Maidenhead. Wartości te dostarczają szablonów i rekordów dziennika.</li>
+          <li>Wł. <strong>Ogólne</strong>, wybrać swój język i sprawdzić miejsca przechowywania.</li>
+          <li>Jeśli używasz CAT, skonfiguruj i przetestuj <strong>Radio / CAT</strong>. Patrz <a href="#radio-cat">Konfiguracja radiowa i CAT</a>.</li>
+          <li>Wybierz <strong>Zapisz</strong>.</li>
+        </ol>
+
+        <div class="tip"><strong>Pierwszy test jest prosty.</strong> Weryfikacja odbioru dźwięku i dekodowania przed dodaniem automatycznego PTT, QRZ.com, przekazywania lub zaawansowanych zmian DSP. To sprawia, że wady znacznie łatwiej wyizolować.</div>
+
+        <h3>Opcje zakładki na rzut oka</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Zakładka Opcje</th><th>Dokumentowane</th></tr></thead>
+            <tbody>
+              <tr><td>Ogólne</td><td><a href="#general-storage-options">Opcje ogólne i pamięci masowej</a></td></tr>
+              <tr><td>Wygląd</td><td><a href="#appearance-options">Opcje wyglądu</a></td></tr>
+              <tr><td>Dźwięk</td><td><a href="#audio-options">Ustawienia audio</a></td></tr>
+              <tr><td>Radio / CAT</td><td><a href="#radio-cat">Konfiguracja radiowa i CAT</a>, <a href="#radio-tune-safety">Bezpieczeństwo Tune i TX</a></td></tr>
+              <tr><td>Stacja</td><td><a href="#station-options">Opcje Stacja</a></td></tr>
+              <tr><td>Dekodowanie</td><td><a href="#decode-options">Opcje dekodowania</a></td></tr>
+              <tr><td>Identyfikacja</td><td><a href="#identification">Identyfikacja Stacja</a></td></tr>
+              <tr><td>Zaawansowane</td><td><a href="#troubleshooting">Rozwiązywanie problemów</a> odwołuje się do ustawień, które mogą mieć tu największe znaczenie.</td></tr>
+              <tr><td>QRZ.com</td><td><a href="#qrz-forwarding">Przeszukiwanie QRZ.com i przekazywanie UDP</a></td></tr>
+              <tr><td>Przekazywanie</td><td><a href="#qrz-forwarding">Przeszukiwanie QRZ.com i przekazywanie UDP</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="workspace" class="help-topic" data-help-topic data-category="Rozpoczynanie" data-keywords="main window layout menu header frequency favourites presets rx level power status tabs receive transmit gallery logbook file configurations calibration tools options help website github about application log menu bar calling frequencies easypal drm hamdrm Wycieczka po miejscu pracy">
+        <p class="topic-category">Rozpoczynanie</p>
+        <h2>Wycieczka po miejscu pracy</h2>
+        <p>W ustalonym oknie głównym znajduje się stan stacja na górze i narzędzia specyficzne dla zadań specjalnych w pięciu zakładkach poniżej.</p>
+
+        <h3>Pasek menu</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Menu</th><th>Zawiera</th></tr></thead>
+            <tbody>
+              <tr><td>Plik</td><td>Otwórz obraz źródłowy do transmitowania, eksportu bieżącej otrzymanej ramki i wyjścia.</td></tr>
+              <tr><td>Konfiguracje</td><td>Przełączanie, klonowanie, zmiana nazwy lub usuwanie zapisanych profili ustawień. Patrz <a href="#configurations">Konfiguracje</a>.</td></tr>
+              <tr><td>Kalibracja</td><td>Samotestowy test pętli i generator tonu. Patrz <a href="#calibration-tools">Menu kalibracji i narzędzi</a>.</td></tr>
+              <tr><td>Narzędzia</td><td>Odkodować plik WAV, eksportować dziennik łączności jako ADIF, a makra odniesienia. Patrz <a href="#calibration-tools">Menu kalibracji i narzędzi</a>.</td></tr>
+              <tr><td>Opcje</td><td>Otwiera bezpośrednio okno dialogowe ustawień. Poniżej patrz tematy "Opcje odniesienia".</td></tr>
+              <tr><td>Pomoc</td><td>Ten przewodnik dla użytkowników, strona internetowa projektu (<a href="https://scanlinestudio.app">scanlinestudio.app</a>), strona projektu GitHub, folder dziennika aplikacji, Zgłoś błąd, Wyślij informacje zwrotne, Sprawdź aktualizacje i O (wersja i licencja).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Sterowanie nagłówkiem i transceiver</h3>
+        <ul>
+          <li><strong>Częstotliwość i tryb</strong> Pokaż stan podłączonego radia. Po połączeniu z CAT możesz poprosić o tryb radiowy o częstotliwość lub wsparcie.</li>
+          <li><strong>Ulubione</strong> Przywołać zapisaną częstotliwość, tryb i filtrować szerokość pasma w jednym działaniu. Stosowanie <strong>Przechowuj bieżący</strong> lub <strong>Edytuj listę atrybutów…</strong> do zarządzania nimi. Patrz <a href="#radio-cat">Sterowanie radiowe i CAT</a> dla tego, jak zachowuje się część szerokość pasma.</li>
+          <li><strong>Częstotliwości wywołania</strong> ( <strong>▾</strong> przycisk prawo częstotliwości) zawiera listę popularnych częstotliwości wywoławczych SSTV i HamDRM według pasm. Wybierając jedno z nich nagrywa radio i ustawia jego tryb pracy oraz szerokość filtra. Patrz <a href="#radio-cat">Sterowanie radiowe i CAT</a>.</li>
+          <li><strong>Poziom RX</strong> pokazuje poziom przechwytywania na żywo. Unikać trwale niskiego odczytu i unikania czerwonego wycinka.</li>
+          <li><strong>Pwr</strong> jest to przyrost odtwarzania TX aplikacji. Nie jest to głośność urządzenia systemu operacyjnego, ani ustawienia mocy RF w radiu. Utrzymuje oddzielny poziom dla SSTV i HamDRM: etykieta (<strong>Pwr · SSTV</strong> lub <strong>Pwr · HamDRM</strong>) następuje tryb wybrany w zakładce Transmit i pokazuje jaki poziom ustawiasz.</li>
+          <li><strong>Włącz RX</strong> oraz <strong>Zatrzymaj RX</strong> sterowanie przechwytywaniem dźwięku. Status obok Transceiver jest tylko do odczytu. Pokaz nagłówka i paska stanu <strong>RX wył.</strong>, <strong>Nasłuch</strong>, tryb trzymany, <strong>SSTV paused</strong> lub <strong>Dekodowanie</strong>. Podczas lokalnego TX pokazują <strong>Nadawanie</strong> lub <strong>Ton TX</strong>. Zmień odkodujący mrugnięcie <a href="#appearance-options">Opcje wyglądu</a>.</li>
+          <li><strong>Zatrzymaj TX</strong> jest dostępny na każdej karcie. Użyj go, aby zatrzymać transmisję lub ton Tune. Blokowanie dialogi również pokazać Stop podczas wysyłania. Dialogi plików są niedostępne podczas testów TX, Tune i PTT.</li>
+        </ul>
+
+        <h3>Wskaźniki stanu</h3>
+        <dl>
+          <dt>Powiązany CAT</dt><dd>Konfigurowane wsparcie radiowe jest podłączone.</dd>
+          <dt>TX ERROR</dt><dd>Ostatnia próba transmisji zakończyła się błędem lub automatycznym odcięciem SWR. To ostatni wynik. Nie blokuje na stałe następnej próby.</dd>
+          <dt>Linia, pochylenie, bufor, ramki dzisiaj, wpisy dziennika</dt><dd>Kompaktowa telemetria operacyjna dla bieżącej sesji.</dd>
+        </dl>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="receive-first-picture" class="help-topic" data-help-topic data-category="Odbieranie" data-keywords="receive first image picture decode vis listen auto detect audio level save frame abort copy tx log qso prepare reply their call picture actions Otrzymuj swoje pierwsze zdjęcie">
+        <p class="topic-category">Odbieranie</p>
+        <h2>Otrzymuj swoje pierwsze zdjęcie</h2>
+        <p>Scanline Studio zazwyczaj identyfikuje tryb przychodzący ze swojego <a class="term" href="#glossary-vis">VIS</a> nagłówek i wypełnia obraz od góry do dołu w miarę przychodzenia linii. Patrz <a href="#sstv-modes">Obsługiwane tryby SSTV</a> dla pełnej listy trybów, które rozpoznaje.</p>
+
+        <ol class="workflow">
+          <li>Przykleić radio do aktywności SSTV i wybrać odpowiedni pasek boczny i filtr.</li>
+          <li>Potwierdź, że miernik RX reaguje bez spędzania dużo czasu w czerwonym zakresie wycinków.</li>
+          <li>Włącz dźwięk RX w nagłówku. Jeśli nie uda się przechwycić, otwórz <strong>Ustawienia dźwięku…</strong> w pasku stanu, wybierz wejście i spróbuj ponownie. Dla SSTV, set <strong>Autowykrywanie</strong> do <strong>Nasłuch</strong> lub wybrać <strong>Wznowienie SSTV</strong>. wodospad może się poruszać nawet podczas przeszukiwania SSTV.</li>
+          <li>Poczekaj na poprawny nagłówek. Wykryty tryb, postęp linii i przychodząca aktualizacja obrazu automatycznie.</li>
+        </ol>
+
+        <p>Jeśli nagłówka nadawcy brakuje lub jest uszkodzony, należy użyć przycisku trybu szybkiego w <strong>TRYB</strong> Karta w karcie Odbierz, aby natychmiast rozpocząć dekodowanie w tym trybie. Wybór trybu aktywnego ponownie zachowuje obraz. Wybierz <strong>Od nowa</strong> aby usunąć obecny dekod i uruchomić go ponownie. Prawidłowo - kliknij na gniazdo dla dwóch innych opcji. <strong>Przytrzymaj ten tryb</strong> blokuje każde następujące po nim przyjęcie do tego trybu i ignoruje nagłówek VIS nadawcy aż do wyboru <strong>Zwolnij</strong>. <strong>Przypisz to miejsce</strong> Wskazuje szczelinę w innym trybie.</p>
+
+        <h3>Działania na ramce przychodzącej</h3>
+        <ul>
+          <li>Enter lub poprawne <strong>Znak stacji</strong> i wybierz <strong>Przygotuj odp.</strong>. To adresuje otwartą kartę i zachowuje jej obraz, uprawy i układ. Potwierdź przed zastąpieniem innego połączenia. Cofnij, aby przywrócić poprzednią odpowiedź.</li>
+          <li><strong>Przerwij RX</strong> porzuca obecne przyjęcie i wraca do wyszukiwania.</li>
+          <li>Otwórz <strong>Działania obrazkowe</strong> zamiast <strong>Eksportuj obraz…</strong> lub <strong>Decode WAV…</strong>.</li>
+          <li>W tym samym menu wybierz <strong>Użyj jako tła TX</strong> zacząć od otrzymanego zdjęcia lub <strong>Wstaw jako inset</strong> aby dodać go do karty.</li>
+          <li><strong>Dodaj QSO…</strong> Otwiera szkic. Możesz odpowiedzieć bez logowania.</li>
+          <li><strong>Nagraj</strong> zapisuje przychodzące audio do późniejszej diagnozy lub ponownego dekodowania.</li>
+        </ul>
+
+        <div class="note"><strong>Automatyczna historia.</strong> Wykonane przyjęcia są zapisywane jako pliki PNG w skonfigurowanym folderze obrazów RX i indeksowane w Galerii. Ręczna jakość eksportu JPEG nie zmienia historii tych plików PNG.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="receive-controls" class="help-topic" data-help-topic data-category="Odbieranie" data-keywords="sync slant ppm resync correct slant squelch bpf bandpass notch agc buffer clipping auto stop restart sync source input chain dsp afc automatic frequency control signal quality snr signal to noise ratio noise level stations heard worked before fsk cw id new station callsign Kontrola odbioru i telemetria">
+        <p class="topic-category">Odbieranie</p>
+        <h2>Kontrola odbioru i telemetria</h2>
+        <p>Karta odbioru pokazuje, co dekoder robi. Rzadko musisz się tu dostosowywać.</p>
+
+        <h3>Stacje słyszane i pracowane- przed</h3>
+        <ul>
+          <li><strong>Odebrane stacje</strong> jest bieżącą listą identyfikacyjną, którą aplikacja automatycznie odczytuje z FSK lub CW wysyłanych ze zdjęć innych stacji. Nie musisz podejmować żadnych działań. Każda linia pokazuje dekodowaną identyfikację (znak wywoławczy lub pełny tekst CW, taki jak "DE W1AW"), niezależnie od tego, czy pochodzi z FSK czy CW, czasu w UTC oraz trybu SSTV, który jest najnowszy, aż do najnowszego 20. Włącz lub wyłącz dekodowanie FSK lub CW <a href="#identification">Identyfikacja Stacja</a>.</li>
+          <li><strong>Przerabiane wcześniej</strong> sprawdza obecny znak wywoławczy recepcji w stosunku do Twojego dziennik łączności i pokazuje albo <strong>Nowy stacja</strong> lub zespół i datę ostatniego kontaktu z nim. Po zalogowaniu tego znak wywoławczy więcej niż raz, z przodu pojawia się liczba. Jest to szybki heads- up, a nie substytut do sprawdzania dziennika przed ubiegania się o nowy.</li>
+        </ul>
+
+        <h3>Metadane ramowe</h3>
+        <p>W <strong>METADATA RAMY</strong> Karta obok przychodzącego obrazu pokazuje obecny odbiór Znak wywoławczy, NR/RST, CW ID, Nazwa / QTH / Siatka z QRZ.com, Częstotliwość, Tryb / VIS, Czas rozpoczęcia i rozmiar pliku, plus per- frame <strong>Notatka</strong> oraz <strong>Flaga</strong>.</p>
+        <p>FSK lub CW może wypełnić <strong>Znak stacji</strong>. Porównaj to ze zdjęciem. Jeśli późniejszy FSK ID nie zgadza się z poprawką, wybierz <strong>Użyj odczytanego znaku</strong> tylko jeśli dekodowany ID jest właściwy. <strong>Szukaj QRZ</strong> może dodać nazwę, QTH i siatkę, jeśli <a href="#qrz-forwarding">QRZ.com</a> jest skonfigurowany. Poprzednie przeglądy stacja są oznakowane i wyłączone z nowej odpowiedzi.</p>
+
+        <h3>Synchronizacja i skos</h3>
+        <ul>
+          <li><strong>Źródło</strong> raportuje, czy dekoder jest wyszukiwanie, zablokowany, czy w <a class="term" href="#glossary-avt-training">Szkolenie AVT</a>.</li>
+          <li><strong>Slant <a class="term" href="#glossary-ppm">ppm</a></strong> Szacuje się, że niezgodność z zegarem dźwiękowym, która przechyliłaby obraz.</li>
+          <li><strong>Resynchronizacja</strong> zwraca się do dekodera o odzyskanie czasu na linie.</li>
+          <li><strong>Popraw skos</strong> cofa buforowane linie za pomocą bieżącej korekty, gdy buforowanie jest włączone.</li>
+          <li><strong>Próg blokady szumów</strong> zmienia, jak silny musi być sygnał zanim będzie traktowany jako SSTV. Wyższe ustawienia redukują fałszywe dekody, ale mogą ominąć słabe sygnały.</li>
+        </ul>
+
+        <h3>Łańcuch wejściowy</h3>
+        <ul>
+          <li><strong><a class="term" href="#glossary-bpf">BPF</a></strong> steruje ostrością zespołu RX. Szeroki jest zalecanym punktem wyjściowym. Filtry ostrzejsze odrzucają sąsiadujące zakłócenia, ale tolerują mniejsze dryfowanie. Pomimo jego nazwy, <strong>Normalny</strong> całkowicie wyłącza filtr. To samo ustawienie jest w Opcjach → Dekodowanie (patrz <a href="#decode-options">Opcje dekodowania</a>). Zmiana obrazu czeka, aż to przyjęcie się skończy.</li>
+          <li><strong>Filtr zaporowy</strong> tłumi wąski, zakłócający ton. Kliknij na ślad widmo, aby wybrać jego częstotliwość, a następnie włączyć go. Jest domyślnie wyłączony i nie jest zapamiętywany pomiędzy sesjami.</li>
+          <li>Zostaw odcięcie, chyba że widzisz nośnik w widmie. Jest to wąski filtr umieszczony wewnątrz pasma sygnału, więc usuwa obraz wraz z interferencją. Ten handel jest wart zrobienia przeciwko prawdziwemu lotniskowcowi i jest czystą stratą bez niego. Wyłączcie to ponownie, gdy zakłócenia znikną.</li>
+          <li><strong><a class="term" href="#glossary-agc">AGC</a> Zysk</strong>, <strong>bufor</strong>, <strong><a class="term" href="#glossary-xrun">XRUN</a></strong>, oraz <strong>przycinanie</strong> pomóc zdiagnozować ścieżkę audio.</li>
+        </ul>
+
+        <h3>DSP</h3>
+        <ul>
+          <li><strong><a class="term" href="#glossary-afc">AFC</a></strong> włącza lub wyłącza automatyczne sterowanie częstotliwością. Jest włączony domyślnie. AFC mierzy dźwięk synchronizacji i przesuwa dekod z powrotem w kierunku jego częstotliwości nominalnej, co koryguje stacja, który jest nieco odłączony. Wyłącz go, jeśli podejrzewasz, że AFC blokuje zakłócenia zamiast sygnału.</li>
+          <li>Zmiana ma zastosowanie podczas bieżącego obrazka. Od następnej linii korekta nie jest już dodawana, a detektory dźwięku wracają do swoich częstotliwości nominalnych. Linie już zdekodowane zachować korektę, którą zostały podane.</li>
+          <li>Podczas gdy AFC jest wyłączony, <strong>Synchronizuj ton</strong> wiersz na karcie jakości sygnału pokazuje myślnik, ponieważ nie ma pomiaru korekty.</li>
+          <li>Tryb AVT nigdy nie używa AFC, cokolwiek to jest.</li>
+        </ul>
+
+        <h3>Jakość sygnału: SNR</h3>
+        <p>W <strong>SNR</strong> rząd na karcie jakości sygnału, i <strong>SNR</strong> chip w pasku stanu podczas odbierania obrazu, pokaż <a class="term" href="#glossary-snr">wskaźnik hałasu sygnalizacyjnego</a> sygnału przychodzącego w decybelach. Wyżej jest lepiej. Jako przewodnik od prawdziwych nagrań lotniczych: obrazy do odczytu mierzone wokół 5–14 dB oraz zdjęcia, które były czystym hałasem mierzonym poniżej 0 dB. Użyj go do porównania zdjęć i warunków, a nie jako stałe znak przepustki.</p>
+        <ul>
+          <li>Jest on mierzony na pulsie synchronicznym każdej linii (w większości trybów na początku linii; w trybach Scottie w środku). Ten puls jest stałym tonem, więc aplikacja może oddzielić dźwięk od hałasu wokół niego. Hałas jest liczony na stałym paśmie odniesienia 400–2500 Hz, który zawiera cały sygnał SSTV.</li>
+          <li>Live figura jest medianą w ostatnich liniach 16. Gdy obraz się kończy, jedna figura dla całego obrazu (mediana na wszystkich jego liniach) jest przechowywana z obrazem i pokazana w <a href="#gallery">Galeria</a>.</li>
+          <li>Odczyty poniżej - 10 dB pokazuje jako <strong>&lt; −10 dB</strong> i powyżej 50 dB jako <strong>&gt; 50 dB</strong>.</li>
+          <li>Pokazuje deskę rozdzielczą podczas bezczynności, kiedy <strong>Środek odbioru SNR</strong> jest wyłączony w Opcjach → Dekoda (patrz <a href="#decode-options">Opcje dekodowania</a>), podczas pierwszych wierszy każdego obrazu, podczas gdy pulsu synchronicznego jest zlokalizowany, oraz w trybie AVT, który nie ma impulsów synchronizacji.</li>
+          <li>To tylko miara. Dekodowane obrazy są identyczne z włączonym lub wyłączonym.</li>
+          <li>Przy wyłączeniu auto- slant, duży błąd zegara karty dźwiękowej może sprawić, że pulsacja synchronizacji będzie oddalona od miejsca pomiaru. Figura następnie odczytuje niskie lub znika. Włącz z powrotem auto- slant.</li>
+        </ul>
+
+        <div class="warning"><strong>Nie dostrojaj się tylko za pomocą liczb.</strong> Jeśli obraz odkoduje się czysto, unikaj zmiany ustawień blokada szumów, BPF lub zaawansowanego demodulatora tylko po to, aby odczyt wyglądał inaczej.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="spectrum-waterfall" class="help-topic" data-help-topic data-category="Odbieranie" data-keywords="waterfall spectrum fft signal display bins per pixel start span gain zero peak hold both spec wf notch click Spektrum i wodospad">
+        <p class="topic-category">Odbieranie</p>
+        <h2>Spektrum i wodospad</h2>
+        <p>Widmo pokazuje obecną dystrybucję częstotliwości audio. wodospad dodaje historię czasu. Te wyświetlacze pomagają zobaczyć sygnał SSTV, zakłócenia, dryfowanie i obcinanie objawów.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kontrola</th><th>Efekt</th></tr></thead>
+            <tbody>
+              <tr><td>Zarówno / Spec / WF</td><td>Pokaż oba wyświetlacze, tylko widmo lub tylko wodospad.</td></tr>
+              <tr><td>Bins / px</td><td>Zmienia poziomą agregację spektralną i szczegóły wizualne.</td></tr>
+              <tr><td>Start / Span</td><td>Wybierz wyświetlany zakres częstotliwości audio-.</td></tr>
+              <tr><td>Zysk / zero</td><td>Dostosuj tylko skalowanie wyświetlacza. Nie zmieniają przechwyconego dźwięku.</td></tr>
+              <tr><td>Szczytowy uchwyt</td><td>Utrzymuje ostatnie widmowe szczyty, aby ułatwić oglądanie przerywanych dźwięków.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Kliknięcie spektrum powoduje wybór częstotliwości RX. Nacięcie wpływa na wejście dekodera. Widmo wykreślone i wodospad nie pokazują filtrowanego wyniku. Stosowanie <strong>Szczytowy uchwyt</strong> odróżnianie nośnika od zawartości obrazu: przewoźnik posiada jedną częstotliwość, a zawartość obrazu nie.</p>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="record-redecode" class="help-topic" data-help-topic data-category="Odbieranie" data-keywords="record wav re-decode decode wav replay audio file diagnose failed reception tools Nagrywanie i odtwarzanie dźwięku">
+        <p class="topic-category">Odbieranie</p>
+        <h2>Nagrywanie i odtwarzanie dźwięku</h2>
+        <p>Nagrania audio pozwalają na ponowną próbę odbioru marginalnego i zachowanie dowodów na rozwiązywanie problemów.</p>
+        <ol class="steps">
+          <li>Wybierz <strong>Nagraj</strong> na karcie Odbierz przed lub w trakcie sygnału, który chcesz zachować.</li>
+          <li>Wybierz <strong>Zatrzymaj nagranie</strong> Kiedy skończysz.</li>
+          <li>Wybierz <strong>Narzędzia → Dekodowanie pliku WAV…</strong> lub ramy <strong>Decode WAV…</strong> Akcja.</li>
+          <li>Wybierz plik WAV i monitoruj kartę Otrzymuj jako odtwarzacz dekodera. Kiedy HamDRM jest odbierane, ta sama powtórka odkoduje również każdą transmisję HamDRM w pliku.</li>
+        </ol>
+        <p>Spróbuj trybu szybkiego wymuszonego tylko wtedy, gdy znasz tryb transmitowany, a powtórka nie nabierze go automatycznie. Jeżeli oryginalne nagranie zostało zaciśnięte lub pominięte, ponowne odkodowanie nie może przywrócić brakującego dźwięku.</p>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="transmit-first-picture" class="help-topic" data-help-topic data-category="Nadawanie" data-keywords="tx transmit first image browse stock mode auto manual switch change resize reflow duration geometry vis output device ptt halt power alc swr drm hamdrm easypal Prześlij obraz">
+        <p class="topic-category">Nadawanie</p>
+        <h2>Prześlij obraz</h2>
+        <p>Przygotuj obraz i radio przed Keying. Edytor tworzy dokładne wymiary pikseli wymagane przez wybrany tryb SSTV. Aby wysłać cyfrowo z HamDRM (EasyPal) zamiast, zobacz <a href="#transmit-drm">Wyślij zdjęcie z HamDRM (EasyPal)</a>.</p>
+
+        <ol class="workflow">
+          <li>Wł. <strong>Nadawanie</strong>, wybierz tryb (patrz <a href="#sstv-modes">Obsługiwane tryby SSTV</a> dla pełnej listy) lub pozostawić tryb następujący na Auto odpowiedzieć w ostatnim trybie odebranym.</li>
+          <li>Stosowanie <strong>Przeglądaj…</strong>, obraz zapasowy, otrzymany obraz, lub edytor pustych jako źródło.</li>
+          <li>Użyj PNG, JPEG lub BMP. Ta beta nie może otworzyć plików TIFF. Konwertuj zaufane zdjęcie TIFF na PNG przed jego użyciem.</li>
+          <li>Obrazek dłuższy niż 4096 piksele na każdym obciążeniu bocznym skalowany tak, aby pasował do modelu 4096 × 4096, który jest jeszcze znacznie większy niż jakakolwiek rama SSTV lub DRM. Bardzo ciasne plony takiego zdjecia moga wygladac trochko delikatniej na powietrzu. Obrazy nad 250 megapikselami są odrzucane; najpierw je skurczyć.</li>
+          <li>Zrob i dostosuj zdjęcie. <strong>CQ</strong>, <strong>Odpowiedź</strong> oraz <strong>73</strong> szablony rozruszników załadowczych bez przekazywania. Jeśli karta nie posiada pola znak wywoławczy, wybierz odpowiedź lub dodaj pole. Sprawdź <strong>Znak stacji</strong> oraz <strong>RSV wysłany</strong> w QSO FILL. <strong>Widok RX</strong> powraca do obrazu przychodzącego.</li>
+          <li>Sprawdź urządzenie wyjściowe, tryb TX i czas trwania, identyfikację i Pwr (poziom dźwięku TX). Etykieta PTT pokazuje skonfigurowaną metodę. Sprawdź, czy na platformie jest Keying i czy częstotliwość jest czysta. Wybierz <strong>NADAWANIE</strong> do zastosowania karty i wysłać. Do ręcznego kijowania patrz: <a href="#requirements">Czego potrzebujesz?</a>.</li>
+        </ol>
+        <p>Podczas transmisji, postęp pokazuje procent i pozostały czas. Stosowanie <strong>Zatrzymaj TX</strong> w <a href="#workspace">nagłówek</a> by przerwać. Po udanej odpowiedzi, wybierz <strong>73</strong> przygotowanie karty zamykającej lub <strong>Dodaj QSO…</strong> aby przejrzeć kontakt.</p>
+
+        <div class="note"><strong>Zmiana trybu mid- edit.</strong> Możesz zmienić tryb, podczas gdy obraz jest wciąż edytowany, ustawia zbiór, elementy szablonu i tło wszystkie zmiany rozmiaru, aby automatycznie dopasować wymiary nowego trybu i proporcje. Przełączenie z powrotem do poprzedniego trybu przywraca ten sam układ, więc zmiana trybu jest zawsze odwracalna w ten sposób. Przełącznik trybu jest wyłączony tylko podczas aktywnej transmisji.</div>
+
+        <div class="safety"><strong>Przed pierwszą transmisją RF.</strong> Stosowanie <a href="#radio-tune-safety">Bezpieczeństwo Tune i TX</a> w celu ustalenia czystego poziomu napędu. Nadmierny dźwięk może spowodować działanie ALC, rozprysk, złą jakość SSTV lub automatyczne odcięcie SWR.</div>
+        <div class="note"><strong>Tryb automatyczny za.</strong> Auto zwykle pasuje do ostatniego odebranego trybu odpowiedzi. Nie spowoduje to niebezpiecznej zmiany średniej transmisji i może zmniejszyć zmianę, gdy już załadowana szerokość obrazu jest niekompatybilna.</div>
+
+        <h3>Podczas transmisji</h3>
+        <p>Moc /<a class="term" href="#glossary-alc">ALC</a> miernik pokazuje na żywo PWR, ALC i <a class="term" href="#glossary-swr">SWR</a> Odczyty z podłączonego radia, kiedy je zgłasza. Pokazuje również mapę tonową zakresu częstotliwości audio-częstotliwościowej, z którego korzysta obecny tryb i odczyt zegara TX. Razem potwierdzają one, że transmisja postępuje, nie tylko, że czas mija.</p>
+
+        <h3>Ramki do wysyłania</h3>
+        <p>Lista "Wysłanych ramek" w zakładce Transmit zachowuje krótką historię transmisji tej sesji. Każdy wpis pokazuje wynik (wysłany, zatrzymany lub nieudany). Prawidł- kliknij ramkę dla <strong>Przetransmituj jeszcze raz</strong> (natychmiast wysłać ramy historyczne, nawet jeśli Twoja karta jest inna) lub <strong>Zapisz…</strong> (eksportować kopię). Ta historia jest tylko sesyjna. Nie utrzymuje się między aplikacją ponownie uruchamia się tak, jak historia odbierania przez Galerię.</p>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="transmit-drm" class="help-topic" data-help-topic data-category="Nadawanie" data-keywords="drm easypal digital sstv hamdrm receive receiving rx segments sync lost qsstv jpeg 2000 jp2 profile robust normal fast custom file size kb estimate mode a b e qam bandwidth protection interleave reed solomon rs vox tone pwr drive level alc papr callsign Wyślij zdjęcie z HamDRM (EasyPal)">
+        <p class="topic-category">Nadawanie</p>
+        <h2>Wyślij zdjęcie z HamDRM (EasyPal)</h2>
+        <p><a class="term" href="#glossary-drm">HamDRM</a> wysyła obraz jako skompresowany plik JPEG 2000 zamiast jako analogowe tony SSTV. Jest kompatybilny z EasyPal i QSSTV. Obraz HamDRM pojawia się bez hałasu lub szumu, lub wcale, więc pasuje do dobrych ścieżek i wyższych rozdzielczości. Scanline Studio wysyła i odbiera HamDRM; patrz <a href="#receive-drm">Otrzymuj obraz HamDRM</a> poniżej.</p>
+
+        <ol class="workflow">
+          <li>Wł. <strong>Nadawanie</strong>, select <strong>HamDRM (EasyPal)</strong> na końcu listy mode.</li>
+          <li>Wybierz <strong>Profil</strong>: <strong>Solidny</strong> dla słabych lub słabnących sygnałów, <strong>Normalny</strong> dla typowych ścieżek HF, lub <strong>Szybko</strong> dla silnego, czystego kanału.</li>
+          <li>Wybierz <strong>Rozmiar</strong> (320 × 240, 640 × 480 lub 800 × 600) oraz <strong>Rozmiar pliku</strong> (4–100 KB). Edytor komponuje się w wybranym rozmiarze, dokładnie tak jak dla trybu SSTV.</li>
+          <li>Przygotuj zdjęcie w edytorze, sprawdź <strong>Szacunkowy</strong> wiersz i wybierz <strong>NADAWANIE</strong>.</li>
+        </ol>
+
+        <h3>Rozmiar pliku i czas lotu</h3>
+        <p>Obrazek jest skompresowany w przybliżeniu do wybranego rozmiaru pliku. Większy plik wygląda lepiej, ale wysyłanie go trwa dłużej. W <strong>Szacunkowy</strong> wiersz pokazuje prawdziwy kompresowany rozmiar i czas lotu dla bieżącego obrazu i ustawień; aktualizuje się chwilę po zmianie czegoś. Każda transmisja otrzymuje nową nazwę pliku oznaczoną czasem, więc odbiornik nigdy nie pomyli powtórzenia dla obrazu, które już mają. Nazwa pochodzi z pliku obrazu tła, lub "obraz" dla pustego płótna.</p>
+
+        <h3>Ustawienia transmisji</h3>
+        <p>Otwórz <strong>Ustawienia transmisji</strong> Zobaczyć, co wyśle profil. Zmiana dowolnego pola przełącza profil na <strong>Własny</strong>- Co zachowuje twoje wartości.</p>
+        <dl>
+          <dt>Tryb</dt><dd>A jest najbardziej stabilne, B jest standardowym wyborem, E jest najszybsze.</dd>
+          <dt>Szerokość pasma</dt><dd>2.2 kHz lub 2.5 kHz zajęte szerokość pasma. Jeśli filtr nadajnik jest wąski, należy stosować 2.2 kHz.</dd>
+          <dt>Modulacja</dt><dd>4 -QAM jest najbardziej wytrzymały, 64 -QAm najszybszy.</dd>
+          <dt>Ochrona</dt><dd>Wysoka zwiększa ochronę przed błędami niż normalna.</dd>
+          <dt>Interlease</dt><dd>Długi rozprzestrzenia błędy w dłuższym czasie i jest zalecane. Etykiety opisują to, co jest faktycznie wysłane.</dd>
+          <dt>Korekta błędu</dt><dd>Dodatkowe dane Reed- Solomon (RS 1 do RS 4) pozwala odbiornik odbudować plik, gdy niektóre segmenty zostaną utracone. Wyższe wartości wysyłają więcej danych.</dd>
+        </dl>
+
+        <h3>Ton Znak wywoławczy i VOX</h3>
+        <p>HamDRM wysyła znak wywoławczy z <a href="#station-options">Opcje Stacja</a> w krótkiej etykiecie znaków 9 używając prostych łacińskich liter. W <strong>Znak wywoławczy</strong> Wiersz pokazuje, co dzieje się na antenie; obraca się czerwony, z podpowieścią, kiedy to różni się od tego, co wprowadziłeś. W <strong>Ton VOX</strong> (a 1 s ton przed sygnałem, dla VOX keying) jest ustawiony w <a href="#station-options">Opcje Stacja</a>.</p>
+
+        <h3>Ustawienie poziomu HamDRM</h3>
+        <p>SSTV jest stałym tonem, podczas gdy HamDRM ma wysoki <a class="term" href="#glossary-papr">PAPR</a>: jej szczyty są o 12-14 dB powyżej średniej. Scanline Studio utrzymuje osobny poziom Pwr dla HamDRM. Z wybranym HamDRM, nagłówek i suwak Transmit- tab Pwr <strong>Pwr · HamDRM</strong> i ustawić tylko poziom HamDRM; poziom SSTV pozostaje taki jaki jest. Karta Radio / CAT w Opcjach pokazuje oba poziomy.</p>
+        <ol class="steps">
+          <li>Wybierz HamDRM w zakładce Transmit, najlepiej do sztuczne obciążenie.</li>
+          <li>Wybierz <strong>Ton TX</strong> w zakładce Transmit lub w generatorze Tone. Po wybraniu HamDRM, ton gra na poziomie HamDRM.</li>
+          <li>Podnieść Pwr do radia <a class="term" href="#glossary-alc">ALC</a> Po prostu zaczyna się ruszać, a potem trochę się wycofuje. Ten ton jest nieco powyżej rzeczywistych szczytów HamDRM, więc to bezpieczny sufit.</li>
+          <li>Oczekuj przeciętnej mocy znamionowej radia na poziomie HamDRM, wynoszącej tylko około 20-30%. To normalne; szczyty wciąż osiągają pełną wydajność.</li>
+        </ol>
+        <div class="safety"><strong>Poziom napędu.</strong> Przekroczenie sygnału HamDRM niszczy go dla każdego odbiornik. Utrzymuj niskie działanie ALC na HamDRM, nawet jeśli miernik mocy wygląda słabo.</div>
+        <h3 id="receive-drm">Otrzymuj obraz HamDRM</h3>
+        <p>HamDRM odbiór jest domyślnie włączony. Słucha tego samego dźwięku co odbierany SSTV, więc nie wybiera się trybu. Przekazywanie HamDRM z EasyPal lub QSSTV jest odbierane, podczas gdy SSTV otrzymuje operacje.</p>
+        <ul>
+          <li>Podczas przybycia pliku, przełączanie audio RX zmienia bursztyn i czyta <strong>Dekodowanie</strong>, jak dla SSTV. Pokazuje chip z paska stanu <strong>HamDRM</strong>, tryb solidności, znak wywoławczy nadawcy i postęp w segmentach, na przykład <strong>HamDRM B · PA0ABC · 12/40</strong>. Ustawić chip na nazwę pliku.</li>
+          <li><strong>HamDRM · synchronizacja utracona</strong> wyświetla dla 5 sekund, kiedy sygnał spada przed zakończeniem pliku. Jeśli sygnał wróci w tym czasie, odbiór będzie kontynuowany.</li>
+          <li><strong>HamDRM · odebrane</strong> a nazwa pliku pokazuje dla 8 sekund, kiedy plik jest kompletny.</li>
+        </ul>
+        <p>Każdy otrzymany plik jest zapisany bez zmian w <code>drm</code> podfolder folderu obrazków RX. Obraz pojawia się również w Galerii i w historii odbioru z znak wywoławczy nadawcy.</p>
+        <p>Aby wyłączyć odbiornik HamDRM, czyść <strong>Otrzymuj HamDRM obok SSTV</strong> w <a href="#decode-options">Opcje → Dekodowanie</a>. Jeszcze niedostępny: wnioski o brakujące segmenty (BSR) i tekst wodospad.</p>
+
+        <div class="note"><strong>Czego nie stosuje HamDRM.</strong> Tryb automatyczny po wybraniu tylko trybów SSTV, więc nigdy nie wyłącza się z HamDRM. Mapa samotestowa typu Loopback, nagłówek VIS, ton lidera i tonacja dotyczy tylko SSTV. Stop TX, SWR Cutoff, Wysłane ramki i Transmit ponownie działa jak dla SSTV.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="image-editor" class="help-topic" data-help-topic data-category="Nadawanie" data-keywords="image editor crop move scale rotate preview aspect letterbox safe area snap grid brightness contrast saturation gamma sharpen denoise new template cancel undo redo zoom multi select shift click lock duplicate copy paste style flatten fit stretch contain cover fit width fit height Edytuj wychodzący obrazek">
+        <p class="topic-category">Nadawanie</p>
+        <h2>Edytuj wychodzący obrazek</h2>
+        <p>Edytor zdjęć TX jest główną szybą zakładki Transmit. Nie ma osobnego okna edytora do otwarcia. Łączy w sobie nieniszczące kadry, korekty obrazu i kompozycję nakładki: tekst, pola, linie, i dodatkowe zdjęcia na górze zdjęcia bazowego, zwany również <strong>tło</strong> (patrz <a href="#background-vs-backdrop">Tło a tło</a>). Jego dokładny podgląd pokazuje piksele przygotowane do transmisji.</p>
+
+        <h3>Wrabiaj obraz bazowy</h3>
+        <ul>
+          <li>Stosowanie <strong>Przesuń</strong>, <strong>Przytnij</strong>, <strong>Skala</strong>, oraz <strong>Obróć</strong> narzędzia na płótnie.</li>
+          <li><strong>Aspekt zachowania (skrzynka na listy)</strong> zachowuje proporcje i wypełnia niewykorzystane miejsce ramki zamiast rozciągania obrazu.</li>
+          <li><strong>Zablokuj plon do trybu</strong> ogranicza prostokąt upraw do stosunku kąta wybranego trybu.</li>
+          <li><strong>Obszar bezpieczny</strong> wyświetla przewodnik kompozycji. Nie upraszcza transmitowanej ramki.</li>
+          <li><strong>Przyciąganie</strong> łamie element do siatki 5% po przeciągnięciu lub zmianie rozmiaru.</li>
+          <li>Stosowanie <strong>Dopasuj</strong>, <strong>100%</strong>, i zoom steruje zmienić tylko swój widok na edytora.</li>
+        </ul>
+
+        <h3>Dodaj i ułóż elementy</h3>
+        <p>W <strong>+ Tekst</strong>, <strong>+ pole</strong>, oraz <strong>+ Linia</strong> narzędzia umieścić nowe elementy nakładki na płótnie. Elementy obrazu pochodzą z kontroli Wstaw obrazek objętych <a href="#templates-overlays">Szablony, teksty, pudełka i obrazy</a>, który opisuje również opcje stylizacji dla każdego typu elementu.</p>
+        <ul>
+          <li>Kliknij element, aby go wybrać. <strong>Shift - kliknięcie</strong> dodatkowe elementy na płótnie, aby wybrać kilka naraz. Multiselekcja może być ciągnięta, kudowana, duplikowana lub usuwana razem. Nie można go zmieniać, regulować ani restylować jako grupy. Zmiany stylu i geometrii dotyczą jednego elementu na raz.</li>
+          <li><strong>Blokada</strong> elementu, który powstrzyma go przed przeciągnięciem przez przypadek. <strong>Duplikaty</strong> tworzy kopię, która jest szybkim sposobem na zbudowanie powiązanego elementu.</li>
+          <li><strong>Kopiuj</strong>, <strong>Cięcie</strong>, oraz <strong>Wklej</strong> przenieść lub powielić elementy przez schowek. <strong>Kopiuj styl</strong> oraz <strong>Wklej styl</strong> posiadają wygląd tekstu, pola lub elementu linii (kolor, kontur, czcionka i podobne) na innym elemencie <em>ten sam typ</em>, bez zmiany jego pozycji lub treści. Są one szarości na elementy obrazu i gdy typy skopiowane i docelowe nie pasują.</li>
+          <li>Menu prawego kliknięcia <strong>Uporządkuj</strong> podmenu warstw reorders: <strong>Przenieść na przód</strong>, <strong>Przesuń do przodu</strong>, <strong>Wyślij do tyłu</strong>, <strong>Wyślij do tyłu</strong>. Oddzielny element w tym samym prawym kliknięciu menu, <strong>Pochyl się do obrazu</strong>, trwale łączy jeden element w tle zdjęcia. Po tym nie możesz się ruszyć ani zmienić stylu.</li>
+          <li>Menu prawego kliknięcia <strong>Obróć</strong> podmenu zmienia tekst, pole, linię lub element obrazka. <strong>Obróć w kierunku wskazówek zegara 90 °</strong>, <strong>Obróć 90 ° w kierunku przeciwnym do ruchu wskazówek zegara</strong>, oraz <strong>Obróć 180 °</strong> Natychmiast obrócić. <strong>Obróć…</strong> otwiera małe pole dla dokładnego kąta w stopniach. Obrót jest szary, podczas gdy element jest zablokowany, a dla pola lub elementu obrazu <strong>Perspektywy</strong> jest aktywny w tym, aby najpierw wyłączyć perspektywę.</li>
+          <li>Prawe kliknięcie elementu obrazka <strong>Dopasuj</strong> podmenu ma dwie grupy. <strong>Stretch</strong>, <strong>Zawarte</strong>, oraz <strong>Pokrywa</strong> zmienić sposób, w jaki piksele obrazu wypełniają jego <em>current</em> Pudełko. <strong>Obszar bezpieczny</strong>, <strong>Do szerokości</strong>, oraz <strong>Do wysokości</strong> zmienić rozmiar pola, aby dopasować <strong>Obszar bezpieczny</strong> Przewodnik (jego pełna wielkość, tylko szerokość lub tylko wysokość), skoncentrowany. Obie grupy są szare, podczas gdy element jest zamknięty.</li>
+          <li><strong>Cofnij</strong>/<strong>Ponów</strong> pokrywa sesję edycji.</li>
+        </ul>
+
+        <h3 id="background-vs-backdrop">Tło a tło</h3>
+        <p>Te dźwięki są podobne, ale nie są zapisane w ten sam sposób:</p>
+        <ul>
+          <li>W <strong>tło</strong> To jedyne zdjęcie, na którym zbudowana jest cała rama. Załaduj <strong>Przeglądaj</strong> lub miniaturę obrazu stockowego, zarówno w <strong>Kontekst</strong> część paska bocznego karty Transmit. Zawsze jest jeden. Wczytywanie nowego zastępuje go. Pierwsze tło można wczytać w dowolnym momencie sesji, nawet przy użyciu tekstu, pudełka lub elementów obrazu już na płótnie. Te elementy są zachowane. Kiedy tło jest załadowane, <strong>Przeglądaj</strong> a miniatury pozostają wyłączone. Aby przełączyć się na inne zdjęcie, wybierz <strong>Nowy szablon</strong> Po pierwsze, która zaczyna się świeżą kartą. <strong>Cofnij</strong> oraz <strong>Usuń tło</strong> i oba nadal działają. <strong>Tło nigdy nie jest zapisywane za pomocą szablonu.</strong> Szablon przechowuje tylko swoje elementy nakładające, dzięki czemu można używać tego samego szablonu z innym zdjęciem dla każdego kontaktu.</li>
+          <li>A <strong>tło</strong> jest włożonym elementem obrazu (<strong>+ Obrazek</strong>) który został wysłany do samego tyłu stosu warstwy i rozciągnięty, aby wypełnić ramę. Menu prawego kliknięcia <strong>Ustaw jako tło</strong> To jest punkt. W przeciwieństwie do tła, <strong>tło jest zapisywane za pomocą szablonu</strong>. Użyj go do zbudowania szablonu ze stałym, wielokrotnego użytku zdjęciem wypieczonym w jego projekcie (karta logo, stałe tło QSL i podobne).</li>
+          <li>Kliknij prawym przyciskiem myszy puste płótno i wybierz <strong>Skręć w tło</strong> do konwersji bieżącego tła w element tła. Jest to przydatne tuż przed zapisaniem szablonu, który powinien zawsze zawierać konkretne zdjęcie. Piecze w obecnej uprawy i dostosowania, a następnie pozostawia tło puste.</li>
+          <li>Prawidł- kliknij element tła i wybierz <strong>Skręć w tło</strong> by ją przekonwertować. Zastępuje to, co jest obecnie wczytane jako tło i usuwa element, natychmiast, za jednym kliknięciem. <strong>Cofnij</strong> Przywraca poprzednie tło i usunięty element razem. Element tła jest zablokowany, co może zablokować menu z prawym kliknięciem. Jeśli prawy - kliknięcie na płótno nie pokazuje menu, należy użyć <strong>Skręć w tło</strong> przycisk w wierszu elementu w <strong>ELEMENTY</strong> lista w dokowanym pasku bocznym.</li>
+          <li>Kliknij prawym przyciskiem myszy puste płótno i wybierz <strong>Usuń tło</strong> aby wyczyścić aktualne zdjęcie tła bez zachowania go jako elementu podświetlenia. W przeciwieństwie do Turn into backdrop, zdjęcie jest wyrzucane, natychmiast, na jednym kliknięciu. Stosowanie <strong>Cofnij</strong> by go przywrócić.</li>
+          <li>Tylko jedno tło może istnieć na raz. Ustawianie lub promowanie nowego automatycznie zastępuje poprzednie tło.</li>
+        </ul>
+
+        <h3>Dostosuj obraz</h3>
+        <p>Jasność, kontrast, nasycenie, gamma, naostrzanie i denoise są przechowywane w szablonie roboczym i stosowane przed wyciągnięciem nakładek. Nie nadpisują oryginalnego pliku źródłowego.</p>
+
+        <h3>Wykończ lub wyrzuć</h3>
+        <ul>
+          <li><strong>NADAWANIE</strong> (duży, wyraźnie kolorowy przycisk) stosuje stan edytora do przygotowanej ramki TX i natychmiast rozpoczyna transmisję. Ta sama karta pozostaje otwarta i niezmieniona, więc możesz wysłać ją ponownie, kontynuować edycję lub ustawić ją na bok, a następnie przywrócić starszą ramkę z <strong>Ramki do wysyłania</strong>. Stosowanie <strong>Przetransmituj jeszcze raz</strong> Tylko wtedy, gdy jesteś gotowy wysłać tą starą ramkę.</li>
+          <li><strong>Cofnij wszystko</strong> cofa każdą edycję za jednym kliknięciem, wracając do najwcześniejszego kroku (historia cofnięcia zawiera kroki 50). <strong>Ponów wszystko</strong> jest odwrotnością: powtarza każdą cofniętą edycję za jednym kliknięciem.</li>
+          <li><strong>Nowy szablon</strong> (w pasku nad płótnem, obok Rozwiązywania, Ponownego, Rozwiązywanie wszystkiego i Odnawianie wszystkiego) jest jedyną akcją, która zamyka bieżącą kartę. Wyrzuca kartę i za każdym razem uruchamia nowy, pusty edytor. Pojawia się okno potwierdzenia, kiedy niezapisane edycje zostaną utracone.</li>
+        </ul>
+
+        <div class="warning"><strong>Granica podglądu.</strong> Podgląd jest dokładny dla upraw, skali, dostosowania i narzutu. Nie symuluje utraty chromy ani innych efektów kolorystycznych wprowadzonych przez kompletną ścieżkę transmisyjno-odbiorczą dla każdego trybu SSTV.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="templates-overlays" class="help-topic" data-help-topic data-category="Nadawanie" data-keywords="template templates overlay overlays text box image line layer element inspector geometry font bold italic color fill outline shadow stack gradient picture fill rotation corner radius perspective macros qso fields insert ready rack library grid list view save load pin unpin rename delete import export Szablony, teksty, pudełka, obrazy i linie">
+        <p class="topic-category">Nadawanie</p>
+        <h2>Szablony, teksty, pudełka, obrazy i linie</h2>
+        <p>Elementy szablonu pozwalają na budowanie układów w stylu QSL do wielokrotnego użytku na górze zdjęcia tła, a następnie zapisywać i natychmiast przywołać je do przyszłych kontaktów. Patrz <a href="#background-vs-backdrop">Tło a tło</a> za to, co robi, a czego nie.</p>
+
+        <h3>Zbuduj układ</h3>
+        <ul>
+          <li>Dodaj <strong>Tekst</strong>, <strong>Ramka</strong>, <strong>Linia</strong>lub <strong>Obraz</strong> elementy z paska narzędzi, lub prawy - kliknij puste płótno i wybierz jeden stamtąd. Tekst, pole i linia umieszczone z menu prawym przyciskiem myszy użyj punktu kliknięcia jako lewego górnego rogu nowego elementu. Źródła obrazów zawierają plik, schowek, ostatni otrzymany obraz i odbierają historię.</li>
+          <li>Wybierz element z listy elementów lub na płótnie, a następnie użyj kart Geometrii / Tekst / Obrazy Inspektora dla dokładnej pozycji, rozmiar i wygląd.</li>
+          <li>Shift -kliknij dodatkowe elementy na płótnie, aby wybrać i przenieść kilka jednocześnie (patrz <a href="#image-editor">Edytuj wychodzący obrazek</a> w celu pełnego doboru i kontroli warstwowych).</li>
+        </ul>
+
+        <h3>Stylizacja tekstu</h3>
+        <p>Elementy tekstowe mogą używać dowolnej dołączonej czcionki, w wybranym rozmiarze, pogrubionej i / lub kursywej. Oprócz zwykłego koloru wypełnienia, można dodać kontur (suw) o kolorze i grubości, cień kropli z regulowanym przesunięciem, lub "3D stosu" powtarzany efekt kopiowania z step-offset sterów. Można również użyć gradientu wypełnienia lub obrazu jako wypełnienia zamiast płaskiego koloru (z pliku lub schowka). Wybierz dowolną kombinację, aby tekst był czytelny na zdjęciu tła. Aby usunąć obraz i wrócić do płaskiego koloru, wybierz <strong>Wyczyść wypełnienie obrazka</strong> z menu prawym przyciskiem myszy lub użyj <strong>Wyczyść</strong> przycisk obok kontroli wypełnienia obrazu.</p>
+        <p>Domyślnie zmiana rozmiaru pola elementu tekstowego kurczy czcionkę, aby utrzymać go w odpowiedniej formie. Odrastanie pola nie powoduje wzrostu czcionki o jej rozmiar. Kliknij prawym przyciskiem myszy element tekstowy i włącz <strong>Rosnąć do wypełnienia pola</strong> aby czcionka również rosła, gdy jest miejsce. Domyślnie jest wyłączony i stosuje się na każdy element. Włączenie go na jeden element tekstowy nie ma wpływu na żaden inny. Ustawienie zmienia się w momencie ponownego wczytania szablonu. Urosły rozmiar czcionki jest zapisywany z szablonem, więc przeładowany szablon nadal pokazuje tekst w rozmiarze, do którego ostatnio przyrósł, a nie jego oryginalny rozmiar zestawu.</p>
+
+        <h3>Skrzynka i linia stylizacji</h3>
+        <p>Pudełka obsługują kolor lub gradient wypełnienia, opcjonalną granicę o grubości, zaokrąglonych rogach i nieprzezroczystości. Linie obsługują kolor i grubość udaru. Obie są proste geometrią, nie zdjęciami, więc komponują się czysto na dowolnym tle.</p>
+
+        <h3>Perspektywna transformata</h3>
+        <p>Elementy obrazkowe i kartonowe mogą być wykrzywione do czworogiego kształtu zamiast prostokąta. Jest to przydatne do tworzenia płaskiego obrazu, który wygląda jakby leżał pod kątem, na przykład zdjęcie "przyklejone" na tle przy niewielkim nachyleniu. Włącz <strong>Perspektywy</strong> w inspektorze elementu, następnie przeciągnij jego cztery narożne uchwyty na płótnie.</p>
+
+        <h3>Wstaw pola żywe</h3>
+        <p>Menu Insert Field umieszcza żetony takie jak jego połączenie, jego siatka, twoje połączenie, twoja sieć, częstotliwość, tryb, czas UTC, data, odległość i wnoszenie do elementu tekstowego. Wpisywanie wartości po aktualizacji każdego miejsca, które pojawi się token. Pola są pogrupowane według ich wartości:</p>
+        <ul>
+          <li><strong>Moja strona</strong> Zasilanie znak wywoławczy, nazwa i siatka z <a href="#station-options">Opcje Stacja</a>, plus aktualna data i godzina. Zawsze dostępny.</li>
+          <li><strong>Radio</strong> Częstotliwość i tryb na żywo z podłączonej platformy. Wyświetla puste pole na przekazanej karcie, jeśli nie jest podłączone radio.</li>
+          <li><strong>Per- QSO</strong> Pola obejmują wywołanie, siatkę i raport druga stacja. Zaznacz zaznaczone pola w <strong>QSO FILL</strong> poniżej podglądu. Brakujące wartości mogą pojawić się dosłownie na powietrzu, na przykład <code>{his_grid}</code>. Raport zaczyna się od domyślnego RST z <a href="#station-options">Opcje Stacja</a>. Dostosuj to dla tego kontaktu.</li>
+        </ul>
+        <p>Patrz <a href="#macros">Pola makro i szablonów</a> w odniesieniu do pełnego symbolu odniesienia oraz sposobu obliczania odległości / łożyska.</p>
+
+        <h3>Ponownie użyj pozycji obrazu druga stacja</h3>
+        <p>Wybierz <strong>Odpowiedź z obrazem</strong> i stosowania <strong>Przygotuj odp.</strong> na Otrzymywanie, w obu kolejności. Rama czeka na zakończenie odbioru. Późniejszy stacja nie może go zastąpić. Pusta ramka pojawia się tylko w edytorze i nie wnosi pikseli do wychodzącego obrazu.</p>
+        <p>Aby zaprojektować własny układ, wybierz <strong>+ Obrazek → Dodaj ramę odpowiedzi</strong> lub wybrać odblokowany inset i wybrać <strong>Użyj jako ramki odpowiedzi</strong>. Pozycja i rozmiar ramki, a następnie zapisać szablon. Układ przechowuje ramę bez odebranego obrazu.</p>
+        <p>Aby zmienić obrazek, wybierz <strong>Ich zdjęcie</strong>, wybrać ukończone ramki w Galerii i wybierz <strong>Wniosek o udzielenie odpowiedzi</strong>. Sprawdź czas znak wywoławczy i UTC. To uaktualnia wszystkie ramki odpowiedzi lub dodaje jeden w razie potrzeby. Odbiorca i link dziennik łączności pozostają bez zmian. Cofnij wybór. <strong>Wstaw jako inset</strong> dodaje oddzielną, stałą kopię.</p>
+
+        <p>Przed wysłaniem sprawdź nazwy pól obok <strong>Nadawanie</strong>. Puste pola mogą pojawić się dosłownie na zdjęciu. <strong>Ustaw mój telefon</strong> Otwiera ustawienia stacja. Dopóki tego nie ustawisz, <code>%m</code> wyświetlacze <code>N0CALL</code>. Nadal możesz wysłać zdjęcie bez smsa.</p>
+        <h3>Zapisz i przywróć szablony</h3>
+        <p>Możesz jeszcze otworzyć starsze szablony. Przed edycją jednego, wyeksportuj kopię zapasową, jeśli planujesz powrócić do poprzedniej wersji beta. Zapisywanie lub importowanie szablonu pisze wersję 3. Starsze wydania nie mogą importować pakietów 3. Stosowanie <strong>Eksportuj</strong> w Bibliotece Szablon udostępniać układ odpowiedzi bez starych plików inset, które mogą pozostać w lokalnym folderze.</p>
+        <p><strong>Zapisz szablon</strong> oszczędza warstwy. Aby utrzymać zdjęcie tła w układzie, wybierz <strong>Dodaj zdjęcie</strong> Najpierw. To konwertuje skorygowane zdjęcie na blokowane tło. <strong>Eksportuj obraz…</strong> zapisuje ukończone zdjęcie jako PNG bez zmiany zapisanego układu.</p>
+        <ol class="steps">
+          <li>Enter nazwa szablonu i wybierz <strong>Zapisz szablon</strong>. W <strong>Zapisz szablon</strong> przycisk w pasku nad płótnem (obok cofnij, ponownie, cofnij wszystko i ponownie wszystko) robi to samo bez wpisanej nazwy, i jest on dostępny tylko, i niebieski, podczas gdy <strong>WYMOGI NIEBEZPIECZNE</strong> Tag Show. Prawidłowe kliknięcie na płótno, lub tło / tło obrazu, również oferuje <strong>Zapisz szablon</strong>. Jeśli już wpisałeś nazwę, to natychmiast zapisuje ją z tą nazwą. W przeciwnym razie zapełni się następnym darmowym "tmp0", "tmp1", nazwany i zapisuje od razu.</li>
+          <li>Użyj filtra biblioteki szablonów, aby znaleźć zapisane układy. Przełącznik między <strong>LIST</strong> oraz <strong>GRID</strong> widok z przełączeniem na górze panelu. Twój wybór jest zapamiętany. Kliknij rząd lub kafelek raz, aby go wybrać i pokazać jego Ładunek, Pin, Eksportuj i Usuń przyciski. Kliknij dwukrotnie, aby go załadować, lub kliknij prawym przyciskiem myszy dla tych samych działań jak menu. Kliknij prawym przyciskiem i wybierz <strong>Zmień nazwę</strong> aby edytować nazwę na miejscu (zmiany Enter, zwroty Esc). Szablon przypięty pokazuje <strong>NALEŻY POKRYĆ</strong> Odznaka. Wybierz <strong>Pin</strong> na szablonie umieścić go w <strong>Szablony</strong> stojak, pasek z dziewięciu gniazd gdzie indziej w edytorze TX.</li>
+          <li>W stojaku szablonów kliknij raz na miejsce, aby go wybrać i pokazać jego obciążenie, Roppin, Eksportuj i Usuń przyciski. Double- kliknij gniazdo, aby go załadować, lub prawy - kliknij go dla tych samych działań jak menu. Kliknij prawym przyciskiem i wybierz <strong>Zmień nazwę</strong> aby edytować nazwę na miejscu (zmiany Enter, zwroty Esc). Klucze numeryczne 1–9 przypominają gniazdo bezpośrednio, gdy edytor ma ostrość klawiatury. Jest to najszybszy sposób na odpowiedź mid- QSO bez dotykania myszy.</li>
+          <li>Wczytywanie niezapisanej pracy wymaga najpierw: <strong>Wyrzucić niezapisane zmiany?</strong>, nazewnictwo szablonu, który mógłby je zastąpić. Szczelina pokazująca <strong>Załadowane</strong> jest tym, z którego pochodzi obecnie płótno. Czyta <strong>Wczytane • edytowane</strong> Kiedy już coś zmieniłaś.</li>
+          <li>Usuwanie z szablonu Szablon wymaga potwierdzenia, nazwy szablonu i jego numeru gniazda. Usunięcie z listy bibliotek szablonów również wymaga potwierdzenia, nazewnictwa szablonu.</li>
+          <li>Stosowanie <strong>EKSPORTUJ</strong> aby zapisać pakiet plików single- można podzielić się z innym operatorem, i <strong>Importuj</strong> by załadować kogoś, kto się z tobą podzielił.</li>
+          <li>Za pierwszym razem, gdy ta wersja się rozpoczyna, Biblioteka Szablonów otrzymuje siedem szablonów startowych. Dwa są do wywołania CQ, trzy do odpowiedzi z raport o sygnale i dwa dla 73. Trzech z nich ma zdjęcie w radiu jako tło. Są to zwykłe szablony edytuj, zmieniaj nazwę, pin lub usuń je swobodnie. Są one dodawane tylko raz, nigdy nie zastępują szablonu, który już posiadasz, a usunięty starter nie wraca.</li>
+          <li>Wybierz <strong>LEGACJA PRZYWOZOWA</strong> do załadowania <code>.mtm</code> lub <code>.mti</code> szablon pliku z instalacji YONIQ / MMSSTV. Większość treści (tekst, pozycja, kolor, obrazy, pola) przenosi się; kilka efektów legacy- tylko legacy (wielostopniowe gradienty, kreski / style linii dekoracyjnych, podkreślenie / strikethrough, większość makro żetonów innych niż własny znak wywoławczy nadawcy) nie mają tu odpowiednika i są zbliżone lub upuszczone. Wiadomość o statusie mówi, czy czegoś trzeba zmienić. Cały szczegół jest w dzienniku.</li>
+        </ol>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="guided-qso" class="help-topic" data-help-topic data-category="Nadawanie" data-keywords="guided qso cq responder report rsv 73 template contact practice fsk-id cw-id Asystent QSO">
+        <p class="topic-category">Nadawanie</p>
+        <h2>Asystent QSO</h2>
+        <p>Rozpocznij łączność w eterze lub ćwicz offline. Przed nadaniem każdego obrazu wymagane jest potwierdzenie. <strong>Ćwicz odpowiedź</strong> · Trening · Bez nadawania i wpisu do dziennika</p>
+        <ol>
+          <li><strong>Szablony i ID odpowiedzi</strong> · Wybierz zapisane szablony lub wbudowane karty. Gdy nadajesz CQ, wysyłasz karty 1, 3 i 5. Gdy odpowiadasz, wysyłasz karty 2 i 4. Szablony edytujesz na karcie Nadawanie. Nadaj CQ, podaj raport i opcjonalnie nadaj 73 na zakończenie. Sprawdź odebrane CQ, podaj raport i potwierdź odbiór, nadając 73.</li>
+          <li><a href="#identification">ID odpowiedzi</a> · Domyślnie odpowiedź używa FSK-ID. Jeśli włączono CW-ID, można wybrać CW-ID lub oba rodzaje. Wywołujący stosuje ustawienia stacji. Pliki dźwiękowe wymagają ręcznego nadawania.</li>
+          <li>Przed rozpoczęciem łączności podaj swój znak w Opcjach. Wybierz obsługiwany tryb SSTV. <strong>Przygotuj CQ</strong> / <strong>Wybierz odebrane CQ</strong>. Wybierz obraz odebrany w całości z eteru. Pomijane są obrazy z nagrań i wcześniejszych etapów łączności. Sprawdź, czy znak na obrazie zgadza się ze znakiem korespondenta.</li>
+          <li>Odczytaj raport z obrazu. Pełny komunikat CW skierowany do Twojej stacji może podpowiedzieć raport. Sam SNR synchronizacji nie wystarcza do ustalenia RSV. Sprawdź, czy korespondent potwierdził odbiór Twojego raportu. Jeśli powtórzył raport, cyfry muszą się zgadzać. Wpisz raport RSV, który chcesz nadać. Wpisz trzy cyfry raportu RSV (1–5, 1–9 i 1–5).</li>
+          <li><strong>Zmień obraz</strong> → <strong>Sprawdź przed nadaniem</strong> · Sprawdź znaki, raport i obraz. Podgląd pokazuje czas nadawania i ID. Przed nadawaniem sprawdź, czy częstotliwość jest wolna. Zatwierdź każdą transmisję. Po zatrzymaniu sprawdź ponownie. → <strong>Sprawdź wpis</strong></li>
+        </ol>
+        <p>Wstaw <code>%m</code> jako swój znak, a <code>{his_call}</code> jako znak korespondenta. W trybie treningowym <code>{his_grid}</code> przyjmuje wartość JO62. Podaj raport jako <code>UR RSV {rsv}</code>. Odbiór raportu korespondenta potwierdź przez <code>R</code> lub <code>R {rsv_received}</code>. Na kartach kończących łączność umieść <code>73</code>.</p>
+        <p>FSK-ID · <a href="#guided-fsk">FSK v2 (WAV)</a></p>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="identification" class="help-topic" data-help-topic data-category="Nadawanie" data-keywords="identification id fsk cw morse sound file mmv callsign nr rst tail frequency wpm transmit decode rx hear stations heard window seconds Identyfikacja Stacja">
+        <p class="topic-category">Nadawanie</p>
+        <h2>Identyfikacja Stacja</h2>
+        <p>Dla stopniowej wymiany krok, otwarty <a href="#guided-qso">Asystent QSO</a>. Patrz <a href="#guided-fsk">eksperymentalne odniesienie FSK v2</a> dla testów opartych na plikach. Eksperymentalne tony nigdy nie są dodawane do transmisji na żywo.</p>
+        <p>Ustawienia identyfikacyjne są skonfigurowane w <strong>Opcje → Identyfikacja</strong>. Górna sekcja (Off / CW / Sound file) i pola kontrolne pod nią kontrolują co <em>Ty</em> Wyślij. Oddzielna para pól kontrolnych steruje automatycznie aplikacją <em>słyszy</em> z innych stacji.</p>
+
+        <h3>Co wysyłasz?</h3>
+        <ul>
+          <li><strong>Kod FSK ID przy transmitowaniu</strong> koduje konfigurowany znak stacji po zdjęciu, gdy jest włączony.</li>
+          <li><strong>CW (Morse)</strong> wysyła skonfigurowaną <strong>Tekst CW ID</strong> w wybranym <strong>Ton CW ID (Hz)</strong> oraz <strong>Prędkość CW ID (WPM)</strong>.</li>
+          <li><strong>Plik dźwiękowy</strong> odtwarza wspierane dziedzictwo <code>.mmv</code> plik audio zamiast identyfikacji CW.</li>
+          <li><strong><a class="term" href="#glossary-nr">NR</a>/RST</strong> może dodać skonfigurowany podpakiet statyczny do <a class="term" href="#glossary-fsk-id">FSK ID</a>. Nie jest automatycznie wypełniany z bieżącej wymiany dziennik łączności.</li>
+        </ul>
+        <p>Podsumowanie tabulacji w zakładce Transmit pokazuje, czy bieżącą kombinacją jest plik dźwiękowy FSK + CW, FSK +, tylko jedna metoda, czy wyłączona.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pole</th><th>Zakres</th><th>Domyślne</th></tr></thead>
+            <tbody>
+              <tr><td>Tekst CW ID</td><td>Tekst wolny</td><td><code>DE %m</code> (wysyła "DE", po którym następuje Twój znak wywoławczy)</td></tr>
+              <tr><td>Ton CW ID (Hz)</td><td>100–3000 Hz</td><td>1000 Hz</td></tr>
+              <tr><td>Prędkość CW ID (WPM)</td><td>10–50 <a class="term" href="#glossary-wpm">WPM</a></td><td>28 WPM</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Co program automatycznie słyszy</h3>
+        <p>Dwa oddzielne pola wyboru niech Scanline Studio słuchać dla <em>pozostałe</em> identyfikacja stacji i logowanie jej dla Ciebie, niezależnie od tego co sam wyślesz:</p>
+        <ul>
+          <li><strong>Dekodowanie FSK ID przy odbieraniu</strong> odczytuje identyfikatory FSK wysyłane przez inne stacje.</li>
+          <li><strong>Dekodowanie CW ID przy odbieraniu</strong> czytuje identyfikacja Morse 'a wysłanego przez inne stacje, otwierającego okno odsłuchowe (<strong>Okno przechwytywania CW ID (sekundy)</strong>, 5–20 sekund, domyślny 12) wokół każdego odbioru.</li>
+        </ul>
+        <p>Wszystko, co zdekodowane w ten sposób pojawia się w <a href="#receive-controls">Odebrane stacje</a> w zakładce "Odbiór". Nie musisz robić nic innego, żeby to zobaczyć.</p>
+
+        <div class="warning"><strong>Legalna identyfikacja pozostaje twoją odpowiedzialnością.</strong> Potwierdź, że wybrany tekst, metoda znak wywoławczy i czas odpowiadają zasadom, które mają zastosowanie do Twojego stacja.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="gallery" class="help-topic" data-help-topic data-category="Obrazy i logowanie" data-keywords="gallery receive history images thumbnails filter today unlogged flagged search note export selected frame storage disk free image viewer copy show older snr signal to noise Przeglądaj otrzymane obrazy">
+        <p class="topic-category">Obrazy i logowanie</p>
+        <h2>Przeglądaj otrzymane obrazy</h2>
+        <p>Galeria jest historią zakończonych przyjęć. Wybierz miniaturę, aby sprawdzić i zarządzać tą ramą.</p>
+
+        <h3>Znajdź ramę</h3>
+        <ul>
+          <li>Filtruj wg <strong>Wszystkie</strong>, <strong>Dzisiaj</strong>, <strong>Poza dziennikiem</strong>lub <strong>Oznaczony</strong>.</li>
+          <li>Szukaj za pomocą znak wywoławczy, trybu lub notatki. Najnowszy wybiera najnowszy obraz pasujący.</li>
+          <li>Wybierz <strong>Odśwież</strong> aby ponownie załadować historię i <strong>Najnowsze</strong> by powrócić do najnowszej ramki.</li>
+          <li>Sieć pokazuje najnowsze ramy pasujące do 300. Wybierz <strong>Pokaż starszy</strong> poniżej siatki, aby dodać następny 300. Poszukiwanie i <strong>Poza dziennikiem</strong>/<strong>Oznaczony</strong> filtry pokrywają całą historię, gdy <strong>Wszystkie</strong> jest zaznaczone (<strong>Dzisiaj</strong> nadal zawęża go do dzisiejszych ram), więc starsza klatka jest wciąż znajdowana nawet jeśli nie jest jeszcze na ekranie.</li>
+        </ul>
+
+        <h3>Praca z wyborem</h3>
+        <ul>
+          <li>Dodaj notatkę lub flagę ważnych ramek.</li>
+          <li>W <strong>SNR</strong> wiersz pokazuje stosunek sygnału do szumu mierzonego podczas odbioru (patrz: <a href="#receive-controls">Jakość sygnału: SNR</a>). Pokazuje on myślnik dla zdjęć otrzymanych przed tym, jak ta funkcja istniała, z pomiarem wyłączonym lub w trybie AVT.</li>
+          <li>Wybierz <strong>Eksportuj</strong> do zapisu kopii w wybranym formacie obrazu. Jakość karty General JPEG ma zastosowanie przy wyborze JPEG.</li>
+          <li>Wybierz <strong>Link do QSO…</strong> aby połączyć ramkę z istniejącym QSO lub utworzyć i połączyć nowy QSO.</li>
+          <li>Otwórz przeglądarkę obrazu dla zoomu Fit / 100%, poprzedniej / następnej nawigacji, kopii schowka i otwarcia lokalizacji pliku.</li>
+        </ul>
+
+        <h3>Prawy - kliknij miniaturę</h3>
+        <p>Prawidł- kliknij miniaturę dla <strong>Link do QSO…</strong>, <strong>Eksportuj</strong>, <strong>Użyj jako tła TX</strong>, <strong>Oznaczony</strong>, <strong>Dodaj notatkę…</strong> lub <strong>Usuń</strong>. Aby zachować istniejące tło, wybierz ramkę i wybierz <strong>Wstaw jako inset</strong> w panelu bocznym.</p>
+
+        <p>Karta pamięci pokazuje aktywny folder obrazkowy, konwencję nazw i dostępną przestrzeń dyskową. Domyślnie nazwy plików historii zawierają znacznik czasu, tryb i krótki identyfikator.</p>
+        <div class="warning"><strong>Przenoszenie plików poza aplikację.</strong> Jeżeli obraz historii jest przesunięty lub usunięty w menedżerze plików, wpis Galeria nie może go już otwierać. Użyj Refresh do pogodzenia widoku.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="logbook" class="help-topic" data-help-topic data-category="Obrazy i logowanie" data-keywords="logbook qso record callsign utc frequency mode sstv rst grid name qth country notes search edit save adif import export Zaloguj i znajdź QSOs">
+        <p class="topic-category">Obrazy i logowanie</p>
+        <h2>Zaloguj i znajdź QSOs</h2>
+        <p>Karta Dziennik przechowuje kontakty stacja obok odbierania historii w bazie aplikacji.</p>
+
+        <h3>Log a QSO</h3>
+        <ol class="steps">
+          <li>Wybierz <strong>Nowy</strong> lub otwarte <strong>Dodaj QSO…</strong> z Otrzymuj lub przygotowanej odpowiedzi. Jeśli kolejny stacja jest teraz w Otrzymaniu, otwórz projekt z odpowiedzi, aby zachować oryginalny kontakt.</li>
+          <li>Sprawdź tryb wywołania, UTC razy, częstotliwość, rig i SSTV. <strong>Teraz.</strong> ustawia czas zakończenia. Sprawdź źródło częstotliwości, jeśli zretunowałeś. Wysłany raport pochodzi z udanej odpowiedzi, otrzymany raport z dekodowanego NR/RST. Przegląd wszelkich wartości oznaczonych <strong>Domyślne</strong> i edytować w razie potrzeby.</li>
+          <li>Z <strong>Zdjęcie oczekujące</strong>, czekać na dopasowanie obrazu lub potwierdzić zapisywanie bez połączenia. Wybierz <strong>Zapisz QSO</strong> Napisać płytę. Opcjonalne przesyłanie UDP następuje po lokalnym zapisać.</li>
+        </ol>
+
+        <h3>Szukaj i edytuj</h3>
+        <p>Filtruj według dokładnego zakresu daty znak wywoławczy i UTC. Wybór wiersza otwiera go, jeśli formularz jest czysty. Jeśli masz niezapisane zmiany, wybierz <strong>Edytuj zaznaczone</strong> do zmiany rekordów. Przełączanie, uruchamianie nowego wpisu lub zamykanie aplikacji wymaga przed odrzuceniem zmian. Wybierz <strong>Zapisz zmiany</strong> by uaktualnić nagranie.</p>
+
+        <h3><a class="term" href="#glossary-adif">ADIF</a> wymiana</h3>
+        <p>Stosowanie <strong>Importuj…</strong> dodawanie rekordów z pliku ADIF oraz <strong>Eksportuj…</strong> do pisania pasujących rekordów. Import dodaje wszystkie rekordy pliku lub żadnego: jeśli nie powiodło się, nie dodano QSOs, a plik można ponownie naprawić i zaimportować.</p>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="qrz-forwarding" class="help-topic" data-help-topic data-category="Obrazy i logowanie" data-keywords="qrz.com lookup callsign credentials username password keyring keychain credential manager forwarding udp wsjt-x loggedadif gridtracker n1mm log4om port privacy Przeszukiwanie QRZ.com i przekazywanie UDP">
+        <p class="topic-category">Obrazy i logowanie</p>
+        <h2>Przeszukiwanie QRZ.com i przekazywanie UDP</h2>
+        <p>Obie całki są opcjonalne. Konfiguracja ich w Opcjach tylko wtedy, gdy są częścią Twojego procesu logowania.</p>
+
+        <h3>QRZ.com</h3>
+        <ul>
+          <li>Włącz przeglądanie znak wywoławczy i wprowadź swoje referencje QRZ.com pod <strong>Opcje → QRZ.com</strong>.</li>
+          <li>Stosowanie <strong>Badanie</strong> Sprawdzić dokumenty.</li>
+          <li>Na karcie Odbieraj kartę Metadane ramki, wybierz <strong>Szukaj QRZ</strong> obok otrzymanego znak wywoławczy, aby wyciągnąć nazwę, QTH i siatkę. Patrz <a href="#receive-controls">Kontrola odbioru i telemetria</a>.</li>
+        </ul>
+        <p>Ten ekran konfiguruje tylko przeglądanie znak wywoławczy. Obecna aplikacja nie zapewnia kontroli Opcji dla plików QRZ Logbook.</p>
+        <div class="warning"><strong>Magazynowanie na kredyt.</strong> Na Windows hasło QRZ.com jest przechowywane w Windows Credential Manager, a na Linux w keyring systemowy (Secret Service, na przykład GNOME Keyring lub Portfel). Hasło zapisane przez wcześniejszą wersję jest automatycznie przenoszone przy starcie. Jeśli nie ma żadnego klucza systemowego, hasło pozostaje w pliku ustawień bez szyfrowania, a karta QRZ.com pokazuje ostrzeżenie. Jest tak zawsze w przypadku macOS, ponieważ Scanline Studio obecnie nie używa macOS Keychain. Użyj unikalnego hasła zamiast jednego ponownie używanego do innych kont.</div>
+        <p>Jeśli pierścień klawiszy jest zablokowany, pole hasła pokazuje <strong>Klawiatura zablokowana</strong> oraz <strong>Odblokuj pierścień klawiszowy</strong> Przycisk. Wybierz go, aby odblokować pierścień i pokazać hasło. Pozostawienie pola nietkniętego i zapisywanie nie zmienia ani nie usuwa zapisanego hasła. Jeśli breloczek nie może zapisać hasła, <strong>Zapisz</strong> wyświetla błąd i inne ustawienia nie są zapisywane. Jeśli hasło zostało zapisane w pierścieniu klawiszowym, który nie jest dostępny w tej sesji, pole pokazuje <strong>Brak pierścienia klawiszowego systemu</strong>; wpisane tam hasło jest przechowywane w pliku ustawień bez szyfrowania.</p>
+
+        <h3>ADIF przez UDP</h3>
+        <p>Pod <strong>Opcje → Przekazywanie</strong>, dodać nazwę miejsca przeznaczenia, hosta i port. Każdy nowo zalogowany QSO jest wysyłany do włączonych miejsc docelowych jako protokół WSJT-X <code>LoggedADIF</code> Wiadomość. Wspólne porty lokalne obejmują 2237 dla GridTracker i 2333 dla niektórych rozwiązań N1MM Logger + lub Log4OM. Sprawdź dokumentację otrzymującej aplikacji dla jej portu.</p>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="radio-cat" class="help-topic" data-help-topic data-category="Radio i dźwięk" data-keywords="radio cat backend none rigctld hamlib linked flrig host port serial model baud ptt vox cat rts dtr connect test connection bandwidth filter passband preset 1800 2400 2800 favourite favourites per-favourite 9000 12000 15000 usb lsb fm data-u data-l data-fm pktusb pktlsb pktfm store current calling frequency frequencies call easypal drm hamdrm digital sstv band plan 14.230 14.233 iss ariss 145.800 region eu us au Konfiguracja radiowa i CAT">
+        <p class="topic-category">Radio i dźwięk</p>
+        <h2>Konfiguracja radiowa i CAT</h2>
+        <p>Otwórz <strong>Opcje → Radio / CAT</strong>, wybrać jeden backend, wprowadzić jego szczegóły połączenia, przetestować go, zapisać go, a następnie połączyć prawdziwą sesję radiową. <strong>Połączenie testowe</strong>, <strong>Połącz</strong>, oraz <strong>Rozłącz</strong> wszystkie znajdują się w tej samej zakładce, poniżej ustawień tylnych, a nie w nagłówku transceiver głównego okna.</p>
+        <p>Po podłączeniu, transmituj moc, sygnał testowy Tune i automatyczny...<a class="term" href="#glossary-swr">SWR</a> wycinanie na żywo w oddzielnym temacie: patrz <a href="#radio-tune-safety">Bezpieczeństwo Tune i TX</a>.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Wstecz</th><th>Kiedy wybrać</th><th>Ustawienia główne</th></tr></thead>
+            <tbody>
+              <tr><td>Brak</td><td>Kontrolujesz tuning i PTT poza aplikacją.</td><td>Brak ustawień połączenia.</td></tr>
+              <tr><td>rigctld</td><td>A Hamlib <code>rigctld</code> process lub kompatybilny serwer jest już uruchomiony.</td><td>Port hosta i TCP.</td></tr>
+              <tr><td>Powiązany Hamlib</td><td>Chcesz, aby Scanline Studio załadował zainstalowaną bibliotekę Hamlib bezpośrednio.</td><td>Biblioteka, numer modelu Hamlib, port szeregowy CAT, wartość baud i metoda PTT.</td></tr>
+              <tr><td>flrig</td><td>An <code>flrig</code> instance już kontroluje radio.</td><td>Port host i XML- RPC.</td></tr>
+              <tr><td>OmniRig (Windows, tryb klienta)</td><td>Uruchomiono już OmniRig i chcesz, aby Scanline Studio udostępnił platformę z inną aplikacją OmniRig-świadomą, taką jak logger. Tylko Windows.</td><td>Brak ustawień połączeń. Wybór rig jest w oknie konfiguracji OmniRig.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Połączona sekwencja Hamlib</h3>
+        <ol class="steps">
+          <li>Pozostawić ścieżkę biblioteki Hamlib puste dla normalnego auto- wykrywania lub przeglądać do określonej wspólnej biblioteki. Wybierz <strong>Badanie</strong>.</li>
+          <li>Wybierz model z wykrytej listy lub wprowadź Hamlibmodel numeryczny ID.</li>
+          <li>Wybierz port szeregowy CAT i stawkę baud.</li>
+          <li>Wybierz PTT. CAT używa połączenia CAT. RTS/DTR używa wybranego portu PTT. VOX nie wysyła komendy Keying i opiera się na audio-aktywowanym przez radio VOX.</li>
+          <li>Biegnij <strong>Badanie CAT</strong> oraz, w stosownych przypadkach, <strong>Badanie PTT</strong>.</li>
+          <li>Wybierz <strong>Zapisz</strong>Więc... <strong>Połącz</strong>. Connect używa zapisanych ustawień, więc najpierw zapisz nowo edytowane wartości.</li>
+        </ol>
+
+        <div class="warning"><strong>Jeden kontroler na raz.</strong> Bezpośredni dostęp szeregowy często zawodzi, gdy inny program jest już właścicielem portu. Użyj funkcji współdzielenia, takich jak rigctld lub flrig, gdy wiele aplikacji musi pracować z tym samym radiem.</div>
+
+        <h3>Filtr szerokość pasma (nagłówek Transceiver)</h3>
+        <p>Kiedy podłączony backend go obsługuje, na karcie nagłówka Transceiver pojawia się mała kontrola szerokość pasma. Jest on oddzielony od okna dialogowego Opcje powyżej. Oferuje trzy wspólne szybkie typy, 1800, 2400 i 2800 Hz, ale można wpisać dowolną inną wartość i wybrać <strong>Ustaw</strong> by o to poprosić. Nie każdy backend obsługuje to. flrig nie: jego odczyt szerokość pasma nie może być niezawodnie przekonwertowany do zwykłej wartości Hz w różnych radiach.</p>
+        <div class="warning"><strong>Zbyt wąskie może złamać obraz.</strong> Zbyt wąski filtr może złamać dekod SSTV lub klip transmitowany audio. Radio może również po cichu złamać swoją prośbę do najbliższego prawdziwego filtra, a nie dopasować go dokładnie.</div>
+
+        <h3>Filtr szerokość pasma zapisany na Ulubione</h3>
+        <p>Każdy Ulubione przechowuje filtr szerokość pasma obok swojej częstotliwości i trybu, i stosuje wszystkie trzy przy wyborze. Ustawianie trybu powoduje, że radio wraca do domyślnego filtra dla tego trybu, który w niektórych radiach jest zbyt wąski dla SSTV. Dlatego szerokość pasma jest zawsze wysyłany po trybie.</p>
+        <p>Szybkie wybieranie w <strong>Edytuj listę atrybutów…</strong> Okno dialogowe jest zgodne z wybranym przez Ciebie modem dla tej opcji Ulubione. Tryby SSB i dane oferują tryby 1800, 2400 i 2800 Hz. Tryby FM oferują tryby 9000, 12000 i 15000 Hz. Zmiana trybu Ulubionego pomiędzy tymi dwoma grupami przesuwa wraz z nim swój szerokość pasma. Pole pozostaje swobodnie edytowalne, dzięki czemu można wpisywać dowolną wartość pomiędzy 50 i 20000 Hz, a wartość, którą się wpisuje, jest wysyłana dokładnie tak, jak została wpisana.</p>
+        <p>Ulubione przechowywane przed tą funkcją nie ma zapisanego szerokość pasma. Wykorzystuje 2400 Hz w trybach SSB i danych, a 15000 Hz w trybach FM.</p>
+        <div class="warning"><strong>Wybór Ulubionego nadpisuje filtr ustawiony ręcznie.</strong> Wtyczki, które nie mogą ustawić szerokość pasma, takie jak flrig i OmniRig, pomiń ten krok i zostaw filtr radiowy w spokoju.</div>
+
+        <h3>Częstotliwości wywołania</h3>
+        <p>W <strong>▾</strong> przycisk po prawej stronie odczytu częstotliwości otwiera listę popularnych częstotliwości wywoławczych SSTV i HamDRM (EasyPal), zgrupowanych według pasma od 160 m do 70 cm. Każdy wpis pokazuje swoją częstotliwość, boczny pasek daje (USB, LSB lub FM) i czy posiada analogowy SSTV, HamDRM czy oba. <strong>EU</strong>, <strong>US</strong> lub <strong>AU</strong> oznacza regionalną częstotliwość wywoławczą.</p>
+        <p>Wybór wpisu działa jak wybranie Ulubionego: wysyła częstotliwość, potem tryb, a następnie szerokość filtra przez CAT. Wpisy HamDRM wymagają 2800 Hz, ponieważ sygnał 2.5 kHz HamDRM jest szerszy niż domyślny 2400 Hz SSB. Inne pozycje używają 2400 Hz na USB i LSB, a 15000 Hz na FM. Kiedy <strong>SSB jako PKT</strong> jest zaznaczone, wpisy USB i LSB są wysyłane jako ich warianty danych (PKTUSB, PKTLSB), takie same jak przyciski USB i LSB. Wpisy FM nie są zmieniane.</p>
+        <p>Lista pochodzi z pd2tx.com, vk6ysf.com i artykułu Wikipedii na temat telewizji slow-scan. Sprawdź swoje własne prawo jazdy i plan zespołu przed transmisją.</p>
+        <div class="warning"><strong>145.800 MHz jest łącznikiem w dół ISS.</strong> Jest oznaczona <strong>Odcinek ISS</strong>. Użyj go, aby otrzymać obrazy SSTV tylko z Międzynarodowej Przestrzeni Stacja. Nie nadawaj tam.</div>
+
+        <h3>Które tryby może używać Ulubione</h3>
+        <p>W <strong>Edytuj listę atrybutów…</strong> Okno dialogowe oferuje sześć trybów: USB, LSB, FM, DATA- U, DATA-L i DATA- FM. Tryby DAT używają złącza danych radia, a nie ścieżki mikrofonu, co jest zwykle tym, czego chcesz dla karty dźwiękowej SSTV. Nie każde radio ma DATA-FM.</p>
+        <p>Tryby nieużywane w przypadku SSTV (AM, CW i RTTY) nie są oferowane. <strong>Przechowuj bieżący</strong> jest niedostępny, podczas gdy radio siedzi w trybie poza tymi sześcioma, więc nie może utworzyć Ulubione, że okno dialogowe nie może wyświetlić.</p>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="radio-tune-safety" class="help-topic" data-help-topic data-category="Radio i dźwięk" data-keywords="tune tx power pwr audio gain meter alc swr safety cutoff threshold ptt test dummy load Bezpieczeństwo Tune i TX">
+        <p class="topic-category">Radio i dźwięk</p>
+        <h2>Bezpieczeństwo Tune i TX</h2>
+        <p>Zakładka Radio / CAT zawiera kontrolowany ton do ustawiania uzysku odtwarzania aplikacji z licznikami radiowymi.</p>
+
+        <ol class="steps">
+          <li>Użyj sztuczne obciążenie lub wyraźnej częstotliwości badań, jeśli jest to możliwe, i zacznij od niskiej <strong>Pwr</strong>.</li>
+          <li>Wybierz <strong>Ton TX</strong>. Klucze Scanline Studio PTT i generuje stały ton do 30 sekund.</li>
+          <li>Powoli podnieś <strong>Pwr</strong> podczas oglądania mocy RF radio i <a class="term" href="#glossary-alc">ALC</a> wskazania.</li>
+          <li>Zatrzymaj się zanim ALC stanie się nadmierne. Wybierz <strong>Wyłącz ton</strong> albo niech upłynie termin.</li>
+        </ol>
+        <p>Karta Radio / CAT ma dwa suwaki Pwr, <strong>Pwr · SSTV</strong> oraz <strong>Pwr · HamDRM</strong>, a jego Tune zawsze gra na poziomie SSTV. Aby nastroić dla HamDRM, wybierz HamDRM w zakładce Transmit i użyj Tune tam; patrz <a href="#transmit-drm">Ustawienie poziomu HamDRM</a>.</p>
+
+        <p><strong>Zatrzymaj TX, jeśli <a class="term" href="#glossary-swr">SWR</a> zbyt wysoki</strong> anuluje aktywną transmisję po tym, jak podłączone radio zgłosi wartość powyżej wybranego progu dla dwóch kolejnych sondaży. Opcja nie może działać, jeśli radio lub backend nie zgłoszą SWR.</p>
+        <div class="safety"><strong>Nie jest to ochrona podstawowa.</strong> Sondaże oprogramowania i CAT mogą się nie udać lub opóźnić. Wyłącznik SWR to wygodny backstop, nie zastępujący ochrony sprzętowej transceiver, odpowiedniego systemu antena czy monitoringu operatora.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="audio-options" class="help-topic" data-help-topic data-category="Radio i dźwięk" data-keywords="audio options capture playback device sample rate tx clock offset stereo mono left right channel performance recording restart Ustawienia audio">
+        <p class="topic-category">Radio i dźwięk</p>
+        <h2>Ustawienia audio</h2>
+        <p>Ustawienia audio określają, gdzie SSTV wchodzi i opuszcza aplikację.</p>
+        <dl>
+          <dt>Urządzenie przechwytujące (RX)</dt><dd>Przenośnik wejściowy otrzymał dźwięk radiowy.</dd>
+          <dt>Urządzenie odtwarzające (TX)</dt><dd>Wyjście zasilające transmisję radiową.</dd>
+          <dt>Próbkowanie</dt><dd>Stopień DSP w całym hercu, od 5000 do 48500 (11025 Hz jest domyślnym zaleceniem). Zapisywanie zmian stosuje się na żywo przez krótkie otwarcie przechwytywania i zakończenie każdego bieżącego odbioru. Jeśli nagranie jest uruchomione, zmiana może poczekać do ponownego uruchomienia.</dd>
+          <dt>Przesunięcie zegara TX</dt><dd>Ręczna korekta, - 1500 do 1500 Hz, dla mierzonego błędu transmisji dźwięku-zegar, na przykład, gdy inny stacja informuje, że sygnał brzmi nieco szybko lub wolno. Zmienia generowany czas tonu, a nie częstotliwość próbkowania urządzenia. Pozostawić go na zero bez prawdziwego pomiaru.</dd>
+          <dt>Źródło przechwytywania Stereo</dt><dd>Mono łączy oba kanały wejściowe; lewa lub prawa wybiera tylko ten kanał.</dd>
+          <dt>Wyślij dźwięk TX do obu kanałów stereo oddzielnie</dt><dd>Duplikuje wyjście transmisyjne dla interfejsów wymagających obu kanałów.</dd>
+        </dl>
+        <div class="tip"><strong>Nazwy urządzeń mogą się zmienić.</strong> Urządzenia audio USB mogą wyliczyć inaczej po przeniesieniu portów lub aktualizacji OS. Jeśli poziomy znikną po zmianie sprzętu, sprawdź ponownie oba wybrane urządzenia.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="decode-options" class="help-topic" data-help-topic data-category="Opcje odniesienia" data-keywords="decode options sense squelch bpf demodulator hilbert pll zero crossing buffer off on extended auto stop restart sync slant snr signal to noise measure Opcje dekodowania">
+        <p class="topic-category">Opcje odniesienia</p>
+        <h2>Opcje dekodowania</h2>
+        <p>Karta Decode zmienia zachowanie odbiornik. Zacznij od domyślnego i zmień jeden element w czasie rozwiązywania określonego problemu odbioru. Większość z nich to te same ustawienia pokazane w zakładce Odbieraj <a href="#receive-controls">łańcuch wsadowy</a>. Zmiana jednego w każdym miejscu zmienia oba. Odbieranie HamDRM jest ustawione tylko tutaj.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ustawienie</th><th>Znaczenie</th></tr></thead>
+            <tbody>
+              <tr><td>Próg blokady szumów</td><td>Cztery kroki: niskie, średnie (domyślnie), wysokie, najwyższe. Wyższe wartości odrzucają więcej hałasu, ale wymagają mocniejszego sygnału.</td></tr>
+              <tr><td>Filtr taśmowy RX</td><td>Normalny wyłącza filtr; Szerokość jest zalecaną domyślną; ostre i bardzo ostre odrzuca więcej energii sąsiadującej, ale są mniej tolerancyjne dryfowania.</td></tr>
+              <tr><td>Demodulator</td><td><a class="term" href="#glossary-hilbert">Przemiana Hilberta</a> jest domyślny wyrównany legacją. <a class="term" href="#glossary-pll">PLL</a> i zerowe przekroczenie są alternatywami do wyboru. Szkolenie AVT wykorzystuje PLL wewnętrznie niezależnie.</td></tr>
+              <tr><td>RX buforowanie</td><td>Off zapobiega redrage past- line; On trzyma linie w pamięci; Rozszerzone wykorzystuje diskbacked stanu dla długich lub trudnych przyjęć.</td></tr>
+              <tr><td>Auto- stop</td><td>Może porzucić nieregularny lub słaby odbiór.</td></tr>
+              <tr><td>Auto- restart</td><td>Można ponownie uruchomić silniejszą synchronizację wykrytą podczas odbioru.</td></tr>
+              <tr><td>Autosynchronizacja</td><td>Próby przywrócenia synchronizacji podczas dekodowania.</td></tr>
+              <tr><td>Odbieranie HamDRM</td><td>Dekody <a class="term" href="#glossary-drm">HamDRM</a> zdjęcia z tego samego dźwięku, podczas gdy SSTV otrzymuje uruchomione. Domyślnie. Ma zastosowanie, gdy oszczędzasz. Patrz <a href="#receive-drm">Otrzymuj obraz HamDRM</a>.</td></tr>
+              <tr><td>Auto- slant</td><td>Poprawia strumień dźwięku z zegarem podczas odbioru. Wymaga buforowania RX.</td></tr>
+              <tr><td>Środek odbioru SNR</td><td>Mierzy stosunek sygnału do szumu na pulsie synchronicznym każdej linii i pokazuje go na żywo i na obraz (patrz <a href="#receive-controls">Jakość sygnału: SNR</a>). Domyślnie. Tylko pomiar. Stosuje się od następnego odebranego wiersza.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Zmiany na żywo, które mogą zakłócić obraz, czekać, aż odbiór się skończy, a nie zmieniać algorytmy.</p>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="general-storage-options" class="help-topic" data-help-topic data-category="Opcje odniesienia" data-keywords="general storage folders locations images config settings json database history db log jpeg quality language restart move files Opcje ogólne i pamięci masowej">
+        <p class="topic-category">Opcje odniesienia</p>
+        <h2>Opcje ogólne i pamięci masowej</h2>
+        <p>Karta General kontroluje język, zachowanie okna, ręczną jakość eksportu JPEG i lokalizacje danych aplikacji.</p>
+
+        <dl>
+          <dt>Zapamiętaj pozycję i rozmiar okna</dt><dd>Przy następnym uruchomieniu Scanline Studio, zamiast zawsze otwierać przy domyślnym rozmiarze i pozycji, ponownie zostaje uruchomione miejsce, w którym ostatnio opuszczono główne okno (włącznie z maksymalizowanym stanem).</dd>
+          <dt>Jakość eksportu (JPEG)</dt><dd>Jakość kompresji 1–100, używana tylko wtedy, gdy ręcznie eksportuje się otrzymaną ramkę jako JPEG z przycisku Eksportuj Galeria. Otrzymane obrazy są zawsze automatycznie zapisywane jako PNG niezależnie od tego ustawienia.</dd>
+        </dl>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lokalizacja</th><th>Jakie zmiany</th><th>Istniejące dane</th></tr></thead>
+            <tbody>
+              <tr><td>Folder obrazków RX</td><td>Nowe przyjęcia są tam natychmiast zapisane.</td><td>Istniejące obrazy nie są przenoszone.</td></tr>
+              <tr><td>Automatyczne zapisywanie dźwięku RX</td><td>Niepowtarzalny dźwięk nowej recepcji jest natychmiast zapisywany obok obrazu.</td><td>Istniejące pliki audio nie są przenoszone.</td></tr>
+              <tr><td>Katalog plików konfiguracyjnych</td><td>W <code>settings.json</code> miejsce natychmiast się zmienia.</td><td>Aplikacja przenosi ustawienia w ramach aplikacji.</td></tr>
+              <tr><td>Katalog plików bazy danych</td><td>Wspólne <code>history.db</code> zmiana lokalizacji na następnym starcie.</td><td>Ruch jest ustawiony i wymaga ponownego uruchomienia.</td></tr>
+              <tr><td>Folder dziennika aplikacji</td><td>Nowe wyjściowe przełączanie dziennika do wybranego folderu natychmiast.</td><td>Starsze dzienniki pozostają tam, gdzie zostały napisane.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Pola folderów konfiguracyjnych i baz danych pokazują aktywną lokalizację. Wznawiany sygnał restartuj pojawia się, gdy ustawiona baza danych wymaga zakończenia.</p>
+        <div class="warning"><strong>Cofnij się przed ręczną edycją.</strong> Zamknij Scanline Studio przed ręcznym kopiowaniem lub edycją <code>settings.json</code> lub <code>history.db</code>. Zamknięcie aplikacji jest tym, co sprawia, że kopia <code>history.db</code> uzupełniają się na własną rękę <a href="#files-backup-privacy">Pliki, kopie zapasowe i prywatność</a> Dlaczego? Nie należy łączyć plików bazy danych SQLite jako tekstu.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="advanced-options" class="help-topic" data-help-topic data-category="Opcje odniesienia" data-keywords="advanced dsp pll vco loop filter cutoff order zero crossing iir fir smoothing tx bpf lpf filter taps diagnostics defaults Zaawansowane opcje DSP">
+        <p class="topic-category">Opcje odniesienia</p>
+        <h2>Zaawansowane opcje DSP</h2>
+        <p>Urządzenia sterujące ujawniają parametry niskopoziomowego demodulatora i filtra transmisyjnego przesyłane z dotychczasowego zastosowania. Prawie nikt nie musi dotykać tej karty. Domyślne wartości już pasują do tego, czego oczekuje reszta aplikacji. Istnieje do pomiaru eksperymentów i diagnozy, a nie rutynowego strojenia.</p>
+
+        <h3>Dostrajanie demodulatora PLL</h3>
+        <p>Demodulator PLL (pętla fazelokowana) śledzi częstotliwość przychodzącego dźwięku obrazu, aby odzyskać jasność. Wartości te mają zastosowanie zawsze, gdy "PLL" jest wybranym demodulatorem w zakładce Decode i zawsze podczas treningu AVT niezależnie od tego wyboru.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pole</th><th>Co to zmienia?</th><th>Zakres</th><th>Domyślne</th></tr></thead>
+            <tbody>
+              <tr><td><a class="term" href="#glossary-vco">VCO</a> Zysk</td><td>Jak mocno pętla reaguje na błąd częstotliwości. Wyższe tory szybciej, ale może przesadnie nacisnąć na hałas.</td><td>0.35–10</td><td>1.0</td></tr>
+              <tr><td>Kolejność filtrów pętli</td><td>Ile etapów wygładza korektę śledzenia zanim zostanie zastosowana.</td><td>1–32</td><td>1</td></tr>
+              <tr><td>Wyłączenie filtra pętli</td><td>Częstotliwość powyżej której pętla śledząca przestaje reagować.</td><td>1–3900 Hz</td><td>1500 Hz</td></tr>
+              <tr><td>Kolejność filtrów wyjściowych</td><td>Ile etapów wygładza odzyskany sygnał jasności.</td><td>1–32</td><td>3</td></tr>
+              <tr><td>Wyłącznik filtra wyjściowego</td><td>Częstotliwość, powyżej której odzyskany sygnał jasności jest wygładzany.</td><td>1–3900 Hz</td><td>900 Hz</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="warning"><strong>Wysokie wartości odcięcia degradują obraz.</strong> Te dwa pola akceptują wartości znacznie powyżej czegokolwiek użytecznego. Demodulator PLL przełamuje się na widoczny wzorzec przepukliny, znacznie poniżej wartości maksymalnej 3900 Hz, gdzie demodulatory Hilbert i zerokrzyżujące tylko siniaki w tym samym położeniu. Bezpieczny zasięg nie jest taki sam dla wszystkich trzech, więc pole nie może go egzekwować. Pozostawić oba po ich domyślnych, chyba że celowo przeprowadzasz mierzony eksperyment.</div>
+
+        <h3>Dostrajanie demodulatorów zero- krzyżowych</h3>
+        <p>Dyskryminator zerokrzyżowania odzyskuje jasność w inny sposób, przez wyczucie czasu jak często forma fali dźwięku przecina zero. Stosuje się go zawsze, gdy "Zero crossing" jest wybranym demodulatorem w zakładce Decode.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pole</th><th>Co to zmienia?</th><th>Zakres</th><th>Domyślne</th></tr></thead>
+            <tbody>
+              <tr><td>Tryb wygładzania</td><td><a class="term" href="#glossary-iir">IIR</a> oraz <a class="term" href="#glossary-fir">FIR</a> są dwa różne podejścia matematyczne do wygładzania odzyskanego sygnału; Off nie stosuje żadnego.</td><td>IIR, FIR, wyłączone</td><td>IIR</td></tr>
+              <tr><td>Kolejność filtrów wyjściowych</td><td>Ten sam pomysł, co wyjście filtra PLL, powyżej.</td><td>1–32</td><td>3</td></tr>
+              <tr><td>Wyłącznik filtra wyjściowego</td><td>Ten sam pomysł co wyjście filtra PLL, powyżej.</td><td>1–3900 Hz</td><td>900 Hz</td></tr>
+              <tr><td>Wygładzanie</td><td>Częstotliwość odcinania filtra.</td><td>500–8000 Hz</td><td>2200 Hz</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Filtrowanie audio TX</h3>
+        <p>Kształtują one dźwięk Scanline Studio generowany podczas transmisji, niezależnie od powyższych ustawień demodulatora (które wpływają tylko na odbiór).</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pole</th><th>Co to zmienia?</th><th>Zakres</th><th>Domyślne</th></tr></thead>
+            <tbody>
+              <tr><td>Włącz filtr taśmowy TX</td><td>Result transmitował dźwięk do zakresu tonalnego SSTV, redukując hałas poza paskiem.</td><td>Włączone / wyłączone</td><td>Wł.</td></tr>
+              <tr><td>Filtry kranów</td><td>Jak ostry jest ten filtr. Więcej kranów wyciąć bardziej ostro, ale koszt więcej procesora.</td><td>2–512, tylko liczby parzyste</td><td>24</td></tr>
+              <tr><td>Włącz filtr dolnoprzepustowy TX</td><td>Usuwa transmitowaną zawartość dźwięku powyżej wybranej częstotliwości.</td><td>Włączone / wyłączone</td><td>Wył.</td></tr>
+              <tr><td>Obniżona granica przejazdu</td><td>Częstotliwość, powyżej której transmitowany dźwięk jest usuwany, gdy filtr niskoprzepustowy powyżej jest włączony.</td><td>100–3000 Hz</td><td>2000 Hz</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="warning"><strong>Nagrać punkt odniesienia.</strong> Te ustawienia mogą spowodować pogorszenie dekodowania lub dźwięku TX bez oczywistego komunikatu błędu. Zmień jedną wartość na raz, zachowaj reprezentatywną zapis testu WAV i użyj <strong>Zmień sekcję na domyślne</strong> jeśli wyniki ulegną pogorszeniu.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="appearance-options" class="help-topic" data-help-topic data-category="Opcje odniesienia" data-keywords="appearance theme dark mode light system font size large normal display eye strain screen brightness night decoding indicator blink Opcje wyglądu">
+        <p class="topic-category">Opcje odniesienia</p>
+        <h2>Opcje wyglądu</h2>
+        <p>Karta Wygląd zmienia wygląd aplikacji. Nie wpływa na odbiór, transmisję ani zapisywanie zapisanych danych, więc jest bezpieczne, aby spróbować ponownie w każdej chwili.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ustawienie</th><th>Wybór</th><th>Co to robi?</th></tr></thead>
+            <tbody>
+              <tr><td>Motyw</td><td>Lekki, Ciemny, System</td><td>Light and Dark przełączać cały program kolory jak tylko wybrać Zapisz. Nie ma potrzeby ponownego uruchamiania. System śledzi lekkie / ciemne ustawienia systemu operacyjnego i automatycznie włącza się, jeśli zmienisz je później.</td></tr>
+              <tr><td>Rozmiar pisma</td><td>Normalny, duży</td><td>Duża zwiększa rozmiar tekstu i kontroli w całej aplikacji. Jest to przydatne na małym ekranie, wysokiej rozdzielczości wyświetlacz lub po prostu łatwiejsza lektura. Jest to jeden stały rozmiar, a nie suwak. Nie ma żadnego ustawienia.</td></tr>
+              <tr><td>Mrugnięcie wskaźnikiem dekodowania</td><td>Włączone, wyłączone</td><td>Domyślnie. Wskaźnik Transceiver nagłówka RX i wskaźnik stanu paska RX zarówno obrócić bursztyn i przeczytać <strong>Dekodowanie</strong> podczas gdy obraz jest aktywnie dekodujący, widoczny z każdej zakładki. Wyłączanie tego utrzymuje kolor bursztynu "Dekodowanie" i tekst, ale zatrzymuje mrugnięcie, pokazując stały kolor zamiast.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Wszystkie trzy ustawienia obowiązują natychmiast po wybraniu <strong>Zapisz</strong>, taki sam jak wszystko inne w oknie dialogowym Opcje. <strong>Zmień sekcję na domyślne</strong> zwraca wszystkie trzy do Light, Normal, and On, ale tylko wtedy, gdy oszczędzisz.</p>
+        <div class="tip"><strong>Pracować w ciemnym pokoju w nocy?</strong> Ciemny utrzymuje interfejs z oświetleniem pokoju i jest łatwiejszy w oczach po zmroku.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="station-options" class="help-topic" data-help-topic data-category="Opcje odniesienia" data-keywords="station options callsign operator name grid square default rst signal report macros overlay cw fsk log drm hamdrm profile robust normal fast vox tone Opcje Stacja">
+        <p class="topic-category">Opcje odniesienia</p>
+        <h2>Opcje Stacja</h2>
+        <p>Karta Stacja zawiera wartości tożsamości inne funkcje, które po cichu opierają się na: makrach szablonu, identyfikacjach i dziennik łączności, które są odczytywane z tego miejsca, zamiast prosić o ich przepisanie.</p>
+
+        <dl>
+          <dt>Twój znak</dt><dd>Podaje pole "MY CALL" edytora TX, tekst CW-ID, identyfikację FSK stacja, etykietę HamDRM stacja i każdy zapis QSO. Pozostawienie tego pustego łamie wszystkie pięć naraz, więc warto postawić to przed czymś innym. Puste pole pokazuje <strong>N0CALL</strong> jako szary tekst placeholder zapisuje pole "MY CALL" lub CW-ID również wraca do tego miejsca, jeśli transmitujesz bez ustawienia prawdziwego znak wywoławczy, ale identyfikacja FSK, transmisje HamDRM i zalogowany QSOs nadal wysyłają lub rejestrują jako puste.</dd>
+          <dt>Twoje imię</dt><dd>Służy tylko do wstawiania imienia w szablonach. Gdy pole jest puste, szary tekst to <strong>NONAME</strong> i tej samej wartości używa szablon.</dd>
+          <dt>Twój lokator</dt><dd>Twój <a class="term" href="#glossary-maidenhead-grid">Siatka Maidenhead</a> Lokalizator. Pole nie jest zatwierdzone, więc dowolne wolne miejsce tekstowe, które preferujesz również działa. Używany do nakładania pola "MY GRID" oraz, wraz z siatką kontaktu, do obliczania odległości i łożyska pól szablonów. Puste pole pokazuje <strong>XX00</strong> jako szary tekst placeholder, a szablon "MY GRID" pole spada do niego <strong>XX00</strong> nie jest prawdziwym kwadratem siatki, więc obliczenie odległości / łożyska nadal potrzebuje prawdziwego zbioru tutaj.</dd>
+          <dt>Domyślny RST</dt><dd>Preferuje pola Wysłane i Otrzymane po rozpoczęciu logowania nowego QSO. Domyślnie <strong>595</strong>, pokazany jako szary tekst placeholder aż do wpisania własnego. Operatorzy SSTV wymieniają odtwarzalność / wytrzymałość /<em>Wideo</em>, nie klasyczna odtwarzalność / wytrzymałość /<em>Tone Przewodniczący</em> raport używany gdzie indziej w krótkofalarstwo, więc 599 byłby złym raportem do wypełnienia. Oczyść pole, jeśli wolisz zapełniać wszystko i za każdym razem wchodzić ręcznie.</dd>
+          <dt>Profile transmisji HamDRM</dt><dd>Trzy profile karty Transmit oferuje dla <a href="#transmit-drm">HamDRM (EasyPal)</a>: nazwa i sześć pól transmisji każdy. Zostaw nazwę pustą, aby użyć domyślnej (Solidna, Normalna, Szybka). Profil własny karty Transmit jest przechowywany oddzielnie.</dd>
+          <dt>Wyślij sygnał VOX przed HamDRM</dt><dd>Wysyła dźwięk 1 s, 1700 Hz przed każdą transmisją HamDRM więc <a class="term" href="#glossary-vox">VOX</a>-keyed nadajnik jest już włączony, kiedy sygnał się zaczyna. Domyślnie wyłączone.</dd>
+        </dl>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="configurations" class="help-topic" data-help-topic data-category="Narzędzia i odniesienie" data-keywords="configurations presets profile switch reset clone rename delete default saved settings operator station quick switch Konfiguracje">
+        <p class="topic-category">Narzędzia i odniesienie</p>
+        <h2>Konfiguracje</h2>
+        <p>Konfiguracje są nazywane migawki do przełączania grup ustawień aplikacji, na przykład między radiami, interfejsem lub ustawieniami operacyjnymi.</p>
+        <dl>
+          <dt>Przełącz na</dt><dd>Stosuje wybraną zapisaną konfigurację. Przełączanie jest odrzucane podczas transmisji lub nagrywania.</dd>
+          <dt>Reset</dt><dd>Przełącza z powrotem do domyślnej konfiguracji.</dd>
+          <dt>Klonuj do…</dt><dd>Tworzy nową konfigurację z bieżącej.</dd>
+          <dt>Zmień nazwę…</dt><dd>Zmienia nazwę ekranu konfiguracji.</dd>
+          <dt>Usuń…</dt><dd>Na stałe usuwa wybraną konfigurację po potwierdzeniu.</dd>
+        </dl>
+        <p>Przełącznik jest odrzucany bezpośrednio, gdy transmisja lub zapis audio jest już aktywny. W innych okolicznościach ustawienie, którego nie można zastosować na żywo, może wywołać ostrzeżenie o zastosowaniu częściowym. Przeczytaj okno dialogowe wyników i uruchom ponownie, gdy zostanie podane polecenie.</p>
+        <div class="note"><strong>Edytuje niezapisane opcje.</strong> Przełączanie konfiguracji działa na zapisanych ustawieniach. Zakończ lub anuluj zmianę opcji otwartych przed traktowaniem nowej konfiguracji jako znanej bazy danych.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="calibration-tools" class="help-topic" data-help-topic data-category="Narzędzia i odniesienie" data-keywords="calibration loopback self test tone generator wav decode export session log adif tools diagnostics Menu kalibracji i narzędzi">
+        <p class="topic-category">Narzędzia i odniesienie</p>
+        <h2>Menu kalibracji i narzędzi</h2>
+        <p>Menu grupuje samotesty i narzędzia, które są przydatne podczas konfiguracji lub diagnozy.</p>
+
+        <h3>Kalibracja</h3>
+        <ul>
+          <li><strong>Test pętli zwrotnej</strong> kodowanie i dekodowanie wewnętrzne w celu weryfikacji ścieżki aplikacji. Przepustka pokazuje, że ścieżka oprogramowania działa. Nie testuje fizycznego interfejsu dźwiękowego, kabla, radia lub ścieżki RF.</li>
+          <li><strong>Generator tonów…</strong> produkuje wybrany dźwięk audio przez określony czas trwania. Ostrożnie. W zależności od konfiguracji radiowej, dźwięk może osiągnąć nadajnik na żywo.</li>
+        </ul>
+
+        <h3>Narzędzia</h3>
+        <ul>
+          <li><strong>Dekoduj plik WAV…</strong> odtwarza kompatybilne nagranie audio za pośrednictwem dekodera SSTV, a gdy jest włączony odbiornik HamDRM, dekoder HamDRM.</li>
+          <li><strong>Eksportuj dziennik do ADIF…</strong> eksportuj dane z dziennika QSO w formacie ADIF.</li>
+          <li><strong>Macros</strong> Otwiera odniesienie do symbolu i podglądu.</li>
+        </ul>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="guided-fsk" class="help-topic" data-help-topic data-category="Narzędzia i odniesienie" data-keywords="guided qso fsk-id v2 wire format packet interoperability developers manchester crc test vectors Format drutu Asystent QSO · FSK v2">
+        <p class="topic-category">Narzędzia i odniesienie</p>
+        <h2>Format drutu Asystent QSO · FSK v2</h2>
+        <div class="note">Eksperyment wyłącznie offline. W eterze program nadaje zwykły <a href="#identification">FSK-ID</a>. Narzędzie referencyjne tworzy jedynie pliki WAV. Nie przydzielono identyfikatora i nie zweryfikowano zgodności z innymi odbiornikami. Nie podłączaj dźwięku testowego do nadajnika.</div>
+        <h3>Zachowaj zwykły ID</h3>
+        <p>Rozpocznij od kompletnego zwykłego obrazu analogowego SSTV zawierającego normalny obraz FSK znak wywoławczy, opcjonalny NR i osłonę zamykającą. Każda próbka jest nienaruszona. Nigdy nie umieszczono raportu w NR ani nie rozszerzono znak wywoławczy. W tym eksperymencie należy używać FSK samodzielnie, bez pliku CW lub dźwięku. Dołącz 200 ms ciszy, następujący pakiet, a następnie 200 ms ciszy. Szczeliny zapewniają odstępy nadajnik. Dekoder może otrzymać tylko pakiet.</p>
+        <p>Wyślij pola poniżej w kolejności. Wszystkie liczby całkowite są niepodpisane, najbardziej znaczące bit pierwszy. Dla każdego logicznego bitu wysłać dwa tony 10 ms w kolejności. Zero wysyła 1500, potem 1700 Hz. Jeden wysyła 1700 potem 1500 Hz. Użyj fazy ciągłej, dźwięków 100 na sekundę i bitów logicznych 50 na sekundę. Nie ma dodatkowego tonu startowego. Zaokrąglić każdą łączną granicę do najbliższej próbki, wiąże się. Dla wskaźnika tonacji k zaczynającego się od zera, jego początek w załączonym audio jest <code>floor((20+k) × sampleRate / 100 + 0.5)</code>. Odniesienie do 11,025 Hz C# rozpoczyna się w fazie zero. Generator 48 kHz Python zaczyna się od radianów 0.53. Oba używają amplitudy sinusoidalnej 0.65 pełnej skali. Odbiornik musi tolerować arbitralną fazę początkową.</p>
+        <h3>Układ opakowania</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Rozpocznij bit</th><th>Bity</th><th>Wartość</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>12</td><td>Sync <code>0x977</code>. Odrzucenie wycofanego pilota v1 <code>0xD53</code>.</td></tr>
+              <tr><td>12</td><td>3</td><td>Wersja 2, binarna 010.</td></tr>
+              <tr><td>15</td><td>3</td><td>Etap 0–4 przedstawiony poniżej.</td></tr>
+              <tr><td>18</td><td>18</td><td>Symbol wymiany 0–262143. Wybierz świeżą wartość losową na CQ. Użyj go ponownie do odpowiedzi i powtórzenia.</td></tr>
+              <tr><td>36</td><td>5 + 5</td><td>Długość nadawcy A, długość odbiorcy B Każdy znak 1–16 z wyjątkiem B musi być zerem dla CQ.</td></tr>
+              <tr><td>46</td><td>6 × (A+B)</td><td>Nadawca to odbiorca, bez separatorów. Każdy znak jest jego kodem ASCII minus 32.</td></tr>
+              <tr><td>46 + 6 × (A+B)</td><td>8 + 8</td><td>Nowy raport, a następnie echo poprzedniego raportu. Zero oznacza nieobecność.</td></tr>
+              <tr><td>62 + 6 × (A+B)</td><td>16</td><td>CRC nad wszystkimi poprzednimi bitami, łącznie z synchronizacją.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Użyj górnej litery A, cyfry i ukośnik. Każdy telefon potrzebuje zarówno litery, jak i cyfry. Odrzucenie wiodących, śledzących lub kolejnych cięć, identyczne wywołania i posiadacz miejsca <code>N0CALL</code>. Nigdy nie ocieraj. Dla RSV należy użyć R 1–5, S 1–9 i V 1–5. Kod jako <code>1 + ((R−1) × 9 + S−1) × 5 + V−1</code>. Odrzucić 226–255. Na przykład, 574 koduje jako 214 i 585 jako 220.</p>
+        <p>CRC rozpoczyna się od <code>0xFFFF</code>. Dla każdego bitu wejściowego, XOR to z bitem 15 bieżącego rejestru. Shift rejestr pozostawiony przez jednego, zachowując bity 16. Jeśli wynik XOR był 1, XOR rejestr z <code>0x1021</code>. Brak odbicia, końcowy XOR lub dodatkowe zero bitów. Dołącz powstałe bity 16. Całkowita długość wynosi <code>78 + 6 × (A+B)</code> logiczne kawałki. Pad ostatni zapisany bajt z niskim zerem tylko dla reprezentacji pliku lub hexa. Nigdy nie należy włączać wyściełania w CRC lub audio.</p>
+        <h3>Pięć ważnych wektorów testowych</h3>
+        <p>Telefon PA1ABC i odpowiedź DL2XYZ używać token <code>0x23456</code>. Deska rozdzielcza oznacza nieobecność. Każdy wiersz dokładnie określa, które pola muszą być obecne. Echo samo potwierdza odbiór. CQ przyjmuje 2.68, w tym luki. Każdy przykład dwumiesięcznego połączenia bierze 3.40 s.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Krok</th><th>Od → do</th><th>Nowy</th><th>Echo</th><th>Bity</th></tr></thead>
+            <tbody>
+              <tr><td>0 · CQ</td><td>PA1ABC → —</td><td>—</td><td>—</td><td>114</td></tr>
+              <tr><td colspan="5">Hex <code>97742345630308518628C0003FAD80</code></td></tr>
+              <tr><td>1 · Sprawozdanie</td><td>DL2XYZ → PA1ABC</td><td>574</td><td>—</td><td>150</td></tr>
+              <tr><td colspan="5">Hex <code>97746345631A4B12E39EB08518628F5800FE4C</code></td></tr>
+              <tr><td>2 · Potwierdź raport +</td><td>PA1ABC → DL2XYZ</td><td>585</td><td>574</td><td>150</td></tr>
+              <tr><td colspan="5">Hex <code>9774A345631B08518628E4B12E39EB735A069C</code></td></tr>
+              <tr><td>3 · Potwierdź + 73</td><td>DL2XYZ → PA1ABC</td><td>—</td><td>585</td><td>150</td></tr>
+              <tr><td colspan="5">Hex <code>9774E345631A4B12E39EB08518628C03705FDC</code></td></tr>
+              <tr><td>4 · Final 73</td><td>PA1ABC → DL2XYZ</td><td>—</td><td>—</td><td>150</td></tr>
+              <tr><td colspan="5">Hex <code>97752345631B08518628E4B12E39E80003352C</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Kontrole Odbiornik</h3>
+        <p>Szukaj zarówno alignments tone- pair dla synchronizacji i wersji. Odrzućcie wymazywanie i pary jednakowych tonów. Przeczytaj długości przed wydobyciem pól. Sprawdź długość, CRC, krok i wszystkie zasady pola. Połącz szacunki czasu jednego wybuchu, ale odrzuć dwa oddzielne ważne pęknięcia lub sprzeczne decodes w jednym ogonie. Maksymalny czas trwania z przerwami wynosi 5.80 s.</p>
+        <p>Wymagaj tego samego nadawcy, co zwykły FSK-ID na tym zdjęciu. Zwiążcie żeton tylko wtedy, gdy przyjmiecie CQ. Wymagają oczekiwanego kroku, zarówno wywołania, token i echo dopasować aktywny kontakt. Powtórzenie nie może powtórzyć się dwukrotnie. Token pomaga dopasować kontakt i nie zapewnia uwierzytelniania. Jeśli czegoś brakuje lub nie zgadza się, należy zachować zwykły ID i pozwolić operatorowi sprawdzić obraz. Nigdy nie transmituj ani nie loguj się z dekodowania.</p>
+        <h3>Odtworzyć pliki</h3>
+        <p>Uruchom te polecenia z zameldowania źródła za pomocą.NET 10 SDK,.NET 8 runtime i Python 3. Użyj nowego katalogu dla wyjścia Python.</p>
+        <ol>
+          <li><code>dotnet run --project tools/ScanlineStudio.GuidedFsk -- samples ./lab</code></li>
+          <li><code>python3 scripts/guided_fsk_vectors.py --wav ./vectors</code></li>
+          <li><code>dotnet run --project tools/ScanlineStudio.GuidedFsk -- read ./vectors/2-tail.wav</code></li>
+        </ol>
+        <p><code>samples</code> Wpisuje pięć zestawów Robot 36 ze standardowym, tylnym i połączonym WAVs. Sprawdza zwykłe ID, ukończenie zdjęć, równość prób i porządek wymiany. Generator Python niezależnie produkuje ogony 48 kHz. <code>read</code> kontroluje ostatnie 30 z 16-bit mono PCM WAV do 64 MiB w 8–96 kHz. Drukuje pakiet bez potwierdzania stacja lub kontaktu. Wyjście 0 oznacza sukces, 1 oznacza brak unikalnego poprawnego pakietu, a 2 oznacza błąd wejścia lub narzędzia.</p>
+        <p>W przypadku testów kompatybilności porównujemy każdy standardowy i połączony plik na tym samym odbiornik. Zapis jego wersji, obrazu, znak wywoławczy, NR, duplikaty zdarzeń i zablokować na następnym zdjęciu. Niewspierany punkt odniesienia jest nierozstrzygający. Kontrole referencyjne obejmują wyłącznie Scanline.</p>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="sstv-modes" class="help-topic" data-help-topic data-category="Narzędzia i odniesienie" data-keywords="sstv modes list martin scottie robot avt pasokon pd mr ml mn mc mp sc2 vis code supported which modes Obsługiwane tryby SSTV">
+        <p class="topic-category">Narzędzia i odniesienie</p>
+        <h2>Obsługiwane tryby SSTV</h2>
+        <p>Scanline Studio obsługuje tryby SSTV swoich poprzedników oraz dwa tryby eksperymentalne, PD120W i JB60. Obie stacje potrzebują oprogramowania, które obsługuje wybrany tryb. W przypadku importu WAV należy stosować 16-bit mono PCM. Każdy z poniższych trybów jest dostępny z selektora trybu w zakładce Transmit, a każdy z nich jest automatycznie wykrywany przy odbieraniu z nagłówka VIS.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Rodzina</th><th>Tryby</th></tr></thead>
+            <tbody>
+              <tr><td>Martin</td><td>M1, M2</td></tr>
+              <tr><td>Scottie</td><td>S1, S2, DX</td></tr>
+              <tr><td>Robot</td><td>36, 72, 24</td></tr>
+              <tr><td>PD</td><td>50, 90, 120, 160, 180, 240, 290</td></tr>
+              <tr><td>Eksperymentalne</td><td>PD120W (widescreen, 768 × 432, 131 s, QSSTV - Experimental 10.3)</td></tr>
+              <tr><td>Eksperymentalne</td><td>JB60 (kolor, 640 × 496, 61 s, QSSTV - Experimental 10.3)</td></tr>
+              <tr><td>Pasokon</td><td>P3, P5, P7</td></tr>
+              <tr><td>MR / ML</td><td>MR73, MR90, MR115, MR140, MR175, ML180, ML240, ML280, ML320</td></tr>
+              <tr><td>MN</td><td>MN73, MN110, MN140</td></tr>
+              <tr><td>MC</td><td>MC110, MC140, MC180</td></tr>
+              <tr><td>MP</td><td>MP73, MP115, MP140, MP175</td></tr>
+              <tr><td>SC2</td><td>SC2-60, SC2-120, SC2-180</td></tr>
+              <tr><td>AVT</td><td>AVT</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Przyciski trybu szybkiego karty MODE w zakładce Odbieraj (patrz <a href="#receive-first-picture">Otrzymuj swoje pierwsze zdjęcie</a>) posiadają podzbiór roboczy. Right- click gniazdo, aby przenieść go na dowolny tryb z pełnej listy powyżej.</p>
+        <p>Przełącznik trybu Transmit tab oferuje również <strong>HamDRM (EasyPal)</strong>, tryb cyfrowy, który nie jest SSTV i nie na przyciskach trybu szybkiego. Zdjęcia HamDRM są automatycznie odbierane obok SSTV (patrz: <a href="#receive-drm">Otrzymuj obraz HamDRM</a>). Patrz <a href="#transmit-drm">Wyślij zdjęcie z HamDRM (EasyPal)</a>.</p>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="macros" class="help-topic" data-help-topic data-category="Narzędzia i odniesienie" data-keywords="macros tokens template variables percent m date time callsign name grid frequency mode distance bearing his_grid preview custom field persist txt Pola makro i szablonów">
+        <p class="topic-category">Narzędzia i odniesienie</p>
+        <h2>Pola makro i szablonów</h2>
+        <p>Makros zastępuje żetony w elementach tekstowych TX aktualnymi wartościami stacja, radio, czas lub QSO.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Wartość</th><th>Źródło</th></tr></thead>
+            <tbody>
+              <tr><td>Twój znak wywoławczy, nazwa, siatka</td><td>Opcje → Stacja.</td></tr>
+              <tr><td><a class="term" href="#glossary-utc">UTC</a> data i godzina</td><td>Zegar komputerowy.</td></tr>
+              <tr><td>Wersja Scanline Studio (<code>%v</code>)</td><td>Program. Szablony startowe używają go w górnej linii.</td></tr>
+              <tr><td>Częstotliwość i tryb radiowy</td><td>Połączenie na żywo z CAT. Puste, gdy nie ma żadnego stanu radiowego.</td></tr>
+              <tr><td>Jego połączenie, siatka, raport o sygnale i inne pola QSO</td><td>Edytor szablonów QSO Wypełnij wartości.</td></tr>
+              <tr><td>Odległość i łożysko</td><td>Obliczone z skonfigurowanej sieci i <code>his_grid</code> zmienna szablonu.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Otwórz <strong>Narzędzia → Macros</strong> aby zobaczyć dokładną pisownię tokena dostępną w uruchomionej wersji i podgląd wartości stacja / czas. Każdy <code>{word}</code> Wpisuje się, że nie jest jednym z symboli built- in powyżej staje się niestandardowe pole: automatycznie dodaje wiersz pasujący do paska QSO FILL, ustępując świeżo po wysłaniu karty. W związku z tym nieoczekiwany dodatkowy wiersz QSO FILL zamiast znikania pojawia się w błędnym tokenie.</p>
+        <p>Wartość niestandardowego pola zostaje wypełniona, gdy przełączysz się na inny szablon w tej samej sesji edytora. <code>{txt}</code> może przechowywać notatkę lub wiadomość ponownie używane w kilku szablonach bez przepisywania go za każdym razem. Kliknięcie paska QSO FILL <strong>Wyczyść</strong> przycisk, lub rozpoczęcie nowej sesji edytora, resetuje go.</p>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="keyboard-shortcuts" class="help-topic" data-help-topic data-category="Narzędzia i odniesienie" data-keywords="keyboard shortcuts keys ctrl open image save frame export clipboard paste arrows nudge shift ready rack 1 9 search Skróty klawiszowe">
+        <p class="topic-category">Narzędzia i odniesienie</p>
+        <h2>Skróty klawiszowe</h2>
+        <p>Dostępność może zależeć od tego, która karta lub edytor kontroli jest obecnie właścicielem ostrości.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Skrót</th><th>Działanie</th></tr></thead>
+            <tbody>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>Otwórz obraz źródłowy dla transmisji.</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Zapisz szablon na transmicie, wyeksportuj bieżącą ramkę na odebraniu, wyeksportujesz wybrane zdjęcie w Galerii lub zapisz formularz Dziennik.</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd></td><td>Zapisz / wyeksportuj otrzymaną ramkę.</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>Dodawanie obrazka schowka w edytorze TX, gdy kontekst edytora go akceptuje.</td></tr>
+              <tr><td>Klawisze strzałek</td><td>Znieważcie aktywną geometrię zbioru lub wybranego edytora o niewielką ilość.</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + strzałka</td><td>Używaj większego kroku w edytorze, gdzie jest obsługiwane.</td></tr>
+              <tr><td><kbd>Shift</kbd> + strzałka</td><td>Zmień geometrię upraw aktywnych tam, gdzie jest obsługiwane.</td></tr>
+              <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Przypomnij szablony Ready Rack, gdy edytor TX jest właścicielem skrótu.</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd> lub <kbd>/</kbd></td><td>Szukaj w tym przewodniku pomocy.</td></tr>
+              <tr><td><kbd>Esc</kbd></td><td>Zamknij wyniki wyszukiwania pomocy lub mobilny panel treści.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="files-backup-privacy" class="help-topic" data-help-topic data-category="Wsparcie" data-keywords="files folders paths settings json bak backup corrupt unreadable recovery restore defaults history db sqlite wal shm write ahead logging journal images logs backup restore privacy telemetry password qrz windows linux macos appdata config Pliki, kopie zapasowe i prywatność">
+        <p class="topic-category">Wsparcie</p>
+        <h2>Pliki, kopie zapasowe i prywatność</h2>
+        <p>Twoje aktywne lokalizacje są pokazane pod <strong>Opcje → Ogólne → Magazynowanie</strong>. Domyślnie następuje konwencja aplikacji systemu operacyjnego-danych.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Dane</th><th>Typowy plik</th><th>Cofnąć się?</th></tr></thead>
+            <tbody>
+              <tr><td>Ustawienia aplikacji</td><td><code>settings.json</code></td><td>Tak, szczególnie po zakończeniu konfiguracji stacja.</td></tr>
+              <tr><td>Otrzymuj historię i QSO dziennik łączności</td><td><code>history.db</code>, plus <code>history.db-wal</code> oraz <code>history.db-shm</code> gdy są obecne</td><td>Tak. Jest to baza danych SQLite współdzielona przez obie funkcje. Kopiuj trzy pliki razem, albo najpierw zamknij aplikację.</td></tr>
+              <tr><td>Otrzymane obrazy</td><td>Pliki PNG w skonfigurowanym folderze obrazów RX</td><td>Tak, jeśli zdjęcia mają znaczenie niezależnie od indeksu bazy danych.</td></tr>
+              <tr><td>Diagnostyka</td><td>Pliki dziennika aplikacji</td><td>Zazwyczaj tylko w przypadku dochodzenia o błąd.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Zamknij Scanline Studio przed wykonaniem spójnego ręcznego backupu bazy danych i ustawień. Kopia zapasowa bazy danych i zdjęć RX razem, jeśli chcesz, aby odniesienia do Galerii pozostały przydatne.</p>
+        <p><strong>Automatyczne tworzenie kopii zapasowej ustawień.</strong> Za każdym razem, gdy Scanline Studio zapisuje swoje ustawienia, zachowuje poprzednią wersję obok niego jako <code>settings.json.bak</code>. Jeśli <code>settings.json</code> później znajduje się uszkodzony (na przykład po odcięciu zasilania) lub brakuje, Scanline Studio przesuwa uszkodzony plik na bok jako <code>settings.json.corrupt-&lt;date&gt;</code>, przywraca kopię zapasową i mówi na startup. Odnowiona kopia jest z przed ostatniej zmiany ustawień, więc sprawdź tę zmianę, zwłaszcza moc TX (Pwr), odcięcie SWR i logowanie QRZ.com. Jeśli nie istnieje żadna użyteczna kopia zapasowa, zaczyna się od ustawień domyślnych i tak ci mówi. Jeśli plik ustawień nie może być w ogóle odczytany lub naprawiony (na przykład ze względu na uprawnienia do pliku lub jego folderu), Scanline Studio używa domyślnych lub kopii zapasowych ustawień, nie zapisuje żadnych zmian ustawień i mówi przy starcie; ustawia uprawnienia i restart. Aby zresetować wszystkie ustawienia na potrzeby, zamknij Scanline Studio i usuń oba <code>settings.json</code> oraz <code>settings.json.bak</code>.</p>
+        <p><strong>Nie można odczytać pliku ustawień.</strong> Jeśli całość <code>settings.json</code> nie można odczytać podczas otwierania Opcji, okno dialogowe pokazuje wartości domyślne lub starsze, mówi tak na dole i Zapisz i Zastosuj pobyt off. Zamknij Opcje i otwórz ponownie później.</p>
+        <p><strong>Nieczytelne ustawienia w oknie Opcje.</strong> Jeśli tylko jedna część <code>settings.json</code> jest uszkodzony (na przykład ręcznie edytowana wartość niewłaściwego typu), Opcje nadal otwierają się, wyświetlają domyślne wartości tej części i wymienia ją na dole okna dialogowego. Zapisywanie zapisuje wartości dla tej części i zachowuje stary tekst w <code>settings.json</code> poniżej <code>&lt;name&gt;.unreadable</code>; ustawienia nie zawierają go. Zastosowanie ustawień ustawionych nad uszkodzoną sekcją QRZ.com utrzymuje stary tekst w ten sam sposób. Jeśli sekcja QRZ.com wewnątrz samego presetu jest uszkodzona, jest pominięta, Twój bieżący jest zachowany, a preset jest zgłaszany tylko częściowo. Z uszkodzoną sekcją QRZ.com, Opcje nadal wyświetlają hasło, które znajduje się już w kluczyku systemowym; przeszukiwania znak wywoławczy pozostają wyłączone do czasu ponownego zapisania ustawień QRZ.com. Aplikacja nie odzyskuje hasła z takiej kopii. Po następnym ustawieniu lub wyczyszczeniu hasła QRZ.com w Opcjach, stare hasło jest usuwane z kopii; reszta kopii pozostaje do czasu usunięcia tego hasła. <code>.unreadable</code> wejście.</p>
+        <div class="warning"><strong>Podczas gdy aplikacja działa, <code>history.db</code> nie jest całą bazą danych.</strong> Scanline Studio używa logowania z przodu SQLite, więc najnowsze kontakty i otrzymywać historię może nadal siedzieć w <code>history.db-wal</code> Proszę się z nim skontaktować. Kopiowanie <code>history.db</code> W tej chwili traci je na własną rękę. Albo zamknąć aplikację najpierw, co składa te zmiany z powrotem do <code>history.db</code> i usuwa dwa dodatkowe pliki, lub kopiuj <code>history.db</code>, <code>history.db-wal</code> oraz <code>history.db-shm</code> razem jako zestaw. Dotyczy to narzędzi do tworzenia kopii zapasowych i folderów z synchronizacją plików, jak również ręcznej kopii.</div>
+        <ul>
+          <li>Scanline Studio nie wymaga telemetrii produktów lub konta w chmurze do użytku podstawowego.</li>
+          <li>QRZ.com i skonfigurowane przesyłanie UDP wysyłają dane tylko wtedy, gdy włączysz i użyjesz tych całek.</li>
+          <li>Hasło QRZ.com jest przechowywane w keyring systemu (Windows Credential Manager lub Linux Secret Service), gdy jeden jest dostępny, więc kopia <code>settings.json</code> nie zawiera go i przywrócone kopii zapasowej potrzebuje hasła wprowadzone ponownie. Bez klawisza systemowego jest on przechowywany bez szyfrowania w <code>settings.json</code>. Na macOS jest to zawsze przypadek, ponieważ Scanline Studio obecnie nie używa macOS Keychain. Gdzie jest hasło <code>settings.json</code>, to jest również w <code>settings.json.bak</code> oraz <code>settings.json.corrupt-…</code> plik. Po przesunięciu hasła do pierścienia klawiszowego lub po usunięciu, <code>settings.json.bak</code> nadal utrzymuje go do następnego ustawienia zapisać; a <code>settings.json.corrupt-…</code> Plik trzyma go dopóki nie usuniesz tego pliku.</li>
+          <li>Starsza budowa Scanline Studio rozpoczęła się po przeniesieniu hasła do breloczka pokazuje puste hasło QRZ.com. Enter to ponownie tam, lub nadal używać nowszej budowy.</li>
+          <li><strong>Pomoc → Otwórz dziennik aplikacji</strong> otwiera obecną lokalizację dziennika diagnostycznego. Przejrzyj dziennik przed udostępnieniem go, ponieważ ścieżki, znaki wywoławcze, hosty lub szczegóły operacyjne mogą być obecne.</li>
+          <li><strong>Pomoc → Zgłoś błąd…</strong> oraz <strong>Pomoc → Wysyłanie informacji zwrotnych…</strong> otwórz krótki formularz w przeglądarce internetowej. Nic nie jest wysyłane, dopóki nie naciśniesz przycisku wysyłania formularza. Formularz przechodzi do dewelopera przez e-mail za pośrednictwem usługi web3forms.com, więc wymagane jest połączenie internetowe. Zawiera także wersję aplikacji, system operacyjny i wersję runtime.NET, którą formularz pokazuje przed wysłaniem. Twój adres e-mail jest wysyłany tylko wtedy, gdy kleszczysz <em>Czy możemy skontaktować się z Tobą przez e-mail</em>.</li>
+          <li>Każda nowa wersja wyświetla w krótkim czasie na startup z tym, co nowe i prośba o raporty błędów i informacje zwrotne; wersje beta również pokazać beta ostrzeżenie. Pokazuje się na każdym początku, aż do momentu, gdy kleszczysz <em>Nie pokazuj tego ponownie dla wersji…</em>, a następnie ponownie tylko wtedy, gdy nowsza wersja jest zainstalowana.</li>
+          <li><strong>Pomoc → Sprawdź aktualizacje…</strong> Pyta GitHub o nowsze wydania Scanline Studio i pokazuje link do strony pobierania, lub mówi, że masz już najnowszą wersję. Wersja beta jest również opowiadany o nowszych betas. Ten sam czek działa raz na każdym starcie, od pierwszego uruchomienia i pokazuje wiadomość tylko wtedy, gdy istnieje nowsza wersja. Kontakty. <code>api.github.com</code>, który widzi adres IP i wersję aplikacji; nic innego nie jest wysyłane. Tik <em>Nigdy nie pokazuj powiadomień o aktualizacji</em> w wiadomości uaktualniającej, aby całkowicie zatrzymać sprawdzanie uruchamiania; <em>Nie pokazuj się ponownie dla wersji…</em> ukrywa tylko jedną wersję. Oba mogą być ponownie zmienione w dowolnym <strong>Sprawdź aktualizacje…</strong> wynik.</li>
+        </ul>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="troubleshooting" class="help-topic" data-help-topic data-category="Wsparcie" data-keywords="troubleshoot wayland x11 xwayland problems no decode no audio slanted image clipping ptt failed cat disconnected transmit error missing file gallery crash logs Rozwiązywanie problemów">
+        <p class="topic-category">Wsparcie</p>
+        <h2>Rozwiązywanie problemów</h2>
+        <p>Zacznij od widocznego objawu, zmień jedną rzecz na raz i zachowaj zapis WAV lub logarytm aplikacji, gdy awaria jest przerwana.</p>
+
+        <h3>Meter RX nie porusza się</h3>
+        <ol class="steps">
+          <li>Sprawdź, czy nagłówek pokazuje <strong>Zatrzymaj RX</strong> oraz <strong>Autowykrywanie</strong> w zakładce Odbieraj jest ustawiony na <strong>Nasłuch</strong>. Podczas Autodetect jest <strong>Paused</strong>, wodospad ciągle przewija, ale miernik poziomu i stacja - ID zatrzymać dekodę.</li>
+          <li>Potwierdź, że radio wytwarza dźwięk i kabel jest podłączony.</li>
+          <li>Ponownie wybierz urządzenie przechwytywania w Opcjach → Audio.</li>
+          <li>Jeśli urządzenie jest stereo, przetestować Mono, Lewy i Prawe źródło przechwytywania.</li>
+          <li>Sprawdź uprawnienia wejścia OS, stan wyciszenia i routing urządzenia.</li>
+        </ol>
+
+        <h3>Audio jest widoczne, ale nie rozpoczyna się żaden obrazek</h3>
+        <ul>
+          <li>Potwierdź autowykrywanie mówi <strong>Nasłuch</strong>- Nie Paused.</li>
+          <li>Zmniejszyć zbyt wysoki poziom blokada szumów.</li>
+          <li>Użyj szerszego radia odbieraj filtr i poprawny pasek boczny.</li>
+          <li>Jeśli wiesz, że tryb i nagłówek VIS został utracony, wybierz jego przycisk trybu szybkiego, aby rozpocząć dekodowanie teraz.</li>
+          <li>Zapis sygnału i ponowny zapis za pomocą pliku Decode WAV.</li>
+        </ul>
+
+        <h3>Obraz jest zniekształcony</h3>
+        <ul>
+          <li>Włącz buforowanie RX i Auto- slant w Opcjach → Dekodowanie.</li>
+          <li>Podczas odbioru należy sprawdzić Slant ppm i użyć Prawidłowe slant po stabilnym oszacowaniu jest dostępny.</li>
+          <li>Utrzymujące się raporty TX o wychodzącym osadzie mogą wskazywać na potrzebę pomiaru przesunięcia zegara TX. Nie zgaduj wartości.</li>
+        </ul>
+
+        <h3>Recepcja przerywa się lub zwiększa XRUN</h3>
+        <ul>
+          <li>Zamknij inne aplikacje, które w dużym stopniu używają urządzenia audio lub procesora.</li>
+          <li>Potwierdź, że interfejs audio USB ma stabilne połączenie.</li>
+          <li>Unikać zaawansowanych zmian DSP aż do ustabilizowania transportu audio.</li>
+        </ul>
+
+        <h3>Niepowodzenie CAT lub PTT</h3>
+        <ul>
+          <li>Przed wybraniem Connect należy zapisać ustawienia Radio / CAT.</li>
+          <li>Rozłącz aktywną sesję przed uruchomieniem testu backend.</li>
+          <li>Sprawdź hosta / port dla rigctld lub flrig i dostęp do firewalla, jeśli nie jest lokalny.</li>
+          <li>W przypadku połączonego Hamlib należy sprawdzić bibliotekę, numer modelu, urządzenie szeregowe, szybkość baud i metodę PTT.</li>
+          <li>Upewnij się, że inny program nie tylko otworzył port szeregowy.</li>
+          <li>VOX nie może być testowany komend- test: opiera się na radiowym wykrywaniu rzeczywistego dźwięku TX.</li>
+        </ul>
+
+        <h3>Transmisja nie powiodła się lub przestaje</h3>
+        <ul>
+          <li>Potwierdzenie urządzenia odtwarzającego i przygotowany obraz są wybierane.</li>
+          <li>Sprawdzić stan PTT i radiowy za pomocą krótkiego kontrolowanego testu.</li>
+          <li>Jeśli wiadomość zgłasza wysoki SWR, zatrzymaj się i sprawdź system antena. Nie tylko podnoś odcięcie.</li>
+          <li>Otwórz dziennik aplikacji dla określonego błędu.</li>
+        </ul>
+
+        <h3>Obraz Galerii nie zostanie otwarty</h3>
+        <p>Plik mógł zostać przeniesiony lub usunięty poza aplikację. Wybierz opcję Odśwież, sprawdź skonfigurowany folder obrazów RX i przywróć plik z kopii zapasowej w razie potrzeby.</p>
+
+        <h3>Tryb ciemny lub duży tekst nie jest tym, czego się spodziewałeś</h3>
+        <ul>
+          <li>Potwierdź wybrany <strong>Zapisz</strong> w zakładce Wygląd. Oba ustawienia mają zastosowanie natychmiast po zapisaniu, ale zmiana niezachowana nie ma skutku.</li>
+          <li><strong>System</strong> Motyw śledzi lekkie / ciemne ustawienie systemu operacyjnego. Wybierz Światło lub Ciemność bezpośrednio, jeśli chcesz, aby pozostawał bez względu na ustawienie OS.</li>
+          <li>Duży jest jeden stały rozmiar, a nie suwak. Nie ma żadnej wartości pomiędzy, tylko Normalne lub Duże.</li>
+        </ul>
+
+        <h3>Stacje słyszane pozostają puste</h3>
+        <ul>
+          <li>Potwierdź <strong>Dekodowanie FSK</strong> i / lub <strong>Dekodowanie CW</strong> są włączone w Opcje → Identyfikacja. Oba są włączone domyślnie, ale można je wyłączyć.</li>
+          <li>Nie każdy stacja wysyła identyfikację, którą rozpoznaje aplikacja: stacja może używać FSK / CW z prędkością, tonem lub formatem Scanline Studio nie dekoduje się, lub może wcale nie identyfikować za pomocą tonu.</li>
+          <li>Lista wypełnia się tylko ze stacji, które faktycznie otrzymujesz. To nie jest katalog, kto jest aktywny w zespole.</li>
+        </ul>
+
+        <h3>Pojawia się komunikat "Niespodziewany błąd"</h3>
+        <ul>
+          <li>Scanline Studio wykrył błąd w interfejsie użytkownika i nadal działał. Ostatnia akcja może nie być zakończona: sprawdź jej wynik i spróbuj ponownie.</li>
+          <li>Wiadomość nie blokuje głównego okna, więc <strong>Zatrzymaj TX</strong> i inne urządzenia sterujące pozostają użyteczne. Pojawia się co najwyżej raz na minutę.</li>
+          <li>Jeśli problemy będą się utrzymywać, należy ponownie uruchomić aplikację. Błędy poza interfejsem użytkownika (audio, radio, praca w tle) mogą nadal zamykać aplikację.</li>
+          <li>Szczegóły są w dzienniku aplikacji (Pomoc → <strong>Otwórz dziennik aplikacji</strong>). Dołącz ten fragment, gdy zgłosisz problem.</li>
+        </ul>
+
+        <h3>Linux: Native Wayland (eksperymentalny)</h3>
+        <ul>
+          <li>Domyślnie Scanline Studio przechodzi przez X11 (XWayland na pulpicie Wayland). To nie wymaga ustawień.</li>
+          <li>Aby zamiast tego uruchomić natywny backend Wayland, uruchom aplikację z sesji Wayland ze zmienną środowiska <code>SCANLINE_WAYLAND=1</code>, na przykład <code>SCANLINE_WAYLAND=1 ./ScanlineStudio.Host</code>. Usuń zmienną, aby wrócić do X11.</li>
+          <li>Kompozytor musi oferować wersję xdg- shell 3 lub nowszą. To zostało przetestowane na Sway 1.11 i Weston 14. Dwa kompozytory, które są zbyt stare: Sway 1.9 i labwc 0.7 oferują tylko wersję 2.</li>
+          <li>Jeśli natywny backend nie może się uruchomić, Scanline Studio drukuje wiadomość, która nazywa <code>SCANLINE_WAYLAND</code> i wyjść. Nie wraca do X11 po cichu.</li>
+          <li>Na Wayland kompozytor umieszcza okno, a nie aplikację. <strong>Zapamiętaj pozycję i rozmiar okna</strong> Następnie oszczędza i przywraca tylko rozmiar i stan zmaksymalizowany. Pozycja zapisana z sesji X11 pozostaje niezmieniona.</li>
+          <li>Powłoka kiosku Weston, która wymusza pełnoekranowy rozmiar mniejszy od okna, zamyka Scanline Studio z błędem protokołu.</li>
+        </ul>
+
+        <div class="tip"><strong>Przydatne wsparcie.</strong> Należy zwrócić uwagę na wersję aplikacji z Help → O, system operacyjny, wybrane audio i CAT backend, dokładny tekst błędu, etapy reprodukcji i odpowiedni fragment aplikacji-log. Dołącz krótki WAV tylko wtedy, gdy jest potrzebny do odtworzenia emisji dekodowania.</div>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <article id="glossary" class="help-topic" data-help-topic data-category="Wsparcie" data-keywords="glossary terms afc agc cat drm hamdrm papr dsp fsk id hamlib ppm ptt qso qsl rst sstv swr vis vox xrun adif alc avt training bpf lpf iir fir vco maidenhead grid nr utc wpm Glosariusz">
+        <p class="topic-category">Wsparcie</p>
+        <h2>Glosariusz</h2>
+        <p>Hover lub skupić zaznaczony termin gdziekolwiek w tym przewodniku, aby zobaczyć jego definicję bez opuszczania strony. Każdy wyraz odnosi się do jednej definicji.</p>
+        <dl>
+          <dt id="glossary-adif">ADIF</dt><dd>Amateur Data Interchange Format; standardowe oprogramowanie do rejestracji formatu plików wykorzystuje do wymiany rekordów QSO.</dd>
+          <dt id="glossary-afc">AFC</dt><dd>Automatyczne sterowanie częstotliwością; mierzy otrzymany dźwięk synchronizacji i przesuwa dekod z powrotem w kierunku jego częstotliwości nominalnej, poprawiając stacja, który jest nieco odłączony. Poprawia tylko mylenie. To nie robi nic z hałasem czy zakłóceniami.</dd>
+          <dt id="glossary-agc">AGC</dt><dd>Automatyczna kontrola przyrostu; normalizuje otrzymywany poziom sygnału do przetwarzania.</dd>
+          <dt id="glossary-alc">ALC</dt><dd>Automatyczne sterowanie poziomem; obwód radiowy, który redukuje napęd podczas transmisji audio, w przeciwnym razie przeładowałby wzmacniacz końcowy.</dd>
+          <dt id="glossary-avt-training">Szkolenie AVT</dt><dd>Stan dekodera dla rodziny trybów AVT SSTV, który musi zmierzyć sygnał przychodzący, zanim będzie mógł namierzyć i odkodować obraz. Jest to odmienne od normalnych stanów wyszukiwania / blokowania innych trybów korzystania.</dd>
+          <dt id="glossary-bpf">BPF</dt><dd>Filtr Band- pass; przechodzi przez wybrany zakres częstotliwości i odrzuca wszystko poza nim.</dd>
+          <dt id="glossary-cat">CAT</dt><dd>Sterowanie Transceiver wspomagane przez komputer: częstotliwość, tryb, PTT i komunikacja telemetryczna z radiem.</dd>
+          <dt id="glossary-drm">HamDRM</dt><dd>Amatorski wariant DRM (Digital Radio Mondiale), którego używają EasyPal i QSSTV do wysyłania obrazu jako skompresowanego pliku przez kanał głosowy. Obraz albo jest kompletny i czysty, albo wcale.</dd>
+          <dt id="glossary-dsp">DSP</dt><dd>Cyfrowe przetwarzanie sygnałów.</dd>
+          <dt id="glossary-fir">FIR</dt><dd>Końcowa reakcja impulsowa; jeden z dwóch wspólnych modeli filtrów cyfrowych (patrz także IIR). Zawsze stabilny, kosztem konieczności więcej obliczeń dla tej samej ostrości.</dd>
+          <dt id="glossary-fsk-id">FSK ID</dt><dd>Dane identyfikacyjne stacja przesyłane wokół transmisji SSTV.</dd>
+          <dt id="glossary-hamlib">Hamlib</dt><dd>Biblioteka radiokontrolna i zestaw narzędzi obsługujący wiele transceiver.</dd>
+          <dt id="glossary-hilbert">Przemiana Hilberta</dt><dd>Matematyczna technika odzyskiwania częstotliwości chwilowej sygnału; domyślna metoda demodulatora Scanline Studio wykorzystuje do zmiany przychodzących dźwięków SSTV z powrotem w wartości jasności.</dd>
+          <dt id="glossary-iir">IIR</dt><dd>Nieskończona reakcja impulsowa; inna wspólna konstrukcja filtra cyfrowego (patrz także FIR). Tańsze do obliczenia, ale może zachowywać się mniej przewidywalnie, jeśli pchnięty do skrajnych ustawień.</dd>
+          <dt id="glossary-lpf">LPF</dt><dd>Filtr dolnoprzepustowy; przechodzi częstotliwości poniżej wybranego odcięcia i usuwa wszystko powyżej.</dd>
+          <dt id="glossary-maidenhead-grid">Siatka Maidenhead</dt><dd>Krótki kod literowy i numer (np. JO22) która identyfikuje lokalizację na Ziemi, używaną w całym krótkofalarstwo dla kompaktowego "gdzie jestem" zamiast pełnego adresu.</dd>
+          <dt id="glossary-nr">NR</dt><dd>Numer seryjny / referencyjny, tutaj opcjonalny podpakiet numeryczny FSK może być umieszczony obok twojego znak wywoławczy.</dd>
+          <dt id="glossary-pll">PLL</dt><dd>Phase- locked pętla; jedna z metod demodulatora Scanline Studio może używać do śledzenia przychodzącego dźwięku obrazu i odzyskać jasność z niego.</dd>
+          <dt id="glossary-ppm">PPM</dt><dd>Części na milion; tutaj, mały błąd audiozegar, który może wytwarzać obraz slant.</dd>
+          <dt id="glossary-papr">PAPR</dt><dd>Średni stosunek mocy do wartości szczytowej; jak daleko szczyty sygnału wznoszą się powyżej średniej mocy. HamDRM 's jest wysoki, więc jego szczyty osiągają pełną wydajność na długo przed średnią.</dd>
+          <dt id="glossary-ptt">PTT</dt><dd>Naciskaj, aby mówić; kontrola, która jest kluczem nadajnik.</dd>
+          <dt id="glossary-qso">QSO</dt><dd>Kontakt radiowy między stacjami.</dd>
+          <dt id="glossary-qsl">QSL</dt><dd>Potwierdzenie kontaktu radiowego; często reprezentowane przez projektowaną kartę lub obraz SSTV.</dd>
+          <dt id="glossary-rst">RST</dt><dd>Odtwarzalność, siła i ton raport o sygnale. Wymiany SSTV mogą korzystać z powiązanych konwencji sprawozdawczych.</dd>
+          <dt id="glossary-snr">SNR</dt><dd>Stosunek sygnału do szumu, w decybelach: o ile silniejszy sygnał jest niż hałas wokół niego. Scanline Studio mierzy to na pulsie synchronicznym każdej linii, przeciw hałasowi z 400–2500 Hz.</dd>
+          <dt id="glossary-sstv">SSTV</dt><dd>Telewizor Slow- scan: nadal obrazy przewożone jako dźwiękowe dźwięki częstotliwości radiowej.</dd>
+          <dt id="glossary-swr">SWR</dt><dd>Stosunek fal stojących; wskazanie niedopasowania impedancji w ścieżce RF.</dd>
+          <dt id="glossary-utc">UTC</dt><dd>Skoordynowany Czas Powszechny; operatorzy radiokomunikacyjni strefy czasowej używają do logowania kontaktów, tak więc rejestry z różnych stref czasowych pozostają porównywalne.</dd>
+          <dt id="glossary-vco">VCO</dt><dd>Oscylator sterowany woltem; wewnętrzny oscylator nadający się do tuneli, którego demodulator PLL używa do śledzenia przychodzącego dźwięku obrazu.</dd>
+          <dt id="glossary-vis">VIS</dt><dd>Sygnalizacja w pionie: kod nagłówka SSTV stosowany do identyfikacji trybu obrazowania.</dd>
+          <dt id="glossary-vox">VOX</dt><dd>Transmisja obsługiwana głosowo; klucze radiowe same w sobie, gdy wykrywa dźwięk wejściowy.</dd>
+          <dt id="glossary-wpm">WPM</dt><dd>Słowa na minutę; jednostka prędkości stosowana do identyfikacji CW (kod Morse 'a).</dd>
+          <dt id="glossary-xrun">XRUN</dt><dd>Bufor audio podchodzi lub przewyższa, zazwyczaj wskazując, że dane audio nie były obsługiwane w czasie.</dd>
+        </dl>
+        <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
+      </article>
+
+      <footer class="page-footer">
+        <p>Scanline Studio · GPL-3.0-or-later · <span data-help-version>current</span>.</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
