@@ -38,9 +38,9 @@ public sealed partial class SstvSessionService
     }
 
     private Task PlaySstvAsync(SstvModeDefinition mode, IImageSource image, StationIdTransmitOptions stationId,
-        double offset, bool bpf, int taps, bool lpf, double cutoff, long samples, CancellationToken ct) =>
+        double offset, bool bpf, int taps, bool lpf, double cutoff, long samples, CancellationToken ct, GuidedRig? guidedRig = null) =>
         PlayWithPttAsync(_encoder.EncodeBatchedAsync(mode, image, stationId, offset, bpf, taps, lpf, cutoff, ct),
-            _encoder.SampleRate, TxLevelFamily.Sstv, ct, totalSamplesEstimate: samples);
+            _encoder.SampleRate, TxLevelFamily.Sstv, ct, totalSamplesEstimate: samples, guidedRig: guidedRig);
 
     public Task TuneAsync(TxLevelFamily family, double frequencyHz, TimeSpan duration, CancellationToken ct = default)
     {
@@ -260,7 +260,7 @@ public sealed partial class SstvSessionService
     // now specifically so PumpToPlaybackAsync can consume batches directly -- see that method's own
     // comment for why flattening back to individual floats before this point would erase the entire
     // point of batching.
-    private async Task PlayWithPttAsync(IAsyncEnumerable<ReadOnlyMemory<float>> samples, int sampleRate, TxLevelFamily family, CancellationToken ct, long? totalSamplesEstimate = null)
+    private async Task PlayWithPttAsync(IAsyncEnumerable<ReadOnlyMemory<float>> samples, int sampleRate, TxLevelFamily family, CancellationToken ct, long? totalSamplesEstimate = null, GuidedRig? guidedRig = null)
     {
         // Round-12 finding: single-flight guard, checked before ANYTHING else -- no RX pause, no
         // device resolution, no PTT touched. See _transmitInFlight's own doc comment for the failure
@@ -406,7 +406,11 @@ public sealed partial class SstvSessionService
                 // Capabilities reads None during a real window even with a genuine PTT-capable rig
                 // configured). Read into a local exactly once: RigId is NOT stable across this call (see
                 // pttKeyedOnRealRig above), and this is the single read every later decision uses.
-                var rigIsRealAtKeyTime = _radioSession.RigId != "none";
+                // Recheck after device and gain setup. Compare and key against the same
+                // observed backend, so a change during the awaits invalidates approval.
+                var rigIdAtKeyTime = guidedRig is { } reviewed
+                    ? ValidateGuidedRig(reviewed, ct) : _radioSession.RigId;
+                var rigIsRealAtKeyTime = rigIdAtKeyTime != "none";
 
                 if (rigIsRealAtKeyTime)
                 {
@@ -619,7 +623,7 @@ public sealed partial class SstvSessionService
                     // DisposeAsync's own equivalent gap, since this is the PTT-off record itself, not
                     // just teardown. Each step now gets its own try/catch, matching DisposeAsync's
                     // already-established per-step shape (see its own comment).
-                    if (abnormalTermination)
+                    if (abnormalTermination && ShouldUnkey(guidedRig, attempt))
                     {
                         try
                         {
@@ -673,7 +677,8 @@ public sealed partial class SstvSessionService
                     // if it doesn't, this retry -- and later DisposeAsync's own backstop -- queue up
                     // behind it and get their own turn once it clears), just not via the two
                     // "independent" attempts the removed wording implied.
-                    if (!unkeyAlreadyAttempted || (pttKeyedOnRealRig && !unkeyConfirmed))
+                    if ((!unkeyAlreadyAttempted || (pttKeyedOnRealRig && !unkeyConfirmed))
+                        && ShouldUnkey(guidedRig, attempt))
                     {
                         // Skip the attempt when a confirmed un-key already happened anywhere since this
                         // call's own key phase AND nobody re-keyed since (see the epoch snapshots' own

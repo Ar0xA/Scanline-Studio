@@ -1,11 +1,26 @@
 using Microsoft.Extensions.Logging;
 using ScanlineStudio.Abstractions.Imaging;
+using ScanlineStudio.Abstractions.Radio;
 using ScanlineStudio.Abstractions.Sstv;
 using ScanlineStudio.Core.Imaging;
 
 namespace ScanlineStudio.Application;
 
 public enum GuidedIdentification { Fsk, Cw, Both, Station }
+
+/// <summary>Last reported CAT state. Meter readings and observation timestamps are
+/// intentionally excluded. A backend ID is not a physical radio serial number.</summary>
+public readonly record struct GuidedRig(string Backend, bool Connected, long? FrequencyHz, RadioMode? Mode)
+{
+    public static GuidedRig Capture(IRadioSessionService radio)
+    {
+        var state = radio.LastKnownState;
+        return new(radio.RigId, radio.IsGenuinelyConnected, state?.FrequencyHz, state?.Mode);
+    }
+
+    internal bool SameBackend(IRadioSessionService radio) =>
+        Backend == radio.RigId && Connected == radio.IsGenuinelyConnected;
+}
 
 /// <summary>One reviewed picture. Duration covers the encoded audio including IDs.
 /// The current playback device, gain and keying configuration still apply at send time.</summary>
@@ -15,6 +30,7 @@ public interface IGuidedTransmission
     IImageSource Image { get; }
     StationIdTransmitOptions Identification { get; }
     TimeSpan Duration { get; }
+    GuidedRig Rig { get; }
 }
 
 public sealed partial class SstvSessionService
@@ -23,7 +39,7 @@ public sealed partial class SstvSessionService
         bool Bpf, int Taps, bool Lpf, double Cutoff);
 
     private sealed record ReviewedPicture(SstvSessionService Owner, SstvModeDefinition Mode, IImageSource Image, string Station,
-        GuidedIdentification Choice, GuidedAudio Audio, long Samples) : IGuidedTransmission
+        GuidedIdentification Choice, GuidedAudio Audio, long Samples, GuidedRig Rig) : IGuidedTransmission
     {
         private int _claimed;
         public bool Claim(SstvSessionService session) =>
@@ -70,6 +86,7 @@ public sealed partial class SstvSessionService
             throw new ArgumentException("Select a registered SSTV mode.", nameof(mode));
         if (image.Width != mode.ImageWidth || image.Height != mode.ImageHeight)
             throw new ArgumentException("Image dimensions must match the selected mode.", nameof(image));
+        var rig = GuidedRig.Capture(_radioSession);
         var pixels = ArrayImageSource.CopyFrom(image);
         var lease = _encoder as ISstvEncoderReconfiguration;
         lease?.BeginTransmission();
@@ -80,7 +97,9 @@ public sealed partial class SstvSessionService
             var count = await Task.Run(() => _encoder.EstimateSampleCount(mode, pixels, audio.Id, audio.Offset), ct)
                 .ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
-            return new ReviewedPicture(this, mode, pixels, station, choice, audio, count);
+            if (GuidedRig.Capture(_radioSession) != rig)
+                throw new InvalidOperationException("The radio changed during review.");
+            return new ReviewedPicture(this, mode, pixels, station, choice, audio, count, rig);
         }
         finally
         {
@@ -102,12 +121,13 @@ public sealed partial class SstvSessionService
         try
         {
             var audio = picture.Audio;
-            if (await ResolveGuidedAsync(picture.Station, picture.Choice, ct).ConfigureAwait(false) != audio)
+            if (picture.Rig != GuidedRig.Capture(_radioSession) ||
+                await ResolveGuidedAsync(picture.Station, picture.Choice, ct).ConfigureAwait(false) != audio)
                 throw new InvalidOperationException("Transmission settings changed. Review the picture again.");
 
             ct.ThrowIfCancellationRequested();
             await PlaySstvAsync(mode, image, audio.Id, audio.Offset, audio.Bpf, audio.Taps, audio.Lpf, audio.Cutoff,
-                picture.Samples, ct).ConfigureAwait(false);
+                picture.Samples, ct, picture.Rig).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
         }
         finally
@@ -115,6 +135,21 @@ public sealed partial class SstvSessionService
             lease?.EndTransmission();
         }
     }
+
+    private string ValidateGuidedRig(GuidedRig reviewed, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var observed = GuidedRig.Capture(_radioSession);
+        if (observed != reviewed) throw new InvalidOperationException("The radio changed after review.");
+        return observed.Backend;
+    }
+
+    // Before publishing a guided key attempt, a backend switch must not issue OFF to
+    // the replacement or clear a previous failure. Re-evaluate this for each retry.
+    // Once a key may have occurred, preserve the normal emergency cleanup unconditionally.
+    private bool ShouldUnkey(GuidedRig? guidedRig, PttSafetyCoordinator.PttKeyAttempt attempt) =>
+        guidedRig == null || attempt.KeyedCompletion != null ||
+        (_pttCoordinator.BelievesKeyed() && guidedRig.Value.SameBackend(_radioSession));
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Reviewing guided picture for mode {ModeId}, ID selection {Choice}")]
     private static partial void ReviewingGuided(ILogger logger, string modeId, GuidedIdentification choice);

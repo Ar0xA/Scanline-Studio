@@ -6,7 +6,7 @@ internal sealed class FakeRadioSessionService : IRadioSessionService
 {
     public List<bool> PttCalls { get; } = [];
 
-    public RadioState? LastKnownState => null;
+    public RadioState? LastKnownState { get; set; }
 
     public RadioCapabilities Capabilities { get; set; } = RadioCapabilities.None;
 
