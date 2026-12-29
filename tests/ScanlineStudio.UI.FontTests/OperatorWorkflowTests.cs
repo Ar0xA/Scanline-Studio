@@ -255,6 +255,7 @@ public sealed class OperatorWorkflowTests
             Receive(1);
             Click(Find(pane.AcceptPictureCommand), window);
             Assert.True(pane.MatchesDefault);
+            CheckVisible(Find(pane.ChangePictureCommand), window);
             pane.Report = "574";
             Dispatcher.UIThread.RunJobs();
             var send = Find(pane.SendCommand);

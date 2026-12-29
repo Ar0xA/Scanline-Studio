@@ -32,6 +32,10 @@ public sealed partial class GuidedQsoPaneViewModel
     private QsoCard? _appliedCw;
     private ReceiveHistoryEntry? _shown;
 
+    // Keep only the immediately preceding receive step until its reply is sent.
+    private sealed record PendingReply(GuidedPicture Picture, GuidedQso Before, SstvModeDefinition? Mode,
+        ReceiveHistoryEntry? Primary, DateTimeOffset Started);
+    private PendingReply? _pendingReply;
 
     [ObservableProperty] private bool _live;
     [ObservableProperty] private SstvModeDefinition? _callingMode;
@@ -46,6 +50,7 @@ public sealed partial class GuidedQsoPaneViewModel
     public bool PracticeStep => !Live && Active && !Completed;
     public bool Listening => Live && _exchange is { OurTurn: false } && !Completed;
     public bool SendingStep => Live && _exchange is { OurTurn: true };
+    public bool CanChangePicture => SendingStep && _pendingReply != null;
     public bool Reading => Listening && _loaded != null && _loaded == SelectedPicture;
     public bool ReadReport => Reading && Turn is QsoTurn.Report or QsoTurn.ConfirmAndReport;
     public bool ReadAck => Reading && Turn is QsoTurn.ConfirmAndReport or QsoTurn.ConfirmAndClose;
@@ -251,6 +256,7 @@ public sealed partial class GuidedQsoPaneViewModel
             _problem = "SelectMode";
             return;
         }
+        _pendingReply = new(picture, q, _mode, _primary, _started);
         if (q.Turn == QsoTurn.Cq) _started = entry.ReceivedAt;
         if (ReadReport) _primary = entry;
         _mode ??= mode;
@@ -259,7 +265,33 @@ public sealed partial class GuidedQsoPaneViewModel
         if (_profile.PrefillReport && CanUseDefault && Report.Length == 0) Report = DefaultReport;
         ClearReading();
         SelectedPicture = null;
-        Inbox.AdvancePast(picture.Sequence);
+        if (Completed) ConsumePicture();
+        await PrepareAsync();
+    });
+
+    private void ConsumePicture(long cutoff = 0)
+    {
+        var sequence = Math.Max(cutoff, _pendingReply?.Picture.Sequence ?? 0);
+        _pendingReply = null;
+        if (sequence > 0) Inbox.AdvancePast(sequence);
+    }
+
+    [RelayCommand]
+    private Task ChangePictureAsync() => RunAsync("ChangePicture", async () =>
+    {
+        if (!CanChangePicture || _pendingReply is not { } pending) return;
+        _pendingReply = null;
+        _exchange = pending.Before;
+        _mode = pending.Mode;
+        _primary = pending.Primary;
+        _started = pending.Started;
+        Report = _exchange.Sent ?? "";
+        _inset = null;
+        Incoming = null;
+        _shown = null;
+        ClearReading();
+        Inbox.Prune();
+        SelectedPicture = Inbox.Eligible(pending.Picture) ? pending.Picture : null;
         await PrepareAsync();
     });
 
@@ -369,7 +401,7 @@ public sealed partial class GuidedQsoPaneViewModel
         if (card.Report != null) _reportSentAt = DateTimeOffset.UtcNow;
         // This read is a cutoff for all older starts, including pending dispatcher posts.
         // It is never used to assign an ID or a saved image to a reception.
-        Inbox.AdvancePast(_session.CurrentReceptionSequence);
+        ConsumePicture(_session.CurrentReceptionSequence);
         Sent(q, card);
         await PrepareAsync();
     });
@@ -392,6 +424,7 @@ public sealed partial class GuidedQsoPaneViewModel
 
     private void ResetLive()
     {
+        ConsumePicture();
         Live = false;
         StationIds = false;
         _mode = null;

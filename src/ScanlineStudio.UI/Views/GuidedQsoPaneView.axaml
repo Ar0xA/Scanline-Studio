@@ -95,7 +95,11 @@
             </Grid>
             <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
                 <Grid RowDefinitions="Auto,*" RowSpacing="4">
-                    <TextBlock Classes="IndustryGbTitle" Text="{Binding IncomingCaption}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBlock Classes="IndustryGbTitle" Text="{Binding IncomingCaption}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                                IsVisible="{Binding CanChangePicture}" Content="{loc:Translate GuidedQso.ChangePicture}" Command="{Binding ChangePictureCommand}"/>
+                    </Grid>
                     <Border Grid.Row="1" BorderBrush="{DynamicResource IndustryChromeBorder}" BorderThickness="1">
                         <Grid>
                             <TextBlock Classes="IndustryRowLabel" Text="{Binding EmptyCaption}"

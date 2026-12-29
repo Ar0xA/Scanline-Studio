@@ -332,6 +332,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     {
         if (_disposed || Busy || _exchange is not { Turn: QsoTurn.Final73 } q) return;
         Action(_log, "Finish");
+        ConsumePicture();
         _exchange = q.Finish();
         Revoke();
         _rendered = null;

@@ -116,6 +116,86 @@ public sealed partial class MainViewModelTests
     }
 
     [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GuidedLive_CanReplaceAnUnsentReplyAndRevokeItsApproval(bool stop)
+    {
+        var (main, session, _, history, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC");
+        var pane = main.TxControls.GuidedQso;
+        await pane.StartLiveCommand.ExecuteAsync("Responder");
+        Arrive(session, history, 1, "DL2XYZ");
+        await ReadLiveAsync(pane);
+        await pane.AcceptPictureCommand.ExecuteAsync(null);
+        pane.Report = "564";
+        await pane.ReviewCommand.ExecuteAsync(null);
+        if (stop)
+        {
+            session.TransmitGate = new();
+            var attempt = pane.SendCommand.ExecuteAsync(null);
+            await pane.ChangePictureCommand.ExecuteAsync(null);
+            Assert.Equal(QsoTurn.Report, pane.Turn);
+            main.TxControls.StopTransmitCommand.Execute(null);
+            session.TransmitGate.SetResult();
+            await attempt;
+            session.TransmitGate = null;
+        }
+        Assert.True(pane.CanChangePicture);
+        Arrive(session, history, 2, "G3TEST");
+        await pane.ChangePictureCommand.ExecuteAsync(null);
+        Assert.False(pane.CanSend);
+        Assert.False(pane.Reading);
+        Assert.Equal(1, pane.SelectedPicture?.Sequence);
+        Assert.Null(pane.Incoming);
+        Assert.Null(pane.Outgoing);
+        Assert.Empty(pane.Report);
+        pane.SelectedPicture = pane.Inbox.Pictures.Single(p => p.Sequence == 2);
+        await pane.LoadPictureCommand.ExecuteAsync(null);
+        await pane.AcceptPictureCommand.ExecuteAsync(null);
+        pane.Report = "585";
+        Assert.Contains("G3TEST DE PA1ABC", pane.OutgoingText);
+        await SendLiveAsync(pane);
+        Assert.False(pane.CanChangePicture);
+        await pane.ChangePictureCommand.ExecuteAsync(null);
+        Assert.Equal(QsoTurn.ConfirmAndReport, pane.Turn);
+        Assert.Empty(pane.Inbox.Pictures);
+    }
+
+    [AvaloniaFact]
+    public async Task GuidedLive_ChangingClosingPicturePreservesReportsAndLeavesNextCallerAvailable()
+    {
+        var (main, session, _, history, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC");
+        var pane = main.TxControls.GuidedQso;
+        await pane.StartLiveCommand.ExecuteAsync("Caller");
+        await SendLiveAsync(pane);
+        Arrive(session, history, 1, "DL2XYZ");
+        await ReadLiveAsync(pane);
+        pane.TheirReport = "573";
+        await pane.AcceptPictureCommand.ExecuteAsync(null);
+        pane.Report = "585";
+        await SendLiveAsync(pane);
+        Arrive(session, history, 2, "DL2XYZ");
+        await ReadLiveAsync(pane);
+        pane.ConfirmedR = true;
+        await pane.AcceptPictureCommand.ExecuteAsync(null);
+        await pane.ChangePictureCommand.ExecuteAsync(null);
+        Assert.Equal(QsoTurn.ConfirmAndClose, pane.Turn);
+        Assert.Contains("R 573", pane.PreviewText);
+        await ReadLiveAsync(pane);
+        pane.ConfirmedR = true;
+        pane.Echo = "585";
+        await pane.AcceptPictureCommand.ExecuteAsync(null);
+        Arrive(session, history, 3, "G3TEST");
+        pane.FinishCommand.Execute(null);
+        Assert.Equal(3, Assert.Single(pane.Inbox.Pictures).Sequence);
+        Assert.False(pane.CanChangePicture);
+        Assert.True(pane.CanLog);
+        await pane.ReviewLogCommand.ExecuteAsync(null);
+        Assert.Equal("DL2XYZ", main.Logbook.FormCallsign);
+        Assert.Equal("573", main.Logbook.FormRstReceived);
+        Assert.Equal("585", main.Logbook.FormRstSent);
+    }
+
+    [AvaloniaTheory]
     [InlineData(true, "584", "584")]
     [InlineData(false, null, "595")]
     [InlineData(false, "", "")]
