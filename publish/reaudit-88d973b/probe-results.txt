@@ -1,0 +1,180 @@
+appBase
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   184, Skipped:     0, Total:   184, Duration: 28 s - ScanlineStudio.Application.Tests.dll (net8.0)
+
+radioBase
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:05.35]     ScanlineStudio.Core.Radio.Tests.WindowsSerialPortNameTests.EnumeratedPortNames_HaveTheWindowsShape [SKIP]
+[xUnit.net 00:00:05.35]     ScanlineStudio.Core.Radio.Tests.WindowsSerialPortNameTests.EnumeratedPortNames_ContainNoDuplicates [SKIP]
+[xUnit.net 00:00:05.35]     ScanlineStudio.Core.Radio.Tests.WindowsSerialPortNameTests.EnumeratedPortNames_AreStableAcrossRepeatedCalls [SKIP]
+  Skipped ScanlineStudio.Core.Radio.Tests.WindowsSerialPortNameTests.EnumeratedPortNames_HaveTheWindowsShape [1 ms]
+  Skipped ScanlineStudio.Core.Radio.Tests.WindowsSerialPortNameTests.EnumeratedPortNames_ContainNoDuplicates [1 ms]
+  Skipped ScanlineStudio.Core.Radio.Tests.WindowsSerialPortNameTests.EnumeratedPortNames_AreStableAcrossRepeatedCalls [1 ms]
+[xUnit.net 00:00:05.66]     ScanlineStudio.Core.Radio.Tests.HamlibWindowsDiscoveryTests.WindowsCandidates_CarryNoUnixSonames [SKIP]
+[xUnit.net 00:00:05.66]     ScanlineStudio.Core.Radio.Tests.HamlibWindowsDiscoveryTests.EveryBareName_IsAlsoProbedBesideTheRunningApplication [SKIP]
+[xUnit.net 00:00:05.66]     ScanlineStudio.Core.Radio.Tests.HamlibWindowsDiscoveryTests.WindowsCandidates_AreTheDllNamesHamlibActuallyShips [SKIP]
+  Skipped ScanlineStudio.Core.Radio.Tests.HamlibWindowsDiscoveryTests.WindowsCandidates_CarryNoUnixSonames [1 ms]
+  Skipped ScanlineStudio.Core.Radio.Tests.HamlibWindowsDiscoveryTests.EveryBareName_IsAlsoProbedBesideTheRunningApplication [1 ms]
+  Skipped ScanlineStudio.Core.Radio.Tests.HamlibWindowsDiscoveryTests.WindowsCandidates_AreTheDllNamesHamlibActuallyShips [1 ms]
+[xUnit.net 00:00:05.66]     ScanlineStudio.Core.Radio.Tests.OmniRigRealComObjectTests.Connect_ActivatesTheRealServerAndBindsOurDeclaredInterfaces [SKIP]
+[xUnit.net 00:00:05.66]     ScanlineStudio.Core.Radio.Tests.OmniRigRealComObjectTests.WhenARigIsActuallyConnected_TheValuesAreCoherent [SKIP]
+[xUnit.net 00:00:05.66]     ScanlineStudio.Core.Radio.Tests.OmniRigRealComObjectTests.EveryReadOnlyMember_DispatchesAgainstTheRealServer [SKIP]
+[xUnit.net 00:00:05.66]     ScanlineStudio.Core.Radio.Tests.OmniRigRealComObjectTests.ConnectingTwice_DoesNotLeakOrThrow [SKIP]
+  Skipped ScanlineStudio.Core.Radio.Tests.OmniRigRealComObjectTests.Connect_ActivatesTheRealServerAndBindsOurDeclaredInterfaces [1 ms]
+  Skipped ScanlineStudio.Core.Radio.Tests.OmniRigRealComObjectTests.WhenARigIsActuallyConnected_TheValuesAreCoherent [1 ms]
+  Skipped ScanlineStudio.Core.Radio.Tests.OmniRigRealComObjectTests.EveryReadOnlyMember_DispatchesAgainstTheRealServer [1 ms]
+  Skipped ScanlineStudio.Core.Radio.Tests.OmniRigRealComObjectTests.ConnectingTwice_DoesNotLeakOrThrow [1 ms]
+
+Passed!  - Failed:     0, Passed:   303, Skipped:    10, Total:   313, Duration: 7 s - ScanlineStudio.Core.Radio.Tests.dll (net8.0)
+
+uiBase
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:    66, Skipped:     0, Total:    66, Duration: 1 s - ScanlineStudio.UI.Tests.dll (net8.0)
+
+idsBase
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   141, Skipped:     0, Total:   141, Duration: 34 s - ScanlineStudio.Core.Sstv.Tests.dll (net8.0)
+
+probeRadio
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 56 ms - ScanlineStudio.Core.Radio.Tests.dll (net8.0)
+
+probeApp
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.73]     ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditManualQueue(timeout: True) [FAIL]
+[xUnit.net 00:00:00.75]     ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditManualQueue(timeout: False) [FAIL]
+[xUnit.net 00:00:00.78]     ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditCwWindow(transmit: True) [FAIL]
+[xUnit.net 00:00:00.81]     ScanlineStudio.Application.Tests.GuidedTransmissionTests.AutomaticRequiresFreshContinuousQuietThroughPtt(scenario: "audit-fsk") [FAIL]
+[xUnit.net 00:00:00.82]     ScanlineStudio.Application.Tests.GuidedTransmissionTests.AutomaticRequiresFreshContinuousQuietThroughPtt(scenario: "audit-overrun") [FAIL]
+[xUnit.net 00:00:00.82]     ScanlineStudio.Application.Tests.GuidedTransmissionTests.AutomaticRequiresFreshContinuousQuietThroughPtt(scenario: "audit-nr") [FAIL]
+[xUnit.net 00:00:00.84]     ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditPriorUnkey [FAIL]
+[xUnit.net 00:00:00.93]     ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditRealFsk [FAIL]
+  Failed ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditManualQueue(timeout: True) [480 ms]
+  Error Message:
+   timeout=True, returned before release=True, PTT=False,True, audio=0, exception=TimeoutException
+  Stack Trace:
+     at ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditManualQueue(Boolean timeout) in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 548
+   at ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditManualQueue(Boolean timeout) in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 548
+--- End of stack trace from previous location ---
+  Failed ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditManualQueue(timeout: False) [9 ms]
+  Error Message:
+   timeout=False, returned before release=False, PTT=True,False, audio=3, exception=none
+  Stack Trace:
+     at ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditManualQueue(Boolean timeout) in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 548
+   at ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditManualQueue(Boolean timeout) in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 548
+--- End of stack trace from previous location ---
+  Failed ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditCwWindow(transmit: True) [29 ms]
+  Error Message:
+   pending CW status=Ready calls=0 PTT=True,False exception=none
+  Stack Trace:
+     at ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditCwWindow(Boolean transmit) in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 600
+   at ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditCwWindow(Boolean transmit) in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 608
+--- End of stack trace from previous location ---
+  Failed ScanlineStudio.Application.Tests.GuidedTransmissionTests.AutomaticRequiresFreshContinuousQuietThroughPtt(scenario: "audit-fsk") [12 ms]
+  Error Message:
+   audit-fsk status=Ready PTT=True,False audio=3 exception=none
+  Stack Trace:
+     at ScanlineStudio.Application.Tests.GuidedTransmissionTests.AutomaticRequiresFreshContinuousQuietThroughPtt(String scenario) in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 122
+   at ScanlineStudio.Application.Tests.GuidedTransmissionTests.AutomaticRequiresFreshContinuousQuietThroughPtt(String scenario) in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 303
+--- End of stack trace from previous location ---
+  Failed ScanlineStudio.Application.Tests.GuidedTransmissionTests.AutomaticRequiresFreshContinuousQuietThroughPtt(scenario: "audit-overrun") [2 ms]
+  Error Message:
+   audit-overrun status=Ready PTT=True,False audio=3 exception=none
+  Stack Trace:
+     at ScanlineStudio.Application.Tests.GuidedTransmissionTests.AutomaticRequiresFreshContinuousQuietThroughPtt(String scenario) in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 122
+   at ScanlineStudio.Application.Tests.GuidedTransmissionTests.AutomaticRequiresFreshContinuousQuietThroughPtt(String scenario) in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 303
+--- End of stack trace from previous location ---
+  Failed ScanlineStudio.Application.Tests.GuidedTransmissionTests.AutomaticRequiresFreshContinuousQuietThroughPtt(scenario: "audit-nr") [2 ms]
+  Error Message:
+   audit-nr status=Ready PTT=True,False audio=3 exception=none
+  Stack Trace:
+     at ScanlineStudio.Application.Tests.GuidedTransmissionTests.AutomaticRequiresFreshContinuousQuietThroughPtt(String scenario) in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 122
+   at ScanlineStudio.Application.Tests.GuidedTransmissionTests.AutomaticRequiresFreshContinuousQuietThroughPtt(String scenario) in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 303
+--- End of stack trace from previous location ---
+  Failed ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditPriorUnkey [15 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                              ↓ (pos 3)
+Expected: [True, True, False, False]
+Actual:   [True, True, False]
+  Stack Trace:
+     at ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditPriorUnkey() in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 635
+   at ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditPriorUnkey() in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 635
+--- End of stack trace from previous location ---
+  Failed ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditRealFsk [86 ms]
+  Error Message:
+   real W1AW decoded at tick 19, check at tick 20, status=Ready, PTT=True,False, exception=none
+  Stack Trace:
+     at ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditRealFsk() in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 681
+   at ScanlineStudio.Application.Tests.GuidedTransmissionTests.ReauditRealFsk() in tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs:line 681
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:00.96]     ScanlineStudio.Application.Tests.QsoCardLayoutTests.ReauditReport(text: "(R) UR RSV {rsv}", expected: False) [FAIL]
+[xUnit.net 00:00:00.97]     ScanlineStudio.Application.Tests.QsoCardLayoutTests.ReauditReport(text: "RR73/ UR RSV {rsv}", expected: False) [FAIL]
+[xUnit.net 00:00:00.97]     ScanlineStudio.Application.Tests.QsoCardLayoutTests.ReauditReport(text: "UR RSV={rsv}", expected: True) [FAIL]
+[xUnit.net 00:00:00.97]     ScanlineStudio.Application.Tests.QsoCardLayoutTests.ReauditReport(text: "(RRR) UR RSV {rsv}", expected: False) [FAIL]
+[xUnit.net 00:00:02.22]     ScanlineStudio.Application.Tests.SstvSessionServiceCwIdTests.ReauditCwCaptureGap [FAIL]
+  Failed ScanlineStudio.Application.Tests.QsoCardLayoutTests.ReauditReport(text: "(R) UR RSV {rsv}", expected: False) [11 ms]
+  Error Message:
+   text=(R) UR RSV {rsv} accepted=True
+  Stack Trace:
+     at ScanlineStudio.Application.Tests.QsoCardLayoutTests.ReauditReport(String text, Boolean expected) in tests/ScanlineStudio.Application.Tests/QsoCardLayoutTests.cs:line 126
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Failed ScanlineStudio.Application.Tests.QsoCardLayoutTests.ReauditReport(text: "RR73/ UR RSV {rsv}", expected: False) [< 1 ms]
+  Error Message:
+   text=RR73/ UR RSV {rsv} accepted=True
+  Stack Trace:
+     at ScanlineStudio.Application.Tests.QsoCardLayoutTests.ReauditReport(String text, Boolean expected) in tests/ScanlineStudio.Application.Tests/QsoCardLayoutTests.cs:line 126
+   at InvokeStub_QsoCardLayoutTests.ReauditReport(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed ScanlineStudio.Application.Tests.QsoCardLayoutTests.ReauditReport(text: "UR RSV={rsv}", expected: True) [< 1 ms]
+  Error Message:
+   text=UR RSV={rsv} accepted=False
+  Stack Trace:
+     at ScanlineStudio.Application.Tests.QsoCardLayoutTests.ReauditReport(String text, Boolean expected) in tests/ScanlineStudio.Application.Tests/QsoCardLayoutTests.cs:line 126
+   at InvokeStub_QsoCardLayoutTests.ReauditReport(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed ScanlineStudio.Application.Tests.QsoCardLayoutTests.ReauditReport(text: "(RRR) UR RSV {rsv}", expected: False) [< 1 ms]
+  Error Message:
+   text=(RRR) UR RSV {rsv} accepted=True
+  Stack Trace:
+     at ScanlineStudio.Application.Tests.QsoCardLayoutTests.ReauditReport(String text, Boolean expected) in tests/ScanlineStudio.Application.Tests/QsoCardLayoutTests.cs:line 126
+   at InvokeStub_QsoCardLayoutTests.ReauditReport(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Failed ScanlineStudio.Application.Tests.SstvSessionServiceCwIdTests.ReauditCwCaptureGap [1 s]
+  Error Message:
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   "W1AW"
+  Stack Trace:
+     at ScanlineStudio.Application.Tests.SstvSessionServiceCwIdTests.ReauditCwCaptureGap() in tests/ScanlineStudio.Application.Tests/SstvSessionServiceCwIdTests.cs:line 555
+   at ScanlineStudio.Application.Tests.SstvSessionServiceCwIdTests.ReauditCwCaptureGap() in tests/ScanlineStudio.Application.Tests/SstvSessionServiceCwIdTests.cs:line 555
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:    13, Passed:     1, Skipped:     0, Total:    14, Duration: 1 s - ScanlineStudio.Application.Tests.dll (net8.0)
+
+probeUi
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:01.70]     ScanlineStudio.UI.Tests.MainViewModelTests.ReauditUnconfirmedResend [FAIL]
+[xUnit.net 00:00:01.75]     ScanlineStudio.UI.Tests.MainViewModelTests.ReauditAmbiguousLegacyStarter [FAIL]
+  Failed ScanlineStudio.UI.Tests.MainViewModelTests.ReauditUnconfirmedResend [330 ms]
+  Error Message:
+   release warning still active=True, attempts=2
+  Stack Trace:
+     at ScanlineStudio.UI.Tests.MainViewModelTests.ReauditUnconfirmedResend() in tests/ScanlineStudio.UI.Tests/MainViewModelTests.GuidedLive.cs:line 469
+--- End of stack trace from previous location ---
+  Failed ScanlineStudio.UI.Tests.MainViewModelTests.ReauditAmbiguousLegacyStarter [18 ms]
+  Error Message:
+   Assert.DoesNotContain() Failure: Item found in collection
+             ↓ (pos 0)
+Collection: ["custom"]
+Found:      "custom"
+  Stack Trace:
+     at ScanlineStudio.UI.Tests.MainViewModelTests.ReauditAmbiguousLegacyStarter() in tests/ScanlineStudio.UI.Tests/MainViewModelTests.Workflow.cs:line 584
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 407 ms - ScanlineStudio.UI.Tests.dll (net8.0)

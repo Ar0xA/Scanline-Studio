@@ -1,0 +1,439 @@
+--- a/tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs
++++ b/tests/ScanlineStudio.Application.Tests/GuidedTransmissionTests.cs
+@@ -23,6 +23,9 @@
+     }
+
+     [Theory]
++    [InlineData("audit-overrun")]
++    [InlineData("audit-fsk")]
++    [InlineData("audit-nr")]
+     [InlineData("queued-busy")]
+     [InlineData("off-failed")]
+     [InlineData("off-replaced")]
+@@ -103,6 +106,23 @@
+         Assert.Equal(GuidedChannelState.Unknown, watch.Status);
+         for (var i = 0; i < 20; i++) Observe();
+         Assert.Equal(GuidedChannelState.Listening, watch.Status);
++        if (scenario.StartsWith("audit-", StringComparison.Ordinal))
++        {
++            var ids = 0;
++            service.StationIdDecoded += _ => ids++;
++            if (scenario == "audit-overrun") h.Audio.CaptureOverrunCount++;
++            else h.Decoder.OnPushSamples = _ => h.Decoder.RaiseStationIdDecoded(
++                scenario == "audit-nr" ? new(NrText: "595123") : new("DL2XYZ"));
++            Observe();
++            h.Decoder.OnPushSamples = null;
++            if (scenario == "audit-overrun") Assert.Equal(1, service.CaptureOverrunCount);
++            else Assert.Equal(1, ids);
++            var status = watch.Status;
++            var failure = await Record.ExceptionAsync(() => service.TransmitGuidedAsync(tx));
++            Assert.True(!h.Radio.PttCalls.Contains(true) && h.Audio.PlaybackSamples.Count == 0,
++                $"{scenario} status={status} PTT={string.Join(",",h.Radio.PttCalls)} audio={h.Audio.PlaybackSamples.Count} exception={failure?.GetType().Name ?? "none"}");
++            return;
++        }
+         Observe();
+         Assert.Equal(GuidedChannelState.Ready, watch.Status);
+
+@@ -292,10 +312,11 @@
+             InputDevices = [new AudioDeviceInfo("in", "Capture", 1, 0, [11025])],
+             OutputDevices = [new AudioDeviceInfo("out", "Playback", 0, 1, [11025])],
+         };
++        public FakeCwIdDecoder Cw { get; } = new();
+         public FakeSstvDecoder Decoder { get; } = new() { SampleRate = 11025 };
+         public SstvSessionService Session { get; }
+
+-        public Station(bool fsk, bool cw, bool realEncoder, TimeSpan? timeout = null, TimeProvider? clock = null)
++        public Station(bool fsk, bool cw, bool realEncoder, TimeSpan? timeout = null, TimeProvider? clock = null, ISstvDecoder? live = null)
+         {
+             var settings = new FakeSettingsStore
+             {
+@@ -313,10 +334,10 @@
+                     }, StationIdSettingsJsonContext.Default.StationIdSettings),
+             };
+             Session = new SstvSessionService(Audio, Devices, new FakeAudioDeviceMuteQuery(), settings,
+-                Decoder,
++                live ?? Decoder,
+                 realEncoder ? new AnalogFmSstvEncoder(11025) : new FakeSstvEncoder(),
+                 new MacroTextResolver(), new FakeWaterfallSource(), new FakeReceivedImageBuffer(), Radio,
+-                new FakeCwIdDecoder(), NullLogger<SstvSessionService>.Instance, timeout, null, null, null)
++                Cw, NullLogger<SstvSessionService>.Instance, timeout, null, null, null)
+                 { InputClock = clock ?? TimeProvider.System };
+         }
+     }
+@@ -495,4 +516,168 @@
+             Assert.Equal("PA1ABC", service.CurrentGuidedIdentity?.Fsk);
+         }
+     }
++
++    [Theory]
++    [InlineData(true)]
++    [InlineData(false)]
++    public async Task ReauditManualQueue(bool timeout)
++    {
++        var h = new Station(true, false, false, TimeSpan.FromMilliseconds(350));
++        await using var service = h.Session;
++        var mode = SstvModeRegistry.Rm12;
++        var initial = new RadioState(14230000, RadioMode.Usb, false, -50, DateTimeOffset.UtcNow);
++        h.Radio.LastKnownState = initial;
++        h.Radio.IsGenuinelyConnected = true;
++        await service.StartReceivingAsync();
++        var tx = (await service.ReviewGuidedAsync(mode, Image(mode.ImageWidth, mode.ImageHeight), "PA1ABC", GuidedIdentification.Fsk))!;
++        var queued = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
++        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
++        var keyed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
++        h.Radio.Gate = gate.Task;
++        h.Radio.GateOnCallNumber = 1;
++        h.Radio.OnCallStarted = n => { if (n == 1) queued.TrySetResult(); };
++        h.Radio.BeforeSetPtt = on => { if (on) keyed.TrySetResult(); };
++        var send = service.TransmitGuidedAsync(tx);
++        await queued.Task.WaitAsync(TimeSpan.FromSeconds(4));
++        if (timeout) await Task.WhenAny(send, Task.Delay(750));
++        else h.Radio.LastKnownState = initial with { FrequencyHz = 14233000 };
++        bool done = send.IsCompleted;
++        gate.SetResult();
++        var failure = await Record.ExceptionAsync(() => send);
++        await Task.WhenAny(keyed.Task, Task.Delay(350));
++        Assert.False(keyed.Task.IsCompleted, $"timeout={timeout}, returned before release={done}, PTT={string.Join(",",h.Radio.PttCalls)}, audio={h.Audio.PlaybackSamples.Count}, exception={failure?.GetType().Name ?? "none"}");
++    }
++
++    [Theory]
++    [InlineData(true)]
++    [InlineData(false)]
++    public async Task ReauditCwWindow(bool transmit)
++    {
++        var clock = new MeterClock();
++        var h = new Station(true, false, false, clock: clock);
++        await using var service = h.Session;
++        using var states = new System.Reactive.Subjects.Subject<RadioState>();
++        using var connections = new System.Reactive.Subjects.Subject<RadioConnectionEvent>();
++        h.Radio.StateChanges = states;
++        h.Radio.ConnectionEvents = connections;
++        h.Radio.Capabilities = RadioCapabilities.PttControl | RadioCapabilities.SignalMeter;
++        h.Radio.IsGenuinelyConnected = true;
++        h.Radio.LastKnownState = new RadioState(14230000, RadioMode.Usb, false, -50, clock.GetUtcNow());
++        h.Cw.Result = new("DE W1AW", 0.9, 1000, 28, []);
++        var cw = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
++        service.CwIdDecoded += _ => cw.TrySetResult();
++        await service.StartReceivingAsync();
++        var mode = SstvModeRegistry.Robot36;
++        h.Decoder.AnchorLagSamples = 64;
++        h.Decoder.OnPushSamples = _ => h.Decoder.RaiseModeDetected(mode);
++        h.Audio.PushCapturedSamples(new float[64]);
++        h.Decoder.OnPushSamples = _ => h.Decoder.RaiseLineDecoded(new(mode.ImageHeight - 1,Image(1,1)));
++        var duration = (int)Math.Round((mode.ImageHeight * mode.LineDurationMs + mode.PictureEndDurationMs) * 11.025);
++        h.Audio.PushCapturedSamples(new float[duration - 64]);
++        h.Decoder.OnPushSamples = null;
++        void Observe()
++        {
++            clock.Advance();
++            var state = new RadioState(14230000, RadioMode.Usb, false, -50, clock.GetUtcNow());
++            h.Radio.LastKnownState = state;
++            h.Audio.PushCapturedSamples(new float[2756]);
++            states.OnNext(state);
++        }
++        for (int i = 0; i < 7; i++) Observe();
++        h.Decoder.OnPushSamples = _ => h.Decoder.RaiseStationIdDecoded(new("DL2XYZ"));
++        Observe();
++        h.Decoder.OnPushSamples = null;
++        Assert.Equal("DL2XYZ", service.CurrentGuidedIdentity?.Fsk);
++        using var watch = new GuidedChannelWatch(h.Radio, service, clock, CancellationToken.None);
++        watch.BeginTurn(service.CurrentGuidedIdentity);
++        var tx = Assert.IsAssignableFrom<IGuidedTransmission>(await service.ReviewGuidedAsync(mode,
++            Image(mode.ImageWidth, mode.ImageHeight), "PA1ABC", GuidedIdentification.Fsk, automatic: watch));
++        for (int i=0; i<21; i++) Observe();
++        if (transmit)
++        {
++            var status = watch.Status;
++            var failure = await Record.ExceptionAsync(() => service.TransmitGuidedAsync(tx));
++            Assert.True(!h.Radio.PttCalls.Contains(true), $"pending CW status={status} calls={h.Cw.DecodeCallCount} PTT={string.Join(",",h.Radio.PttCalls)} exception={failure?.GetType().Name ?? "none"}");
++        }
++        else
++        {
++            for (int i=0; i<21; i++) Observe();
++            await cw.Task.WaitAsync(TimeSpan.FromSeconds(3));
++            Assert.True(service.CurrentGuidedIdentity?.Conflict);
++            Assert.Equal(GuidedChannelState.Invalid,watch.Status);
++        }
++    }
++
++    [Fact]
++    public async Task ReauditPriorUnkey()
++    {
++        var h = new Station(true, false, false);
++        await using var service = h.Session;
++        var mode = SstvModeRegistry.Rm12;
++        var image = Image(mode.ImageWidth, mode.ImageHeight);
++        h.Radio.IsGenuinelyConnected = true;
++        h.Radio.LastKnownState = new RadioState(14230000, RadioMode.Usb, false, -50, DateTimeOffset.UtcNow);
++        var first = (await service.ReviewGuidedAsync(mode, image, "PA1ABC", GuidedIdentification.Fsk))!;
++        var original = h.Radio.ConnectionIdentity;
++        h.Radio.BeforeSetPtt = on => { if (!on) throw new TimeoutException(); };
++        await Assert.ThrowsAsync<PttReleaseUnconfirmedException>(() => service.TransmitGuidedAsync(first));
++        Assert.Equal([true], h.Radio.PttCalls);
++        h.Radio.BeforeSetPtt = null;
++        h.Radio.ConnectionIdentity = new object();
++        h.Radio.RigId = "replacement";
++        var second = (await service.ReviewGuidedAsync(mode, image, "PA1ABC", GuidedIdentification.Fsk))!;
++        await service.TransmitGuidedAsync(second);
++        h.Radio.RigId = "fake-radio";
++        h.Radio.ConnectionIdentity = original;
++        var third = (await service.ReviewGuidedAsync(mode, image, "PA1ABC", GuidedIdentification.Fsk))!;
++        h.Devices.OnRefreshAsync = () => h.Radio.LastKnownState = new(14232000, RadioMode.Usb, false, null, DateTimeOffset.UtcNow);
++        await Assert.ThrowsAsync<InvalidOperationException>(() => service.TransmitGuidedAsync(third));
++        Assert.Equal([true, true, false, false], h.Radio.PttCalls);
++    }
++
++    [Fact]
++    public async Task ReauditRealFsk()
++    {
++        const int rate = 11025;
++        var encoder = typeof(AnalogFmSstvEncoder);
++        var fsk = encoder.Assembly.GetType("ScanlineStudio.Core.Sstv.FskStationIdEncoder")!;
++        var segments = fsk.GetMethod("Generate")!.Invoke(null, ["W1AW", null]);
++        var render = encoder.GetMethod("RenderSegments", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!;
++        var signal = ((IEnumerable<float>)render.Invoke(null,[segments,(double)rate,Type.Missing,Type.Missing,Type.Missing,Type.Missing])!).ToArray();
++        using var decoder = new RestartableSstvDecoder(new SstvDecoderSettings().Resolve(), rate);
++        var clock = new MeterClock();
++        var h = new Station(true, false, false, clock: clock, live: decoder);
++        await using var service = h.Session;
++        using var states = new System.Reactive.Subjects.Subject<RadioState>();
++        using var connections = new System.Reactive.Subjects.Subject<RadioConnectionEvent>();
++        h.Radio.StateChanges = states;
++        h.Radio.ConnectionEvents = connections;
++        h.Radio.Capabilities = RadioCapabilities.PttControl | RadioCapabilities.SignalMeter;
++        h.Radio.IsGenuinelyConnected = true;
++        h.Radio.LastKnownState = new RadioState(14230000, RadioMode.Usb, false, -50, clock.GetUtcNow());
++        await service.StartReceivingAsync();
++        var mode = SstvModeRegistry.Rm12;
++        using var watch = new GuidedChannelWatch(h.Radio, service, clock, CancellationToken.None);
++        watch.BeginTurn();
++        var tx = Assert.IsAssignableFrom<IGuidedTransmission>(await service.ReviewGuidedAsync(mode,
++            Image(mode.ImageWidth, mode.ImageHeight), "PA1ABC", GuidedIdentification.Fsk, automatic: watch));
++        var chunk = 0;
++        var heard = -1;
++        service.StationIdDecoded += info => { if (info.Callsign == "W1AW") heard = chunk; };
++        var audio = new float[32 * 2756];
++        signal.CopyTo(audio, 15 * 2756);
++        for (;chunk<32;chunk++)
++        {
++            clock.Advance();
++            var state = new RadioState(14230000, RadioMode.Usb, false, -50, clock.GetUtcNow());
++            h.Radio.LastKnownState = state;
++            h.Audio.PushCapturedSamples(audio.AsMemory(chunk * 2756, 2756));
++            states.OnNext(state);
++            if (heard >= 0 && chunk >= 20) break;
++        }
++        Assert.True(heard >= 0, "Decoder did not hear W1AW");
++        var status = watch.Status;
++        var failure = await Record.ExceptionAsync(() => service.TransmitGuidedAsync(tx));
++        Assert.True(!h.Radio.PttCalls.Contains(true), $"real W1AW decoded at tick {heard}, check at tick {chunk}, status={status}, PTT={string.Join(",",h.Radio.PttCalls)}, exception={failure?.GetType().Name ?? "none"}");
++    }
+ }
+--- a/tests/ScanlineStudio.Application.Tests/QsoCardLayoutTests.cs
++++ b/tests/ScanlineStudio.Application.Tests/QsoCardLayoutTests.cs
+@@ -113,4 +113,16 @@
+         var radio = new RadioState(14230000, RadioMode.Usb, false, null, DateTimeOffset.UtcNow);
+         Assert.NotNull(QsoCardLayout.Fill(layout, card, resolver, new() { Grid = "JO22" }, radio, "JO62"));
+     }
++
++    [Theory]
++    [InlineData("(R) UR RSV {rsv}",false)]
++    [InlineData("RR73/ UR RSV {rsv}",false)]
++    [InlineData("UR RSV={rsv}",true)]
++    [InlineData("(RRR) UR RSV {rsv}",false)]
++    public void ReauditReport(string text, bool expected)
++    {
++        var card = new QsoCard(QsoTurn.Report, "PA1ABC", "DL2XYZ", "574");
++        var filled = QsoCardLayout.Fill(ReplaceMessage(card.Turn, text), card, new MacroTextResolver(), new());
++        Assert.True(expected == (filled != null), $"text={text} accepted={filled != null}");
++    }
+ }
+--- a/tests/ScanlineStudio.Application.Tests/SstvSessionServiceCwIdTests.cs
++++ b/tests/ScanlineStudio.Application.Tests/SstvSessionServiceCwIdTests.cs
+@@ -529,4 +529,29 @@
+             File.Delete(path);
+         }
+     }
++
++    [Fact]
++    public async Task ReauditCwCaptureGap()
++    {
++        const int rate = 1000;
++        var (service, audio, decoder, cw, settings) = CreateService(rate);
++        await using var cleanup = service;
++        WithCwIdRxEnabled(settings);
++        cw.Result = new CwDecodeResult("DE W1AW", 0.9, 1000, 28, []);
++        await service.StartReceivingAsync();
++        var result = new TaskCompletionSource<CwIdDecodedInfo>(TaskCreationOptions.RunContinuationsAsynchronously);
++        service.CwIdDecoded += info => result.TrySetResult(info);
++        decoder.AnchorLagSamples = PreArmSamples;
++        decoder.OnPushSamples = _ => decoder.RaiseModeDetected(Mode);
++        audio.PushCapturedSamples(new float[PreArmSamples]);
++        decoder.OnPushSamples = _ => decoder.RaiseLineDecoded(new(Mode.ImageHeight - 1, new ArrayImageSource(1,1,[default])));
++        audio.PushCapturedSamples(new float[ImageDurationSamples(rate) - PreArmSamples]);
++        decoder.OnPushSamples = null;
++        Assert.NotNull(service.CurrentGuidedIdentity);
++        await Task.Delay(1250);
++        audio.PushCapturedSamples(new float[StationIdSettings.MinCwIdRxWindowSeconds * rate]);
++        var info = await result.Task.WaitAsync(TimeSpan.FromSeconds(3));
++        Assert.Equal("W1AW", info.Callsign);
++        Assert.Null(service.CurrentGuidedIdentity?.Cw);
++    }
+ }
+--- a/tests/ScanlineStudio.Core.Radio.Tests/HamlibRadioProtocolTests.cs
++++ b/tests/ScanlineStudio.Core.Radio.Tests/HamlibRadioProtocolTests.cs
+@@ -588,4 +588,46 @@
+             sut.KeyGuardedAsync(_ => Assert.Fail("Poll already consumed."), CancellationToken.None));
+         Assert.Equal(0, native.Ptt);
+     }
++
++    [Theory]
++    [InlineData(true)]
++    [InlineData(false)]
++    public async Task ReauditHamlibRetune(bool guarded)
++    {
++        var native = new FakeHamlibNative { Frequency = 14230000, Mode = 1UL << 2 };
++        await using var sut = new HamlibRadioProtocol(native, model: 1);
++        var original = await sut.PollAsync(CancellationToken.None);
++        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
++        using var release = new ManualResetEventSlim();
++        native.OnCallStarting = () =>
++        {
++            native.OnCallStarting = null;
++            entered.TrySetResult();
++            if (!release.Wait(TimeSpan.FromSeconds(4))) throw new TimeoutException();
++        };
++        var tune = sut.SetFrequencyAsync(14233000, CancellationToken.None);
++        await entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
++        var on = guarded ? sut.KeyGuardedAsync(state => Assert.Equal(original, state), CancellationToken.None)
++                         : sut.SetPttAsync(true, CancellationToken.None);
++        Assert.False(on.IsCompleted);
++        release.Set();
++        await tune;
++        var error = await Record.ExceptionAsync(() => on);
++        Assert.Equal(14233000d, native.Frequency);
++        if (guarded) Assert.IsType<InvalidOperationException>(error);
++        else Assert.Null(error);
++        Assert.Equal(guarded ? 0 : 1, native.Ptt);
++    }
++
++    [Fact]
++    public async Task ReauditHamlibHappy()
++    {
++        var native = new FakeHamlibNative { Frequency = 14230000, Mode = 1UL << 2 };
++        await using var sut = new HamlibRadioProtocol(native, model: 1);
++        var last = await sut.PollAsync(CancellationToken.None);
++        await sut.KeyGuardedAsync(state => Assert.Equal(last, state), CancellationToken.None);
++        Assert.Equal(1, native.Ptt);
++        await sut.SetPttAsync(false, CancellationToken.None);
++        Assert.Equal(0, native.Ptt);
++    }
+ }
+--- a/tests/ScanlineStudio.Core.Radio.Tests/RigctldClientProtocolTests.cs
++++ b/tests/ScanlineStudio.Core.Radio.Tests/RigctldClientProtocolTests.cs
+@@ -668,4 +668,34 @@
+             sut.KeyGuardedAsync(_ => Assert.Fail("Poll already consumed."), CancellationToken.None));
+         Assert.DoesNotContain("T 1", transport.WrittenText, StringComparison.Ordinal);
+     }
++
++    [Fact]
++    public async Task ReauditRigctldHappy()
++    {
++        var script = Script(["14074000", "USB", "0", "0", .. MetersUnsupportedProbe],
++            ["14074000", "USB", "0", "0", "RPRT 0", "RPRT 0"]);
++        var transport = new FakeRadioTransport(script);
++        await using var sut = new RigctldClientProtocol(transport, ConnectTimeout);
++        var last = await sut.PollAsync(CancellationToken.None);
++        await sut.KeyGuardedAsync(state => Assert.Equal(last, state), CancellationToken.None);
++        await sut.SetPttAsync(false, CancellationToken.None);
++        Assert.EndsWith("T 1\nT 0\n",transport.WrittenText);
++    }
++    [Fact]
++    public async Task ReauditRigctldReconnect()
++    {
++        var first = Script(["14074000", "USB", "0", "0", .. MetersUnsupportedProbe],
++            ["14074000", "USB", "0", "0"]);
++        var second = Script(["14074000", "USB", "0", "0", .. MetersUnsupportedProbe, "RPRT 0"]);
++        var transport = new ReconnectingEofTransport(first, second);
++        await using var sut = new RigctldClientProtocol(transport, ConnectTimeout);
++        var last = await sut.PollAsync(CancellationToken.None);
++        var attempted = false;
++        var error = await Record.ExceptionAsync(() => sut.KeyGuardedAsync(_ => attempted = true, CancellationToken.None));
++        Assert.True(attempted);
++        Assert.NotNull(error);
++        await transport.CloseAsync(); // simulate TCP closing on lost reply
++        await sut.SetPttAsync(false, CancellationToken.None);
++        Assert.Equal(2, transport.OpenCount);
++    }
+ }
+--- a/tests/ScanlineStudio.UI.Tests/MainViewModelTests.GuidedLive.cs
++++ b/tests/ScanlineStudio.UI.Tests/MainViewModelTests.GuidedLive.cs
+@@ -445,4 +445,27 @@
+         Dispatcher.UIThread.RunJobs();
+         Assert.Equal(2, Assert.Single(pane.Inbox.Pictures).Sequence);
+     }
++
++    [AvaloniaFact]
++    public async Task ReauditUnconfirmedResend()
++    {
++        var (main, session, _, _, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC");
++        var pane = main.TxControls.GuidedQso;
++        await pane.StartLiveCommand.ExecuteAsync("Caller");
++        await pane.ReviewCommand.ExecuteAsync(null);
++        session.TransmitGate = new();
++        var attempt = pane.SendCommand.ExecuteAsync(null);
++        session.RaiseTransmitProgress(new(0.9, TimeSpan.FromSeconds(9), TimeSpan.FromSeconds(10)));
++        Dispatcher.UIThread.RunJobs();
++        session.TransmitGate.SetException(new PttReleaseUnconfirmedException());
++        await attempt;
++        Assert.True(pane.ReleaseUnconfirmed);
++        Assert.Single(session.TransmitCalls);
++        session.TransmitGate = null;
++        var entry = Assert.Single(main.TxControls.SentFrames);
++        main.SelectedTabIndex = MainViewModel.TransmitTabIndex;
++        if (main.TxControls.ResendSentFrameCommand.CanExecute(entry))
++            await main.TxControls.ResendSentFrameCommand.ExecuteAsync(entry);
++        Assert.True(session.TransmitCalls.Count == 1, $"release warning still active={pane.ReleaseUnconfirmed}, attempts={session.TransmitCalls.Count}");
++    }
+ }
+--- a/tests/ScanlineStudio.UI.Tests/MainViewModelTests.Workflow.cs
++++ b/tests/ScanlineStudio.UI.Tests/MainViewModelTests.Workflow.cs
+@@ -562,4 +562,25 @@
+         await editor.RecallStarterCommand.ExecuteAsync("Picture");
+         Assert.Single(loads);
+     }
++
++    [AvaloniaFact]
++    public async Task ReauditAmbiguousLegacyStarter()
++    {
++        using var store = new FakeSettingsStore();
++        store.Settings = store.Settings.WithSection(DefaultTemplatesSettings.SectionKey, new DefaultTemplatesSettings
++            { HandledNameKeys = ["Templates.Default.ReplyPicture"] }, DefaultTemplatesSettingsJsonContext.Default.DefaultTemplatesSettings);
++        var templates = new FakeTemplateStore();
++        await templates.SaveAsync("original", "Antwort + Bild", new([]));
++        await templates.SaveAsync("custom", "Reply + picture", new([]));
++        var strings = new FakeLocalizationService();
++        strings.Translations["Templates.Default.ReplyPicture"] = ["Reply + picture", "Antwort + Bild", "画像付き返信"];
++        var (vm, _, _, _, _, _) = CreateMainViewModel(templates: templates, editorStrings: strings, store: store);
++        var editor = Assert.IsType<TxImageEditorPaneViewModel>(vm.ActiveEditor);
++        await editor.ReadyRack.RefreshAsync();
++        var loads = new List<string>();
++        editor.ReadyRack.TemplateSelected += loads.Add;
++        await editor.RecallStarterCommand.ExecuteAsync("Picture");
++        Dispatcher.UIThread.RunJobs();
++        Assert.DoesNotContain("custom", loads);
++    }
+ }
+--- a/tests/ScanlineStudio.UI.Tests/Fakes.cs
++++ b/tests/ScanlineStudio.UI.Tests/Fakes.cs
+@@ -170,5 +170,10 @@
+         LastKey = key;
+         LastArgs = args;
+         Calls.Add((key, args));
++        if (Translations.ContainsKey("Templates.Default.ReplyPicture"))
++        {
++            if (key == "Templates.Default.ReplyPicture") return "画像付き返信";
++            if (key == "Workflow.Alternate.ReplyPicture") return "Reply + picture";
++        }
+         return key;
+     }
