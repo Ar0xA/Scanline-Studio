@@ -98,7 +98,7 @@ public sealed partial class GuidedQsoPaneViewModel
     [RelayCommand]
     private Task StartLiveAsync(string role) => RunAsync("StartLive", async () =>
     {
-        if (!Idle || role is not ("Caller" or "Responder")) return;
+        if (Touring || !Idle || role is not ("Caller" or "Responder")) return;
         var revision = _armRevision;
         var auto = PreviewAutomatic;
         await LoadSettingsAsync();

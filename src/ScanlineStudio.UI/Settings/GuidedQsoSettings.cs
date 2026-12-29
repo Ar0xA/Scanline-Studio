@@ -17,5 +17,6 @@ public sealed record GuidedQsoSettings
     public Dictionary<string, string[]> Backgrounds { get; init; } = [];
 }
 
+[JsonSerializable(typeof(bool))]
 [JsonSerializable(typeof(GuidedQsoSettings))]
 public sealed partial class GuidedQsoSettingsJsonContext : JsonSerializerContext;

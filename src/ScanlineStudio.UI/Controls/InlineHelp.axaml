@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:ScanlineStudio.UI.Localization"
+             x:Class="ScanlineStudio.UI.Controls.InlineHelp" x:Name="Root"
+             VerticalAlignment="Center">
+    <Button Background="Transparent" BorderThickness="0" Padding="3,0" Cursor="Help"
+            ToolTip.Tip="{Binding #Root.Explanation}" AutomationProperties.Name="{Binding #Root.Topic}"
+            AutomationProperties.HelpText="{Binding #Root.Explanation}">
+        <TextBlock Classes="IndustryHelpGlyph" Text="{loc:Translate Options.HelpGlyph}"/>
+        <Button.Flyout>
+            <Flyout Placement="Bottom">
+                <StackPanel Spacing="6" MaxWidth="360">
+                    <TextBlock Classes="IndustryGbTitle" Text="{Binding #Root.Topic}" TextWrapping="Wrap"/>
+                    <TextBlock Classes="IndustryRowValue" Text="{Binding #Root.Explanation}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Flyout>
+        </Button.Flyout>
+    </Button>
+</UserControl>

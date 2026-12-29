@@ -228,6 +228,59 @@ public sealed class OperatorWorkflowTests
             Assert.Equal("index.html", Path.GetFileName(topic.LocalPath));
             var pane = vm.TxControls.GuidedQso;
             Button Find(object command) => window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == command);
+            Assert.True(pane.TourPractice);
+            var next = Find(pane.NextTourStepCommand);
+            var roleButtons = window.GetVisualDescendants().OfType<Button>().Where(b => b.Command == pane.RehearseCommand).ToArray();
+            Assert.Equal(2, roleButtons.Length);
+            for (var step = 1; step <= 5; step++)
+            {
+                Assert.Contains($"{step} / 5", pane.TourTitle, StringComparison.Ordinal);
+                CheckVisible(next, window);
+                foreach (var target in roleButtons)
+                {
+                    Assert.False(target.IsEffectivelyEnabled);
+                    CheckVisible(target, window);
+                }
+                var outlines = window.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("highlight")).ToArray();
+                Assert.Equal(step == 1 ? 2 : 1, outlines.Length);
+                foreach (var outline in outlines) CheckVisible(Assert.IsType<Button>(outline.Child), window);
+                Click(next, window);
+            }
+            Assert.False(pane.Touring);
+            Assert.Empty(session.TransmitCalls);
+            CheckVisible(Find(pane.ShowTourCommand), window);
+            void Enter()
+            {
+                window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+                window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+                Dispatcher.UIThread.RunJobs();
+            }
+            Assert.True(Find(pane.ShowTourCommand).IsFocused);
+            Enter();
+            Assert.True(next.IsFocused);
+            Enter();
+            Assert.True(pane.TourTemplates);
+            Assert.True(Find(pane.PreviousTourStepCommand).Focus());
+            Enter();
+            Assert.True(pane.TourPractice);
+            Assert.True(next.IsFocused);
+            Assert.True(Find(pane.EndTourCommand).Focus());
+            Enter();
+            Assert.False(pane.Touring);
+            Assert.True(Find(pane.ShowTourCommand).IsFocused);
+            var hints = window.GetVisualDescendants().OfType<ScanlineStudio.UI.Controls.InlineHelp>()
+                .Where(h => h.IsEffectivelyVisible).ToArray();
+            Assert.Equal(4, hints.Length);
+            var hint = hints.Single(h => h.Topic == locale.GetString("GuidedQso.AutoOptions"));
+            var hintButton = Assert.IsType<Button>(hint.Content);
+            Assert.True(hintButton.Focus());
+            Enter();
+            var flyout = Assert.IsType<Flyout>(hintButton.Flyout);
+            Assert.True(flyout.IsOpen);
+            var body = Assert.IsType<StackPanel>(flyout.Content);
+            Assert.Equal(hint.Explanation, Assert.IsType<TextBlock>(body.Children[1]).Text);
+            flyout.Hide();
+            Dispatcher.UIThread.RunJobs();
             CheckVisible(Find(pane.SetupCommand), window);
             foreach (var button in window.GetVisualDescendants().OfType<Button>().Where(b => b.Command == pane.StartLiveCommand))
             {

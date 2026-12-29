@@ -94,7 +94,8 @@ public partial class MainViewModel : ViewModelBase
     /// such guard.</summary>
     partial void OnSelectedTabIndexChanged(int value)
     {
-        if (value != GuidedQsoTabIndex) TxControls.GuidedQso.Disarm();
+        if (value == GuidedQsoTabIndex) _ = TxControls.GuidedQso.VisitAsync();
+        else TxControls.GuidedQso.Disarm();
         if (value == GalleryTabIndex)
         {
             _ = RxHistory.ReconcileDiskThenRefreshAsync();

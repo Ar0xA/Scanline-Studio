@@ -9,6 +9,69 @@ public sealed partial class MainViewModelTests
     [AvaloniaTheory]
     [InlineData(true)]
     [InlineData(false)]
+    public async Task GuidedQso_FirstVisitAndReplayNeverArmOrTransmit(bool skip)
+    {
+        using var store = new FakeSettingsStore();
+        var (main, session, _, _, _, _) = CreateMainViewModel(store: store);
+        var pane = main.TxControls.GuidedQso;
+        Assert.False(pane.Touring);
+        main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
+        Assert.True(pane.TourPractice);
+        await pane.StartLiveCommand.ExecuteAsync("Caller");
+        await pane.PreviewAutoCommand.ExecuteAsync(null);
+        await pane.RehearseCommand.ExecuteAsync("Responder");
+        await pane.SetupCommand.ExecuteAsync(null);
+        Assert.True(pane.Idle);
+        Assert.False(pane.ShowAutoNotice);
+        await pane.NextTourStepCommand.ExecuteAsync(null);
+        Assert.True(pane.TourTemplates);
+        main.SelectedTabIndex = 0;
+        main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
+        Assert.True(pane.TourTemplates);
+        pane.PreviousTourStepCommand.Execute(null);
+        Assert.True(pane.TourPractice);
+        if (skip) await pane.EndTourCommand.ExecuteAsync(null);
+        else
+        {
+            for (var i = 0; i < 4; i++) await pane.NextTourStepCommand.ExecuteAsync(null);
+            Assert.True(pane.TourAutomatic);
+            await pane.NextTourStepCommand.ExecuteAsync(null);
+        }
+        Assert.False(pane.Touring);
+        Assert.Empty(session.GuidedReviews);
+        Assert.Empty(session.TransmitCalls);
+        Assert.DoesNotContain("GuidedQso", store.Settings.Sections.Keys);
+        var next = CreateMainViewModel(store: store).ViewModel;
+        next.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
+        Assert.False(next.TxControls.GuidedQso.Touring);
+        next.TxControls.GuidedQso.ShowTourCommand.Execute(null);
+        Assert.True(next.TxControls.GuidedQso.TourPractice);
+    }
+
+    [AvaloniaFact]
+    public async Task GuidedQso_SavedSetupSkipsTourAndReplayCannotInterruptSimulation()
+    {
+        using var store = new FakeSettingsStore();
+        var pane = CreateMainViewModel(store: store).ViewModel.TxControls.GuidedQso;
+        await pane.SetupCommand.ExecuteAsync(null);
+        await pane.SaveSetupCommand.ExecuteAsync(null);
+        var (main, session, _, _, _, _) = CreateMainViewModel(store: store);
+        main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
+        var configured = main.TxControls.GuidedQso;
+        Assert.True(configured.CanShowTour);
+        configured.ShowTourCommand.Execute(null);
+        Assert.True(configured.Touring);
+        await configured.EndTourCommand.ExecuteAsync(null);
+        Assert.DoesNotContain("GuidedQsoTourSeen", store.Settings.Sections.Keys);
+        await configured.RehearseCommand.ExecuteAsync("Caller");
+        configured.ShowTourCommand.Execute(null);
+        Assert.False(configured.Touring);
+        Assert.Empty(session.TransmitCalls);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
     public async Task GuidedQso_RehearsalStaysAtOneStationAndNeverKeysOrTouchesTheEditor(bool caller)
     {
         var (main, session, _, _, _, _) = CreateMainViewModel();
@@ -17,6 +80,7 @@ public sealed partial class MainViewModelTests
         var before = text.Text;
         var pane = main.TxControls.GuidedQso;
         main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
+        await main.TxControls.GuidedQso.EndTourCommand.ExecuteAsync(null);
         await pane.RehearseCommand.ExecuteAsync(caller ? "Caller" : "Responder");
         Assert.Equal(caller ? QsoTurn.Cq : QsoTurn.Report, pane.Turn);
         if (caller)

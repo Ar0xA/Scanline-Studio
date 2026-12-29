@@ -108,7 +108,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private Task SetupAsync() => RunAsync("Setup", async () =>
     {
-        if (Active) return;
+        if (Active || Touring || PreviewAutomatic) return;
         await LoadSettingsAsync();
         var library = await _templates.ListAsync();
         if (_disposed) return;
@@ -241,7 +241,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private Task RehearseAsync(string role) => RunAsync("Rehearse", async () =>
     {
-        if (PreviewAutomatic || !Idle || role is not ("Caller" or "Responder")) return;
+        if (Touring || PreviewAutomatic || !Idle || role is not ("Caller" or "Responder")) return;
         await LoadSettingsAsync();
         if (_disposed) return;
         _exchange = GuidedQso.Start(PracticeCall, role == "Caller");

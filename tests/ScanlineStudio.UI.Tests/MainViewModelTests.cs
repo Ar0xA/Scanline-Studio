@@ -37,12 +37,12 @@ public sealed partial class MainViewModelTests
         ColorEncoding: ColorEncoding.RgbSequential, LineSegments: []);
 
     private static (MainViewModel ViewModel, FakeSstvSessionService SstvSession, FakeReceivedImageBuffer ReceivedImage, FakeReceiveHistoryStore ReceiveHistoryStore, FakeFilePickerService FilePicker, FakeUrlLauncher UrlLauncher)
-        CreateMainViewModel(FakeFeedbackFormLauncher? feedbackForms = null, FakeVersionNoticeService? versionNotice = null, FakeUpdateChecker? updateChecker = null, FakeUpdatePreferencesService? updatePreferences = null, IServiceProvider? services = null, FakeTemplateStore? templates = null, FakeImageFileLoader? loader = null, FakeImageSourceWriter? writer = null, string? guidedCall = null, FakeRadioSessionService? guidedRadio = null, string? guidedDefault = null)
+        CreateMainViewModel(FakeFeedbackFormLauncher? feedbackForms = null, FakeVersionNoticeService? versionNotice = null, FakeUpdateChecker? updateChecker = null, FakeUpdatePreferencesService? updatePreferences = null, IServiceProvider? services = null, FakeTemplateStore? templates = null, FakeImageFileLoader? loader = null, FakeImageSourceWriter? writer = null, string? guidedCall = null, FakeRadioSessionService? guidedRadio = null, string? guidedDefault = null, FakeSettingsStore? store = null)
     {
         var sstvSession = new FakeSstvSessionService { AvailableModes = [TestMode] };
         var receiveHistoryStore = new FakeReceiveHistoryStore();
         var filePicker = new FakeFilePickerService();
-        var settingsStore = new FakeSettingsStore();
+        var settingsStore = store ?? new FakeSettingsStore();
         if (guidedCall != null) settingsStore.Settings = settingsStore.Settings.WithSection(OperatorSettings.SectionKey,
             new OperatorSettings { Callsign = guidedCall, DefaultRst = guidedDefault }, OperatorSettingsJsonContext.Default.OperatorSettings);
 

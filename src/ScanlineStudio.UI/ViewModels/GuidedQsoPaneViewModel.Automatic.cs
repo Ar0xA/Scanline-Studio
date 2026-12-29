@@ -24,7 +24,7 @@ public sealed partial class GuidedQsoPaneViewModel
     [RelayCommand]
     private Task PreviewAutoAsync() => RunAsync("PreviewAuto", async () =>
     {
-        if (!Idle || PreviewAutomatic) return;
+        if (Touring || !Idle || PreviewAutomatic) return;
         var revision = _armRevision;
         await LoadSettingsAsync();
         if (_disposed || revision != _armRevision) return;
