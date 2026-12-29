@@ -56,6 +56,7 @@ public sealed class OperatorWorkflowTests
             window = new MainWindow { Width = 1280, Height = 720, DataContext = vm };
             window.Show();
             Dispatcher.UIThread.RunJobs();
+            await vm.Tour.EndCommand.ExecuteAsync(null);
             var editor = Assert.IsType<TxImageEditorPaneViewModel>(vm.ActiveEditor);
             var capture = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ToggleRx");
             CheckVisible(capture, window);
@@ -253,6 +254,62 @@ public sealed class OperatorWorkflowTests
     }
 
     [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ReceiveTourWaitsForWelcomeAndRemembersDismissal(bool showWelcome)
+    {
+        var original = App.Services;
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        using var services = new ServiceCollection().AddSingleton<ILocalizationService>(locale).BuildServiceProvider();
+        App.Services = services;
+        using var store = new FakeSettingsStore();
+        var notice = new FakeVersionNoticeService { ShouldShow = showWelcome };
+        MainWindow? window = null;
+        try
+        {
+            for (var visit = 0; visit < 2; visit++)
+            {
+                var session = new FakeSstvSessionService { AvailableModes = [RealWindowTestSupport.TestMode] };
+                var vm = CreateMain(session, locale, services, new FakeTemplateStore(), store: store, notice: notice);
+                window = new MainWindow { Width = 1280, Height = 720, DataContext = vm };
+                window.Show();
+                RealWindowTestSupport.PumpDispatcher();
+                if (showWelcome)
+                {
+                    Assert.False(vm.Tour.Active);
+                    var welcome = Assert.Single(window.OwnedWindows.OfType<VersionNoticeDialogView>());
+                    Assert.IsType<VersionNoticeDialogViewModel>(welcome.DataContext).CloseCommand.Execute(null);
+                    await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
+                    RealWindowTestSupport.PumpDispatcher();
+                }
+                if (visit == 0)
+                {
+                    Assert.Equal("RxListening", vm.Tour.Target);
+                    CheckPopup(window, vm.Tour, 1);
+                    if (showWelcome) await vm.Tour.EndCommand.ExecuteAsync(null);
+                    else vm.SelectedTabIndex = MainViewModel.GalleryTabIndex;
+                }
+                else
+                {
+                    Assert.False(vm.Tour.Active);
+                    vm.Tour.ShowCommand.Execute(null);
+                    Assert.Equal("RxListening", vm.Tour.Target);
+                }
+                Assert.Empty(session.TransmitCalls);
+                window.Close();
+                Dispatcher.UIThread.RunJobs();
+            }
+        }
+        finally
+        {
+            if (window?.IsVisible == true) window.Close();
+            Dispatcher.UIThread.RunJobs();
+            App.Services = original;
+        }
+    }
+
+    [AvaloniaTheory]
     [MemberData(nameof(LanguageScales))]
     public async Task TabTourPointsToRealControls(string language, AppFontScale scale)
     {
@@ -276,8 +333,12 @@ public sealed class OperatorWorkflowTests
             {
                 vm.SelectedTabIndex = tab;
                 RealWindowTestSupport.PumpDispatcher();
-                Assert.False(vm.Tour.Active);
-                vm.Tour.ShowCommand.Execute(null);
+                if (tab == 0) Assert.Equal("RxListening", vm.Tour.Target);
+                else
+                {
+                    Assert.False(vm.Tour.Active);
+                    vm.Tour.ShowCommand.Execute(null);
+                }
                 // Let the first window layout and scroll animation settle before hit testing.
                 if (tab == 0) await Task.Delay(350);
                 RealWindowTestSupport.PumpDispatcher();
@@ -625,9 +686,9 @@ public sealed class OperatorWorkflowTests
         Assert.InRange(bottom.Y, 1, window.ClientSize.Height);
     }
 
-    private static MainViewModel CreateMain(FakeSstvSessionService session, ILocalizationService locale, IServiceProvider services, FakeTemplateStore templates, bool realImages = false, FakeReceiveHistoryStore? arrivals = null, FakeUrlLauncher? urls = null)
+    private static MainViewModel CreateMain(FakeSstvSessionService session, ILocalizationService locale, IServiceProvider services, FakeTemplateStore templates, bool realImages = false, FakeReceiveHistoryStore? arrivals = null, FakeUrlLauncher? urls = null, FakeSettingsStore? store = null, FakeVersionNoticeService? notice = null)
     {
-        var store = new FakeSettingsStore();
+        store ??= new FakeSettingsStore();
         var history = arrivals ?? new FakeReceiveHistoryStore();
         if (arrivals != null)
             store.Settings = store.Settings.WithSection(OperatorSettings.SectionKey, new OperatorSettings { Callsign = "PA1ABC" },
@@ -651,7 +712,7 @@ public sealed class OperatorWorkflowTests
                 session.ReceivedImage, history, templates, new FakeImageSourceWriter(), NullLogger<ReadyRackViewModel>.Instance),
             new LogbookPaneViewModel(log, picker, session, locale, history, NullLogger<LogbookPaneViewModel>.Instance),
             new DecoderTracePaneViewModel(session, locale), radio, session, locale, TestOptionsSettings.Create(store),
-            store, urls, new FakeFeedbackFormLauncher(), new FakeVersionNoticeService(), new FakeUpdateChecker(),
+            store, urls, new FakeFeedbackFormLauncher(), notice ?? new FakeVersionNoticeService(), new FakeUpdateChecker(),
             new FakeUpdatePreferencesService(), new FakeAppearanceSettingsService(), services, NullLogger<MainViewModel>.Instance,
             NullLogger<RadioStatusViewModel>.Instance);
     }

@@ -16,10 +16,11 @@ public sealed record TourSettings
 
     public TourSettings WithFirstVisitDefault(AppSettings settings)
     {
-        // Earlier builds only offered the Guided QSO tour.
-        if (NextVisit?.ContainsKey("GuidedQso") == true) return this;
+        // Earlier profiles can have other reminders but no Receive preference.
+        var defaults = NextVisit?.ContainsKey("Receive") == true ? this : With("Receive", true);
+        if (defaults.NextVisit.ContainsKey("GuidedQso")) return defaults;
         settings.TryReadSection("GuidedQsoTourSeen", GuidedQsoSettingsJsonContext.Default.Boolean, out var seen, out _);
-        return With("GuidedQso", !settings.Sections.ContainsKey(GuidedQsoSettings.SectionKey)
+        return defaults.With("GuidedQso", !settings.Sections.ContainsKey(GuidedQsoSettings.SectionKey)
             && !seen);
     }
 

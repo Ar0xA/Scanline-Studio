@@ -141,7 +141,12 @@ public sealed partial class GuidedTourViewModel : ViewModelBase
             if (revision != _revision || _settings.FallbackServeCount != fallback || !Available(tab) || receiving()) return;
             var reminders = TourSettings.Load(settings).NextVisit;
             if (reminders.GetValueOrDefault(TabKey(tab)))
+            {
                 Open(tab, _positions.GetValueOrDefault(tab));
+                // Receive is the landing page. Switching away or closing the app mid-tour
+                // should not trigger another walkthrough on the next visit.
+                if (tab == 0) await ClearReminderAsync(TabKey(tab));
+            }
             else if (tab == MainViewModel.TransmitTabIndex && reminders.GetValueOrDefault(TabKey(TemplateEditor)))
                 Open(TemplateEditor, _positions.GetValueOrDefault(TemplateEditor));
         }
@@ -237,13 +242,21 @@ public sealed partial class GuidedTourViewModel : ViewModelBase
         _positions.Remove(_routeId);
         Dismissed?.Invoke(_routeId);
         Close();
+        await ClearReminderAsync(route.Key);
+    }
+
+    private async Task ClearReminderAsync(string key)
+    {
         try
         {
             await _settings.UpdateAsync(s =>
             {
-                var current = TourSettings.Load(s);
-                return current.NextVisit.GetValueOrDefault(route.Key)
-                    ? s.WithSection(TourSettings.SectionKey, current.With(route.Key, false), TourSettingsJsonContext.Default.TourSettings)
+                // Only write this choice. In particular, do not freeze the Guided QSO
+                // default on startup, before the operator has saved their first setup.
+                var type = TourSettingsJsonContext.Default.TourSettings;
+                var saved = s.GetSection(TourSettings.SectionKey, type) ?? new TourSettings();
+                return saved.WithFirstVisitDefault(s).NextVisit.GetValueOrDefault(key)
+                    ? s.WithSection(TourSettings.SectionKey, saved.With(key, false), type)
                     : s;
             });
         }

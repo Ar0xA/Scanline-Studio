@@ -23,13 +23,38 @@ public sealed partial class MainViewModelTests
     }
 
     [AvaloniaTheory]
+    [InlineData(null, true)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public async Task ReceiveTour_RespectsExistingChoiceAndPreservesOtherReminders(bool? receive, bool expected)
+    {
+        using var store = new FakeSettingsStore();
+        var preferences = new TourSettings().With("Logbook", true);
+        if (receive is { } enabled) preferences = preferences.With("Receive", enabled);
+        var type = TourSettingsJsonContext.Default.TourSettings;
+        store.Settings = store.Settings.WithSection(TourSettings.SectionKey, preferences, type);
+        var main = CreateMainViewModel(store: store).ViewModel;
+        main.SelectedTabIndex = MainViewModel.GalleryTabIndex;
+        main.SelectedTabIndex = 0;
+        Assert.Equal(expected, main.Tour.Active);
+        var stored = Assert.IsType<TourSettings>(store.Settings.GetSection(TourSettings.SectionKey, type));
+        Assert.False(stored.NextVisit["Receive"]);
+        Assert.True(stored.NextVisit["Logbook"]);
+        Assert.False(stored.NextVisit.ContainsKey("GuidedQso"));
+        await main.Tour.EndCommand.ExecuteAsync(null);
+        main.SelectedTabIndex = MainViewModel.GalleryTabIndex;
+        main.SelectedTabIndex = 0;
+        Assert.False(main.Tour.Active);
+    }
+
+    [AvaloniaTheory]
     [InlineData(null)]
     [InlineData("Tour")]
     public async Task TourOptions_ReenableOneTabAndRunOnlyOnRequest(string? action)
     {
         using var store = new FakeSettingsStore();
         using var options = TourOptions(store);
-        Assert.False(options.ShowTourNextVisit);
+        Assert.True(options.ShowTourNextVisit);
         options.SelectedTourTab = MainViewModel.GuidedQsoTabIndex;
         Assert.True(options.ShowTourNextVisit);
         options.ShowTourNextVisit = false;

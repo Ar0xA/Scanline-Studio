@@ -332,11 +332,6 @@ public partial class MainWindow : Window
             shouldStartMaximized = geometry is { RememberWindowPosition: not false, WasMaximized: true };
         }
 
-        Opened += (_, _) =>
-        {
-            if (DataContext is MainViewModel { SelectedTabIndex: 0 } vm) _ = vm.Tour.VisitAsync(0, () => vm.RadioStatus.IsDecodingImage);
-        };
-
         // Independent proof of the backend Avalonia really started ("XID" = X11/XWayland), not what Host asked for.
         Opened += (_, _) =>
         {
@@ -812,6 +807,11 @@ public partial class MainWindow : Window
                             Log.VersionNoticeWindowFailed(logger, ex);
                         }
                     }
+
+                    // Let startup dialogs release focus before showing the first Receive step.
+                    // Do not wait on a network update check or replace a manually started tour.
+                    if (!startupChecksCts.IsCancellationRequested && vm.SelectedTabIndex == 0 && !vm.Tour.Active)
+                        await vm.Tour.VisitAsync(0, () => startupChecksCts.IsCancellationRequested || vm.RadioStatus.IsDecodingImage);
 
                     try
                     {
