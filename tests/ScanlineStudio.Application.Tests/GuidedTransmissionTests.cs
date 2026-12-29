@@ -41,6 +41,7 @@ public sealed class GuidedTransmissionTests
     [InlineData("cancel")]
     [InlineData("during-stop")]
     [InlineData("late-id")]
+    [InlineData("after-tail")]
     [InlineData("after-stop")]
     [InlineData("reconnect")]
     [InlineData("stopped")]
@@ -69,14 +70,14 @@ public sealed class GuidedTransmissionTests
             clock.Advance();
             var state = new RadioState(frequency, RadioMode.Usb, false, strength, clock.GetUtcNow());
             h.Radio.LastKnownState = state;
-            h.Audio.PushCapturedSamples(new float[64]);
+            h.Audio.PushCapturedSamples(new float[scenario == "after-tail" ? 2800 : 64]);
             states.OnNext(state);
         }
         Observe();
         await service.StartReceivingAsync();
         using var watch = new GuidedChannelWatch(h.Radio, service, clock, cts.Token);
         var mode = SstvModeRegistry.Rm12;
-        if (scenario == "late-id")
+        if (scenario is "late-id" or "after-tail")
         {
             h.Decoder.OnPushSamples = _ =>
             {
@@ -173,6 +174,10 @@ public sealed class GuidedTransmissionTests
             case "stale": clock.Advance(1001); break;
             case "cancel": cts.Cancel(); break;
             case "late-id":
+            case "after-tail":
+                var original = Assert.IsType<GuidedIdentity>(service.CurrentGuidedIdentity);
+                var ordinary = 0;
+                service.StationIdDecoded += _ => ordinary++;
                 var inside = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                 using (var drain = new ManualResetEventSlim())
                 {
@@ -184,15 +189,19 @@ public sealed class GuidedTransmissionTests
                     };
                     var finalChunk = Task.Run(() => h.Audio.PushCapturedSamples(new float[64]));
                     await inside.Task.WaitAsync(TimeSpan.FromSeconds(4));
-                    bool conflict = false;
+                    GuidedIdentity? drained = null;
                     h.Audio.OnStopCaptureAsync = async () =>
                     {
                         drain.Set();
                         await finalChunk;
-                        conflict = service.CurrentGuidedIdentity?.Conflict == true;
+                        drained = service.CurrentGuidedIdentity;
                     };
                     await Assert.ThrowsAsync<InvalidOperationException>(() => service.TransmitGuidedAsync(tx));
-                    Assert.True(conflict);
+                    var changed = Assert.IsType<GuidedIdentity>(drained);
+                    Assert.True(changed.Conflict);
+                    Assert.Equal(original.Revision + 1, changed.Revision);
+                    if (scenario == "after-tail") Assert.Equal(original.Fsk, changed.Fsk);
+                    Assert.Equal(1, ordinary);
                     Assert.Empty(h.Radio.PttCalls);
                     Assert.Empty(h.Audio.PlaybackSamples);
                     h.Audio.OnStopCaptureAsync = null;
@@ -457,7 +466,7 @@ public sealed class GuidedTransmissionTests
                 h.Decoder.RaiseLineDecoded(new(mode.ImageHeight - 2, Image(1, 1)));
         };
         h.Audio.PushCapturedSamples(new float[64]);
-        Assert.NotNull(service.CurrentGuidedIdentity);
+        var before = Assert.IsType<GuidedIdentity>(service.CurrentGuidedIdentity);
         if (scenario == "pause")
         {
             service.SetAutoDetectPaused(true);
@@ -473,5 +482,17 @@ public sealed class GuidedTransmissionTests
         h.Audio.PushCapturedSamples(new float[scenario == "late" ? 6 * 11025 : 64]);
         Assert.Equal(1, ordinary);
         Assert.Equal(scenario == "tail" ? "PA1ABC" : null, service.CurrentGuidedIdentity?.Fsk);
+        if (scenario is "gap" or "late") Assert.Same(before, service.CurrentGuidedIdentity);
+        if (scenario == "tail")
+        {
+            var known = service.CurrentGuidedIdentity;
+            clock.Advance(1001);
+            h.Audio.PushCapturedSamples(new float[64]);
+            Assert.Same(known, service.CurrentGuidedIdentity);
+            h.Decoder.OnPushSamples = _ => h.Decoder.RaiseStationIdDecoded(new("G3TEST"));
+            h.Audio.PushCapturedSamples(new float[64]);
+            Assert.True(service.CurrentGuidedIdentity?.Conflict);
+            Assert.Equal("PA1ABC", service.CurrentGuidedIdentity?.Fsk);
+        }
     }
 }

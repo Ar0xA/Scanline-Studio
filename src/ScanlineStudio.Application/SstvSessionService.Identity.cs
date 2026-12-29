@@ -12,6 +12,15 @@ public sealed record GuidedIdentity(long Sequence, long Capture, long Epoch)
     public bool Conflict { get; private init; }
     public int Revision { get; private init; }
 
+    // Outside the tail, a call can veto a pending reply but cannot identify this picture.
+    internal GuidedIdentity CheckLateCall(string call)
+    {
+        var normalized = call.ToUpperInvariant();
+        if (Conflict || !GuidedQso.IsCall(normalized) ||
+            ((Fsk == null || Fsk == normalized) && (Cw == null || Cw == normalized))) return this;
+        return this with { Conflict = true, Revision = Revision + 1 };
+    }
+
     public GuidedIdentity WithId(string? call, string? cwText = null)
     {
         var normalized = call?.ToUpperInvariant();
@@ -71,17 +80,17 @@ public sealed partial class SstvSessionService
     {
         // A missed VIS leaves the previous sequence in place. Only accept calls in the
         // five seconds of live samples following the first completed image, never NR alone.
-        if (_identityInputEpoch != Interlocked.Read(ref _inputEpoch) ||
-            info.Callsign == null || !_inLivePush || _liveRate != _identityRate ||
-            _tailStart is not { } start || Interlocked.Read(ref _pushedSampleCount) - start > 5L * _liveRate) return;
-        RecordIdentity(info.ReceptionSequence, info.Callsign, null);
+        if (info.Callsign == null || !_inLivePush || _tailStart is not { } start) return;
+        var late = _identityInputEpoch != Interlocked.Read(ref _inputEpoch) || _liveRate != _identityRate ||
+            Interlocked.Read(ref _pushedSampleCount) - start > 5L * _liveRate;
+        RecordIdentity(info.ReceptionSequence, info.Callsign, null, late);
     }
 
-    private void RecordIdentity(long sequence, string? call, string? cwText)
+    private void RecordIdentity(long sequence, string? call, string? cwText, bool lateFsk = false)
     {
         while (CurrentGuidedIdentity is { } current && current.Sequence == sequence)
         {
-            var next = current.WithId(call, cwText);
+            var next = lateFsk && call != null ? current.CheckLateCall(call) : current.WithId(call, cwText);
             if (ReferenceEquals(Interlocked.CompareExchange(ref _identity, next, current), current)) return;
         }
     }
