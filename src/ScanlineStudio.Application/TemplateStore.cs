@@ -156,6 +156,20 @@ public sealed partial class TemplateStore : ITemplateStore
         return ReadDocument(manifest);
     }
 
+    public async Task<TemplateDocument> LoadLayoutAsync(string templateId, int width, int height,
+        IImageSource? replyPicture, CancellationToken ct = default)
+    {
+        Log.LoadLayout(_logger, templateId);
+        var document = await LoadAsync(templateId, ct).ConfigureAwait(false);
+        var elements = new List<TemplateElement>(document.Elements.Count);
+        foreach (var element in document.Elements)
+        {
+            ct.ThrowIfCancellationRequested();
+            elements.Add(await ToTemplateElementAsync(templateId, element, ct, width, height, replyPicture).ConfigureAwait(false));
+        }
+        return new TemplateDocument(null, elements);
+    }
+
     private static PersistedTemplateDocument ReadDocument(TemplateManifest manifest)
     {
         // Tier B audit finding: manifest.Elements can be null (a missing or explicitly-null
@@ -819,7 +833,8 @@ public sealed partial class TemplateStore : ITemplateStore
         return _preparer.ApplyTemplate(baseCanvas, templateDocument);
     }
 
-    private async Task<TemplateElement> ToTemplateElementAsync(string templateId, PersistedTemplateElement element, CancellationToken ct)
+    private async Task<TemplateElement> ToTemplateElementAsync(string templateId, PersistedTemplateElement element,
+        CancellationToken ct, int width = ThumbnailWidth, int height = ThumbnailHeight, IImageSource? replyPicture = null)
     {
         var bounds = new NormalizedRect(element.X - (element.Width / 2), element.Y - (element.Height / 2), element.Width, element.Height);
         switch (element)
@@ -873,8 +888,9 @@ public sealed partial class TemplateStore : ITemplateStore
                         : null,
                     boxPerspective, box.FillEnabled, box.RotationDegrees);
             case PersistedImageElement image:
-                var assetPath = GetAssetPath(templateId, image.AssetFileName);
-                var source = await _imageFileLoader.LoadOriginalAsync(assetPath, ct).ConfigureAwait(false);
+                var source = image.OriginKind == PersistedImageSourceKind.ReplyPicture
+                    ? replyPicture ?? throw new InvalidOperationException("The selected layout needs a received picture.")
+                    : await _imageFileLoader.LoadOriginalAsync(GetAssetPath(templateId, image.AssetFileName), ct).ConfigureAwait(false);
                 var imagePerspective = image.PerspectiveEnabled
                     ? new PerspectiveCorners(image.Corner0X, image.Corner0Y, image.Corner1X, image.Corner1Y, image.Corner2X, image.Corner2Y, image.Corner3X, image.Corner3Y)
                     : (PerspectiveCorners?)null;
@@ -892,7 +908,7 @@ public sealed partial class TemplateStore : ITemplateStore
                 // on the same formula -- a silent width/height swap here would defeat that.
                 var lineBounds = TemplateLineGeometry.ComputeInflatedBounds(
                     line.X1, line.Y1, line.X2, line.Y2, line.StrokeThickness,
-                    imageWidthPx: ThumbnailWidth, imageHeightPx: ThumbnailHeight);
+                    imageWidthPx: width, imageHeightPx: height);
                 return new TemplateLineElement(lineBounds, line.Z, line.X1, line.Y1, line.X2, line.Y2, line.StrokeColor, line.StrokeThickness, line.Opacity);
             default:
                 throw new NotSupportedException($"Unrecognized {nameof(PersistedTemplateElement)}: {element.GetType()}.");
@@ -983,6 +999,9 @@ public sealed partial class TemplateStore : ITemplateStore
 
     private static partial class Log
     {
+        [LoggerMessage(Level = LogLevel.Debug, Message = "Loading output layout for template {TemplateId}")]
+        public static partial void LoadLayout(ILogger logger, string templateId);
+
         [LoggerMessage(Level = LogLevel.Information, Message = "Template {TemplateId} saved")]
         public static partial void TemplateSaved(ILogger logger, string templateId);
 

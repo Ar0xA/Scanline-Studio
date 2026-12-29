@@ -1560,6 +1560,11 @@ internal sealed class FakeTemplateStore : ITemplateStore
     /// first, to reproduce an overlapping-load race deterministically.</summary>
     public Dictionary<string, TaskCompletionSource<PersistedTemplateDocument>> LoadGates { get; } = [];
 
+    public Dictionary<string, TemplateDocument> Layouts { get; } = [];
+
+    public Task<TemplateDocument> LoadLayoutAsync(string templateId, int width, int height, IImageSource? replyPicture, CancellationToken ct = default)
+        => Task.FromResult(Layouts[templateId]);
+
     public Task<PersistedTemplateDocument> LoadAsync(string templateId, CancellationToken ct = default) =>
         LoadGates.TryGetValue(templateId, out var gate) ? gate.Task : Task.FromResult(_templates[templateId].Document);
 

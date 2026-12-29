@@ -1,0 +1,57 @@
+using ScanlineStudio.Abstractions.Imaging;
+
+namespace ScanlineStudio.Application.Tests;
+
+public sealed class QsoCardLayoutTests
+{
+    [Theory]
+    [InlineData(QsoTurn.Cq, null, null, "CQ SSTV")]
+    [InlineData(QsoTurn.Report, "574", null, "UR RSV 574")]
+    [InlineData(QsoTurn.ConfirmAndReport, "585", "574", "R 574   UR RSV 585")]
+    [InlineData(QsoTurn.ConfirmAndClose, null, "585", "R 585   TNX 73")]
+    [InlineData(QsoTurn.Final73, null, null, "73")]
+    public void FillsEveryTurnWithoutReversingReports(QsoTurn turn, string? report, string? echo, string expected)
+    {
+        var card = new QsoCard(turn, "PA1ABC", turn == QsoTurn.Cq ? null : "DL2XYZ", report, echo != null, echo);
+        var filled = QsoCardLayout.Fill(QsoCardLayout.BuiltIn(turn), card, new MacroTextResolver(), new());
+        var lines = Assert.IsType<TemplateDocument>(filled).Elements.OfType<TemplateTextElement>().ToArray();
+        Assert.Equal(turn == QsoTurn.Cq ? "DE PA1ABC" : "DL2XYZ DE PA1ABC", lines[0].Content);
+        Assert.Equal(expected, lines[1].Content);
+    }
+
+    [Fact]
+    public void RejectsWrongSlotAndUnresolvedFields()
+    {
+        var layout = QsoCardLayout.BuiltIn(QsoTurn.Report);
+        var resolver = new MacroTextResolver();
+        Assert.Null(QsoCardLayout.Fill(layout, new(QsoTurn.Cq, "PA1ABC", null), resolver, new()));
+        Assert.Null(QsoCardLayout.Fill(layout, new(QsoTurn.ConfirmAndReport, "PA1ABC", "G3TEST", "595", true, "574"), resolver, new()));
+    }
+
+    [Theory]
+    [InlineData("R {rsv} UR RSV {rsv_received}", false)]
+    [InlineData("R 595 UR RSV {rsv}", false)]
+    [InlineData("R {rsv_received} UR RSV 595 {rsv}", false)]
+    [InlineData("R UR RSV {rsv}", true)]
+    [InlineData("R {rsv_received} UR RSV {rsv}", true)]
+    public void ChecksTheRoleOfEachReportEvenForEqualDigits(string message, bool valid)
+    {
+        var card = new QsoCard(QsoTurn.ConfirmAndReport, "PA1ABC", "DL2XYZ", "574", true, "574");
+        var layout = ReplaceMessage(card.Turn, message);
+        Assert.Equal(valid, QsoCardLayout.Fill(layout, card, new MacroTextResolver(), new()) != null);
+    }
+
+    [Fact]
+    public void RejectsAnIncorrectLiteralEchoOnClosingCard()
+    {
+        var card = new QsoCard(QsoTurn.ConfirmAndClose, "PA1ABC", "DL2XYZ", null, true, "574");
+        Assert.Null(QsoCardLayout.Fill(ReplaceMessage(card.Turn, "R 595 TNX 73"), card, new MacroTextResolver(), new()));
+    }
+
+    private static TemplateDocument ReplaceMessage(QsoTurn turn, string message)
+    {
+        var layout = QsoCardLayout.BuiltIn(turn);
+        return layout with { Elements = layout.Elements.Select(e => e is TemplateTextElement { Z: 3 } t
+            ? t with { Content = message } : e).ToArray() };
+    }
+}

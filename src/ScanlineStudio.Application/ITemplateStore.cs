@@ -1,6 +1,8 @@
+using ScanlineStudio.Abstractions.Imaging;
+
 namespace ScanlineStudio.Application;
 
-/// <summary>Persisted TX template storage — spec/15-template-designer.md Phase 5. Speaks ONLY
+/// <summary>Persisted TX template storage — spec/15-template-designer.md Phase 5. Stores
 /// <see cref="PersistedTemplateElement"/>/<see cref="PersistedTemplateDocument"/>/
 /// <see cref="TemplateMetadata"/> (all Application-layer types) — never a UI-layer
 /// <c>RawElementSnapshot</c>; the Raw&lt;-&gt;Persisted mapping lives on
@@ -29,6 +31,11 @@ public interface ITemplateStore
     Task SaveAsync(string templateId, string name, PersistedTemplateDocument document, CancellationToken ct = default);
 
     Task<PersistedTemplateDocument> LoadAsync(string templateId, CancellationToken ct = default);
+
+    /// <summary>Load the layout at the requested output geometry without opening the editor.
+    /// The caller resolves the returned text macros before rendering.</summary>
+    Task<TemplateDocument> LoadLayoutAsync(string templateId, int width, int height,
+        IImageSource? replyPicture, CancellationToken ct = default);
 
     /// <summary>Rewrites only the persisted display name -- the template's id/folder never changes
     /// (see <see cref="CreateTemplateId"/>'s own doc comment) and the thumbnail is untouched, unlike

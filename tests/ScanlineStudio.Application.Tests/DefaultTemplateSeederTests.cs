@@ -1,3 +1,4 @@
+using ScanlineStudio.Abstractions.Imaging;
 using System.Globalization;
 using Microsoft.Extensions.Logging.Abstractions;
 using ScanlineStudio.Abstractions.Localization;
@@ -287,6 +288,9 @@ public sealed class DefaultTemplateSeederTests : IDisposable
 
         public string CreateTemplateId(string name) => inner.CreateTemplateId(name);
         public string GetAssetPath(string templateId, string assetFileName) => inner.GetAssetPath(templateId, assetFileName);
+        public Task<TemplateDocument> LoadLayoutAsync(string templateId, int width, int height, IImageSource? replyPicture, CancellationToken ct = default)
+            => inner.LoadLayoutAsync(templateId, width, height, replyPicture, ct);
+
         public Task<PersistedTemplateDocument> LoadAsync(string templateId, CancellationToken ct = default) => inner.LoadAsync(templateId, ct);
         public Task RenameAsync(string templateId, string newName, CancellationToken ct = default) => inner.RenameAsync(templateId, newName, ct);
         public Task<IReadOnlyList<TemplateMetadata>> ListAsync(CancellationToken ct = default) => inner.ListAsync(ct);

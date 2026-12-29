@@ -24,6 +24,20 @@ public sealed class TemplateStoreTests : IDisposable
     private TemplateStore CreateStore() => new(_imageSourceWriter, _imageFileLoader, _preparer, NullLogger<TemplateStore>.Instance, _root);
 
     [Fact]
+    public async Task LoadLayoutBindsOnlyTheSuppliedReplyPictureAndKeepsFieldsUnresolved()
+    {
+        var store = CreateStore();
+        var id = store.CreateTemplateId("Reply");
+        var elements = DefaultTemplateSeeder.BuildStarterSet().Single(s => s.NameKey == "Templates.Default.ReplyPicture").Elements;
+        await store.SaveAsync(id, "Reply", new PersistedTemplateDocument(elements));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.LoadLayoutAsync(id, 320, 256, null));
+        var picture = new FakeImageSource(64, 64, new Rgb24(5, 6, 7));
+        var layout = await store.LoadLayoutAsync(id, 320, 256, picture);
+        Assert.Same(picture, Assert.Single(layout.Elements.OfType<TemplateImageElement>()).Source);
+        Assert.Contains(layout.Elements.OfType<TemplateTextElement>(), text => text.Content == "UR RSV {rsv}");
+    }
+
+    [Fact]
     public async Task SaveAsync_PartialManifestWriteFailurePreservesExistingTemplate()
     {
         var store = CreateStore();

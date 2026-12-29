@@ -1,0 +1,88 @@
+using ScanlineStudio.Abstractions.Imaging;
+using ScanlineStudio.Abstractions.Radio;
+
+namespace ScanlineStudio.Application;
+
+/// <summary>Layouts are independent of the operator's open editor. Text inside a picture
+/// is on-air content, using the same abbreviations as the starter templates.</summary>
+public static class QsoCardLayout
+{
+    public static TemplateDocument BuiltIn(QsoTurn turn)
+    {
+        var message = turn switch
+        {
+            QsoTurn.Cq => "CQ SSTV",
+            QsoTurn.Report => "UR RSV {rsv}",
+            QsoTurn.ConfirmAndReport => "R {rsv_received}   UR RSV {rsv}",
+            QsoTurn.ConfirmAndClose => "R {rsv_received}   TNX 73",
+            QsoTurn.Final73 => "73",
+            _ => throw new ArgumentOutOfRangeException(nameof(turn)),
+        };
+        var header = turn == QsoTurn.Cq ? "DE %m" : "{his_call} DE %m";
+        return new(null,
+        [
+            new TemplateBoxElement(new(0, 0, 1, 1), 0, new(15, 41, 79), null, 0),
+            new TemplateBoxElement(new(0, .48, 1, .015), 1, new(88, 161, 206), null, 0),
+            new TemplateTextElement(new(.03, .12, .94, .29), 2, header, new("Barlow", .18, true), new(255, 255, 255)),
+            new TemplateTextElement(new(.03, .56, .94, .28), 3, message, new("Barlow", .2, true), new(255, 220, 79)),
+        ]);
+    }
+
+    /// <summary>Return null for missing or unresolved fields. The final visual check for
+    /// placement, contrast and legibility belongs to the operator.</summary>
+    public static TemplateDocument? Fill(TemplateDocument layout, QsoCard card, IMacroTextResolver resolver,
+        OperatorSettings station, RadioState? radio = null, string? peerGrid = null)
+    {
+        var fields = new Dictionary<string, string>();
+        if (card.To != null) fields["his_call"] = card.To;
+        if (card.Report != null) fields["rsv"] = card.Report;
+        if (card.Echo != null) fields["rsv_received"] = card.Echo;
+        if (!string.IsNullOrWhiteSpace(peerGrid)) fields["his_grid"] = peerGrid;
+        var identity = station with { Callsign = card.From };
+        var output = new List<TemplateElement>();
+        foreach (var element in layout.Elements)
+        {
+            if (element is TemplateTextElement text)
+            {
+                if (!ValidReportFields(text.Content)) return null;
+                var content = resolver.Resolve(text.Content, identity, radio, fields);
+                if (content.Contains('{') || content.Contains('}')) return null;
+                output.Add(text with { Content = content });
+            }
+            else output.Add(element);
+        }
+
+        var raw = Words(string.Join(' ', layout.Elements.OfType<TemplateTextElement>().Select(t => t.Content)));
+        var words = Words(string.Join(' ', output.OfType<TemplateTextElement>().Select(t => t.Content)));
+        bool Has(string word) => words.Contains(word, StringComparer.OrdinalIgnoreCase);
+        if (!raw.Contains("%m") || !Has(card.From) ||
+            (card.To != null && (!raw.Contains("{his_call}") || !Has(card.To))) ||
+            (card.Turn == QsoTurn.Cq && !Has("CQ")) ||
+            (card.Report != null && (!raw.Contains("{rsv}") || !Has(card.Report))) ||
+            (card.Acknowledges && !Has("R") && !Has("RR73")) ||
+            (card.Turn is QsoTurn.ConfirmAndClose or QsoTurn.Final73 && !Has("73") && !Has("RR73")))
+            return null;
+
+        return layout with { Elements = output };
+    }
+
+    private static string[] Words(string line) =>
+        line.Split([' ', '\n', '\r', '\t', ',', '.', '!', ':', '-'], StringSplitOptions.RemoveEmptyEntries);
+
+    // Validate before expansion, even when both stations happened to give the same report.
+    // Keep an explicit echo and its R together in one text element. A bare R is also valid.
+    private static bool ValidReportFields(string line)
+    {
+        var words = Words(line);
+        for (var i = 0; i < words.Length; i++)
+        {
+            var previous = i == 0 ? "" : words[i - 1].ToUpperInvariant();
+            var word = words[i];
+            if (word == "{rsv_received}" && previous != "R") return false;
+            if (word == "{rsv}" && previous == "R") return false;
+            if (previous is "R" or "RSV" or "RST" or "UR" && word.Length == 3 && word.All(char.IsAsciiDigit))
+                return false;
+        }
+        return true;
+    }
+}
