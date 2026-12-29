@@ -148,7 +148,7 @@ public sealed partial class SstvSessionService
                                 // decode failure on this explicit, single-shot, user-initiated call
                                 // should propagate, not be silently swallowed the way an ambient
                                 // hot-path capture callback's failure is.
-                                PushSamplesToDecoder(chunk);
+                                PushSamplesToDecoder(chunk, fromFile: true);
                                 _waterfallHandler(chunk);
                                 _levelMeterHandler(chunk);
 

@@ -35,6 +35,43 @@ public sealed class SstvSessionServiceDrmFileDecodeTests : IDisposable
     }
 
     [Fact]
+    public async Task GuidedReception_ExcludesFileAndSplitHeadersAndInvalidatesEarlierId()
+    {
+        const int rate = 11025;
+        var h = SstvSessionServiceReceiveDrmTests.Create(drmEnabled: false, rate: rate);
+        await using var service = h.Service;
+        var observations = new List<(long Sequence, long Epoch, bool Live)>();
+        service.ModeDetected += _ => observations.Add((service.CurrentReceptionSequence,
+            service.ReceptionSourceEpoch, service.IsLiveReceptionStart));
+        h.Decoder.OnPushSamples = _ => h.Decoder.RaiseModeDetected(service.AvailableModes[0]);
+        await service.StartReceivingAsync();
+        h.Engine.PushCapturedSamples(new float[128]);
+        Assert.Equal((1L, 1L, true), Assert.Single(observations));
+        Assert.False(service.IsLiveReceptionStart);
+
+        await service.DecodeFromFileAsync(Wav(new float[256], rate));
+        Assert.True(observations.Count > 1);
+        Assert.All(observations.Skip(1), o => Assert.True(o.Epoch == 2 && !o.Live));
+        h.Decoder.AnchorLagSamples = 100;
+        h.Engine.PushCapturedSamples(new float[9 * rate]);
+        Assert.False(observations[^1].Live);
+        h.Engine.PushCapturedSamples(new float[rate + 99]);
+        Assert.False(observations[^1].Live);
+        h.Engine.PushCapturedSamples(new float[1]);
+        Assert.True(observations[^1].Live);
+        Assert.Equal(2, observations[^1].Epoch);
+
+        // A file with an ID but no VIS retains the decoder's previous reception
+        // sequence. Its epoch must still change before any such ID can be observed.
+        var sequence = service.CurrentReceptionSequence;
+        long observedEpoch = 0;
+        h.Decoder.OnPushSamples = _ => observedEpoch = service.ReceptionSourceEpoch;
+        await service.DecodeFromFileAsync(Wav(new float[256], rate));
+        Assert.Equal(sequence, service.CurrentReceptionSequence);
+        Assert.Equal(3, observedEpoch);
+    }
+
+    [Fact]
     public async Task AtTheDecoderRate_11025_TheFileIsReceived_WhileSstvAlsoRuns()
     {
         (byte[] payload, float[] audio) = await TransmitAsync();

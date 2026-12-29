@@ -26,6 +26,7 @@ public partial class MainViewModel
 
     private void ConnectWorkflow()
     {
+        RxImage.GuidedInbox = TxControls.GuidedQso.Inbox;
         RxImage.PropertyChanged += OnReceptionChanged;
         RxHistory.PropertyChanged += (_, e) =>
         {

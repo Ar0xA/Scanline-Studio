@@ -157,6 +157,22 @@ public sealed partial class SstvSessionService
         }
     }
 
+    // The RX transition gate serializes file playback with the live audio drain. Only
+    // the push thread writes this state. Deferred UI consumers read just the atomic epoch.
+    private long _receptionSourceEpoch = 1;
+    private long _continuousLiveSamples;
+    private int _liveRate;
+    private bool _inLivePush;
+    private bool _lastPushFromFile;
+
+    public long ReceptionSourceEpoch => Interlocked.Read(ref _receptionSourceEpoch);
+
+    // Following a file, allow a full pre-roll before the line-zero anchor. This covers
+    // even AVT training and prevents a partial file header from qualifying on live audio.
+    public bool IsLiveReceptionStart => _inLivePush && _decoder.AnchorLagSamples >= 0 &&
+        _continuousLiveSamples - _decoder.AnchorLagSamples >=
+        (ReceptionSourceEpoch == 1 ? 0 : (long)_liveRate * AudioPreRollMs / 1000);
+
     /// <summary>Routes every call into <c>_decoder.PushSamples</c> through this one helper so the
     /// push-epoch counter can never miss a call site (plan-review finding: an earlier draft named
     /// specific call sites individually and missed one). Bumped BEFORE the push, matching
@@ -171,11 +187,36 @@ public sealed partial class SstvSessionService
     /// include the chunk in flight. This is the "single funnel for live and file audio" §8.2 names --
     /// both <c>_decoderHandler</c> and <see cref="DecodeFromFileAsync"/>'s own chunk loop call ONLY
     /// this method, never <c>_decoder.PushSamples</c> directly.</summary>
-    private void PushSamplesToDecoder(ReadOnlyMemory<float> samples)
+    private void PushSamplesToDecoder(ReadOnlyMemory<float> samples, bool fromFile)
     {
         Interlocked.Increment(ref _pushEpoch);
         Interlocked.Add(ref _pushedSampleCount, samples.Length);
-        _decoder.PushSamples(samples);
+        if (fromFile)
+        {
+            if (!_lastPushFromFile) Interlocked.Increment(ref _receptionSourceEpoch);
+            _continuousLiveSamples = 0;
+        }
+        else
+        {
+            var rate = _decoder.SampleRate;
+            if (rate != _liveRate)
+            {
+                _liveRate = rate;
+                _continuousLiveSamples = 0;
+            }
+            _continuousLiveSamples += samples.Length;
+        }
+
+        _lastPushFromFile = fromFile;
+        _inLivePush = !fromFile && !samples.IsEmpty;
+        try
+        {
+            _decoder.PushSamples(samples);
+        }
+        finally
+        {
+            _inLivePush = false;
+        }
     }
 
     /// <summary>Arm/close state machine entry point for a fresh or restarted reception. Gated on

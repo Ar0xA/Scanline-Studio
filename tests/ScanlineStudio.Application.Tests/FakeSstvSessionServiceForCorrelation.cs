@@ -49,6 +49,8 @@ internal sealed class FakeSstvSessionServiceForCorrelation : ISstvSessionService
 
     public bool IsAudioAutoSaveActive => throw NotExercised();
 
+    public bool IsLiveReceptionStart => throw NotExercised();
+    public long ReceptionSourceEpoch => throw NotExercised();
     public long CurrentReceptionSequence => throw NotExercised();
 
     public event Action<SstvModeDefinition>? ModeDetected { add => throw NotExercised(); remove => throw NotExercised(); }

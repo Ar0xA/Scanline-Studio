@@ -17,6 +17,8 @@ public sealed record QsoLayoutChoice(string? Id, string Name);
 /// session or logbook commands are available to the simulator.</summary>
 public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
 {
+    private readonly ISstvSessionService _session;
+    public GuidedInbox Inbox { get; }
     private readonly ISettingsStore _settings;
     private readonly ITemplateStore _templates;
     private readonly ITransmitImagePreparer _preparer;
@@ -37,9 +39,11 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     private bool _disposed;
     private string? _problem;
 
-    public GuidedQsoPaneViewModel(ISettingsStore settings, ITemplateStore templates, ITransmitImagePreparer preparer,
+    public GuidedQsoPaneViewModel(ISstvSessionService session, ISettingsStore settings, ITemplateStore templates, ITransmitImagePreparer preparer,
         IMacroTextResolver macros, ILocalizationService strings, ILogger logger)
     {
+        _session = session;
+        Inbox = new(session, strings);
         _settings = settings;
         _templates = templates;
         _preparer = preparer;

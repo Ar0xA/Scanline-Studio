@@ -117,6 +117,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     // Weak values allow discarded drafts and failed saves to be reclaimed. The UI
     // only retains live receptions referenced by a reply, undo state or log draft.
     private readonly Dictionary<long, WeakReference<ContactReception>> _pendingPictures = [];
+    internal GuidedInbox? GuidedInbox { get; set; }
     internal ContactReception Reception { get; private set; } = new();
 
     [ObservableProperty]
@@ -1733,9 +1734,11 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         // Post below, which could observe a THIRD reception's value under back-to-back ModeDetected
         // events.
         var receptionSequence = _sstvSession.CurrentReceptionSequence;
+        var sourceEpoch = _sstvSession.IsLiveReceptionStart ? _sstvSession.ReceptionSourceEpoch : 0;
         Log.ModeDetected(_logger, mode.Id);
         Dispatcher.UIThread.Post(() =>
         {
+            if (sourceEpoch > 0) GuidedInbox?.Start(receptionSequence, sourceEpoch, mode.Id);
             _currentReceptionSequence = receptionSequence;
             SuggestedCallsign = null;
             Reception = new();
@@ -1884,6 +1887,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     {
         // fsk_cwid.md A4: logged first, unconditionally -- see AddStationHeard's own doc comment for
         // why this runs before the stale-guard/self-filter checks below.
+        GuidedInbox?.Identify(info.ReceptionSequence, info.Callsign, cw: false);
         AddStationHeard(
             info switch
             {
@@ -2039,6 +2043,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         // (not split into a separate row for info.Callsign) -- unlike FSK's callsign packet and
         // NR/RST sub-packet (two genuinely separate wire transmissions), CW-ID's Text and Callsign
         // both come from the SAME single decode event.
+        GuidedInbox?.Identify(info.ReceptionSequence, info.Callsign, cw: true);
         AddStationHeard(info.Text, "CW", info.ReceptionSequence);
 
         if (info.ReceptionSequence != _currentReceptionSequence)
@@ -2228,6 +2233,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
             if (reception == Reception) OnPropertyChanged(nameof(Reception));
         }
 
+        GuidedInbox?.Recorded(entry);
         _ = AddPreviousFrameAsync(entry);
 
         if (entry.FilePath != _lastSavedPath || (entry.ReceptionId > 0 && entry.ReceptionId != _currentReceptionSequence))

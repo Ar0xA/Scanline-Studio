@@ -581,7 +581,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         _templateStore = templateStore;
         _imageSourceWriter = imageSourceWriter;
         _readyRackLogger = readyRackLogger;
-        GuidedQso = new(settingsStore, templateStore, preparer, macroTextResolver, localization, logger);
+        GuidedQso = new(sstvSession, settingsStore, templateStore, preparer, macroTextResolver, localization, logger);
 
         AvailableModes = sstvSession.AvailableModes;
         AvailableTargets = [.. AvailableModes.Select(m => (TxTarget)new SstvTarget(m)), new DrmTarget()];

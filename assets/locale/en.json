@@ -23,6 +23,7 @@
   "MainWindow.Tabs.Gallery": "Gallery",
   "MainWindow.Tabs.Logbook": "Logbook",
   "MainWindow.Tabs.GuidedQso": "Guided QSO",
+  "GuidedQso.Picture": "{0} UTC · {1} · FSK {2} · CW {3}",
   "GuidedQso.Start": "Guided QSO",
   "GuidedQso.Offline": "Practice · No transmission or logging",
   "GuidedQso.Intro": "Rehearse a picture exchange from your station. Each step waits for you. Use the built-in cards or assign your saved templates.",

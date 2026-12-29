@@ -116,6 +116,15 @@ public interface ISstvSessionService : IAsyncDisposable
     /// the UI thread drains its queue.</summary>
     long CurrentReceptionSequence { get; }
 
+    /// <summary>Read synchronously inside ModeDetected only. False for file input and
+    /// acquisition spanning a file/live boundary.</summary>
+    bool IsLiveReceptionStart { get; }
+
+    /// <summary>Changes before recorded samples enter the decoder. Compare the epoch
+    /// captured at ModeDetected before accepting delayed IDs or recorded pictures.</summary>
+    long ReceptionSourceEpoch { get; }
+
+
     event Action<SstvModeDefinition>? ModeDetected;
 
     /// <summary>Pass-through of <see cref="ScanlineStudio.Abstractions.Sstv.ISstvDecoder.DecodeRestarted"/>

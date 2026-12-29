@@ -314,13 +314,13 @@ public sealed partial class SstvSessionService : ISstvSessionService
                     if (_autoDetectPauseDrainPending)
                     {
                         _autoDetectPauseDrainPending = false;
-                        PushSamplesToDecoder(ReadOnlyMemory<float>.Empty);
+                        PushSamplesToDecoder(ReadOnlyMemory<float>.Empty, fromFile: false);
                     }
 
                     return;
                 }
 
-                PushSamplesToDecoder(samples);
+                PushSamplesToDecoder(samples, fromFile: false);
             }
             catch (Exception ex)
             {

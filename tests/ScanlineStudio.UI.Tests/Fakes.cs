@@ -429,6 +429,8 @@ internal sealed class FakeSstvSessionService : ISstvSessionService
     /// bumping the reception identity" independently of <see cref="RaiseModeDetected"/> itself, the
     /// same shape <see cref="FakeReceivedImageBuffer.Generation"/> gave the guard this property
     /// replaces.</summary>
+    public bool IsLiveReceptionStart { get; set; }
+    public long ReceptionSourceEpoch { get; set; } = 1;
     public long CurrentReceptionSequence { get; set; }
 
     public event Action<SstvModeDefinition>? ModeDetected;
