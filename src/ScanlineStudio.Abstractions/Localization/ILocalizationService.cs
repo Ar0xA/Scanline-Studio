@@ -45,4 +45,9 @@ public interface ILocalizationService
     bool TryGetString(string key, out string value);
 
     event Action? CultureChanged;
+
+    /// <summary>Names previously stored as display text can be recognized by their stable
+    /// resource key across all installed languages without changing the UI culture.</summary>
+    Task<IReadOnlyCollection<string>> GetTranslationsAsync(string key, CancellationToken ct = default)
+        => Task.FromResult<IReadOnlyCollection<string>>([GetString(key)]);
 }

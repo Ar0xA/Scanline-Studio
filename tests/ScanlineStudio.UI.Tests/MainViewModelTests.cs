@@ -37,7 +37,7 @@ public sealed partial class MainViewModelTests
         ColorEncoding: ColorEncoding.RgbSequential, LineSegments: []);
 
     private static (MainViewModel ViewModel, FakeSstvSessionService SstvSession, FakeReceivedImageBuffer ReceivedImage, FakeReceiveHistoryStore ReceiveHistoryStore, FakeFilePickerService FilePicker, FakeUrlLauncher UrlLauncher)
-        CreateMainViewModel(FakeFeedbackFormLauncher? feedbackForms = null, FakeVersionNoticeService? versionNotice = null, FakeUpdateChecker? updateChecker = null, FakeUpdatePreferencesService? updatePreferences = null, IServiceProvider? services = null, FakeTemplateStore? templates = null, FakeImageFileLoader? loader = null, FakeImageSourceWriter? writer = null, string? guidedCall = null, FakeRadioSessionService? guidedRadio = null, string? guidedDefault = null, FakeSettingsStore? store = null, TimeProvider? clock = null)
+        CreateMainViewModel(FakeFeedbackFormLauncher? feedbackForms = null, FakeVersionNoticeService? versionNotice = null, FakeUpdateChecker? updateChecker = null, FakeUpdatePreferencesService? updatePreferences = null, IServiceProvider? services = null, FakeTemplateStore? templates = null, FakeImageFileLoader? loader = null, FakeImageSourceWriter? writer = null, string? guidedCall = null, FakeRadioSessionService? guidedRadio = null, string? guidedDefault = null, FakeSettingsStore? store = null, TimeProvider? clock = null, FakeLocalizationService? editorStrings = null)
     {
         var sstvSession = new FakeSstvSessionService { AvailableModes = [TestMode] };
         var receiveHistoryStore = new FakeReceiveHistoryStore();
@@ -84,7 +84,7 @@ public sealed partial class MainViewModelTests
             new FakeStockImageLibrary(),
             new FakeTransmitImagePreparer(),
             filePicker,
-            new FakeLocalizationService(),
+            editorStrings ?? new FakeLocalizationService(),
             settingsStore,
             guidedRadio ?? new FakeRadioSessionService(),
             new MacroTextResolver(),

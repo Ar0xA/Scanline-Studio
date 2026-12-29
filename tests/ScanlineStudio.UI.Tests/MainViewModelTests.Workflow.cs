@@ -508,4 +508,33 @@ public sealed partial class MainViewModelTests
         await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
         Assert.Same(selected, Assert.IsType<TemplateImageElement>(Assert.Single(editor.Document.Elements)).Source);
     }
+
+    [AvaloniaTheory]
+    [InlineData("Antwort + Bild")]
+    [InlineData("画像付き返信")]
+    public async Task Workflow_StarterUsesExistingIdAcrossLanguagesAndHonorsRenameAndDeletion(string title)
+    {
+        var templates = new FakeTemplateStore();
+        await templates.SaveAsync("original", title, new([]));
+        var strings = new FakeLocalizationService();
+        strings.Translations["Templates.Default.ReplyPicture"] = ["Reply + picture", "Antwort + Bild", "画像付き返信"];
+        var (vm, session, _, _, _, _) = CreateMainViewModel(templates: templates, editorStrings: strings);
+        var editor = Assert.IsType<TxImageEditorPaneViewModel>(vm.ActiveEditor);
+        await editor.ReadyRack.RefreshAsync();
+        var loads = new List<string>();
+        editor.ReadyRack.TemplateSelected += loads.Add;
+        await editor.RecallStarterCommand.ExecuteAsync("Picture");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("original", Assert.Single(loads));
+        await templates.RenameAsync("original", "My card");
+        await editor.ReadyRack.RefreshAsync();
+        await editor.RecallStarterCommand.ExecuteAsync("Picture");
+        Assert.Equal("My card", Assert.Single(await templates.ListAsync()).Name);
+        await templates.DeleteAsync("original");
+        await editor.ReadyRack.RefreshAsync();
+        await editor.RecallStarterCommand.ExecuteAsync("Picture");
+        Assert.Empty(await templates.ListAsync());
+        Assert.Single(loads);
+        Assert.Empty(session.TransmitCalls);
+    }
 }

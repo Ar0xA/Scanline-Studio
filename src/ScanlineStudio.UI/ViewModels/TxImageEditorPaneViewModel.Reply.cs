@@ -72,7 +72,7 @@ public sealed partial class TxImageEditorPaneViewModel
     // Reuse normal library loading, including its dirty-layout confirmation, undo and
     // generation guards. Renamed or deleted starters are never silently recreated.
     [RelayCommand]
-    private void RecallStarter(string family)
+    private async Task RecallStarterAsync(string family)
     {
         LogStarter(_logger, family);
         var names = family switch
@@ -84,9 +84,18 @@ public sealed partial class TxImageEditorPaneViewModel
         };
         foreach (var name in names)
         {
-            var title = _localization.GetString("Templates.Default." + name);
+            var key = "Templates.Default." + name;
+            var title = _localization.GetString(key);
             var alternate = _localization.GetString("Workflow.Alternate." + name);
             var row = ReadyRack.AllTemplates.FirstOrDefault(t => t.Name == title || t.Name == alternate);
+            if (row is null)
+            {
+                // Older libraries persist the localized title. Resolve all titles for
+                // this starter only on a miss, without changing or reseeding the rack.
+                var titles = await _localization.GetTranslationsAsync(key);
+                if (_disposed) return;
+                row = ReadyRack.AllTemplates.FirstOrDefault(t => titles.Contains(t.Name));
+            }
             if (row is null) continue;
             ReadyRack.LoadCommand.Execute(row);
             return;

@@ -46,6 +46,26 @@ public sealed partial class JsonLocalizationService : ILocalizationService
 
     public event Action? CultureChanged;
 
+    public async Task<IReadOnlyCollection<string>> GetTranslationsAsync(string key, CancellationToken ct = default)
+    {
+        Log.LookupTranslations(_logger, key);
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var culture in AvailableCultures)
+        {
+            ct.ThrowIfCancellationRequested();
+            var code = culture.TwoLetterISOLanguageName;
+            Dictionary<string, string>? map;
+            lock (_loadedCulturesLock) _loadedCultures.TryGetValue(code, out map);
+            if (map == null)
+            {
+                map = await LoadCultureMapAsync(code, ct).ConfigureAwait(false);
+                lock (_loadedCulturesLock) _loadedCultures.TryAdd(code, map);
+            }
+            if (map.TryGetValue(key, out var title) && !string.IsNullOrWhiteSpace(title)) names.Add(title);
+        }
+        return names;
+    }
+
     public async Task SetCultureAsync(CultureInfo culture, CancellationToken ct = default)
     {
         bool alreadyLoaded;
@@ -301,6 +321,9 @@ public sealed partial class JsonLocalizationService : ILocalizationService
 
     private static partial class Log
     {
+        [LoggerMessage(Level = LogLevel.Debug, Message = "Looking up translations of saved name {Key}")]
+        public static partial void LookupTranslations(ILogger logger, string key);
+
         [LoggerMessage(Level = LogLevel.Warning, Message = "Localization key '{Key}' has an invalid format for culture '{Culture}'; using fallback.")]
         public static partial void InvalidTranslationFormat(ILogger logger, string key, string culture, Exception ex);
 

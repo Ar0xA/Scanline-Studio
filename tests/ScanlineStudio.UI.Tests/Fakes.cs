@@ -176,6 +176,10 @@ internal sealed class FakeLocalizationService : ILocalizationService
     /// <summary>Values <see cref="TryGetString"/> finds; every other key is "absent".</summary>
     public Dictionary<string, string> OptionalStrings { get; } = [];
 
+    public Dictionary<string, string[]> Translations { get; } = [];
+    public Task<IReadOnlyCollection<string>> GetTranslationsAsync(string key, CancellationToken ct = default)
+        => Task.FromResult<IReadOnlyCollection<string>>(Translations.GetValueOrDefault(key, []));
+
     public bool TryGetString(string key, out string value) =>
         OptionalStrings.TryGetValue(key, out value!);
 }

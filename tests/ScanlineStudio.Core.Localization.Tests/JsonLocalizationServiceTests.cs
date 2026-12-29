@@ -312,4 +312,24 @@ public sealed class JsonLocalizationServiceTests : IDisposable
         Assert.Equal("Hello", service.GetString("Greeting"));
         Assert.Contains(logger.Entries, e => e.Level == LogLevel.Warning && e.Message.Contains("not found", StringComparison.Ordinal));
     }
+
+    [Theory]
+    [InlineData("ja", "Antwort + Bild")]
+    [InlineData("en", "画像付き返信")]
+    public async Task SavedTitlesResolveAcrossCulturesWithoutSwitching(string current, string oldTitle)
+    {
+        WriteManifest("""[{"code":"en"},{"code":"de"},{"code":"ja"}]""");
+        WriteLocaleFile("en", """{ "Templates.Default.ReplyPicture": "Reply + picture" }""");
+        WriteLocaleFile("de", """{ "Templates.Default.ReplyPicture": "Antwort + Bild" }""");
+        WriteLocaleFile("ja", """{ "Templates.Default.ReplyPicture": "画像付き返信" }""");
+        var service = new JsonLocalizationService(_localeDirectory, NullLogger<JsonLocalizationService>.Instance);
+        await service.SetCultureAsync(CultureInfo.GetCultureInfo(current));
+        var changes = 0;
+        service.CultureChanged += () => changes++;
+        var titles = await service.GetTranslationsAsync("Templates.Default.ReplyPicture");
+        Assert.Contains(oldTitle, titles);
+        Assert.Equal(3, titles.Count);
+        Assert.Equal(0, changes);
+        Assert.Equal(current, service.CurrentCulture.Name);
+    }
 }
