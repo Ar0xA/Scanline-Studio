@@ -45,6 +45,16 @@ function checkGuideStructure(guide) {
     fail(`${label} Expected at least 28 help topics, found ${topics.length}.`);
   }
 
+  if (guide.code === "ja" || guide.code === "zh") {
+    const ui = JSON.parse(fs.readFileSync(path.join(helpDirectory, "../locale", guide.code + ".json"), "utf8"));
+    const tune = topics.find(t => t.id === "radio-tune-safety")?.html ?? "";
+    const lowGain = guide.code === "ja" ? "低く設定" : "先调低";
+    for (const phrase of [ui["Options.Radio.PwrLabel.Sstv"], ui["Options.Radio.Tune.Stop"], lowGain]) {
+      if (!tune.includes(phrase) || !ui["Options.Radio.Tune.Help"].includes(phrase))
+        fail(`${label} Missing Tune precaution or control label: ${phrase}`);
+    }
+  }
+
   const ids = new Set();
   for (const topic of topics) {
     if (ids.has(topic.id)) {

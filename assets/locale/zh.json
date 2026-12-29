@@ -1089,7 +1089,7 @@
   "Options.Radio.PwrLabel.Drm.Help": "HamDRM峰相距12-14 dB相上下,因此保持了自有水平。抬起它直到ALC只是移动到峰上,然后退后。这里的通纳总是使用SSTV级。",
   "Options.Radio.Tune": "测试音发射",
   "Options.Radio.Tune.Stop": "停止测试音",
-  "Options.Radio.Tune.Help": "Keys PTT 并传输一个最长达 30 秒的稳态测试音调——在播放时拖出 Pwr,并观看电台自己的功率表直到读取您想要的输出,然后点击Stop 谐调(或等30s安全截断).",
+  "Options.Radio.Tune.Help": "先调低“Pwr · SSTV”，使用假负载或确认测试频率空闲。此操作会按下 PTT，持续发射测试音，最长 30 秒。观察电台的射频功率表和 ALC 指示，缓慢提高音频电平。点击“停止测试音”即可停止发射。",
   "Options.Radio.SafetyHeader": "安全",
   "Options.Radio.SwrCutoffEnabled": "SWR 过高时停止发射",
   "Options.Radio.SwrCutoffEnabled.Help": "SWR 连续两次超过下方阈值时停止发射。软件约每 250 ms 检查一次，不能替代电台的硬件驻波保护。",

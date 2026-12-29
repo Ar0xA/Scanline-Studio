@@ -1089,7 +1089,7 @@
   "Options.Radio.PwrLabel.Drm.Help": "HamDRM は、12-14 dB を平均上からピークにし、独自のレベルを維持します。ALC がピークを移動するまで上昇し、戻ります。ここにチューンは常にSSTVレベルを使用しています。",
   "Options.Radio.Tune": "試験送信",
   "Options.Radio.Tune.Stop": "試験送信停止",
-  "Options.Radio.Tune.Help": "Keys PTT は、30 秒までの安定したテストトーンを送信します。Pwr をドラッグして、無線機のパワーメータを見たり、出力を読み取るまで、Tow をクリックします(または30秒の安全カットオフ待ち)。",
+  "Options.Radio.Tune.Help": "「Pwr · SSTV」を低く設定し、ダミーロードを使うか、周波数が空いていることを確認してください。PTT がオンになり、最長 30 秒間トーンを送信します。無線機の出力計と ALC を見ながら少しずつレベルを上げ、「試験送信停止」で止めます。",
   "Options.Radio.SafetyHeader": "安全",
   "Options.Radio.SwrCutoffEnabled": "SWRが高すぎる場合は送信停止",
   "Options.Radio.SwrCutoffEnabled.Help": "SWRが連続2回しきい値を超えると送信を停止します。約250 ms間隔の監視は無線機本体の保護回路の代わりにはなりません。",

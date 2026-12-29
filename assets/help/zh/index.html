@@ -702,19 +702,19 @@
 
       <article id="radio-tune-safety" class="help-topic" data-help-topic data-category="无线电和音频" data-keywords="tune tx power pwr audio gain meter alc swr safety cutoff threshold ptt test dummy load Tune和TX安全性">
         <p class="topic-category">无线电和音频</p>
-        <h2>Tune和TX安全性</h2>
-        <p>电台 / CAT 标签包含一个控制语调,用于设定应用程序回放收益与电台的仪表相对。</p>
+        <h2>测试音发射与发射安全</h2>
+        <p>在“无线电/CAT”选项卡中，可以发射稳定的测试音，根据电台的仪表读数调整 Scanline 的播放增益。</p>
 
         <ol class="steps">
-          <li>在实际操作时使用假负载或清晰的测试频率,从低频开始 <strong>转动</strong>.</li>
-          <li>选择 <strong>测试音发射</strong>.Scanline Studio键 PTT并生成最长达30秒的平稳基调。</li>
-          <li>慢慢提高 <strong>转动</strong> 收看电台RF的电源和 <a class="term" href="#glossary-alc">ALC</a> 迹象。</li>
-          <li>在ALC变成过量前停止。选择 <strong>停止测试音</strong> 或让时间限制停止它。</li>
+          <li>先调低 <strong>Pwr · SSTV</strong>（发射音频电平）。尽量使用假负载。如使用天线，请先监听并确认测试频率空闲。</li>
+          <li>选择<strong>测试音发射</strong>。Scanline Studio 会按下 PTT，持续发射测试音，最长 30 秒。</li>
+          <li>观察电台的射频输出功率和 <a class="term" href="#glossary-alc">ALC</a> 指示，缓慢提高 <strong>Pwr · SSTV</strong>。</li>
+          <li>避免让 ALC 介入过多。选择<strong>停止测试音</strong>即可停止发射。达到时限时，软件也会自动停止。</li>
         </ol>
-        <p>电台/CAT分机有两个Pwr滑动器, <strong>Pwr · SSTV</strong> 财务报告和已审计财务报表 <strong>Pwr · HamDRM</strong>,而它的"通纳"总是在SSTV级演奏。要为 HamDRM 调谐,请在发送标签上选择 HamDRM 并使用 Tune ; 见 <a href="#transmit-drm">设置 HamDRM 级别</a>.</p>
+        <p>“无线电/CAT”有两个滑块，分别为 <strong>Pwr · SSTV</strong> 和 <strong>Pwr · HamDRM</strong>。这里的测试音始终使用 SSTV 电平。要调节 HamDRM 电平，请在“发射”选项卡选择 HamDRM，再使用该页的测试音功能。详见<a href="#transmit-drm">设置 HamDRM 电平</a>。</p>
 
-        <p><strong>停止 TX 如果 <a class="term" href="#glossary-swr">SWR</a> 太高了!! 太高了!!</strong> 在连接的电台报告超过所选阈值的连续两次投票后,取消主动传输。如果电台或后端不报告 SWR, 选项将无法工作。</p>
-        <div class="safety"><strong>不是首要保护。</strong> 软件投票和CAT可能会出故障或滞后。SWR截取是方便后站,不是收发信机的硬件保护的替代品,是合适的天线系统,或者操作员监控。</div>
+        <p><strong><a class="term" href="#glossary-swr">驻波比（SWR）</a>过高时停止发射</strong>会在连续两次轮询的读数都超过设定阈值时中止发射。电台或控制后端必须能报告 SWR，此功能才会生效。</p>
+        <div class="safety"><strong>请勿仅依赖软件保护。</strong>轮询和 CAT 控制可能延迟或失效。请使用合适的天线系统和电台自身的硬件保护，并在发射期间持续监视电台。</div>
         <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
       </article>
 

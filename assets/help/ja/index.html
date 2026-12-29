@@ -702,19 +702,19 @@
 
       <article id="radio-tune-safety" class="help-topic" data-help-topic data-category="無線機とオーディオ" data-keywords="tune tx power pwr audio gain meter alc swr safety cutoff threshold ptt test dummy load チューンとTXの安全性">
         <p class="topic-category">無線機とオーディオ</p>
-        <h2>チューンとTXの安全性</h2>
-        <p>無線/CATタブには、無線機のメーターに対してアプリケーション再生ゲインを設定するための制御トーンが含まれています。</p>
+        <h2>試験送信と送信時の安全対策</h2>
+        <p>「無線機 / CAT」タブの試験送信では、一定のトーンを送信し、無線機のメーターを見ながら Scanline の再生ゲインを調整できます。</p>
 
         <ol class="steps">
-          <li>実用的で、より低いと始まるダミーロードか明確なテスト周波数を使用して下さい <strong>パープル</strong>.</li>
-          <li>選択する <strong>試験送信</strong>.Scanline StudioキーPTTを生成し、30秒までの安定したトーンを生成します。</li>
-          <li>スローリー・レイズ <strong>パープル</strong> 無線機のRFパワーを見ながら、 <a class="term" href="#glossary-alc">ALC</a> 適応症。</li>
-          <li>ALCが上回る前に止まります。選択する <strong>試験送信停止</strong> 時間制限が停止するか、または時間制限を解除します。</li>
+          <li>まず <strong>Pwr · SSTV</strong>（送信音声レベル）を低く設定します。できるだけダミーロードを使い、アンテナを使う場合は試験する周波数を受信して空いていることを確認します。</li>
+          <li>「<strong>試験送信</strong>」を選びます。Scanline Studio が PTT をオンにし、最長 30 秒間、一定のトーンを送信します。</li>
+          <li>無線機の RF 出力計と <a class="term" href="#glossary-alc">ALC</a> の表示を見ながら、<strong>Pwr · SSTV</strong> を少しずつ上げます。</li>
+          <li>ALC が過度にかかる前に調整を終え、「<strong>試験送信停止</strong>」を選びます。制限時間に達すると自動的に停止します。</li>
         </ol>
-        <p>無線機/CATタブには2つのPwrスライダがあり、 <strong>Pwr · SSTV</strong> そして、 <strong>Pwr · HamDRM</strong>, そして、そのチューンは常にSSTVレベルで再生します。HamDRM のチューンするには、Transmit タブで HamDRM を選択し、そこに Tune を使用します。参照 <a href="#transmit-drm">HamDRM レベルの設定</a>.</p>
+        <p>「無線機 / CAT」には <strong>Pwr · SSTV</strong> と <strong>Pwr · HamDRM</strong> のスライダーがあります。このタブの試験送信には常に SSTV のレベルが使われます。HamDRM の場合は「送信」タブで HamDRM を選び、そのタブで試験送信します。詳しくは<a href="#transmit-drm">HamDRM のレベル調整</a>をご覧ください。</p>
 
-        <p><strong>TX を止めれば <a class="term" href="#glossary-swr">SWR</a> 余りに高い</strong> 接続された無線通信が2つの連続した気孔に対して選択したしきい値を超える値を報告した後、アクティブな伝送をキャンセルします。無線機やバックエンドがSWRを報告しない場合は、オプションは動作できません。</p>
-        <div class="safety"><strong>第一次保護ではありません。</strong> ソフトウェアのポーリングとCATは、失敗または遅れることができます。SWRカットオフは、トランシーバーのハードウェア保護、適切なアンテナシステム、またはオペレータ監視の代替ではなく、便利なバックストップです。</div>
+        <p><strong><a class="term" href="#glossary-swr">SWR</a> が高いときに送信を停止する機能</strong>は、無線機から取得した SWR が 2 回連続で設定値を超えると送信を中止します。無線機または制御用バックエンドから SWR を取得できない場合は動作しません。</p>
+        <div class="safety"><strong>ソフトウェアによる保護は補助的なものです。</strong>ポーリングや CAT 制御には遅延や障害が起こり得ます。適切なアンテナ系と無線機の保護回路を使用し、送信中は運用者が監視してください。</div>
         <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
       </article>
 
