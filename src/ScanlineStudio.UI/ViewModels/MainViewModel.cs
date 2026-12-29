@@ -37,6 +37,18 @@ public partial class MainViewModel : ViewModelBase
     private readonly IServiceProvider _services;
     private readonly OptionsSettingsService _optionsSettingsService;
     public GuidedTourViewModel Tour { get; }
+    public GuidedTourViewModel CalibrationTour { get; }
+
+    internal void LaunchTour(int id)
+    {
+        if (!Tour.Available(id)) return;
+        if (id == GuidedTourViewModel.Calibration)
+        {
+            CalibrationTour.Start(id);
+            RadioStatus.OpenToneGeneratorCommand.Execute(null);
+        }
+        else Tour.Start(id);
+    }
     private readonly ISettingsStore _settingsStore;
     private readonly ILocalizationService _localization;
     private readonly IUrlLauncher _urlLauncher;
@@ -96,7 +108,7 @@ public partial class MainViewModel : ViewModelBase
     partial void OnSelectedTabIndexChanged(int value)
     {
         if (value != GuidedQsoTabIndex) TxControls.GuidedQso.Disarm();
-        _ = Tour.VisitAsync(value);
+        _ = Tour.VisitAsync(value, () => RadioStatus.IsDecodingImage);
         if (value == GalleryTabIndex)
         {
             _ = RxHistory.ReconcileDiskThenRefreshAsync();
@@ -188,6 +200,11 @@ public partial class MainViewModel : ViewModelBase
 
         RadioStatus = new RadioStatusViewModel(radioSession, sstvSession, localization, appearanceSettings, radioStatusLogger, drmRecorder: drmRecorder?.Recorder);
 
+        CalibrationTour = new(settingsStore, localization, logger, () => GuidedTourViewModel.Calibration,
+            id => id == GuidedTourViewModel.Calibration && !RadioStatus.IsTuning && Tour.Available(id));
+        // CanChangeMode notifications already marshal the rig's tuning changes onto the UI thread.
+        Tour.ShowCommand.CanExecuteChanged += (_, _) => CalibrationTour.UpdateAvailability();
+
         // Plain reference hand-off, not an XAML ancestor-lookup binding -- see
         // TxControlsPaneViewModel.RadioStatus's own doc comment for why.
         txControls.RadioStatus = RadioStatus;
@@ -233,6 +250,7 @@ public partial class MainViewModel : ViewModelBase
     {
         OnPropertyChanged(string.Empty);
         Tour.RefreshLanguage();
+        CalibrationTour.RefreshLanguage();
     }
 
     // Tier B audit finding: OpenBlankEditorCommand.ExecuteAsync's own try/catch (inside
@@ -302,6 +320,7 @@ public partial class MainViewModel : ViewModelBase
     {
         var options = _services.GetRequiredService<Func<OptionsWindowViewModel>>()();
         options.CanRunTour = Tour.Available;
+        options.IsReceivingPicture = () => RadioStatus.IsDecodingImage;
         options.SelectedTourTab = SelectedTabIndex;
         return options;
     }

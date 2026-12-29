@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:ScanlineStudio.UI.Localization"
+        xmlns:controls="using:ScanlineStudio.UI.Controls"
         xmlns:vm="using:ScanlineStudio.UI.ViewModels"
         xmlns:sys="using:System.Globalization"
         x:Class="ScanlineStudio.UI.Views.OptionsWindowView"
@@ -81,6 +82,10 @@
                                         <ComboBoxItem Content="{loc:Translate MainWindow.Tabs.Gallery}"/>
                                         <ComboBoxItem Content="{loc:Translate MainWindow.Tabs.GuidedQso}"/>
                                         <ComboBoxItem Content="{loc:Translate MainWindow.Tabs.Logbook}"/>
+                                        <ComboBoxItem Content="{loc:Translate Options.Audio.Tab}"/>
+                                        <ComboBoxItem Content="{loc:Translate Options.Radio.Tab}"/>
+                                        <ComboBoxItem Content="{loc:Translate Tours.Calibration}"/>
+                                        <ComboBoxItem Content="{loc:Translate Tours.EditorTour}"/>
                                     </ComboBox>
                                     <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary" Padding="8,0"
                                             Content="{loc:Translate Tours.Run}" IsEnabled="{Binding CanLaunchTour}" Command="{Binding SaveCommand}" CommandParameter="Tour"/>
@@ -274,10 +279,12 @@
                 <TabItem Classes="Industry" Header="{loc:Translate Options.Audio.Tab}">
                     <ScrollViewer>
                         <StackPanel Spacing="{StaticResource IndustrySpacingGroup}" Margin="{StaticResource IndustryPaddingGroup}">
+                            <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" HorizontalAlignment="Right"
+                                    Command="{Binding Tour.ShowCommand}" Content="{loc:Translate GuidedQso.TourReplay}"/>
                             <ContentControl Classes="Industry" Theme="{StaticResource IndustryBlueprintBorderTheme}" Padding="{StaticResource IndustryGbPadding}">
                                 <StackPanel Spacing="{StaticResource IndustrySpacingSnug}">
                                     <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Options.Audio.CaptureDevice}" />
-                                    <ComboBox Classes="Industry IndustryInput" ItemsSource="{Binding CaptureDevices}"
+                                    <ComboBox x:Name="TourCapture" Classes="Industry IndustryInput" ItemsSource="{Binding CaptureDevices}"
                                               SelectedItem="{Binding SelectedCaptureDevice}"
                                               HorizontalAlignment="Stretch">
                                         <ComboBox.ItemTemplate>
@@ -288,7 +295,7 @@
                                     </ComboBox>
 
                                     <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Options.Audio.PlaybackDevice}" />
-                                    <ComboBox Classes="Industry IndustryInput" ItemsSource="{Binding PlaybackDevices}"
+                                    <ComboBox x:Name="TourPlayback" Classes="Industry IndustryInput" ItemsSource="{Binding PlaybackDevices}"
                                               SelectedItem="{Binding SelectedPlaybackDevice}"
                                               HorizontalAlignment="Stretch">
                                         <ComboBox.ItemTemplate>
@@ -304,7 +311,7 @@
                                         <!-- Legacy's real EditSamp control (Option.h:97) is a TComboBox
                                              with a static preset list, still editable — see
                                              OptionsWindowViewModel.AvailableSampleRates' own doc comment. -->
-                                        <ComboBox Grid.Column="2" Classes="Industry IndustryInput" ItemsSource="{Binding AvailableSampleRates}"
+                                        <ComboBox x:Name="TourRate" Grid.Column="2" Classes="Industry IndustryInput" ItemsSource="{Binding AvailableSampleRates}"
                                                   Text="{Binding SampleRate}" IsEditable="True" />
                                     </Grid>
 
@@ -346,7 +353,7 @@
                                         <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Options.Audio.StereoSource}" />
                                         <TextBlock Classes="IndustryHelpGlyph" Text="{loc:Translate Options.HelpGlyph}" ToolTip.Tip="{loc:Translate Options.Audio.StereoSource.Help}" />
                                     </StackPanel>
-                                    <WrapPanel>
+                                    <WrapPanel x:Name="TourChannels">
                                         <RadioButton Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniRadioTheme}" Margin="0,0,4,4" GroupName="StereoSource" Content="{loc:Translate Options.Audio.StereoSource.Mono}" IsChecked="{Binding IsCaptureChannelMonoSelected}" />
                                         <RadioButton Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniRadioTheme}" Margin="0,0,4,4" GroupName="StereoSource" Content="{loc:Translate Options.Audio.StereoSource.Left}" IsChecked="{Binding IsCaptureChannelLeftSelected}" />
                                         <RadioButton Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniRadioTheme}" Margin="0,0,4,4" GroupName="StereoSource" Content="{loc:Translate Options.Audio.StereoSource.Right}" IsChecked="{Binding IsCaptureChannelRightSelected}" />
@@ -364,13 +371,15 @@
                 <TabItem Classes="Industry" Header="{loc:Translate Options.Radio.Tab}">
                     <ScrollViewer>
                         <StackPanel Spacing="{StaticResource IndustrySpacingGroup}" Margin="{StaticResource IndustryPaddingGroup}">
+                            <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" HorizontalAlignment="Right"
+                                    Command="{Binding Tour.ShowCommand}" Content="{loc:Translate GuidedQso.TourReplay}"/>
                             <ContentControl Classes="Industry" Theme="{StaticResource IndustryBlueprintBorderTheme}" Padding="{StaticResource IndustryGbPadding}">
                                 <StackPanel Spacing="{StaticResource IndustrySpacingSnug}">
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource IndustrySpacingTight}">
                                         <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Options.Radio.Backend}" />
                                         <TextBlock Classes="IndustryHelpGlyph" Text="{loc:Translate Options.HelpGlyph}" ToolTip.Tip="{loc:Translate Options.Radio.Backend.Help}" />
                                     </StackPanel>
-                                    <WrapPanel>
+                                    <WrapPanel x:Name="TourBackend">
                                         <RadioButton Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniRadioTheme}" Margin="0,0,4,4"
                                                      GroupName="RadioBackend"
                                                      Content="{loc:Translate Options.Radio.Backend.None}"
@@ -417,7 +426,7 @@
                                              ToolTip.ShowOnDisabled="True" — Avalonia doesn't show
                                              tooltips on a disabled control by default, so without
                                              this a disabled button would just sit there unexplained. -->
-                                        <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary"
+                                        <Button x:Name="TourConnect" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary"
                                                 Content="{Binding ConnectRadioButtonLabel}"
                                                 Command="{Binding ToggleRadioConnectionCommand}"
                                                 IsEnabled="{Binding CanToggleRadioConnection}"
@@ -675,7 +684,7 @@
                                 <StackPanel Spacing="{StaticResource IndustrySpacingSnug}">
                                     <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="4">
                                         <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Options.Radio.PwrLabel.Sstv}" VerticalAlignment="Center" />
-                                        <Slider Grid.Column="1" Classes="Industry h6" Theme="{StaticResource IndustrySliderTheme}"
+                                        <Slider x:Name="TourPower" Grid.Column="1" Classes="Industry h6" Theme="{StaticResource IndustrySliderTheme}"
                                                 Value="{Binding TxVolumePercent}" Minimum="0" Maximum="100" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="2" Classes="IndustryRowValue" Text="{Binding TxVolumeDisplay}" VerticalAlignment="Center" />
                                         <TextBlock Grid.Row="1" Classes="IndustryRowLabel" Text="{loc:Translate Options.Radio.PwrLabel.Drm}" VerticalAlignment="Center"
@@ -712,7 +721,7 @@
                                     <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Options.Radio.SafetyHeader}" />
                                 </HeaderedContentControl.Header>
                                 <StackPanel Spacing="{StaticResource IndustrySpacingSnug}">
-                                    <CheckBox Classes="Industry" Theme="{StaticResource IndustryCheckBoxTheme}"
+                                    <CheckBox x:Name="TourSwr" Classes="Industry" Theme="{StaticResource IndustryCheckBoxTheme}"
                                               Content="{loc:Translate Options.Radio.SwrCutoffEnabled}"
                                               IsChecked="{Binding SwrCutoffEnabled}"
                                               ToolTip.Tip="{loc:Translate Options.Radio.SwrCutoffEnabled.Help}" />
@@ -1353,6 +1362,7 @@
                 <Button Grid.Column="4" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnPrimary" Padding="7,0" Content="{loc:Translate Options.Save}" Command="{Binding SaveCommand}" IsVisible="{Binding !IsConfirmingResetAll}" />
             </Grid>
 
+            <controls:TourOverlay Grid.RowSpan="3" ZIndex="10" DataContext="{Binding Tour}" IsVisible="{Binding Active}"/>
         </Grid>
     </Border>
 

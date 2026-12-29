@@ -38,8 +38,9 @@ public partial class TourOverlay : Decorator
     {
         if (!IsEffectivelyVisible || DataContext is not GuidedTourViewModel { Active: true } tour)
         {
-            if (_step != null && TopLevel.GetTopLevel(this) is { } top)
-                top.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.Name == "GuidedQsoTour" && b.IsEffectivelyVisible)?.Focus();
+            if (_step != null && DataContext is GuidedTourViewModel previous && TopLevel.GetTopLevel(this) is { } top)
+                top.GetVisualDescendants().OfType<Button>()
+                    .FirstOrDefault(b => b.Command == previous.ShowCommand && b.IsEffectivelyVisible)?.Focus();
             _step = null;
             _anchors = [];
             _spots = [];
@@ -58,7 +59,10 @@ public partial class TourOverlay : Decorator
             foreach (var target in _anchors)
             {
                 if (target.TransformToVisual(this) is not { } transform ||
-                    !new Rect(Bounds.Size).Contains(new Rect(target.Bounds.Size).TransformToAABB(transform)))
+                    !new Rect(Bounds.Size).Contains(new Rect(target.Bounds.Size).TransformToAABB(transform)) ||
+                    target.GetVisualAncestors().OfType<ScrollViewer>().Any(viewport =>
+                        target.TransformToVisual(viewport) is { } relative &&
+                        !new Rect(viewport.Bounds.Size).Contains(new Rect(target.Bounds.Size).TransformToAABB(relative))))
                     target.BringIntoView();
             }
             if (!IsKeyboardFocusWithin || tour.First) TourNext.Focus();

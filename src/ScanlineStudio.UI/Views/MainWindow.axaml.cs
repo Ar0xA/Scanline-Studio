@@ -334,7 +334,7 @@ public partial class MainWindow : Window
 
         Opened += (_, _) =>
         {
-            if (DataContext is MainViewModel { SelectedTabIndex: 0 } vm) _ = vm.Tour.VisitAsync(0);
+            if (DataContext is MainViewModel { SelectedTabIndex: 0 } vm) _ = vm.Tour.VisitAsync(0, () => vm.RadioStatus.IsDecodingImage);
         };
 
         // Independent proof of the backend Avalonia really started ("XID" = X11/XWayland), not what Host asked for.
@@ -633,6 +633,8 @@ public partial class MainWindow : Window
                     try
                     {
                         var window = new OptionsWindowView { DataContext = optionsViewModel };
+                        window.Opened += (_, _) => vm.Tour.ShowCommand.CanExecuteChanged += optionsViewModel.UpdateTourAvailability;
+                        window.Closed += (_, _) => vm.Tour.ShowCommand.CanExecuteChanged -= optionsViewModel.UpdateTourAvailability;
                         window.Opened += (_, _) =>
                         {
                             if (logger is not null && logger.IsEnabled(LogLevel.Debug))
@@ -695,7 +697,7 @@ public partial class MainWindow : Window
                             // same reasoning as RefreshSenseLevelFromSession immediately above.
                             vm.RxImage.RefreshAutoSlantEnabledFromSession();
                             if (optionsViewModel.LaunchTourOnClose is { } tab)
-                                Avalonia.Threading.Dispatcher.UIThread.Post(() => vm.Tour.Start(tab));
+                                Avalonia.Threading.Dispatcher.UIThread.Post(() => vm.LaunchTour(tab));
                         };
                         // Options > General's Config/Database "Restart Now" -- closes THIS dialog
                         // first, then (from that window's own Closed event, not inline right after
@@ -1280,6 +1282,7 @@ public partial class MainWindow : Window
                     try
                     {
                         var window = new ToneGeneratorWindowView { DataContext = vm.RadioStatus };
+                        window.AttachTour(vm.CalibrationTour, () => vm.RadioStatus.IsDecodingImage);
                         WithStop(window).ShowDialog(this);
                         if (logger is not null)
                         {

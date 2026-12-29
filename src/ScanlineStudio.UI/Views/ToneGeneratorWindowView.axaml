@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:loc="using:ScanlineStudio.UI.Localization"
+        xmlns:controls="using:ScanlineStudio.UI.Controls"
         xmlns:vm="using:ScanlineStudio.UI.ViewModels"
         x:Class="ScanlineStudio.UI.Views.ToneGeneratorWindowView"
         x:DataType="vm:RadioStatusViewModel"
@@ -33,20 +34,20 @@
                 <StackPanel Spacing="{StaticResource IndustrySpacingSnug}">
                     <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate ToneGenerator.FrequencyLabel}" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                        <NumericUpDown Classes="Industry" Value="{Binding TuneFrequencyHz}" Minimum="100" Maximum="3000" Increment="10" FormatString="0" IsEnabled="{Binding !IsTuning}" />
+                        <NumericUpDown x:Name="TourFrequency" Classes="Industry" Value="{Binding TuneFrequencyHz}" Minimum="100" Maximum="3000" Increment="10" FormatString="0" IsEnabled="{Binding !IsTuning}" />
                         <TextBlock Grid.Column="1" Classes="IndustryRowValue" VerticalAlignment="Center" Text="{loc:Translate RadioStatus.Tune.HertzUnit}" />
                     </Grid>
                 </StackPanel>
                 <StackPanel Spacing="{StaticResource IndustrySpacingSnug}">
                     <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate ToneGenerator.DurationLabel}" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
-                        <NumericUpDown Classes="Industry" Value="{Binding TuneDurationSeconds}" Minimum="1" Maximum="300" Increment="1" FormatString="0" IsEnabled="{Binding !IsTuning}" />
+                        <NumericUpDown x:Name="TourDuration" Classes="Industry" Value="{Binding TuneDurationSeconds}" Minimum="1" Maximum="300" Increment="1" FormatString="0" IsEnabled="{Binding !IsTuning}" />
                         <TextBlock Grid.Column="1" Classes="IndustryRowValue" VerticalAlignment="Center" Text="{loc:Translate RadioStatus.Tune.SecondsUnit}" />
                     </Grid>
                 </StackPanel>
 
                 <!-- The tone plays at the selected family's Pwr level, so show which one. -->
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <Grid x:Name="TourLevel" ColumnDefinitions="*,Auto" ColumnSpacing="6">
                     <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{Binding TxLevelLabel}" />
                     <TextBlock Grid.Column="1" Classes="IndustryRowValue" VerticalAlignment="Center" Text="{Binding TxVolumeDisplay}" />
                 </Grid>
@@ -58,12 +59,16 @@
             </StackPanel>
 
             <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource IndustrySpacingTight}" Margin="0,11,0,0">
-                <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnPrimary" Padding="7,0"
+                <Button x:Name="ReplayCalibration" IsVisible="False" HorizontalAlignment="Left"
+                        Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0"
+                        Content="{loc:Translate GuidedQso.TourReplay}" />
+                <Button x:Name="TourTune" Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnPrimary" Padding="7,0"
                         Content="{Binding TuneButtonLabel}" Command="{Binding TuneCommand}"
                         ToolTip.Tip="{loc:Translate RadioStatus.Tune.Help}" />
                 <Button Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0"
                         Content="{loc:Translate ToneGenerator.CloseButton}" Click="CloseButton_OnClick" />
             </Grid>
+            <controls:TourOverlay x:Name="ToneTour" Grid.RowSpan="2" ZIndex="10" IsVisible="False"/>
         </Grid>
     </Border>
 </Window>

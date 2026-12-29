@@ -221,7 +221,7 @@ public sealed class OperatorWorkflowTests
             RealWindowTestSupport.PumpDispatcher();
             vm.Callsign = "N0CALL";
             var picker = window.GetVisualDescendants().OfType<ComboBox>().Single(b => b.Name == "TourTab");
-            Assert.Equal(5, picker.ItemCount);
+            Assert.Equal(9, picker.ItemCount);
             var reminder = window.GetVisualDescendants().OfType<CheckBox>().Single(b => Equals(b.Content, locale.GetString("Tours.NextVisit")));
             picker.SelectedIndex = MainViewModel.GuidedQsoTabIndex;
             RealWindowTestSupport.PumpDispatcher();
@@ -488,6 +488,103 @@ public sealed class OperatorWorkflowTests
             Dispatcher.UIThread.RunJobs();
             App.ApplyFontScale(AppFontScale.Normal);
             App.Services = original;
+        }
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(LanguageScales))]
+    public async Task ExtraTourPopupsAreReadOnly(string language, AppFontScale scale)
+    {
+        var original = App.Services;
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        await locale.SetCultureAsync(CultureInfo.GetCultureInfo(language));
+        using var services = new ServiceCollection().AddSingleton<ILocalizationService>(locale).BuildServiceProvider();
+        App.Services = services;
+        MainWindow? main = null;
+        OptionsWindowView? options = null;
+        ToneGeneratorWindowView? tone = null;
+        try
+        {
+            App.ApplyFontScale(scale);
+            using var store = new FakeSettingsStore();
+            var session = new FakeSstvSessionService { AvailableModes = [RealWindowTestSupport.TestMode] };
+            var radio = new FakeRadioSessionService();
+            using var vm = new OptionsWindowViewModel(TestOptionsSettings.Create(store),
+                locale, new FakeAudioDeviceEnumerator(), new FakeLogbookSessionService(), store,
+                radio, new FakeHamlibDiscoveryService(), new FakeFilePickerService(), session,
+                new FakeSerialPortEnumerator(), new FakeReceiveHistoryStore(),
+                new FakeAppLocationsService(), new FakeApplicationRestarter(), new FakeAppearanceSettingsService(),
+                NullLogger<OptionsWindowViewModel>.Instance);
+            options = new OptionsWindowView { DataContext = vm, Width = 660, Height = 420 };
+            options.Show();
+            foreach (var tab in new[] { OptionsWindowViewModel.AudioTabIndex, OptionsWindowViewModel.RadioTabIndex })
+            {
+                vm.SelectedTabIndex = tab;
+                RealWindowTestSupport.PumpDispatcher();
+                Assert.False(vm.Tour.Active);
+                var play = options.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.Tour.ShowCommand && b.IsEffectivelyVisible);
+                play.BringIntoView();
+                RealWindowTestSupport.PumpDispatcher();
+                Click(play, options);
+                Walk(options, vm.Tour, 4);
+            }
+            options.Close();
+            var owner = CreateMain(session, locale, services, new FakeTemplateStore(), realImages: true);
+            tone = new ToneGeneratorWindowView { DataContext = owner.RadioStatus };
+            tone.AttachTour(owner.CalibrationTour, () => false);
+            tone.Show();
+            RealWindowTestSupport.PumpDispatcher();
+            Click(tone.GetVisualDescendants().OfType<Button>().Single(b => b.Command == owner.CalibrationTour.ShowCommand), tone);
+            Walk(tone, owner.CalibrationTour, 4);
+            tone.Close();
+            main = new MainWindow { Width = 1280, Height = 640, DataContext = owner };
+            main.Show();
+            RealWindowTestSupport.PumpDispatcher();
+            var editor = Assert.IsType<TxImageEditorPaneViewModel>(owner.ActiveEditor);
+            var originalElements = editor.OverlayElements.ToArray();
+            owner.Tour.ShowEditorCommand.Execute(null);
+            Assert.Equal(MainViewModel.TransmitTabIndex, owner.SelectedTabIndex);
+            Walk(main, owner.Tour, 5);
+            Assert.Same(editor, owner.ActiveEditor);
+            Assert.Equal(originalElements, editor.OverlayElements);
+            Assert.Empty(session.TuneCalls);
+            Assert.Empty(session.TransmitCalls);
+            Assert.Empty(radio.TestPttCalls);
+        }
+        finally
+        {
+            if (tone?.IsVisible == true) tone.Close();
+            if (options?.IsVisible == true) options.Close();
+            if (main?.IsVisible == true) main.Close();
+            Dispatcher.UIThread.RunJobs();
+            App.ApplyFontScale(AppFontScale.Normal);
+            App.Services = original;
+        }
+
+        static void Walk(Window window, GuidedTourViewModel tour, int steps)
+        {
+            for (var i = 1; i <= steps; i++)
+            {
+                RealWindowTestSupport.PumpDispatcher();
+                Assert.True(tour.Active, $"No popup in {window.GetType().Name} at step {i}.");
+                Assert.Contains($"{i} / {steps}", tour.Heading, StringComparison.Ordinal);
+                CheckPopup(window, tour, 1);
+                var target = window.GetVisualDescendants().OfType<Control>()
+                    .Single(c => c.Name == tour.Target && c.IsEffectivelyVisible);
+                foreach (var viewport in target.GetVisualAncestors().OfType<ScrollViewer>())
+                {
+                    var center = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), viewport)!.Value;
+                    Assert.True(new Rect(viewport.Bounds.Size).Contains(center), $"{tour.Target} scrolled out of view at {center}.");
+                }
+                var overlay = window.GetVisualDescendants().OfType<ScanlineStudio.UI.Controls.TourOverlay>().Single();
+                var spot = overlay.TranslatePoint(overlay.Highlights.Single().Center, window)!.Value;
+                Assert.Same(overlay, window.InputHitTest(spot));
+                var next = window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == tour.NextCommand);
+                CheckVisible(next, window);
+                Click(next, window);
+            }
+            Assert.False(tour.Active);
         }
     }
 

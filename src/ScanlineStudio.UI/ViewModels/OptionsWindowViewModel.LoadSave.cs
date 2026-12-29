@@ -132,6 +132,8 @@ public sealed partial class OptionsWindowViewModel
             }
 
             _loadSucceeded = true;
+            Tour.UpdateAvailability();
+            TryShowReminder();
         }
         catch (Exception ex)
         {
@@ -313,6 +315,12 @@ public sealed partial class OptionsWindowViewModel
         if (await SaveCoreAsync())
         {
             await ShowPostSaveWarningsAsync();
+            if (launch is GuidedTourViewModel.Audio or GuidedTourViewModel.Radio)
+            {
+                SelectedTabIndex = launch == GuidedTourViewModel.Audio ? AudioTabIndex : RadioTabIndex;
+                if (!Tour.Active) Tour.Start(launch.Value);
+                return;
+            }
             LaunchTourOnClose = launch;
             RequestClose?.Invoke();
         }

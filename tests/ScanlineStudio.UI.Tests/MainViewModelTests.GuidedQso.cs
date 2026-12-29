@@ -19,6 +19,7 @@ public sealed partial class MainViewModelTests
         Assert.True(main.Tour.Active);
         Assert.True(main.Tour.First);
         await pane.StartLiveCommand.ExecuteAsync("Caller");
+        Assert.True(pane.Touring);
         await pane.PreviewAutoCommand.ExecuteAsync(null);
         await pane.RehearseCommand.ExecuteAsync("Responder");
         await pane.SetupCommand.ExecuteAsync(null);

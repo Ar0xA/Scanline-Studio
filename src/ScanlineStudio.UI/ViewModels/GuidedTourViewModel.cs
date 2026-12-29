@@ -8,6 +8,13 @@ namespace ScanlineStudio.UI.ViewModels;
 
 public sealed partial class GuidedTourViewModel : ViewModelBase
 {
+    // First five entries correspond to main tabs. Additional routes share a tab or run in a dialog.
+    public const int Audio = 5;
+    public const int Radio = 6;
+    public const int Calibration = 7;
+    public const int TemplateEditor = 8;
+    public const int LastRoute = TemplateEditor;
+
     private sealed record Step(string Target, string Heading, string Text);
     private sealed record Route(string Key, Step[] Steps);
 
@@ -40,11 +47,37 @@ public sealed partial class GuidedTourViewModel : ViewModelBase
             new("LogCall", "Panes.Logbook.FormHeader", "Tours.Draft"),
             new("LogSent LogReceived", "GuidedQso.Report", "Tours.Reports"),
             new("LogActions", "Panes.Logbook.Log", "Tours.Save")]),
+        Audio => new("Audio", [
+            new("TourCapture", "Options.Audio.CaptureDevice", "Tours.Capture"),
+            new("TourPlayback", "Options.Audio.PlaybackDevice", "Tours.Playback"),
+            new("TourRate", "Options.Audio.SampleRate", "Tours.Rate"),
+            new("TourChannels", "Options.Audio.StereoSource", "Tours.Channels")]),
+        Radio => new("Radio", [
+            new("TourBackend", "Options.Radio.Backend", "Tours.Backend"),
+            new("TourConnect", "Options.Radio.Connect", "Tours.Connect"),
+            new("TourPower", "Options.Radio.PwrHeader", "Tours.Power"),
+            new("TourSwr", "Options.Radio.SafetyHeader", "Tours.Swr")]),
+        Calibration => new("Calibration", [
+            new("TourFrequency", "ToneGenerator.FrequencyLabel", "Tours.Frequency"),
+            new("TourDuration", "ToneGenerator.DurationLabel", "Tours.Duration"),
+            new("TourLevel", "Options.Radio.PwrHeader", "Tours.Level"),
+            new("TourTune", "RadioStatus.Tune", "Tours.Tune")]),
+        TemplateEditor => new("TemplateEditor", [
+            new("CancelButton", "Panes.TxImageEditor.NewTemplate", "Tours.NewTemplate"),
+            new("AddTextButton", "Panes.TxImageEditor.AddText", "Tours.AddText"),
+            new("TourInspector", "Panes.TxImageEditor.InspectorHeader", "Tours.Inspector"),
+            new("TourFields", "Panes.TxImageEditor.QsoFillHeader", "Tours.Fields"),
+            new("ContextBarSaveButton", "Panes.TxImageEditor.SaveTemplate", "Tours.SaveTemplate")]),
         _ => throw new ArgumentOutOfRangeException(nameof(index)),
     };
 
     internal static string TabKey(int index) => GetRoute(index).Key;
-    private readonly MainViewModel _owner;
+    private readonly Func<int> _selected;
+    private readonly Func<int, bool> _available;
+    private readonly Action<int>? _navigate;
+    private readonly Action<bool>? _setQsoTour;
+    internal event Action<int>? Dismissed;
+    private int _routeId;
     private readonly ISettingsStore _settings;
     private readonly ILocalizationService _strings;
     private readonly ILogger _log;
@@ -63,64 +96,91 @@ public sealed partial class GuidedTourViewModel : ViewModelBase
     public string NextLabel => _strings.GetString(Last ? "GuidedQso.TourDone" : "GuidedQso.TourNext");
 
     internal GuidedTourViewModel(MainViewModel owner, ISettingsStore settings, ILocalizationService strings, ILogger logger)
+        : this(settings, strings, logger, () => owner.SelectedTabIndex, id =>
+            id is >= 0 and <= LastRoute && owner.TxControls.CanChangeMode &&
+            !owner.TxControls.GuidedQso.ShowAutoNotice &&
+            (id != MainViewModel.GuidedQsoTabIndex || owner.TxControls.GuidedQso is { Idle: true, Busy: false }))
     {
-        _owner = owner;
-        _settings = settings;
-        _strings = strings;
-        _log = logger;
+        _navigate = id => owner.SelectedTabIndex = id == TemplateEditor ? MainViewModel.TransmitTabIndex : id;
+        _setQsoTour = active => owner.TxControls.GuidedQso.Touring = active;
         owner.TxControls.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is null or "" or nameof(TxControlsPaneViewModel.CanChangeMode))
-                ShowCommand.NotifyCanExecuteChanged();
+                UpdateAvailability();
         };
         owner.TxControls.GuidedQso.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is null or "" or nameof(GuidedQsoPaneViewModel.Busy)
                 or nameof(GuidedQsoPaneViewModel.Idle) or nameof(GuidedQsoPaneViewModel.ShowAutoNotice))
-                ShowCommand.NotifyCanExecuteChanged();
+                UpdateAvailability();
         };
     }
 
-    internal bool Available(int tab) => tab is >= 0 and <= MainViewModel.LogbookTabIndex &&
-        _owner.TxControls.CanChangeMode &&
-        !_owner.TxControls.GuidedQso.ShowAutoNotice &&
-        (tab != MainViewModel.GuidedQsoTabIndex || _owner.TxControls.GuidedQso is { Idle: true, Busy: false });
+    internal GuidedTourViewModel(ISettingsStore settings, ILocalizationService strings, ILogger logger,
+        Func<int> selected, Func<int, bool> available)
+    {
+        _settings = settings;
+        _strings = strings;
+        _log = logger;
+        _selected = selected;
+        _available = available;
+    }
 
-    internal async Task VisitAsync(int tab)
+    internal bool Available(int id) => _available(id);
+
+    internal async Task VisitAsync(int tab, Func<bool> receiving)
     {
         var revision = ++_revision;
         Close();
-        ShowCommand.NotifyCanExecuteChanged();
-        if (!Available(tab) || _owner.RadioStatus.IsDecodingImage) return;
+        UpdateAvailability();
+        if (!Available(tab) || receiving()) return;
         try
         {
             var fallback = _settings.FallbackServeCount;
             var settings = await _settings.LoadAsync();
-            if (revision != _revision || _settings.FallbackServeCount != fallback || !Available(tab) || _owner.RadioStatus.IsDecodingImage) return;
-            if (TourSettings.Load(settings).NextVisit.GetValueOrDefault(TabKey(tab)))
+            if (revision != _revision || _settings.FallbackServeCount != fallback || !Available(tab) || receiving()) return;
+            var reminders = TourSettings.Load(settings).NextVisit;
+            if (reminders.GetValueOrDefault(TabKey(tab)))
                 Open(tab, _positions.GetValueOrDefault(tab));
+            else if (tab == MainViewModel.TransmitTabIndex && reminders.GetValueOrDefault(TabKey(TemplateEditor)))
+                Open(TemplateEditor, _positions.GetValueOrDefault(TemplateEditor));
         }
         catch (Exception ex) { Failed(_log, ex); }
     }
 
-    private bool CanShow() => Available(_owner.SelectedTabIndex);
+    internal void UpdateAvailability()
+    {
+        // Only the modal dialogs can cover Stop. A QSO command briefly sets Busy before
+        // checking Touring, so the main tour must stay active through that notification.
+        if (Active && _routeId is Audio or Radio or Calibration && !Available(_routeId)) Close();
+        ShowCommand.NotifyCanExecuteChanged();
+        ShowEditorCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanShow() => Available(_selected());
 
     [RelayCommand(CanExecute = nameof(CanShow))]
-    private void Show() => Start(_owner.SelectedTabIndex);
+    private void Show() => Start(_selected());
+
+    private bool CanShowEditor() => Available(TemplateEditor);
+
+    [RelayCommand(CanExecute = nameof(CanShowEditor))]
+    private void ShowEditor() => Start(TemplateEditor);
 
     internal void Start(int tab)
     {
         if (!Available(tab)) return;
-        _owner.SelectedTabIndex = tab;
+        _navigate?.Invoke(tab);
         ++_revision;
         Open(tab, 0);
     }
 
     private void Open(int tab, int step)
     {
+        _routeId = tab;
         _route = GetRoute(tab);
         _index = step;
-        _owner.TxControls.GuidedQso.Touring = tab == MainViewModel.GuidedQsoTabIndex;
+        _setQsoTour?.Invoke(tab == MainViewModel.GuidedQsoTabIndex);
         Refresh();
     }
 
@@ -132,15 +192,22 @@ public sealed partial class GuidedTourViewModel : ViewModelBase
     private void Refresh()
     {
         Navigation(_log, Target);
-        if (Active) _positions[_owner.SelectedTabIndex] = _index;
+        if (Active) _positions[_routeId] = _index;
         OnPropertyChanged(string.Empty);
+    }
+
+    internal void Leave()
+    {
+        ++_revision;
+        Close();
+        UpdateAvailability();
     }
 
     private void Close()
     {
         if (!Active) return;
         _route = null;
-        _owner.TxControls.GuidedQso.Touring = false;
+        _setQsoTour?.Invoke(false);
         Refresh();
     }
 
@@ -167,7 +234,8 @@ public sealed partial class GuidedTourViewModel : ViewModelBase
     {
         if (_route is not { } route) return;
         ++_revision;
-        _positions.Remove(_owner.SelectedTabIndex);
+        _positions.Remove(_routeId);
+        Dismissed?.Invoke(_routeId);
         Close();
         try
         {

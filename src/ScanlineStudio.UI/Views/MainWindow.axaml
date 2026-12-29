@@ -169,6 +169,7 @@
                  as the sole trailing item. -->
             <MenuItem Header="{loc:Translate MainWindow.Menu.Help}">
                 <MenuItem Header="{loc:Translate Tours.ThisTab}" Command="{Binding Tour.ShowCommand}" />
+                <MenuItem Header="{loc:Translate Tours.EditorTour}" Command="{Binding Tour.ShowEditorCommand}" />
                 <MenuItem Header="{loc:Translate MainWindow.Menu.Help.UserGuide}" Command="{Binding OpenUserGuideCommand}" />
                 <Separator />
                 <MenuItem Header="{loc:Translate MainWindow.Menu.Help.OpenWebsite}" Command="{Binding OpenWebsiteCommand}" />

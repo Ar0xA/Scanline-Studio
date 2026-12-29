@@ -64,6 +64,84 @@ public sealed partial class MainViewModelTests
     }
 
     [AvaloniaTheory]
+    [InlineData(GuidedTourViewModel.Audio, OptionsWindowViewModel.AudioTabIndex, "TourCapture")]
+    [InlineData(GuidedTourViewModel.Radio, OptionsWindowViewModel.RadioTabIndex, "TourBackend")]
+    public async Task TourOptions_StartsInDialogAndClearsOnlyItsReminder(int id, int tab, string first)
+    {
+        using var store = new FakeSettingsStore();
+        using var options = TourOptions(store);
+        options.SelectedTourTab = GuidedTourViewModel.Calibration;
+        options.ShowTourNextVisit = true;
+        options.SelectedTourTab = id;
+        options.ShowTourNextVisit = true;
+        var closed = false;
+        options.RequestClose += () => closed = true;
+        await options.SaveCommand.ExecuteAsync("Tour");
+        Assert.False(closed);
+        Assert.Null(options.LaunchTourOnClose);
+        Assert.Equal(tab, options.SelectedTabIndex);
+        Assert.Equal(first, options.Tour.Target);
+        await options.Tour.EndCommand.ExecuteAsync(null);
+        Assert.False(options.ShowTourNextVisit);
+        await options.ApplyCommand.ExecuteAsync(null);
+        using var reopened = TourOptions(store);
+        reopened.SelectedTabIndex = tab;
+        Assert.False(reopened.Tour.Active);
+        reopened.SelectedTourTab = GuidedTourViewModel.Calibration;
+        Assert.True(reopened.ShowTourNextVisit);
+        reopened.SelectedTourTab = id;
+        reopened.ShowTourNextVisit = true;
+        await reopened.SaveCommand.ExecuteAsync(null);
+        using var next = TourOptions(store);
+        next.SelectedTabIndex = tab;
+        Assert.Equal(first, next.Tour.Target);
+    }
+
+    [AvaloniaFact]
+    public async Task TourOptions_EditorAndTransmitHaveIndependentReminders()
+    {
+        using var store = new FakeSettingsStore();
+        using var options = TourOptions(store);
+        options.SelectedTourTab = MainViewModel.TransmitTabIndex;
+        options.ShowTourNextVisit = true;
+        options.SelectedTourTab = GuidedTourViewModel.TemplateEditor;
+        options.ShowTourNextVisit = true;
+        await options.SaveCommand.ExecuteAsync("Tour");
+        Assert.Equal(GuidedTourViewModel.TemplateEditor, options.LaunchTourOnClose);
+        var (main, session, _, _, _, _) = CreateMainViewModel(store: store);
+        main.SelectedTabIndex = MainViewModel.TransmitTabIndex;
+        Assert.Equal("TxModeChoice", main.Tour.Target);
+        await main.Tour.EndCommand.ExecuteAsync(null);
+        main.SelectedTabIndex = 0;
+        main.SelectedTabIndex = MainViewModel.TransmitTabIndex;
+        Assert.Equal("CancelButton", main.Tour.Target);
+        await main.Tour.EndCommand.ExecuteAsync(null);
+        main.SelectedTabIndex = 0;
+        main.SelectedTabIndex = MainViewModel.TransmitTabIndex;
+        Assert.False(main.Tour.Active);
+        Assert.Empty(session.TransmitCalls);
+    }
+
+    [AvaloniaFact]
+    public async Task TourOptions_CalibrationCannotCoverStopDuringTune()
+    {
+        var (main, session, _, _, _, _) = CreateMainViewModel();
+        Dispatcher.UIThread.RunJobs();
+        session.TuneGate = new TaskCompletionSource();
+        var tune = main.RadioStatus.TuneCommand.ExecuteAsync(null);
+        Assert.False(main.CalibrationTour.ShowCommand.CanExecute(null));
+        main.CalibrationTour.ShowCommand.Execute(null);
+        Assert.False(main.CalibrationTour.Active);
+        main.TxControls.StopTransmitCommand.Execute(null);
+        await tune.WaitAsync(TimeSpan.FromSeconds(3));
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(main.CalibrationTour.ShowCommand.CanExecute(null));
+        main.CalibrationTour.ShowCommand.Execute(null);
+        Assert.Equal("TourFrequency", main.CalibrationTour.Target);
+        Assert.Single(session.TuneCalls);
+    }
+
+    [AvaloniaTheory]
     [InlineData("true", false)]
     [InlineData("false", true)]
     [InlineData("\"invalid\"", true)]

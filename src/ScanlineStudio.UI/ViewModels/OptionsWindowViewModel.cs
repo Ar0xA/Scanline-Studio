@@ -121,11 +121,39 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private CultureInfo? _selectedCulture;
 
+    public GuidedTourViewModel Tour { get; }
+    internal Func<bool>? IsReceivingPicture { get; set; }
+    private int CurrentTour => SelectedTabIndex switch
+    {
+        AudioTabIndex => GuidedTourViewModel.Audio,
+        RadioTabIndex => GuidedTourViewModel.Radio,
+        _ => -1,
+    };
+
+    partial void OnSelectedTabIndexChanged(int value)
+    {
+        Tour.Leave();
+        TryShowReminder();
+    }
+
+    internal void UpdateTourAvailability(object? sender, EventArgs args)
+    {
+        Tour.UpdateAvailability();
+        OnPropertyChanged(nameof(CanLaunchTour));
+    }
+
+    private void TryShowReminder()
+    {
+        if (!_loadSucceeded || CurrentTour < 0 || IsReceivingPicture?.Invoke() == true) return;
+        if (_tourSettings.NextVisit.GetValueOrDefault(GuidedTourViewModel.TabKey(CurrentTour)))
+            Tour.Start(CurrentTour);
+    }
+
     private TourSettings _tourSettings = new();
     private TourSettings _tourDefaults = new();
     private bool _tourSettingsChanged;
     internal Func<int, bool>? CanRunTour { get; set; }
-    public bool CanLaunchTour => SelectedTourTab is >= 0 and <= MainViewModel.LogbookTabIndex &&
+    public bool CanLaunchTour => SelectedTourTab is >= 0 and <= GuidedTourViewModel.LastRoute &&
         !IsKeyingTestActive && (CanRunTour?.Invoke(SelectedTourTab) ?? true);
     public int? LaunchTourOnClose { get; private set; }
 
@@ -135,10 +163,10 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
 
     public bool ShowTourNextVisit
     {
-        get => SelectedTourTab is >= 0 and <= MainViewModel.LogbookTabIndex && _tourSettings.NextVisit.GetValueOrDefault(GuidedTourViewModel.TabKey(SelectedTourTab));
+        get => SelectedTourTab is >= 0 and <= GuidedTourViewModel.LastRoute && _tourSettings.NextVisit.GetValueOrDefault(GuidedTourViewModel.TabKey(SelectedTourTab));
         set
         {
-            if (SelectedTourTab is < 0 or > MainViewModel.LogbookTabIndex || ShowTourNextVisit == value) return;
+            if (SelectedTourTab is < 0 or > GuidedTourViewModel.LastRoute || ShowTourNextVisit == value) return;
             _tourSettingsChanged = true;
             _tourSettings = _tourSettings.With(GuidedTourViewModel.TabKey(SelectedTourTab), value);
             OnPropertyChanged();
@@ -772,6 +800,19 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
         _applicationRestarter = applicationRestarter;
         _appearanceSettings = appearanceSettings;
         _logger = logger;
+        Tour = new(settingsStore, localization, logger, () => CurrentTour, id =>
+            id >= 0 && id == CurrentTour && _loadSucceeded && !IsKeyingTestActive &&
+            !IsConnectingRadio && (CanRunTour?.Invoke(id) ?? true));
+        Tour.Dismissed += id =>
+        {
+            _tourSettings = _tourSettings.With(GuidedTourViewModel.TabKey(id), false);
+            OnPropertyChanged(nameof(ShowTourNextVisit));
+        };
+        PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is nameof(IsKeyingTestActive) or nameof(IsConnectingRadio))
+                Tour.UpdateAvailability();
+        };
 
         _isRadioConnected = radioSession.RigId != "none";
         _connectionEventsSubscription = radioSession.ConnectionEvents.Subscribe(OnConnectionEvent);
@@ -794,6 +835,7 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
 
     private void OnCultureChanged()
     {
+        Tour.RefreshLanguage();
         OnPropertyChanged(string.Empty);
         foreach (var profile in DrmProfiles)
         {

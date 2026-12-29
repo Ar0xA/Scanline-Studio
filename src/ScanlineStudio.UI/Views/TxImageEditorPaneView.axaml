@@ -2539,7 +2539,7 @@
                          template/selector machinery elsewhere). -->
                     <HeaderedContentControl Grid.Row="2" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" Padding="{StaticResource IndustryGbPaddingNested}" ClipToBounds="False">
                         <HeaderedContentControl.Header>
-                            <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.TxImageEditor.InspectorHeader}" />
+                            <TextBlock x:Name="TourInspector" Classes="IndustryGbTitle" Text="{loc:Translate Panes.TxImageEditor.InspectorHeader}" />
                         </HeaderedContentControl.Header>
                         <StackPanel Spacing="{StaticResource IndustrySpacingTight}">
                             <!-- design-fidelity Phase E (#4): converted from a plain Button strip
@@ -3100,7 +3100,7 @@
                              outright, not just re-aligned — a fill-bar row count carries no actionable
                              information for the operator. -->
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="{StaticResource IndustrySpacingTight}">
-                            <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.TxImageEditor.QsoFillHeader}" />
+                            <TextBlock x:Name="TourFields" Classes="IndustryGbTitle" Text="{loc:Translate Panes.TxImageEditor.QsoFillHeader}" />
                             <Border Grid.Column="1" Background="{DynamicResource IndustryAttentionTint}" Padding="4,0" IsVisible="{Binding ReplyWarning, Converter={x:Static ObjectConverters.IsNotNull}}" ToolTip.Tip="{Binding ReplyWarning}">
                                 <TextBlock Text="{Binding ReplyWarning}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource IndustryAttentionTintText}" VerticalAlignment="Center" />
                             </Border>
