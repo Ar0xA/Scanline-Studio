@@ -40,10 +40,14 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     private string? _problem;
     private QsoTurn? _invalidSlot;
 
+    private readonly TimeProvider _clock;
+
     public GuidedQsoPaneViewModel(ISstvSessionService session, IRadioSessionService radio, ISettingsStore settings, ITemplateStore templates, ITransmitImagePreparer preparer,
         IMacroTextResolver macros, ILocalizationService strings, ILogger logger,
-        IImageFileLoader loader, Services.IFilePickerService picker, Func<IGuidedTransmission, Task<bool>> send)
+        IImageFileLoader loader, Services.IFilePickerService picker, Func<IGuidedTransmission, Task<bool>> send,
+        TimeProvider? clock = null)
     {
+        _clock = clock ?? TimeProvider.System;
         _radio = radio;
         _loader = loader;
         _picker = picker;

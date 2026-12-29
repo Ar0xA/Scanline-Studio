@@ -1,5 +1,6 @@
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Microsoft.Extensions.Time.Testing;
 using ScanlineStudio.Abstractions.Imaging;
 using ScanlineStudio.Abstractions.Cw;
 using ScanlineStudio.Abstractions.Radio;
@@ -48,7 +49,8 @@ public sealed partial class MainViewModelTests
     [InlineData(false)]
     public async Task GuidedLive_BothRolesRequireApprovalAndKeepOneAccurateDraft(bool caller)
     {
-        var (main, session, _, history, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC");
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 31, 23, 59, 58, TimeSpan.Zero));
+        var (main, session, _, history, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC", clock: clock);
         var pane = main.TxControls.GuidedQso;
         var editor = main.ActiveEditor;
         main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
@@ -59,7 +61,20 @@ public sealed partial class MainViewModelTests
         await pane.SendCommand.ExecuteAsync(null);
         Assert.Equal(QsoTurn.Cq, pane.Turn);
         Assert.Empty(session.TransmitCalls);
-        if (caller) await SendLiveAsync(pane);
+        if (caller)
+        {
+            await pane.ReviewCommand.ExecuteAsync(null);
+            session.TransmitGate = new();
+            var interrupted = pane.SendCommand.ExecuteAsync(null);
+            main.TxControls.StopTransmitCommand.Execute(null);
+            session.TransmitGate.SetResult();
+            await interrupted;
+            Assert.Equal("GuidedQso.Unsent", pane.Problem);
+            session.TransmitGate = null;
+            clock.Advance(TimeSpan.FromSeconds(4));
+            await SendLiveAsync(pane);
+            clock.Advance(TimeSpan.FromMinutes(2));
+        }
         Arrive(session, history, 1, "DL2XYZ");
         await ReadLiveAsync(pane);
         Assert.Equal("DL2XYZ", pane.SenderCall);
@@ -97,7 +112,7 @@ public sealed partial class MainViewModelTests
         if (caller) await SendLiveAsync(pane);
         else pane.FinishCommand.Execute(null);
         Assert.True(pane.CanLog);
-        Assert.Equal(caller ? 3 : 2, session.TransmitCalls.Count);
+        Assert.Equal(caller ? 4 : 2, session.TransmitCalls.Count);
         Assert.Same(editor, main.ActiveEditor);
         main.Logbook.FormCallsign = "UNSAVED";
         main.Logbook.ConfirmRequested = _ => Task.FromResult(false);
@@ -109,6 +124,7 @@ public sealed partial class MainViewModelTests
         Assert.False(pane.CanLog);
         Assert.Equal(MainViewModel.LogbookTabIndex, main.SelectedTabIndex);
         Assert.Equal("DL2XYZ", main.Logbook.FormCallsign);
+        if (caller) Assert.Equal(new DateTimeOffset(2027, 1, 1, 0, 0, 2, TimeSpan.Zero), main.Logbook.FormStartUtc);
         Assert.Equal("574", main.Logbook.FormRstReceived);
         Assert.Equal("585", main.Logbook.FormRstSent);
         main.Logbook.FormRstReceived = "584";

@@ -118,7 +118,7 @@ public sealed partial class GuidedQsoPaneViewModel
         if (auto && !Arm()) return;
         Inbox.Prune();
         Live = true;
-        _started = DateTimeOffset.UtcNow;
+        _started = default;
         _mode = caller ? CallingMode : null;
         _exchange = GuidedQso.Start(station, caller);
         Report = "";
@@ -418,6 +418,7 @@ public sealed partial class GuidedQsoPaneViewModel
             return;
         }
         Revoke();
+        var attemptStarted = _clock.GetUtcNow();
         _sending = true;
         try
         {
@@ -433,7 +434,9 @@ public sealed partial class GuidedQsoPaneViewModel
             _sending = false;
         }
         if (_disposed || _exchange != q) return;
-        if (card.Report != null) _reportSentAt = DateTimeOffset.UtcNow;
+        // A stopped or rejected CQ never starts a contact, even across UTC midnight.
+        if (card.Turn == QsoTurn.Cq) _started = attemptStarted;
+        if (card.Report != null) _reportSentAt = _clock.GetUtcNow();
         // RX may have acquired the reply before this dispatcher continuation ran.
         ConsumePicture(approved.ReceptionCutoff);
         Sent(q, card);
