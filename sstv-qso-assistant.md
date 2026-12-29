@@ -6,7 +6,16 @@ Implementation plan · 29 December 2026 · base `0.9.5-beta` at `007a09b5`
 
 [Open the interactive walkthrough](sstv-qso-walkthrough.html) locally to try the five pictures, change a report and compare an ordinary reception with matching or conflicting IDs. This early concept alternates between stations. In the app, open **Guided QSO** after Logbook and practice from one station throughout. Practice uses simulated pictures and never transmits or logs.
 
-Build the guided exchange first. Default to **FSK-ID** when answering a CQ. Offer **CW-ID** and **Both** as alternatives. Qualify FSK first, then test CW and the combined transmission separately. Keep normal identification unchanged by default. Offer enhanced transmission only after testing it against existing receivers. A station that receives just the image must be able to finish the entire QSO.
+## Try the current branch
+
+1. Open **Guided QSO** after **Logbook**. In **Templates and reply ID**, preview each of the five cards and save your choices. The responder starts with **FSK-ID**. **CW-ID** and **Both** are available when enabled in station settings. The caller uses the station settings.
+2. Try **Practice answering** first. For live use, set your callsign in Options and choose **Prepare live CQ** or **Choose a live CQ**. A responder takes the mode from the accepted CQ.
+3. Pick a completed live picture, press **Open picture**, check the sender and confirm the picture is a CQ or addressed to you. Only recent saved live receptions are eligible. Use manual Transmit if the picture was never saved or the ID uses a sound file.
+4. Check the report they gave you against the picture. **Use CW report** appears for a complete matching directed message when CW reception is enabled. Confirm acknowledgements yourself. Leave the echo blank unless they repeated your report.
+5. Enter the RSV you give them. The optional station default fills this field once and stays editable. Sync SNR is shown separately. **Change picture** clears your pending reply and lets you reopen or replace the received picture before sending. A missing or unsuitable layout can be replaced for this turn with **Use built-in card**.
+6. Press **Review transmission**, check the picture, duration and IDs, then listen before pressing **Transmit**. Each send requires a fresh review. After a stop or failure, review again. The last 73 is optional. **Review log entry** opens a draft for you to check and save.
+
+**Current limits.** The pictures carry the full exchange. Live sends retain ordinary station identification. No extra FSK packet or automatic CW exchange text is transmitted. The CW suggestion uses the existing decoder. It can miss long messages at the default listening duration. Measurement-based RSV scoring still needs graded receptions. The remaining sections include design targets and lab proposals, including controls that are not yet available.
 
 ## 1. What the operator sees
 
@@ -30,7 +39,7 @@ A's log is sent 585, received 574. B's is sent 574, received 585. No report is i
 
 ### Give Guided QSO its own tab
 
-Add **Guided QSO** after **Logbook** in the [fixed window](src/ScanlineStudio.UI/Views/MainWindow.axaml). Keep all existing tab positions and shortcuts. The operator stays at one station for the entire contact. Show a clearly marked practice path alongside the eventual live path.
+Add **Guided QSO** after **Logbook** in the [fixed window](src/ScanlineStudio.UI/Views/MainWindow.axaml). Keep all existing tab positions and shortcuts. The operator stays at one station for the entire contact. Keep practice and live actions visually distinct.
 
 - **Guided QSO** — choose **Call CQ**, **Answer a CQ** or **Templates and reply ID**. Compare the last received picture on the left with the next outgoing picture on the right. Show the contact, step, reports and one primary action. While waiting, keep the last sent picture labelled as such. Show mode, duration including IDs, keying method and global Stop TX before a live send. The operator approves each transmission.
 - **Receive** — offer **Answer CQ** for a selected live picture. For replies to our CQ, list recent candidates in Guided QSO with time, call, source and thumbnail. The operator chooses the station. New frames never steal focus or change tabs.
@@ -140,6 +149,24 @@ A candidate for measuring feasibility, with no marker claimed as allocated
 | Error check | 16 | CRC over header fields and payload. Publish exact parameters, packing, bit order and independent test vectors before adoption. |
 
 Use byte buffers for protocol data. Test Manchester coding across sync through CRC at 22 ms per transmitted tone. This costs 6.60 s for two six-character calls (150 data bits) or 11.88 s for two 16-character calls, **before** reset and guards. Two consecutive equal tones last 44 ms, close to the legacy 50 ms guard detector. An unknown marker only resets an aligned decoder. Check shifted starts, the first six transmitted bits against `0x2A` and `0x2D`, field boundaries, dropouts, clock error, false VIS, false NR and next-frame acquisition. See [the receiver state machine](src/ScanlineStudio.Core.Sstv/NarrowFskHeaderDecoder.cs). Reject this framing if old receivers misbehave.
+
+### Offline results on this branch
+
+The [test-only packet](tests/ScanlineStudio.Application.Tests/GuidedFskExperiment.cs) uses pilot `0xD53`, version 1 and steps 0–4 in table order. Write each field most significant bit first, sender before recipient, then new report before echo. Calls use ASCII minus 32. Encode RSV as `1 + ((R − 1) × 9 + S − 1) × 5 + V − 1` or zero for absent. Use CRC-16 with polynomial `0x1021`, initial value `0xffff`, no reflection or final XOR, over the pilot through the echo, excluding padding. Only stored bytes have trailing zero padding. Encode logical 0 as 01 and 1 as 10. Symbol 0 is 2100 Hz and 1 is 1900 Hz. The [independent vector generator](scripts/guided_fsk_vectors.py) uses polynomial long division.
+
+**Keep the pilot offline.** At symbol offset 17 the test stream contains a six-symbol legacy narrow sync pattern when read least significant bit first. That identifies a risk, not an observed receiver lock. The [audio probe](tests/ScanlineStudio.Application.Tests/GuidedFskAudioTests.cs) sends no audio to a device. It feeds two MN73 pictures into Scanline at 11,025 Hz. Between them it inserts nothing, matched silence or the trial tones (100 ms at 2100 Hz, 22 ms at 1900 Hz, Manchester data and 100 ms at 2100 Hz). The test checks the second line-zero anchor against matched silence within one sample, and matched silence against the ordinary baseline within one sample.
+
+| Offline check | Result | Scope |
+|---|---|---|
+| Ordinary RM12 transmission with FSK, CW or both | Identical samples for each guided and ordinary pair | Scanline encoder with simulated playback and radio |
+| First picture with FSK alone or FSK, compact NR and CW | Both pictures reached their last row pair, ordinary calls and NR matched, no restarts | Scanline MN73 test, no CW transcript or pixel check |
+| Local WAV export and readback, same three variants and two ID settings per mode | Second anchor relative to next picture start stayed at 14,924 samples for MN73 and 18,883 for Robot 36 | Twelve synthetic mono 16-bit PCM files, one sample rate, one receiver |
+
+**CW coexistence failed a stress check.** Decode the first tail directly with `ClassicalCwDecoder`, starting at the empty-call FSK-enabled encode length minus 3,307 samples. With a second Robot 36 picture immediately after the trial burst, 12 seconds gave `DE W1AW` and 20 seconds gave no text. With equal silence in place of the burst, the 20-second result was `DE W1AW EE`. Removing the following picture restored exact text with and without the burst for 12, 15 and 20 seconds. Inserting a gap before the burst from 100 ms through 3 s did not reliably restore the 20-second result with the next picture present. No complete exchange was falsely recognized in the twelve-file check at 12 and 20 seconds.
+
+These are deliberately overlapping audio windows. A [live session](src/ScanlineStudio.Application/SstvSessionService.CwId.cs) drops a still-open CW capture on the next mode lock. The test isolates decoder sensitivity and does not reproduce the live callback sequence. Test a bounded end to the Morse interval before adopting any trailing burst. Simply extending the capture window can make results worse.
+
+For an independent check, import the standard, silence and trial files into each receiver offline with transmission disabled. Compare within each mode and ID setting. Expect W1AW, optional compact NR 123 and CW `DE W1AW`, then DL2XYZ. Record the program version, supported mode, decoded text and image, duplicate or spurious events, and whether the next frame was acquired. A receiver that cannot handle the ordinary control is inconclusive. Keep MMSSTV, YONIQ, QSSTV and older Scanline results open until measured. Obtain independent legacy capture fixtures as described in [the CW and FSK plan](fsk_cwid.md) before changing decoder defaults.
 
 **Timing matters.** The 28 WPM report above takes 13.18 s including the 300 ms footer, ordinary six-character FSK call without NR and 11.47 s of Morse. Adding 6.60 s of new FSK and 222 ms of guards/start brings it to about 20 s before a reset gap. Show total airtime before Send. Use actual encoder sample counts, including filters, NR and tails, for preview, playback and completion. Give enhanced RX a separate bounded capture budget. Check long calls and slow speeds before keying. When over budget offer **Send standard** or a qualified single channel. Never clip a message, key again or silently change settings.
 
