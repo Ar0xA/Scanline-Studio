@@ -68,6 +68,101 @@ public sealed class SstvSessionServiceStationIdTests
         return store;
     }
 
+    private static SstvModeDefinition GuidedMode => SstvModeRegistry.MartinM1;
+    private static IImageSource GuidedImage => new ArrayImageSource(GuidedMode.ImageWidth, GuidedMode.ImageHeight, new Rgb24[GuidedMode.ImageWidth * GuidedMode.ImageHeight]);
+
+    [Theory]
+    [InlineData(GuidedIdentification.Fsk, true, false)]
+    [InlineData(GuidedIdentification.Cw, false, true)]
+    [InlineData(GuidedIdentification.Both, true, true)]
+    [InlineData(GuidedIdentification.Station, true, true)]
+    public async Task GuidedReview_FreezesImageAndUsesConfiguredSubsetForOneSend(GuidedIdentification choice, bool fsk, bool cw)
+    {
+        var (service, encoder, _, store) = CreateService();
+        WithOperatorSettings(store, new() { Callsign = "PA1ABC" });
+        WithStationIdSettings(store, new() { FskIdTxEnabled = true, CwIdMode = CwIdMode.Cw,
+            CwText = "DE %m", NrRstEnabled = true, NrRstText = "595123" });
+        var pixels = new Rgb24[GuidedMode.ImageWidth * GuidedMode.ImageHeight];
+        pixels[0] = new(1, 2, 3);
+        var task = service.ReviewGuidedAsync(GuidedMode, new ArrayImageSource(GuidedMode.ImageWidth, GuidedMode.ImageHeight, pixels), "PA1ABC", choice);
+        pixels[0] = default;
+        var reviewed = Assert.IsAssignableFrom<IGuidedTransmission>(await task);
+        Assert.Equal(new Rgb24(1, 2, 3), reviewed.Image.GetScanline(0)[0]);
+        Assert.Equal(TimeSpan.FromSeconds((double)encoder.SamplesToYield.Length / encoder.SampleRate), reviewed.Duration);
+        Assert.Null(encoder.LastStationIdOptions);
+        Assert.Equal(0, encoder.TransmissionRefCount);
+        await service.TransmitGuidedAsync(reviewed);
+        Assert.Same(reviewed.Identification, encoder.LastStationIdOptions);
+        Assert.Same(encoder.LastEstimateStationIdOptions, encoder.LastStationIdOptions);
+        Assert.Equal(fsk, reviewed.Identification.FskIdEnabled);
+        Assert.Equal(cw, reviewed.Identification.CwEnabled);
+        Assert.Equal(cw ? "DE PA1ABC" : "", reviewed.Identification.CwResolvedText);
+        Assert.Equal(fsk ? "595123" : null, reviewed.Identification.NrRstText);
+        Assert.Equal(0, encoder.TransmissionRefCount);
+        var ordinary = await service.GetStationIdTransmitOptionsAsync();
+        Assert.True(ordinary.CwEnabled && ordinary.FskIdEnabled);
+    }
+
+    [Theory]
+    [InlineData("PA1ABCDEFGHIJKLM", true)]
+    [InlineData("PA1ABCDEFGHIJKLMN", false)]
+    [InlineData(" PA1ABCDEFGHIJKLM", false)]
+    public async Task GuidedReview_RefusesLossyFskCalls(string raw, bool allowed)
+    {
+        var (service, _, _, store) = CreateService();
+        WithOperatorSettings(store, new() { Callsign = raw });
+        WithStationIdSettings(store, new() { FskIdTxEnabled = true });
+        foreach (var choice in new[] { GuidedIdentification.Fsk, GuidedIdentification.Station })
+            Assert.Equal(allowed, await service.ReviewGuidedAsync(GuidedMode, GuidedImage, raw.Trim(), choice) != null);
+    }
+
+    [Fact]
+    public async Task GuidedReview_RejectsDisabledOrConflictingIdentification()
+    {
+        var (service, encoder, _, store) = CreateService();
+        WithOperatorSettings(store, new() { Callsign = "PA1ABC" });
+        foreach (var choice in new[] { GuidedIdentification.Fsk, GuidedIdentification.Cw, GuidedIdentification.Both })
+            Assert.Null(await service.ReviewGuidedAsync(GuidedMode, GuidedImage, "PA1ABC", choice));
+        Assert.NotNull(await service.ReviewGuidedAsync(GuidedMode, GuidedImage, "PA1ABC", GuidedIdentification.Station));
+        WithStationIdSettings(store, new() { FskIdTxEnabled = true, CwIdMode = CwIdMode.SoundFile, SoundFileMmvPath = "id.mmv" });
+        Assert.Null(await service.ReviewGuidedAsync(GuidedMode, GuidedImage, "PA1ABC", GuidedIdentification.Fsk));
+        Assert.Equal(0, encoder.TransmissionRefCount);
+    }
+
+    [Fact]
+    public async Task GuidedReview_RequiresCallInCwAndIgnoresSuppressedCwSettings()
+    {
+        var (service, encoder, _, store) = CreateService();
+        WithOperatorSettings(store, new() { Callsign = "PA1ABC" });
+        var ids = new StationIdSettings { FskIdTxEnabled = true, CwIdMode = CwIdMode.Cw, CwText = "@@@" };
+        WithStationIdSettings(store, ids);
+        foreach (var choice in new[] { GuidedIdentification.Cw, GuidedIdentification.Both, GuidedIdentification.Station })
+            Assert.Null(await service.ReviewGuidedAsync(GuidedMode, GuidedImage, "PA1ABC", choice));
+        var reviewed = await service.ReviewGuidedAsync(GuidedMode, GuidedImage, "PA1ABC", GuidedIdentification.Fsk);
+        WithStationIdSettings(store, ids with { CwText = "DE %m", CwWpm = 17 });
+        await service.TransmitGuidedAsync(reviewed!);
+        Assert.False(encoder.LastStationIdOptions!.CwEnabled);
+    }
+
+    [Fact]
+    public async Task GuidedSend_RejectsCancellationAndDriftBeforeEncoding()
+    {
+        var (service, encoder, _, store) = CreateService();
+        WithOperatorSettings(store, new() { Callsign = "PA1ABC" });
+        var reviewed = (await service.ReviewGuidedAsync(GuidedMode, GuidedImage, "PA1ABC", GuidedIdentification.Station))!;
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => service.TransmitGuidedAsync(reviewed, new(true)));
+        await Assert.ThrowsAsync<ArgumentException>(() => service.TransmitGuidedAsync(reviewed));
+        reviewed = (await service.ReviewGuidedAsync(GuidedMode, GuidedImage, "PA1ABC", GuidedIdentification.Station))!;
+        encoder.SampleRate++;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.TransmitGuidedAsync(reviewed));
+        encoder.SampleRate--;
+        reviewed = (await service.ReviewGuidedAsync(GuidedMode, GuidedImage, "PA1ABC", GuidedIdentification.Station))!;
+        WithStationIdSettings(store, new() { FskIdTxEnabled = true });
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.TransmitGuidedAsync(reviewed));
+        Assert.Null(encoder.LastStationIdOptions);
+        Assert.Equal(0, encoder.TransmissionRefCount);
+    }
+
     [Fact]
     public async Task TransmitAsync_NoSectionsConfigured_ResolvesToNothingEnabled()
     {

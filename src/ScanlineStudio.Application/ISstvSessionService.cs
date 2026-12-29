@@ -645,6 +645,15 @@ public interface ISstvSessionService : IAsyncDisposable
     /// MODAL, so it could otherwise pop up mid-transmission and block reaching Stop TX.</summary>
     Task TransmitAsync(SstvModeDefinition mode, IImageSource image, CancellationToken ct = default);
 
+    /// <summary>Freeze the rendered image, resolved IDs and timing. Returns null when the
+    /// requested ID conflicts with station settings. Never keys the radio.</summary>
+    Task<IGuidedTransmission?> ReviewGuidedAsync(SstvModeDefinition mode, IImageSource image,
+        string station, GuidedIdentification choice, CancellationToken ct = default);
+
+    /// <summary>Send exactly the reviewed picture after checking for settings drift.</summary>
+    Task TransmitGuidedAsync(IGuidedTransmission reviewed, CancellationToken ct = default);
+
+
     /// <summary>Transmits <paramref name="image"/> as a DRM (HamDRM/EasyPal-compatible) JPEG 2000 file, the way
     /// QSSTV does: JP2 at the ratio derived from <see cref="DrmTxSettings.TargetJp2Bytes"/>, the optional
     /// 1 s VOX tone, then the DRM frames at 48 kHz. Shares <see cref="TransmitAsync"/>'s PTT, RX-pause,

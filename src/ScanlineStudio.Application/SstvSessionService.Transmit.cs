@@ -28,13 +28,19 @@ public sealed partial class SstvSessionService
             // Reuse the exact resolved options for estimation and encoding. Estimation traverses
             // the scanlines, so keep that work off the caller's UI thread.
             var totalSamplesEstimate = await Task.Run(() => _encoder.EstimateSampleCount(mode, image, stationId, sampleRateOffsetHz), ct).ConfigureAwait(false);
-            await PlayWithPttAsync(_encoder.EncodeBatchedAsync(mode, image, stationId, sampleRateOffsetHz, txBpfEnabled, txBpfTapCount, txLpfEnabled, txLpfFrequencyHz, ct), _encoder.SampleRate, TxLevelFamily.Sstv, ct, totalSamplesEstimate: totalSamplesEstimate).ConfigureAwait(false);
+            await PlaySstvAsync(mode, image, stationId, sampleRateOffsetHz, txBpfEnabled, txBpfTapCount, txLpfEnabled,
+                txLpfFrequencyHz, totalSamplesEstimate, ct).ConfigureAwait(false);
         }
         finally
         {
             encoderReconfig?.EndTransmission();
         }
     }
+
+    private Task PlaySstvAsync(SstvModeDefinition mode, IImageSource image, StationIdTransmitOptions stationId,
+        double offset, bool bpf, int taps, bool lpf, double cutoff, long samples, CancellationToken ct) =>
+        PlayWithPttAsync(_encoder.EncodeBatchedAsync(mode, image, stationId, offset, bpf, taps, lpf, cutoff, ct),
+            _encoder.SampleRate, TxLevelFamily.Sstv, ct, totalSamplesEstimate: samples);
 
     public Task TuneAsync(TxLevelFamily family, double frequencyHz, TimeSpan duration, CancellationToken ct = default)
     {

@@ -204,6 +204,9 @@ internal sealed class FakeSstvSessionServiceForCorrelation : ISstvSessionService
 
     public Task<string?> GetOperatorGridAsync(CancellationToken ct = default) => throw NotExercised();
 
+    public Task<IGuidedTransmission?> ReviewGuidedAsync(SstvModeDefinition mode, IImageSource image, string station,
+        GuidedIdentification choice, CancellationToken ct = default) => throw NotExercised();
+    public Task TransmitGuidedAsync(IGuidedTransmission reviewed, CancellationToken ct = default) => throw NotExercised();
     public Task<StationIdTransmitOptions> GetStationIdTransmitOptionsAsync(CancellationToken ct = default) => throw NotExercised();
 
     public Task<SoundFileIdValidationResult> ValidateStationIdSoundFileAsync(string path, CancellationToken ct = default) => throw NotExercised();

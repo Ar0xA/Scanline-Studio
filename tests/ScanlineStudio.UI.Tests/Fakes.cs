@@ -998,6 +998,21 @@ internal sealed class FakeSstvSessionService : ISstvSessionService
     {
     }
 
+    private sealed record Review(SstvModeDefinition Mode, IImageSource Image,
+        StationIdTransmitOptions Identification, TimeSpan Duration) : IGuidedTransmission;
+    public List<GuidedIdentification> GuidedReviews { get; } = [];
+    public bool GuidedUnavailable { get; set; }
+    public Task<IGuidedTransmission?> ReviewGuidedAsync(SstvModeDefinition mode, IImageSource image, string station,
+        GuidedIdentification choice, CancellationToken ct = default)
+    {
+        GuidedReviews.Add(choice);
+        return Task.FromResult<IGuidedTransmission?>(GuidedUnavailable ? null
+            : new Review(mode, image, StationIdTransmitOptionsToReturn, TimeSpan.FromSeconds(110)));
+    }
+
+    public Task TransmitGuidedAsync(IGuidedTransmission reviewed, CancellationToken ct = default) =>
+        TransmitAsync(reviewed.Mode, reviewed.Image, ct);
+
     public Task TransmitAsync(SstvModeDefinition mode, IImageSource image, CancellationToken ct = default)
     {
         TransmitCalls.Add((mode, image));
