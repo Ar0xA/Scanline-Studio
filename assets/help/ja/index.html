@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Scanline Studio 用のオフラインユーザーガイド、クロスプラットフォームのSSTVが受信、編集、送信、ギャラリー、およびログアプリケーション。">
+  <meta name="help-version" content="2026.09">
+  <title>Scanline Studio · ユーザーガイド</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script>
+    window.ScanlineHelpStrings = {
+      noResultsTemplate: "「{query}」のヘルプトピックが見つかりません。少数の言葉か異なった単語を試みて下さい。",
+      unversioned: "未バージョン"
+    };
+  </script>
+  <script src="../help-search.js" defer></script>
+  <script src="../help.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">コンテンツのヘルプ</a>
+
+  <header class="app-header">
+    <div class="brand" aria-label="Scanline Studio ユーザーガイド">
+      <span class="brand-mark" aria-hidden="true">S▥</span>
+      <span>
+        <span class="brand-name">Scanline Studio</span>
+        <span class="brand-subtitle">オフラインユーザーガイド</span>
+      </span>
+    </div>
+
+    <div class="search-shell" role="search">
+      <label class="search-label" for="help-search">ガイドを探す</label>
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="help-search" type="search" placeholder="受信、CAT、テンプレート、エラーを検索する…" autocomplete="off" spellcheck="false" role="combobox" aria-haspopup="listbox" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+        <kbd class="search-shortcut" aria-hidden="true">Ctrl K</kbd>
+      </div>
+      <div id="search-results" class="search-results" role="listbox" aria-label="検索結果のヘルプ" hidden></div>
+    </div>
+
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="help-sidebar" aria-expanded="false">
+      コンテンツ
+    </button>
+  </header>
+
+  <noscript>
+    <p class="noscript-note">生成されたコンテンツメニューを検索し、JavaScriptが必要です。すべてのヘルプのトピックは、それなしで以下に読みやすくなります。</p>
+  </noscript>
+
+  <div class="layout">
+    <aside id="help-sidebar" class="sidebar" aria-label="ヘルプ内容">
+      <h2 class="toc-heading">コンテンツ</h2>
+      <nav id="help-toc">
+        <p>コンテンツの読み込み…</p>
+      </nav>
+    </aside>
+
+    <main id="main-content" class="content">
+      <section class="hero" aria-labelledby="guide-title">
+        <p class="kicker">SSTV オペレータハンドブック</p>
+        <h1 id="guide-title">Scanline Studio · ユーザーガイド</h1>
+        <p class="hero-lede">
+          局を設定し、SSTV の写真を受け取り、検査し、モード・エキサクト伝送を準備し、受信した画像を管理し、検索可能な QSO ログを 1 つのワークスペースからすべて保存します。
+        </p>
+        <div class="hero-meta">
+          <span>ガイドの修正: <span data-help-version>現在の位置:</span></span>
+          <span>オフラインで動作する</span>
+          <span>Windows · Linux · macOS</span>
+        </div>
+      </section>
+
+      <nav class="quick-links" aria-label="共通の開始ポイント">
+        <a class="quick-link" href="#first-time-setup">
+          <span class="quick-link-label">詳しくはこちら</span>
+          <span class="quick-link-title">アプリケーションのセットアップ</span>
+          <span class="quick-link-copy">オーディオデバイスを選択し、局の詳細を入力し、必要に応じて無線機を接続します。</span>
+        </a>
+        <a class="quick-link" href="#receive-first-picture">
+          <span class="quick-link-label">空気の上に</span>
+          <span class="quick-link-title">写真を受け取ります</span>
+          <span class="quick-link-copy">レベルをチェックし、リスニングを開始し、VISモードの検出を休息させます。</span>
+        </a>
+        <a class="quick-link" href="#troubleshooting">
+          <span class="quick-link-label">何か間違っている?</span>
+          <span class="quick-link-title">問題のトラブルシューティング</span>
+          <span class="quick-link-copy">解読、スラント画像、または失敗したPTTなどの症状から動作します。</span>
+        </a>
+      </nav>
+
+      <article id="welcome" class="help-topic" data-help-topic data-category="はじめに" data-keywords="about overview purpose sstv yoniq mmsstv cross platform user interface tabs Scanline Studioへようこそ">
+        <p class="topic-category">はじめに</p>
+        <h2>Scanline Studioへようこそ</h2>
+        <p>
+          Scanline Studioは、受信、準備、送信、整理、およびアナログSSTV画像のロギングのためのクロスプラットフォームアマチュア無線機アプリケーションです。現代的なオーディオ、CAT、イメージ、ログワークフローを備えたYONIQ、MMSSTVフォークの地上アップ書きです。
+        </p>
+
+        <h3>メインタブ5枚</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tab</th><th>利用する</th></tr></thead>
+            <tbody>
+              <tr><td>受信</td><td>オーディオを監視し、写真をデコードし、同期と信号の品質を検査し、現在のフレームで動作させます。</td></tr>
+              <tr><td>送信</td><td>SSTVモードとイメージを選択し、外出フレームを編集し、識別を設定して送信します。</td></tr>
+              <tr><td>ギャラリー</td><td>保存された受信を自動的にブラウズし、検索してフラグを付けて、メモを追加したり、エクスポートしたり、QSOsにリンクしたりします。</td></tr>
+              <tr><td>ログ</td><td>QSO レコードの作成と編集、ログを検索し、ADIF をインポートまたはエクスポートします。</td></tr>
+              <tr><td><a href="#guided-qso">交信ガイド</a></td><td>コンタクトを練習し、レイアウトを選択し、各ライブ写真を承認します。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note"><strong>設計によるオフライン。</strong> コア受信、編集、送信、ギャラリー、ログワークはクラウドサービスに依存しません。QRZ.com コールサインのルックアップは任意オンライン特徴です。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="requirements" class="help-topic" data-help-topic data-category="はじめに" data-keywords="requirements hardware sound card interface radio transceiver cable audio operating system hamlib rigctld flrig 必要なもの">
+        <p class="topic-category">はじめに</p>
+        <h2>必要なもの</h2>
+        <p>正確な局は異なりますが、一般的なオンエアセットアップにはこれらの部品が含まれています。</p>
+        <ul>
+          <li>A Windows, Linuxまたは macOS コンピュータと Scanline Studio インストールします。</li>
+          <li>無線機の受信した音声を運ぶ音の入力。</li>
+          <li>無線機の送信オーディオ入力に接続された音声出力。</li>
+          <li>あなたが使用することを計画するSSTV活動に適したアマチュア無線機トランシーバー。</li>
+          <li>周波数、モードおよび場所のための法的局免許証そして操作の特権。</li>
+          <li>オプション <a class="term" href="#glossary-cat">CAT</a>/<a class="term" href="#glossary-ptt">PTT</a> リンクされたHamlibによる制御、 <code>rigctld</code>または <code>flrig</code>.</li>
+        </ul>
+        <div class="safety"><strong>RF 安全。</strong> 実用的にダミーロードでテストして下さい。無線の伝送ドライブを低速で始動し、ALCとSWRを見て、無線機およびインターフェイスメーカーの接地、分離およびデューティサイクルガイダンスに従う。</div>
+        <p>CAT は任意です。とり <strong>なし(無線制御なし)</strong> 選択すると、まだTXオーディオを受信して生成できますが、Scanline Studio外で無線をチューニングし、キーを押します。</p>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="first-time-setup" class="help-topic" data-help-topic data-category="はじめに" data-keywords="initial first setup configure options audio capture playback callsign grid language storage cat save 初回設定">
+        <p class="topic-category">はじめに</p>
+        <h2>初回設定</h2>
+        <p>最初にオーディオと局のステップを完了します。Scanline Studio を読んで、無線機をコントロールしたい場合は、CAT 制御のみを追加します。</p>
+
+        <ol class="steps">
+          <li>営業拠点 <strong>オプション</strong> メインメニューから。</li>
+          <li>オン <strong>音声</strong>、RX オーディオに接続されたキャプチャデバイスと TX オーディオに接続されている再生デバイスを選択します。</li>
+          <li>特定のDSP -rateの要件がなければ、そのデフォルトでサンプルレートを残します。測定された送信音クロック補正は、 <strong>TXクロックオフセット</strong>、サンプル率ではないです。インターフェイスが2つのチャネルを露出すれば正しいステレオの捕獲源を選んで下さい。</li>
+          <li>オン <strong>局</strong>、あなたのコールサイン、名前およびMaidenheadの格子正方形を書き入れて下さい。これらの値は、テンプレートとログレコードをフィードします。</li>
+          <li>オン <strong>一般</strong>、言語を選択し、ストレージの場所を確認します。</li>
+          <li>CAT を使用する場合、設定してテストします。 <strong>無線機 / CAT</strong>.詳しくはこちら <a href="#radio-cat">無線機とCATのセットアップ</a>.</li>
+          <li>選択する <strong>保存</strong>.</li>
+        </ol>
+
+        <div class="tip"><strong>最初のテストをシンプルに保ちます。</strong> 自動PTT、QRZ.com、転送、または高度なDSP変更を加える前に、音声とデコードを受け取ることを確認します。これは、難易度が向上します。</div>
+
+        <h3>オプションは、一目でタブ</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>オプションタブ</th><th>ドキュメント</th></tr></thead>
+            <tbody>
+              <tr><td>一般</td><td><a href="#general-storage-options">一般およびストレージオプション</a></td></tr>
+              <tr><td>外観</td><td><a href="#appearance-options">出現の選択</a></td></tr>
+              <tr><td>音声</td><td><a href="#audio-options">オーディオ設定</a></td></tr>
+              <tr><td>無線機 / CAT</td><td><a href="#radio-cat">無線機とCATのセットアップ</a>, <a href="#radio-tune-safety">チューンとTXの安全性</a></td></tr>
+              <tr><td>局</td><td><a href="#station-options">局オプション</a></td></tr>
+              <tr><td>デコード</td><td><a href="#decode-options">解読オプション</a></td></tr>
+              <tr><td>局識別</td><td><a href="#identification">局の同一証明</a></td></tr>
+              <tr><td>詳細設定</td><td><a href="#troubleshooting">トラブルシューティング</a> ここの問題に最も可能性が高い設定を参照します。。</td></tr>
+              <tr><td>QRZ.com</td><td><a href="#qrz-forwarding">QRZ.comルックアップとUDPフォワーディング</a></td></tr>
+              <tr><td>フォワーディング</td><td><a href="#qrz-forwarding">QRZ.comルックアップとUDPフォワーディング</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="workspace" class="help-topic" data-help-topic data-category="はじめに" data-keywords="main window layout menu header frequency favourites presets rx level power status tabs receive transmit gallery logbook file configurations calibration tools options help website github about application log menu bar calling frequencies easypal drm hamdrm ワークスペースのツアー">
+        <p class="topic-category">はじめに</p>
+        <h2>ワークスペースのツアー</h2>
+        <p>固定メインウィンドウは、以下の5つのタブで局状態とタスク固有のツールを保持します。</p>
+
+        <h3>メニューバー</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>メニュー</th><th>コンテンツ</th></tr></thead>
+            <tbody>
+              <tr><td>ファイル</td><td>受信したフレームを伝送、出力するためのソースイメージを開き、終了します。</td></tr>
+              <tr><td>構成</td><td>保存した設定プロファイルの切り替え、クローン、名前変更、削除。詳しくはこちら <a href="#configurations">構成</a>.</td></tr>
+              <tr><td>パンフレット</td><td>ループバック自己テストとトーンジェネレータ。詳しくはこちら <a href="#calibration-tools">校正・ツールメニュー</a>.</td></tr>
+              <tr><td>ツール</td><td>WAV ファイルをデコードし、ログを ADIF としてエクスポートし、マクロ参照します。詳しくはこちら <a href="#calibration-tools">校正・ツールメニュー</a>.</td></tr>
+              <tr><td>オプション</td><td>設定ダイアログを直接開きます。下記「オプション参照」のトピックをご覧ください。</td></tr>
+              <tr><td>ヘルプ</td><td>このユーザーガイド、プロジェクトのウェブサイト()<a href="https://scanlinestudio.app">scanlinestudio.app</a>)、プロジェクトの GitHub ページ、アプリケーションログフォルダー、バグを報告し、フィードバックを送信し、更新のチェックを行い、概要(バージョンとライセンス)。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>ヘッダーとトランシーバーコントロール</h3>
+        <ul>
+          <li><strong>周波数およびモード</strong> 接続された無線機の現在の状態を示します。CAT がリンクされると、周波数またはサポートされている無線モードをリクエストできます。</li>
+          <li><strong>お気に入り</strong> 保存された周波数、モードを呼び返し、帯域幅を1つのアクションでフィルタリングします。利用条件 <strong>保存電流</strong> または <strong>編集リスト…</strong> それらを管理するために。詳しくはこちら <a href="#radio-cat">無線機とCAT制御</a> 帯域幅の部分がどのように動作するかについて。</li>
+          <li><strong>周波数の呼び出し</strong> (アッセンブル) <strong>▾</strong> 周波数の右ボタン)は、バンドによる一般的なSSTVとHamDRM呼び出し周波数をリストします。無線機を1つ選び、モードとフィルタ幅を設定します。詳しくはこちら <a href="#radio-cat">無線機とCAT制御</a>.</li>
+          <li><strong>受信レベル</strong> ライブキャプチャレベルを表示します。永久に低い読書を避け、赤い切口を避けて下さい。</li>
+          <li><strong>パープル</strong> アプリケーションのTX再生ゲインです。オペレーティングシステムのデバイスボリュームではなく、無線のRF電源設定ではありません。SSTV と HamDRM の別々のレベルを保持します。 : ラベル (ラベル)<strong>Pwr · SSTV</strong> または <strong>Pwr · HamDRM</strong>) Transmitタブで選択したモードをフォローし、設定するレベルを示します。</li>
+          <li><strong>受信開始</strong> そして、 <strong>受信停止</strong> オーディオキャプチャを制御する。トランシーバーの横にあるステータスは読み取り専用です。ヘッダとステータスバーのショー <strong>受信停止中</strong>, <strong>受信待機中</strong>、保持されたモード、 <strong>SSTV パユース</strong> または <strong>デコード中</strong>.ローカルTX中に、彼らはショー <strong>送信中</strong> または <strong>試験送信中</strong>.解読ブロックを変更 <a href="#appearance-options">出現の選択</a>.</li>
+          <li><strong>送信停止</strong> 各タブでご利用いただけます。送信またはTuneトーンを停止するために使用します。ダイアログをブロックすると、送信中に停止も表示されます。TX、Tune、PTTテスト中にファイルダイアログが利用できなくなります。</li>
+        </ul>
+
+        <h3>ステータスインジケーター</h3>
+        <dl>
+          <dt>CATリンク</dt><dd>構成された無線バックエンドが接続されます。</dd>
+          <dt>TX エラー</dt><dd>最後の送信の試みは、エラーまたは自動SWRカットオフで終了しました。最後の結果が報告されます。次の試みを永久にロックアウトしません。</dd>
+          <dt>ライン、スラント、バッファ、フレーム今日、ログエントリ</dt><dd>現在のセッションのコンパクトな操作テレメトリー。</dd>
+        </dl>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="receive-first-picture" class="help-topic" data-help-topic data-category="新着情報" data-keywords="receive first image picture decode vis listen auto detect audio level save frame abort copy tx log qso prepare reply their call picture actions 最初の写真を受け取る">
+        <p class="topic-category">新着情報</p>
+        <h2>最初の写真を受け取る</h2>
+        <p>Scanline Studio は通常、その着信モードを識別します。 <a class="term" href="#glossary-vis">VIS</a> ヘッダは、一番上から下へ画像を埋めます。詳しくはこちら <a href="#sstv-modes">対応するSSTVモード</a> 認識するモードの完全なリストのために。</p>
+
+        <ol class="workflow">
+          <li>無線機をSSTVアクティビティにチューニングし、正しいサイドバンドとフィルタを選択します。</li>
+          <li>RXメーターは、赤のクリッピング範囲で多くの時間を費やさずに応答します。</li>
+          <li>ヘッダでRXオーディオをオンにします。キャプチャが失敗した場合は、開いた <strong>オーディオ設定…</strong> ステータスバーで、入力を選択し、もう一度試してください。SSTV のため、セット <strong>自動検出</strong> にほんご <strong>受信待機中</strong> または選択するか <strong>再開 SSTV</strong>.SSTV検索がパユースされている間もウォーターフォールは移動できます。</li>
+          <li>有効なヘッダを待ちます。検出されたモード、ラインの進歩および入って来るイメージの更新自動的に。</li>
+        </ol>
+
+        <p>送信者のヘッダーが欠落または破損している場合、クイックモードボタンを使用できます。 <strong>モード</strong> 受信タブでカードをオンにして、すぐにそのモードでデコードを開始します。アクティブなモードを選択すると、再び画像を保持します。選択する <strong>再開</strong> 現在のデコードを破棄し、再び起動します。スロットを右クリックすると、複数のオプションが2つあります。 <strong>このモードを保持する</strong> 各受信をそのモードにロックし、選択したまで送信者のVISヘッダーを無視します。 <strong>解除</strong>. <strong>このスロットをリクエストする</strong> 異なるモードでスロットをポイントします。</p>
+
+        <h3>着信フレームのアクション</h3>
+        <ul>
+          <li>Enter または正しい <strong>相手局コール</strong> 選択する <strong>返信を準備</strong>.開いているカードをアドレスし、写真、クロップ、レイアウトを保持します。異なる呼び出しを交換する前に確認します。Undo を使用して、以前の返信を復元します。</li>
+          <li><strong>受信中断</strong> 現在の受信を放棄し、検索に戻る。</li>
+          <li>営業拠点 <strong>映像のアクション</strong> のための <strong>画像をエクスポート…</strong> または <strong>デコードWAV…</strong>.</li>
+          <li>同じメニューで、選択して下さい <strong>TXの背景として使用して下さい</strong> 受取された映像から始めるため <strong>インセットとしてのインサート</strong> カードに追加します。</li>
+          <li><strong>ログに記録…</strong> ドラフトを開きます。ログインせずに返信できます。</li>
+          <li><strong>録音</strong> 後で診断または再デコードのための着信音を保存します。</li>
+        </ul>
+
+        <div class="note"><strong>自動履歴。</strong> 完了した受信は、構成されたRX画像フォルダ内のPNGファイルとして保存され、ギャラリーにインデックス化されます。マニュアルJPEGエクスポート品質は、これらの歴史PNGファイルを変更しません。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="receive-controls" class="help-topic" data-help-topic data-category="新着情報" data-keywords="sync slant ppm resync correct slant squelch bpf bandpass notch agc buffer clipping auto stop restart sync source input chain dsp afc automatic frequency control signal quality snr signal to noise ratio noise level stations heard worked before fsk cw id new station callsign レセプションコントロールとテレメトリー">
+        <p class="topic-category">新着情報</p>
+        <h2>レセプションコントロールとテレメトリー</h2>
+        <p>受信タブは、デコーダーが何をしているかを示しています。何も調整する必要はありません。</p>
+
+        <h3>駅の聞きと働いた場所</h3>
+        <ul>
+          <li><strong>受信局</strong> アプリケーションが他のステーションの写真を撮ったFSKまたはCWから自動的に読み込まれている識別の実行リストです。あなたからアクションは必要ありません。各行は、デコードされた識別(a)を示していますコールサイン, または CW " のようなテキストDE W1AW")、それがから来たかどうか FSK または CW, 時刻 UTCと、 SSTV 最新モード、最新式、最新仕様 20.FSK または CW のデコードをオンまたはオフにします。 <a href="#identification">局の同一証明</a>.</li>
+          <li><strong>前の作業</strong> 現在の受信のコールサインをログにチェックし、いずれかの表示 <strong>新しい局</strong> または、最新の連絡先のバンドおよび日付。コールサインを一度以上記録すると、カウントが前面に表示されます。新規のものを主張する前に、ログをチェックする代わりにはありません、それはクイックヘッドアップです。</li>
+        </ul>
+
+        <h3>フレームメタデータ</h3>
+        <p>ザ・オブ・ザ・ <strong>フレームメタダタ</strong> 入って来る映像の横のカードは現在の受信のコールサイン、NR/RST、CW ID、名前QTH/GridからQRZ.com、周波数、モードVIS、開始された時間およびファイルサイズを、プラス1フレーム示します <strong>メモ</strong> そして、 <strong>フラグ</strong>.</p>
+        <p>FSK または CW は入力できます <strong>相手局コール</strong>.絵に反してチェックします。後でFSK IDが修正に反対している場合は、選択します <strong>復号したコールを使用</strong> 解読されたIDが正しい場合だけ。 <strong>ルックアップQRZ</strong> 名前、QTH およびグリッドを追加できます。 <a href="#qrz-forwarding">QRZ.com</a> 設定します。以前の局のルックアップは、ラベリングを維持し、新しい応答から除外されます。</p>
+
+        <h3>同期と傾き</h3>
+        <ul>
+          <li><strong>ソース</strong> デコーダーが検索しているかどうか、ロックされているか、または <a class="term" href="#glossary-avt-training">AVT トレーニング</a>.</li>
+          <li><strong>スラント <a class="term" href="#glossary-ppm">ppmの</a></strong> 映像を傾ける音時計の不一致を推定します。</li>
+          <li><strong>再同期</strong> デコダーにラインのタイミングをreacquireするように要求して下さい。</li>
+          <li><strong>傾き補正</strong> バッファリングが有効になったときに、現在の補正を使用してバッファされた行を再描画します。</li>
+          <li><strong>スケルチレベル</strong> SSTV として処理される前に信号が強いか変更して下さい。設定が誤ったデコードを削減するのは、弱い信号を逃すことができる。</li>
+        </ul>
+
+        <h3>入力チェーン</h3>
+        <ul>
+          <li><strong><a class="term" href="#glossary-bpf">BPF</a></strong> RX バンドパスの鋭さを制御します。ワイドは、推奨開始点です。シャープなフィルタは、隣接する干渉を拒否しますが、流出を許容しません。その名の通り、 <strong>ノーマル</strong> フィルターを完全にオフにします。同じ設定は Options → Decode (参照) <a href="#decode-options">解読オプション</a>).受付終了までは、中身の着替えが待ちます。</li>
+          <li><strong>ノッチ</strong> 狭い干渉トーンを抑制します。スペクトルのトレースをクリックして周波数を選択し、それをオンにします。デフォルトではオフで、セッション間では記憶されません。</li>
+          <li>実際にスペクトラムのキャリアを見ることができる限り、ノッチオフを残してください。信号帯域内に設置した狭いフィルタなので、干渉とともに画像を取り外します。その取引は、実際のキャリアに対して行う価値があり、1つなしで純粋な損失です。干渉が消えると再びオフにしてください。</li>
+          <li><strong><a class="term" href="#glossary-agc">AGC</a> ゲイン</strong>, <strong>バッファ</strong>, <strong><a class="term" href="#glossary-xrun">XRUN</a></strong>, と <strong>クリップ</strong> 音声パスを診断するのに役立ちます。</li>
+        </ul>
+
+        <h3>DSP</h3>
+        <ul>
+          <li><strong><a class="term" href="#glossary-afc">AFC</a></strong> 自動周波数制御をオンまたはオフに切り替えます。デフォルトではあります。AFC は、同期トーンを測定し、デコードをマイナスの周波数にシフトします。これにより、局が若干オフに調整されます。信号の代わりにAFCが干渉にロックされていると疑った場合は、オフにします。</li>
+          <li>変更は、現在の写真のときに適用されます。次の行から修正は追加されず、トーンディテクタはわずかな周波数に戻ります。既にデコードされた行は、与えられた修正を保持します。</li>
+          <li>AFC がオフになっている間、 <strong>同期トーン</strong> 信号の品質カードの行は、補正が測定されていないため、ダッシュを示しています。</li>
+          <li>AVT モードは、AFC を使用せず、これが設定されているものは使用しません。</li>
+        </ul>
+
+        <h3>信号の質: SNR</h3>
+        <p>ザ・オブ・ザ・ <strong>SNR</strong> 信号の質カードの列、および <strong>SNR</strong> 映像が受けている間ステータスバーの破片は、ショーします <a class="term" href="#glossary-snr">信号対騒音比</a> デシベルの着信信号の。高い方が良いです。実際のオフエア録画のガイドとして:5–14 dB、および0 dBの下で測定された純粋な騒音であった画像について測定可読性のある写真。固定パスマークではなく、写真や条件を比較するために使用します。</p>
+        <ul>
+          <li>各線の同期パルスで測定されます(ラインの開始時にほとんどのモードで、中央のScottieモードで)。そのパルスは安定したトーンなので、アプリケーションは周囲のノイズからトーンを分離することができます。ノイズは、SSTV信号全体を含む固定400–2500 Hz参照バンドにカウントされます。</li>
+          <li>ライブフィギュアは、最後の16線上に中央にいます。絵が終わると、全体像(その線の中央に)の1つの図は、画像で保存され、 <a href="#gallery">ギャラリー</a>.</li>
+          <li>下記の読書は- 10 dBショーとして示します <strong>&lt; −10 dB</strong> 以上 50 dB として <strong>&gt; 50 dB</strong>.</li>
+          <li>Idle のときのダッシュを示します、 <strong>測定の受信 SNR</strong> オプション → デコード (参照) でオフ <a href="#decode-options">解読オプション</a>)、同期の脈拍が置かれている間各映像の最初のラインの間に、およびAVTモードでは、非同期の脈拍がありません。</li>
+          <li>それだけで対策します。解読された写真は、その上でまたはオフと同一です。</li>
+          <li>オートスラントオフでは、大きなサウンドカードクロックエラーで、測定した場所からパルスドリフトを同期させることができます。数値は低値か消えます。スイッチ自動スラントバック。</li>
+        </ul>
+
+        <div class="warning"><strong>数字だけではチューニングしないでください。</strong> 絵がきれいに解読した場合、スケルチ、BPF、または高度な復調器の設定を変更しないでください。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="spectrum-waterfall" class="help-topic" data-help-topic data-category="新着情報" data-keywords="waterfall spectrum fft signal display bins per pixel start span gain zero peak hold both spec wf notch click スペクトラムとウォーターフォール">
+        <p class="topic-category">新着情報</p>
+        <h2>スペクトラムとウォーターフォール</h2>
+        <p>スペクトルは、現在のオーディオ周波数分布を示しています。ウォーターフォールは時間履歴を追加します。これらのディスプレイは、SSTV信号、干渉、ドリフト、およびクリッピング症状を確認できます。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>コントロール</th><th>エフェクト</th></tr></thead>
+            <tbody>
+              <tr><td>両方/Spec/WF</td><td>ディスプレイ、スペクトラムのみ、またはウォーターフォールのみを表示します。</td></tr>
+              <tr><td>ビン/ px</td><td>水平スペクトル集計と視覚的な詳細を変更します。</td></tr>
+              <tr><td>スタート/スパン</td><td>表示されるオーディオ周波数範囲を選択します。</td></tr>
+              <tr><td>利益/ゼロ</td><td>ディスプレイのスケーリングだけを調整します。キャプチャされたオーディオは変更されません。</td></tr>
+              <tr><td>ピークホールド</td><td>最近のスペクトルピークを保持して、断続的なトーンを簡単に確認できます。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>スペクトルをクリックすると、RXノッチ周波数が選択されます。ノッチはデコーダーの入力に影響を与えます。プロットスペクトラムとウォーターフォールはフィルタリングされた結果を表示しません。利用条件 <strong>ピークホールド</strong> キャリアは1つの周波数を握り、映像の内容がない映像内容からのキャリアを言うため。</p>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="record-redecode" class="help-topic" data-help-topic data-category="新着情報" data-keywords="record wav re-decode decode wav replay audio file diagnose failed reception tools 録音および再デコードの音声">
+        <p class="topic-category">新着情報</p>
+        <h2>録音および再デコードの音声</h2>
+        <p>音声録音では、余計な受信を再試行し、トラブルシューティングの証拠を保存できます。</p>
+        <ol class="steps">
+          <li>選択する <strong>録音</strong> 保存したいシグナルの前または中にある受信タブ。</li>
+          <li>選択する <strong>録音停止</strong> 終了するとき。</li>
+          <li>選択する <strong>ツール → WAVファイルをデコードする…</strong> またはフレームの <strong>デコードWAV…</strong> アクション。</li>
+          <li>WAVファイルを選択し、受信タブをデコーダが再生するように監視します。HamDRM が受信されると、同じリプレイはファイル内の任意の HamDRM 送信をデコードします。</li>
+        </ol>
+        <p>送信モードと再生が自動的に取得されないことを知っているときだけ強制的なクイックモードを試してください。元の録音がクリップされたか、または信号を省略した場合は、再デコードは欠落したオーディオを復元することができません。</p>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="transmit-first-picture" class="help-topic" data-help-topic data-category="送信中" data-keywords="tx transmit first image browse stock mode auto manual switch change resize reflow duration geometry vis output device ptt halt power alc swr drm hamdrm easypal 写真を送信します">
+        <p class="topic-category">送信中</p>
+        <h2>写真を送信します</h2>
+        <p>鍵をつける前に写真と無線機を用意します。エディタは、選択したSSTVモードで必要な正確なピクセル寸法を生成します。代わりにHamDRM(EasyPal)でデジタル送信するには、 <a href="#transmit-drm">HamDRMで画像を送信します(EasyPal)</a>.</p>
+
+        <ol class="workflow">
+          <li>オン <strong>送信</strong>モードを選択します(参照) <a href="#sstv-modes">対応するSSTVモード</a> リスト全体の場合)、または最後に受信したモードで応答するために自動で次のモードを残します。</li>
+          <li>利用条件 <strong>ブラウズ…</strong>、ストックイメージ、受け取った画像、または空のエディタをソースとして作成します。</li>
+          <li>PNG、JPEGまたはBMP を使用します。ベータ版はTIFFファイルを開くことができません。信頼できるTIFF写真をPNGに変換する前に使用してください。</li>
+          <li>より長い映像 4096 どちらのサイドロードでもピクセルがスケールダウンしてフィットします 4096×4096、それはまだ何よりも遠くです SSTV または DRM フレームの使用。こんな写真の非常にタイトな作物は、空気にやわらかく見えることができます。250メガピクセル以上の写真は拒否されます。それらを最初に縮小します。</li>
+          <li>写真をクロップして調整します。 <strong>CQ</strong>, <strong>返信</strong> そして、 <strong>73</strong> 送信せずにスターターテンプレートをロードします。カードがコールサインフィールドに欠けている場合は、返信またはフィールドを追加します。インフォメーション <strong>相手局コール</strong> そして、 <strong>送信されるRSV</strong> QSO FILLで。 <strong>見る RX</strong> 着信画像に戻る。</li>
+          <li>出力装置、TXモードおよび持続期間、同一証明およびPwr (TXの可聴周波レベル)を点検して下さい。PTT ラベルは、設定されたメソッドを示します。リグのキー設定を確認し、周波数がクリアであることを確認します。選択する <strong>送信</strong> カードを申請し、送信する。マニュアルキーの参照のため <a href="#requirements">必要なもの</a>.</li>
+        </ol>
+        <p>送信中、進捗率はパーセンテージと残り時間を示します。利用条件 <strong>送信停止</strong> で、 <a href="#workspace">ヘッダー</a> ふりがな。返信が成功したら、選択してください <strong>73</strong> クローズカードまたは <strong>ログに記録…</strong> 連絡方法の見直し</p>
+
+        <div class="note"><strong>モードのミッド・エディットを変更します。</strong> 映像がまだ編集されている間にモードを変更できます。作物、テンプレート要素、背景はすべてリサイズで新しいモードの寸法とアスペクト比を自動的に収めます。以前のモードに戻すと、まったく同じレイアウトが復元されますので、モード変更は常にこの方法でリバーシブルです。モードセレクターは、アクティブな送信時にのみ無効です。</div>
+
+        <div class="safety"><strong>最初のRF伝送の前に。</strong> 利用条件 <a href="#radio-tune-safety">チューンとTXの安全性</a> クリーンドライブレベルを確立する。過剰なオーディオは、ALCアクション、スプラッタ、悪いSSTV品質、または自動SWRカットオフを引き起こす可能性があります。</div>
+        <div class="note"><strong>オートモードを以下に。</strong> 自動は通常応答のための最後の受信されたモードに一致させます。未安全な中送金の変更は行わないため、既に読み込まれた画像幅が不適合の場合に変更を解除できます。</div>
+
+        <h3>送信中</h3>
+        <p>パワー/<a class="term" href="#glossary-alc">ALC</a> メートルは生きているPWR、ALCおよび示します <a class="term" href="#glossary-swr">SWR</a> 接続された無線機から読み込むと、それを報告します。また、オーディオ周波数範囲のトーンマップが現在のモードの使用とTXクロック読み出しを表示します。このようにして、送信が進行していることを確認します。その時だけ通過しています。</p>
+
+        <h3>Sentフレーム</h3>
+        <p>Transmitタブの「Sent Frames」リストは、このセッションの送信履歴を短く保ちます。各エントリは、その結果を表示します。 (送信, 停止, または失敗).フレームを右クリック <strong>今すぐ送信</strong> (現在のカードが異なっている場合でも、歴史的フレームを即時送信) <strong>保存…</strong> (コピーをエクスポート)この歴史はセッションのみです。アプリケーション間では、ギャラリーの受信履歴が行なう方法を再起動しません。</p>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="transmit-drm" class="help-topic" data-help-topic data-category="送信中" data-keywords="drm easypal digital sstv hamdrm receive receiving rx segments sync lost qsstv jpeg 2000 jp2 profile robust normal fast custom file size kb estimate mode a b e qam bandwidth protection interleave reed solomon rs vox tone pwr drive level alc papr callsign HamDRMで画像を送信します(EasyPal)">
+        <p class="topic-category">送信中</p>
+        <h2>HamDRMで画像を送信します(EasyPal)</h2>
+        <p><a class="term" href="#glossary-drm">HamDRM</a> アナログSSTVのトーンではなく圧縮されたJPEG 2000ファイルとして画像を送信します。EasyPal と QSSTV と互換性があります。HamDRM の画像はノイズやスラントなしで到着します。, それは良いパスと高い解像度に適しています。Scanline StudioはHamDRMを送信し、受け取る; 見る <a href="#receive-drm">HamDRM画像を受け取る</a> 以下。</p>
+
+        <ol class="workflow">
+          <li>オン <strong>送信</strong>, 選択 <strong>HamDRM (EasyPal)</strong> モードリストの最後に。</li>
+          <li>ピックアップ <strong>プロフィール</strong>: <strong>ロバスト</strong> 弱いですか衰退信号のために、 <strong>ノーマル</strong> 典型的なHFパスの場合、または <strong>ツイート</strong> 強い、きれいなチャネルのために。</li>
+          <li>ピックアップ <strong>サイズ</strong> (320×240、640×480または800×600)およびa <strong>ファイルサイズ</strong> (4–100 KB).エディタは、選択したサイズでSSTVモードのときに正確に構成します。</li>
+          <li>エディタで写真を用意し、チェックしてください <strong>見積り</strong> 行、選択 <strong>送信</strong>.</li>
+        </ol>
+
+        <h3>ファイルサイズと空気時間</h3>
+        <p>選択したファイルサイズを大体に圧縮します。より大きなファイルが見えますが、送信に時間がかかる。ザ・オブ・ザ・ <strong>見積り</strong> 行は、現在の画像と設定の実際の圧縮サイズと空気時間を表示します。何かを変更した後に瞬間を更新します。それぞれの伝送は、新しいタイムスタンプのファイル名を取得するので、受信機は既に持っている画像の繰り返しを間違いなし。背景画像のファイルや空白のキャンバスに「画像」という名前をとります。</p>
+
+        <h3>伝送設定</h3>
+        <p>営業拠点 <strong>伝送設定</strong> プロフィールが送信する内容を見る。フィールドの変更は、プロファイルを切り替える <strong>カスタマイズ</strong>値を保持する。</p>
+        <dl>
+          <dt>モード</dt><dd>A は最も安定しています、B は標準的な選択です、E は最速です。</dd>
+          <dt>帯域幅</dt><dd>2.2 kHz または 2.5 kHz が帯域幅を占有しました。送信機フィルタが狭い場合は、2.2 kHz を使用します。</dd>
+          <dt>変更について</dt><dd>4 -QAMは最も堅牢で、64 - QAM最速です。</dd>
+          <dt>防護・保護</dt><dd>High は Normal よりもエラー保護を追加します。</dd>
+          <dt>インターリーブ</dt><dd>長時間はエラーを何度も拡散し、推奨されます。ラベルは実際に送信されたものを記述します。</dd>
+          <dt>エラー補正</dt><dd>余分Reed-Solomonデータ(RS 1からRS 4)は、一部のセグメントが失われたときに受信機を再構築することができます。より高価な値は、より多くのデータを送信します。</dd>
+        </dl>
+
+        <h3>コールサインとVOXトーン</h3>
+        <p>HamDRM は、コールサインから送信する <a href="#station-options">局オプション</a> 明白なラテン文字を使用して短い9 -characterラベルで。ザ・オブ・ザ・ <strong>コールサイン</strong> 行は、あなたが入力したものと異なるヒントで、赤色に変わります。ザ・オブ・ザ・ <strong>VOX トーン</strong> (VOXキーの信号の前に 1 s の調子は)で置かれます <a href="#station-options">局オプション</a>.</p>
+
+        <h3>HamDRM レベルの設定</h3>
+        <p>SSTV 一定のトーンですが、 HamDRM 高く、 <a class="term" href="#glossary-papr">PAPR</a>: そのピークは、その平均よりも12-14 dBについてです。そのため、Scanline StudioはHamDRMの別のPwrレベルを維持します。HamDRM で、ヘッダと Transmit-tab Pwr スライダを読みます <strong>Pwr · HamDRM</strong> HamDRM レベルのみを設定し、SSTV レベルはそのままに値します。オプションの無線機/ CAT タブは、両方のレベルを示しています。</p>
+        <ol class="steps">
+          <li>Transmit タブで HamDRM を選択し、ダミーロードに理想的です。</li>
+          <li>選択する <strong>試験送信</strong> Transmit タブまたは Tone ジェネレーターで。HamDRM で、トーンは HamDRM レベルで再生されます。</li>
+          <li>無線機までPwrを上げます <a class="term" href="#glossary-alc">ALC</a> ちょうど移動し始めます, その後、少しオフ。トーンはHamDRMの真のピークを上回っているので、これは安全な天井です。</li>
+          <li>HamDRMの無線定格電力の20-30%のみの平均出力を期待します。それは正常です。ピークはまだフル出力に達します。</li>
+        </ol>
+        <div class="safety"><strong>ドライブレベル。</strong> HamDRM 信号がすべての受信機のためにそれを台無しにすること。パワーメーターが弱く見える場合でも、HamDRMでALCアクションを低く保ちます。</div>
+        <h3 id="receive-drm">HamDRM画像を受け取る</h3>
+        <p>HamDRM 受信はデフォルトで行われます。SSTV が受信するので、モードは選択しません。SSTV が実行中に EasyPal または QSSTV からの HamDRM 伝送を受信します。</p>
+        <ul>
+          <li>ファイルが到着する間、RXオーディオはアンバーを切り替えて読みます <strong>デコード中</strong>, SSTV 用。ステータスバーチップショー <strong>HamDRM</strong>、堅牢性モード、送信者のコールサインとセグメントの進捗など <strong>HamDRM B · PA0ABC · 12/40</strong>.ファイル名のチップを上回る。</li>
+          <li><strong>HamDRM・同期ロス</strong> ファイルが終了する前に信号が低下すると、5秒で表示されます。信号がその時に戻ってくると、受付は続行します。</li>
+          <li><strong>HamDRM・受信</strong> ファイルが完成したら8秒のファイル名が表示されます。</li>
+        </ul>
+        <p>受信したファイルは変更されないまま保存されます。 <code>drm</code> RXイメージフォルダのサブフォルダ。ギャラリーや、送信者のコールサインで受け継がれてきた歴史の中にも絵が現れます。</p>
+        <p>HamDRM を切るためには、クリア <strong>SSTV と一緒に HamDRM を受け取る</strong> でん <a href="#decode-options">オプション → デコード</a>.未使用:欠落セグメント(BSR)とウォーターフォールテキストのリクエスト。</p>
+
+        <div class="note"><strong>HamDRM が使用していないこと。</strong> SSTV モードの後に自動モードが選択されるので、HamDRM から切り離しないようにします。ループバックのセルフテスト、VISヘッダー、リーダートーンとトーンマップはSSTVのみに適用されます。TX、SWRの締切り、SentフレームおよびTransmitをSSTVのために今働かせます停止して下さい。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="image-editor" class="help-topic" data-help-topic data-category="送信中" data-keywords="image editor crop move scale rotate preview aspect letterbox safe area snap grid brightness contrast saturation gamma sharpen denoise new template cancel undo redo zoom multi select shift click lock duplicate copy paste style flatten fit stretch contain cover fit width fit height 発信イメージの編集">
+        <p class="topic-category">送信中</p>
+        <h2>発信イメージの編集</h2>
+        <p>TXイメージエディタは、Transmitタブのメインペインです。別のエディタウィンドウが開きません。それは非破壊的なフラミング、画像の調整、およびオーバーレイ構成を結合します: テキスト、ボックス、ライン、およびあなたのベース写真の上にある余分な写真、また呼ばれる <strong>バックナンバー</strong> (参照) <a href="#background-vs-backdrop">背景対バックドロップ</a>).モード・正確なプレビューでは、送信用に用意されたピクセルが表示されます。</p>
+
+        <h3>ベースイメージをフレーム化</h3>
+        <ul>
+          <li>利用条件 <strong>ふりがな</strong>, <strong>切り抜き</strong>, <strong>スケール</strong>, と <strong>回転率</strong> キャンバス上のツール。</li>
+          <li><strong>アスペクト(letterbox)の保存</strong> 比例を保ち、未使用のフレームスペースをイメージを伸ばすのではなく埋めます。</li>
+          <li><strong>トリミングをモードにロックする</strong> 選択したモードのアスペクト比にクロップ長方形を制約します。</li>
+          <li><strong>安全な区域</strong> 構成ガイドを表示します。送信されたフレームをクロップしません。</li>
+          <li><strong>グリッド吸着</strong> ドラッグまたはサイズ変更後の5%グリッドに要素をスナップします。</li>
+          <li>利用条件 <strong>全体表示</strong>, <strong>100%</strong>エディタのビューだけを変更するためのズームコントロール。</li>
+        </ul>
+
+        <h3>要素の追加と配置</h3>
+        <p>ザ・オブ・ザ・ <strong>+ テキスト</strong>, <strong>+ ボックス</strong>, と <strong>+ ライン</strong> キャンバスに新しいオーバーレイ要素を配置するツール。被写体要素は Insert Image コントロールからカバーされます。 <a href="#templates-overlays">テンプレート、テキスト、ボックス、画像</a>それぞれの要素タイプのスタイリングオプションも記述します。</p>
+        <ul>
+          <li>要素をクリックして選択します。 <strong>Shift - クリック</strong> キャンバスに複数の要素を追加して、一度に複数選択します。複数選択は、ドラッグ、ナッジ、重複、または一緒に削除することができます。グループとして再サイズ、整列、またはリスタイルすることはできません。スタイルと幾何学の変更は、一度に1つの要素に適用されます。</li>
+          <li><strong>ロック</strong> 事故でドラッグしてしまうという要素。 <strong>重複する</strong> 関連する要素をビルドする簡単な方法であるコピーを作成します。</li>
+          <li><strong>コピー</strong>, <strong>カットアウト</strong>, と <strong>ペースト</strong> クリップボードで要素を移動または複製します。 <strong>コピースタイル</strong> そして、 <strong>ペーストスタイル</strong> テキスト、ボックス、またはライン要素の外観(色、輪郭、フォントなど)を別の要素に持ち込む <em>同じタイプ</em>、位置か内容を変えないで。コピーされた型と対象型が一致しない場合は、画像要素のグレーアウトです。</li>
+          <li>右クリックメニューの <strong>アレンジ</strong> submenu はレイヤーを並べ替えます: <strong>フロントへ</strong>, <strong>楽しみ方</strong>, <strong>バックワードを送信</strong>, <strong>送信する</strong>.同じ右クリックメニューの別の項目, <strong>画像をフラットに</strong>、永久に背景写真に1つの要素を結合します。動かなくなったり、リスタイルを解除したりすることはできません。</li>
+          <li>右クリックメニューの <strong>回転率</strong> submenu はテキスト、箱、ライン、または映像要素を回します。 <strong>時計回りの90 °を回して下さい</strong>, <strong>回転 90 ° 逆時計回り</strong>, と <strong>回転数 180 °</strong> すぐにそれを回して下さい。 <strong>回転する…</strong> 角度を正確に把握するための小さなフィールドを開きます。要素がロックされている間、そして箱か映像の要素のために時回転は灰色になります <strong>パースペクティブ</strong> 目線を切ってみると、まず目線を消す。</li>
+          <li>映像要素の右クリック <strong>全体表示</strong> サブメニューには2つのグループがあります。 <strong>ストレッチ</strong>, <strong>メリット</strong>, と <strong>カバー</strong> 画像のピクセルがどのように埋め込まれるかを変更します <em>現在の位置:</em> ボックス。 <strong>適切な安全区域</strong>, <strong>幅に合わせる</strong>, と <strong>高さに合わせる</strong> 箱を一致させるために大きさで分類して下さい <strong>安全な区域</strong> ガイド(フルサイズ、幅のみ、高さのみ)、中心。要素がロックされている間、グループはグレーアウトされます。</li>
+          <li><strong>元に戻す</strong>/<strong>やり直す</strong> 編集セッションをカバーします。</li>
+        </ul>
+
+        <h3 id="background-vs-backdrop">背景対バックドロップ</h3>
+        <p>これらの音は似ていますが、同じように保存されていません。</p>
+        <ul>
+          <li>ザ・オブ・ザ・ <strong>バックナンバー</strong> 1枚の写真はフレーム全体が組み込まれています。それを荷を積んで下さい <strong>ブラウザ</strong> または在庫イメージサムネイル、両方 <strong>コンテンツ</strong> Transmitタブのサイドバーのセクション。常に正確に一つあります。新しいものを読み込み、それを置き換えます。セッションの任意の時点で最初の背景をロードできます。テキスト、ボックス、または既にキャンバスに画像要素も含まれます。これらの要素は保持されます。背景が読み込まれると、 <strong>ブラウザ</strong> 在庫のサムネイルは無効になっています。異なる写真に切り替えるには、選択する <strong>新規テンプレート</strong> まずは、新鮮なカードが始まります。 <strong>元に戻す</strong> そして、 <strong>背景を削除</strong> 両方とも作業をします。 <strong>背景はテンプレートで保存されることはありません。</strong> テンプレートはオーバーレイ要素のみを保存しているため、連絡先ごとに異なる写真で同じテンプレートを再利用できます。</li>
+          <li>A <strong>バックドロップ</strong> インサートされた画像要素です()<strong>+ 画像</strong>)レイヤースタックの非常に後ろに送信され、フレームを埋めるためにストレッチされています。右クリックメニューの <strong>バックドロップとして設定</strong> アイテムはこれを行います。背景とは異なり、 <strong>テンプレートでバックドロップを保存</strong>.固定で再使用可能な写真でテンプレートをデザイン(ロゴカード、固定QSL背景など)に作成します。</li>
+          <li>空のキャンバスを右クリックし、選択します <strong>バックドロップをオンにする</strong> 現在の背景をバックドロップ要素に変換します。特定の写真を含むべきテンプレートを保存する前に、これは便利です。現在の作物と調整でバケし、背景ブランクを残します。</li>
+          <li>バックドロップ要素を右クリックし、選択する <strong>背景をオンにする</strong> 変換する。現在、背景として読み込まれているものを置き換えて、要素をすぐに削除します。ワンクリックで。 <strong>元に戻す</strong> 前の背景と削除された要素を一緒に復元します。バックドロップ要素がロックされ、キャンバスの右クリックメニューをブロックできます。キャンバスを右クリックすると、メニューが表示されない場合は、 <strong>背景をオンにする</strong> 要素の行にあるボタン <strong>採用情報</strong> ドックされたサイドバーにリストします。</li>
+          <li>空のキャンバスを右クリックし、選択します <strong>背景を削除</strong> バックドロップ要素として保存せずに現在の背景写真をクリアします。バックドロップとは異なり、写真は一回クリックするだけで、すぐに破棄されます。利用条件 <strong>元に戻す</strong> 持ち帰りに。</li>
+          <li>バックドロップは1回しか存在できません。以前の背景を自動で変更したり、新しいものを宣伝したりします。</li>
+        </ul>
+
+        <h3>写真を調節して下さい</h3>
+        <p>明るさ、コントラスト、飽和、ガンマ、シャープン、およびデノワーズは、作業テンプレートで保存され、オーバーレイが描画される前に適用されます。元のソースファイルを上書きしません。</p>
+
+        <h3>終わりか廃棄して下さい</h3>
+        <ul>
+          <li><strong>送信</strong> (大きめで、色分けされたボタン) エディタの状態を準備したTXフレームに適用し、すぐに送信を開始します。同じカードは、その後開いて変更されていないままにしておくので、もう一度送信したり、編集を続けたり、古いフレームを離れる時に設定したりできます。 <strong>Sentフレーム</strong>.利用条件 <strong>今すぐ送信</strong> 古いフレームを送る準備が整ったらだけ。</li>
+          <li><strong>すべて元に戻す</strong> ワンクリックですべての編集を解除します。, 初期の保存されたステップに戻ります (undo 歴史は 50 の手順を保持しています). <strong>すべてやり直す</strong> 逆です:ワンクリックですべてのアンドンの編集をやり直します。</li>
+          <li><strong>新規テンプレート</strong> (Undo、Redo、Undo all、Redo all、Redo の横にあるキャンバス上のバー内)は、現在のカードを閉じる唯一のアクションです。カードを破棄し、常に新鮮な空白のエディタを開始します。未保存の編集が失われると確認ダイアログが表示されます。</li>
+        </ul>
+
+        <div class="warning"><strong>プレビュー制限。</strong> プレビューは、クロップ、スケール、調整、およびオーバーレイ配置のために正確です。あらゆるSSTVモードの完全送信および受容パスによって導入されるクロム損失または他の色の効果を模倣しません。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="templates-overlays" class="help-topic" data-help-topic data-category="送信中" data-keywords="template templates overlay overlays text box image line layer element inspector geometry font bold italic color fill outline shadow stack gradient picture fill rotation corner radius perspective macros qso fields insert ready rack library grid list view save load pin unpin rename delete import export テンプレート、テキスト、ボックス、画像、ライン">
+        <p class="topic-category">送信中</p>
+        <h2>テンプレート、テキスト、ボックス、画像、ライン</h2>
+        <p>テンプレート要素を使用すると、背景写真の上部にある再使用可能なQSL -スタイルのレイアウトを構築し、将来の連絡先のためにそれらを保存して即座にリコールすることができます。詳しくはこちら <a href="#background-vs-backdrop">背景対バックドロップ</a> 何が保存されず、保存されません。</p>
+
+        <h3>レイアウトを作成する</h3>
+        <ul>
+          <li>追加 <strong>文字</strong>, <strong>四角形</strong>, <strong>直線</strong>または <strong>画像</strong> ツールバーの要素、または空のキャンバスを右クリックし、そこからいずれかを選択します。右クリックメニューからテキスト、ボックス、ラインを配置すると、新しい要素の左上隅としてクリックポイントを使用します。画像ソースには、ファイル、クリップボード、最終受信した画像、および履歴を受信します。</li>
+          <li>要素リストまたはキャンバスの要素を選択し、インスペクタの Geometry/Text/Image タブを使用して、正確な位置、サイズ、および外観を選択します。</li>
+          <li>Shift - キャンバスに追加の要素をクリックし、一度に複数を選択および移動します(参照) <a href="#image-editor">発信イメージの編集</a> 完全な選択および層の制御のため)。</li>
+        </ul>
+
+        <h3>テキストスタイリング</h3>
+        <p>テキスト要素は、任意のバンドルされたフォントを、選択したサイズ、太字および/または慣性で使用できます。明白な盛り土色を越えて、色および厚さの輪郭(打撃)、調節可能なオフセットが付いている低下の影、またはステップ・オフセット制御を用いる「3D積み重ね」繰り返されたコピーの効果を加えることができます。また、グラデーションの塗りつぶしや、フラットカラー(ファイルやクリップボードから)の代わりに埋め立てとして画像を使うこともできます。どの組み合わせでも、背景写真にテキストをレガシーに保ちます。絵の塗りつぶしを取り除き、フラットカラーに戻すには、選択します <strong>明確な映像の盛り土</strong> 右クリックメニューから、または右クリックメニューで <strong>クリア</strong> 映像の記入項目制御の横のボタン。</p>
+        <p>デフォルトでは、テキスト要素のボックスを再サイズすることで、フォントを縮小してフィッティングします。箱の背部を育てることはセットのサイズの前の壷を育てません。テキスト要素を右クリックし、オンにします <strong>ボックスを埋めるために成長</strong> 部屋があるときにフォントも大きく成長させるようにします。デフォルトではオフで、要素ごとに適用されます。1つのテキスト要素でそれをオンにすることは、他のどのテキストにも影響を与えません。テンプレートのリロード時に設定がオフにリセットされます。成長したフォントサイズはテンプレートで保存されますので、リロードされたテンプレートは、その元のセットサイズではなく、最後に育つ大きさのテキストを表示します。</p>
+
+        <h3>箱およびラインスタイリング</h3>
+        <p>箱は厚さ、丸みのある角および不透明の任意ボーダーを塗りつぶします色か勾配を支えます。ストロークカラーと厚みに対応。どちらも、写真ではなく、無地の幾何学的ジオメトリです。そのため、どんな背景にもきれいに合成します。</p>
+
+        <h3>パースペクティブトランスフォーメーション</h3>
+        <p>画像とボックスの要素は、四角形ではなく四角形の形状に絞ることができます。平坦な写真を作るのに便利です。例えば、スライトチルトで背景に「転がされた」写真など、角度を横切っているようなものです。ターンダウン <strong>パースペクティブ</strong> 要素のインスペクターで、4つのコーナーハンドルをキャンバスにドラッグします。</p>
+
+        <h3>インサートライブフィールド</h3>
+        <p>Insert Field メニューは、コール、グリッド、呼び出し、グリッド、周波数、モード、UTC時間、日付、距離、およびテキスト要素へのベアリングなどのトークンを配置します。トークンが表示されるすべての場所を更新すると、値のタイピング。フィールドは、その値が次のものから来る場所によってグループ化されます。</p>
+        <ul>
+          <li><strong>私の側</strong> — コールサイン、名前、およびグリッドから <a href="#station-options">局オプション</a>、プラス現在の日付および時間。いつでも利用できます。</li>
+          <li><strong>無線機</strong> — 接続されたリグからライブ周波数とモード。無線が接続されていない場合は、送信されたカードに空白が表示されます。</li>
+          <li><strong>パー- QSO</strong> フィールドには、相手局のコール、グリッド、レポートが含まれます。注目のフィールドをチェックする <strong>QSO フィル</strong> プレビューの下。値が空気に文字通り表示されることがあります。例えば <code>{his_grid}</code>.レポートはデフォルトRSTから始まります <a href="#station-options">局オプション</a>.こちらの連絡先に調整してください。</li>
+        </ul>
+        <p>詳しくはこちら <a href="#macros">マクロとテンプレートのフィールド</a> 完全なトークン参照と距離/ベアリングの計算方法。</p>
+
+        <h3>相手局の画像位置を再利用する</h3>
+        <p>選択する <strong>画像付き返信</strong> 利用する <strong>返信を準備</strong> 受信する、いずれかの注文。フレームは、その受信が終了するのを待ちます。局以降は置換できません。エディタ内でのみ空のフレームが現れ、ピクセルが外出中の画像に寄与しません。</p>
+        <p>あなた自身のレイアウトを設計するために、選ぶ <strong>+ 画像 → 返信フレームを追加</strong> またはロック解除されたインセットを選択し、選択します <strong>応答フレームとして使用して下さい</strong>.フレームの位置およびサイズは、それからテンプレートを保存します。レイアウトは、受信した画像なしでフレームを保存します。</p>
+        <p>写真を交換するには、選択します <strong>彼らの写真</strong>、ギャラリーで完成したフレームを選択し、選択します <strong>返信用利用</strong>.コールサインと UTC 時間を確認します。このアップデートは、すべての返信フレームを更新するか、必要に応じて1つを追加します。受信者とログリンクは変更されません。選択を逆転させない。 <strong>インセットとしてのインサート</strong> 別の固定コピーを追加します。</p>
+
+        <p>送信する前に、フィールド名を横にチェック <strong>送信</strong>.空のフィールドは、文字通り画像に表示することができます。 <strong>呼び出しを設定する</strong> 局の設定を開きます。設定まで、 <code>%m</code> ディスプレイ <code>N0CALL</code>.テキストを使わずに画像を送信できます。</p>
+        <h3>テンプレートの保存とリコール</h3>
+        <p>古いテンプレートをまだ開くことができます。1 つを編集する前に、前のベータに戻る予定の場合はバックアップをエクスポートします。テンプレートの保存またはインポートは、バージョン3を書き込みます。古いリリースでは、バージョン3バンドルをインポートできません。利用条件 <strong>エクスポート</strong> テンプレートライブラリでは、ローカルフォルダに残っている可能性のある古いインセットファイルなしで応答レイアウトを共有します。</p>
+        <p><strong>テンプレートを保存</strong> レイヤーを保存します。背景写真をレイアウトに保つには、 <strong>写真を含める</strong> まずは。調整された写真をロックされたバックドロップに変換します。 <strong>送信画像を書き出す…</strong> 保存されたレイアウトを変更することなく、完成した画像をPNGとして書きます。</p>
+        <ol class="steps">
+          <li>Enter テンプレート名を選択し、 <strong>テンプレートを保存</strong>.ザ・オブ・ザ・ <strong>テンプレートを保存</strong> キャンバス上にあるバーのボタン(Undo、Redo、Undo all、Redo all)は、タイプされた名前なしで同じことをします。 <strong>UNSAVED ダイツ</strong> タグのショー。キャンバスを右クリックするか、背景/背景画像も提供 <strong>テンプレートを保存</strong>.既に名前を入力している場合は、その名前ですぐに保存します。それ以外の場合は、次の無料「tmp0」、 "tmp1"、...名前を記入し、すぐに保存します。</li>
+          <li>保存されたレイアウトを見つけるために、テンプレートライブラリフィルタを使用します。スイッチ間の切り替え <strong>LIST</strong> そして、 <strong>GRID</strong> パネル上部のトグルで表示します。あなたの選択は記憶されます。列またはタイルを一度クリックして、ロード、ピン、エクスポート、および削除ボタンを表示します。ダブルクリックして読み込むか、メニューと同じ操作を右クリックします。右クリックして選択 <strong>名前を変更</strong> 場所に名前を編集する(Enterコミット、Escリバート)。ピン留めされたテンプレートは、 <strong>PINNEDの</strong> バッジ。選択する <strong>ピンセット</strong> テンプレートで配置する <strong>テンプレート</strong> ラック、TXエディタの他の場所で9つのスロットのストリップ。</li>
+          <li>テンプレートのラックで、スロットを一度クリックして、ロード、アンピン、エクスポート、および削除ボタンを表示します。スロットをダブルクリックして読み込むか、メニューと同じ操作で右クリックします。右クリックして選択 <strong>名前を変更</strong> 場所に名前を編集する(Enterコミット、Escリバート)。数値キー 1–9 は、エディタがキーボードのフォーカスを持っているときに直接スロットを呼び出す。これは、マウスに触れずに中〜QSOを応答する最速の方法です。</li>
+          <li>未保存の作業を積み過ぎると、まず最初に尋ねます。 <strong>未保存の変更を捨てる?</strong>, それらを置き換えるテンプレートの名前を変更します。。スロット表示 <strong>ロード</strong> キャンバスは、現在から来た。読み込む <strong>読み込み • 編集済み</strong> 何か変更があったら。</li>
+          <li>テンプレートのラックから削除すると、確認を求め、テンプレートとそのスロット番号を命名します。テンプレートライブラリリストから削除しても、確認もお願いし、テンプレートの名前を変更します。</li>
+          <li>利用条件 <strong>エクスポート</strong> 別の演算子と共有できる単一ファイルバンドルを保存し、 <strong>インポート</strong> あなたと共有した誰かをロードする。</li>
+          <li>このバージョンが初めて起動すると、テンプレートライブラリは7つのスターターテンプレートを取得します。2つはCQを呼ぶために、信号レポートと73のための2つの応答のために3つあります。その3枚は、ハム無線機の絵を背景に描いています。それらは通常のテンプレートです。編集、名前変更、ピンまたは自由に削除します。テンプレートを既に使用しているものではなく、削除されたスターターが戻らないと、一度だけ追加されます。</li>
+          <li>選択する <strong>インポートレガシィ</strong> ロードする <code>.mtm</code> または <code>.mti</code> 従来のYONIQ / MMSSTVインストールからテンプレートファイル。ほとんどのコンテンツ(テキスト、位置、色、画像、ボックス)が引き継ぎます。いくつかのレガシー専用のエフェクト(マルチストップグラデーション、ダッシュ/デコレーションラインスタイル、アンダーライン/ストライクスルー、送信者の自身のコールサイン以外のほとんどのマクロトークン)は、ここで等しいものではなく、近似または下落しています。ステータスメッセージは、何か必要な調整が必要な場合に伝えます。ログに詳細が記載されています。</li>
+        </ol>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="guided-qso" class="help-topic" data-help-topic data-category="送信中" data-keywords="guided qso cq responder report rsv 73 template contact practice fsk-id cw-id 交信ガイド">
+        <p class="topic-category">送信中</p>
+        <h2>交信ガイド</h2>
+        <p>実際に交信するか、オフラインで練習できます。送信前に毎回画像の確認が必要です。 <strong>応答の練習</strong> · 練習 · 送信もログ記録もしません</p>
+        <ol>
+          <li><strong>テンプレートと応答時のID</strong> · 保存済みのテンプレートか内蔵カードを選びます。CQを出す側は1・3・5枚目、応答する側は2・4枚目を送信します。テンプレートは「送信」で編集できます。 CQを出してレポートを送り、必要に応じて最後に73を送ります。 受信したCQを確認し、レポートを送り、了解と73を返します。</li>
+          <li><a href="#identification">応答時のID</a> · 応答側の既定値はFSK-IDです。設定で有効ならCW-IDまたは両方を選べます。CQを出す側は自局の設定を使います。音声ファイルによるIDは手動送信が必要です。</li>
+          <li>交信前に「オプション」で自局のコールサインを設定してください。 対応するSSTVモードを選択します。 <strong>本番のCQを準備</strong> / <strong>受信したCQを選択</strong>. 受信が完了した交信画像を選んでください。録音の再生や前の手順で受信した画像は対象外です。 画像の送信局のコールサインが交信中の相手局と一致するか確認してください。</li>
+          <li>画像でレポートを読み取ります。自局宛ての完全なCWメッセージがあればレポート候補が表示されます。同期SNRだけではRSVを決められません。 相手局がこちらのレポートを了解したことを確認してください。復唱がある場合は、送った数値と一致する必要があります。 相手局に送るRSVを入力してください。 RSVを3桁（1–5、1–9、1–5）で入力してください。</li>
+          <li><strong>画像を変更</strong> → <strong>送信内容を確認</strong> · 両局のコールサイン、レポート、画像を確認してください。「送信内容を確認」で送信時間とIDを確認できます。 送信のたびに周波数が空いていることを確認し、送信を承認します。停止後は再確認が必要です。 → <strong>ログ内容を確認</strong></li>
+        </ol>
+        <p>自局のコールサインは <code>%m</code>、相手局は <code>{his_call}</code> です。練習では <code>{his_grid}</code> に JO62 を使います。送るレポートは <code>UR RSV {rsv}</code>、受け取ったレポートの了解は <code>R</code> または <code>R {rsv_received}</code> で示します。交信終了のカードには <code>73</code> を入れてください。</p>
+        <p>FSK-ID · <a href="#guided-fsk">FSK v2 (WAV)</a></p>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="identification" class="help-topic" data-help-topic data-category="送信中" data-keywords="identification id fsk cw morse sound file mmv callsign nr rst tail frequency wpm transmit decode rx hear stations heard window seconds 局の同一証明">
+        <p class="topic-category">送信中</p>
+        <h2>局の同一証明</h2>
+        <p>ステップバイステップの交換のために、開きます <a href="#guided-qso">交信ガイド</a>.詳細はこちら <a href="#guided-fsk">実験的FSK v2参照</a> ファイルベースのテストのため。実験的なトーンは、ライブ伝送に決して追加されません。</p>
+        <p>識別設定は、 <strong>オプション → 識別</strong>.トップセクション(オフ/ CW / サウンドファイル)とチェックボックスは、それが何を制御するか <em>お問い合わせ</em> 送信。別のペアのチェックボックスは、アプリケーションが自動的に制御します <em>インタビュー</em> 他の駅から。</p>
+
+        <h3>送信内容</h3>
+        <ul>
+          <li><strong>送信時にFSK IDをエンコードする</strong> 有効化した時に画像の後に設定された自局のコールサインをエンコードします。</li>
+          <li><strong>CW (Morse)</strong> 設定された送信 <strong>CW ID テキスト</strong> 選択された <strong>CW IDトーン(Hz)</strong> そして、 <strong>CW ID速度(WPM)</strong>.</li>
+          <li><strong>サウンドファイル</strong> サポートされているレガシーを再生する <code>.mmv</code> CW 識別の代わりにオーディオファイル。</li>
+          <li><strong><a class="term" href="#glossary-nr">NR</a>/RST</strong> 設定された静的サブパケットをセットに追加できます。 <a class="term" href="#glossary-fsk-id">FSK ID</a>.現在のログ交換から自動的に充填されません。</li>
+        </ul>
+        <p>TransmitタブのTailサマリーは、現在の組み合わせがFSK + CW、FSK +サウンドファイル、1メソッドのみ、またはオフであるかを示します。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>フィールド</th><th>レンジ</th><th>デフォルト</th></tr></thead>
+            <tbody>
+              <tr><td>CW ID テキスト</td><td>無料のテキスト</td><td><code>DE %m</code> ("DE" をコールサインに続けて送信)</td></tr>
+              <tr><td>CW IDトーン(Hz)</td><td>100–3000 Hz</td><td>1000 Hz</td></tr>
+              <tr><td>CW ID速度(WPM)</td><td>10–50 <a class="term" href="#glossary-wpm">WPM</a></td><td>28 WPM</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>アプリケーションが自動的に聞こえるもの</h3>
+        <p>2つの別々のチェックボックスはScanline Studioを聴くことを可能にします <em>その他</em> ステーションの識別とあなたのためにそれをログに、自分が送信するものの独立者:</p>
+        <ul>
+          <li><strong>受信時にFSK IDをデコードする</strong> 他のステーションで送信されたFSKの同一証明を読みます。</li>
+          <li><strong>受信時にCW IDをデコードする</strong> 他のステーションから送信されたモース識別を読み込み、リスニングウィンドウを開きます()<strong>CW ID キャプチャウィンドウ (秒)</strong>, 5–20秒, 各受信の周りのデフォルト12).</li>
+        </ul>
+        <p>この方法でデコードされたものはすべて表示されます。 <a href="#receive-controls">受信局</a> 受信タブで。他に何も見ない必要はありません。</p>
+
+        <div class="warning"><strong>法的識別は、お客様の責任を保ちます。</strong> 選択したテキスト、コールサイン、メソッド、およびタイミングが局に適用されるルールを満たしていることを確認してください。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="gallery" class="help-topic" data-help-topic data-category="画像とロギング" data-keywords="gallery receive history images thumbnails filter today unlogged flagged search note export selected frame storage disk free image viewer copy show older snr signal to noise 受信した画像のブラウズ">
+        <p class="topic-category">画像とロギング</p>
+        <h2>受信した画像のブラウズ</h2>
+        <p>完成した受付の検索可能な歴史です。サムネイルを選択して、そのフレームを検査および管理します。</p>
+
+        <h3>フレームを見つける</h3>
+        <ul>
+          <li>フィルターによる <strong>全てすべて</strong>, <strong>今日更新</strong>, <strong>未記録</strong>または <strong>フラグ付き</strong>.</li>
+          <li>コールサイン、モードまたはノートで検索します。最新のマッチング画像を選択します。</li>
+          <li>選択する <strong>更新</strong> 歴史を再読み込みし、 <strong>最新記事</strong> 最新フレームに戻る。</li>
+          <li>グリッドは、最新の300マッチングフレームを表示します。選択する <strong>古い表示</strong> 次の300を加えるために格子の下。検索と検索 <strong>未記録</strong>/<strong>フラグ付き</strong> フィルタは、履歴全体をカバーします。 <strong>全てすべて</strong> 選択します。 ()<strong>今日更新</strong> それでも今日のフレームに絞り込むので、まだ画面上にないと古いフレームはまだ見つかります。</li>
+        </ul>
+
+        <h3>選択で働く</h3>
+        <ul>
+          <li>メモを追加したり、重要なフレームをフラグを立てたりします。</li>
+          <li>ザ・オブ・ザ・ <strong>SNR</strong> 行は、受信時に測定した画像の信号対ノイズ比を示します(参照) <a href="#receive-controls">信号の質: SNR</a>).測定オフ、AVTモードで、この機能が存在する前に受信した写真のダッシュを表示します。</li>
+          <li>選択する <strong>エクスポート</strong> 選択した画像形式にコピーを書き込みます。一般的なタブのJPEG品質は、JPEGを選択したときに適用されます。</li>
+          <li>選択する <strong>QSOへのリンク…</strong> 既存のQSOにフレームをリンクするか、新しいQSOを作成してリンクします。</li>
+          <li>Fit/100%ズーム、前後のナビゲーション、クリップボードのコピー、ファイルの場所を開くための画像ビューアを開きます。</li>
+        </ul>
+
+        <h3>サムネイルを右クリック</h3>
+        <p>サムネイルを右クリック <strong>QSOへのリンク…</strong>, <strong>エクスポート</strong>, <strong>TXの背景として使用して下さい</strong>, <strong>フラグ付き</strong>, <strong>メモを追加…</strong> または <strong>削除</strong>.既存の背景を保持するには、フレームを選択し、選択します <strong>インセットとしてのインサート</strong> サイドパネルで。</p>
+
+        <p>ストレージカードは、アクティブなイメージフォルダ、命名規則、利用可能なディスクスペースを示しています。デフォルトでは、履歴ファイル名にはタイムスタンプ、モード、ショート ID が含まれています。</p>
+        <div class="warning"><strong>アプリケーション外でファイルを移動します。</strong> 履歴画像がファイルマネージャで移動または削除された場合、ギャラリーのエントリはもはやそれを開くことができません。更新して、ビューを再構成します。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="logbook" class="help-topic" data-help-topic data-category="画像とロギング" data-keywords="logbook qso record callsign utc frequency mode sstv rst grid name qth country notes search edit save adif import export ログとQSOsを見つける">
+        <p class="topic-category">画像とロギング</p>
+        <h2>ログとQSOsを見つける</h2>
+        <p>ログタブは、アプリケーションデータベース内の履歴を受信して局の連絡先を保存します。</p>
+
+        <h3>QSO をログアウト</h3>
+        <ol class="steps">
+          <li>選択する <strong>新着情報</strong> または開いた <strong>ログに記録…</strong> 返品・交換はお受けしております。受信時に別の局がない場合は、元の連絡先を維持するために返信から草案を開きます。</li>
+          <li>呼び出し、UTC回、周波数、リグ、SSTVモードを確認します。 <strong>おすすめ記事</strong> エンドタイムを設定します。再調整されたら、周波数のソースを確認してください。送信されたレポートは、NR/RSTをデコードしたの受領した報告から、成功した返信から来ます。マークされた値をすべて確認する <strong>デフォルト</strong> 必要に応じて編集します。</li>
+          <li>とり <strong>映像の保留</strong>マッチング画像の待ち合わせやリンクなしの保存確認ができます。選択する <strong>QSOを保存</strong> レコードを書く。オプションのUDP転送はローカル保存に従います。</li>
+        </ol>
+
+        <h3>検索と編集</h3>
+        <p>正確なコールサインとUTCの日付範囲でフィルタリングします。フォームをクリーンにすると、行を選択すると開きます。変更が未保存の場合、選択 <strong>選択した編集</strong> レコードを切り替える。変更を破棄する前に、新しいエントリを開始したり、アプリを閉じたりするスイッチング。選択する <strong>変更を保存</strong> レコードを更新する。</p>
+
+        <h3><a class="term" href="#glossary-adif">ADIF</a> 交換方法</h3>
+        <p>利用条件 <strong>インポート…</strong> ADIFファイルからレコードを追加し、 <strong>エクスポート…</strong> マッチングレコードを書くインポートは、ファイルやどれものすべてのレコードを追加します。失敗すると、QSOsが追加されず、ファイルを修正して再びインポートすることができます。</p>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="qrz-forwarding" class="help-topic" data-help-topic data-category="画像とロギング" data-keywords="qrz.com lookup callsign credentials username password keyring keychain credential manager forwarding udp wsjt-x loggedadif gridtracker n1mm log4om port privacy QRZ.comルックアップとUDPフォワーディング">
+        <p class="topic-category">画像とロギング</p>
+        <h2>QRZ.comルックアップとUDPフォワーディング</h2>
+        <p>どちらのインテグレーションもオプションです。ログワークフローの一部である場合にのみ、オプションで設定します。</p>
+
+        <h3>QRZ.com</h3>
+        <ul>
+          <li>コールサインの検索を有効にし、QRZ.com 資格情報を入力する <strong>オプション → QRZ.com</strong>.</li>
+          <li>利用条件 <strong>試験結果</strong> 資格情報を確認するため。</li>
+          <li>受信タブのフレームメタデータカードで、選択します <strong>ルックアップQRZ</strong> 受信したコールサインの横に、名前、QTH、およびグリッドを引っ張ります。詳しくはこちら <a href="#receive-controls">レセプションコントロールとテレメトリー</a>.</li>
+        </ul>
+        <p>この画面では、コールサインのルックアップのみが設定されます。現在のアプリケーションは、QRZ Logbook アップロードのオプション制御を提供していません。</p>
+        <div class="warning"><strong>機密保持。</strong> Windows では、QRZ.com パスワードは Windows Credential Manager で保存され、システムキーリング (Secret Service, たとえば GNOME キーリングや KWallet) の Linux に保管されます。以前のバージョンで保存したパスワードは、起動時に自動的に移動します。システムキーリングがない場合、パスワードは暗号化なしで設定ファイルにとどまり、QRZ.comタブは警告を表示します。これは、Scanline Studioが現在macOSキーホルダーを使用しないため、macOSのケースです。他のアカウントに再利用するのではなく、独自のパスワードを使用します。</div>
+        <p>キーリングがロックされている場合は、パスワードフィールドが表示されます。 <strong>キーリングロック</strong> と、 <strong>鍵の解除</strong> ボタン。キーリングを解除し、パスワードを表示するために選択します。フィールドに触れずに保存しても、保存されたパスワードの変更や削除は行いません。キーリングがパスワードを保存できない場合、 <strong>保存</strong> エラーを表示し、他の設定は保存されません。このセッションでパスワードが利用できていないキーリングに保存されている場合は、フィールドショー <strong>システムキーリングは利用できません</strong>; パスワードは設定ファイルに暗号化されていないまま保存されます。</p>
+
+        <h3>UDPのADIF</h3>
+        <p>インフォメーション <strong>オプション → フォワーディング</strong>、各宛先の名前、ホスト、ポートを追加します。新しく記録されたQSOは、WSJT-Xプロトコルとして有効な宛先に送信されます。 <code>LoggedADIF</code> メッセージ。一般的なローカルポートには、 2237 GridTracker と 2333 詳しくはこちら N1MM ログ + または Log4OM アレンジ。受信アプリケーションのドキュメントをポートにチェックします。</p>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="radio-cat" class="help-topic" data-help-topic data-category="無線機とオーディオ" data-keywords="radio cat backend none rigctld hamlib linked flrig host port serial model baud ptt vox cat rts dtr connect test connection bandwidth filter passband preset 1800 2400 2800 favourite favourites per-favourite 9000 12000 15000 usb lsb fm data-u data-l data-fm pktusb pktlsb pktfm store current calling frequency frequencies call easypal drm hamdrm digital sstv band plan 14.230 14.233 iss ariss 145.800 region eu us au 無線機とCATのセットアップ">
+        <p class="topic-category">無線機とオーディオ</p>
+        <h2>無線機とCATのセットアップ</h2>
+        <p>営業拠点 <strong>オプション → 無線機 / CAT</strong>、接続の詳細を入力し、それをテストし、それを保存してから、実際の無線機セッションを接続する1つのバックエンドを選択します。 <strong>試験接続</strong>, <strong>接続</strong>, と <strong>切断</strong> このタブは、メインウィンドウのトランシーバーヘッダーではなく、バックエンドの設定の下にあるすべてです。</p>
+        <p>接続されたら、力、Tuneのテストの調子および自動最高を送信して下さい<a class="term" href="#glossary-swr">SWR</a> 別のトピックでライブカットオフ: 参照 <a href="#radio-tune-safety">チューンとTXの安全性</a>.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>バックエンド</th><th>選択するとき</th><th>主な設定</th></tr></thead>
+            <tbody>
+              <tr><td>なし</td><td>チューニングとPTTを外部に制御します。</td><td>接続設定はありません。</td></tr>
+              <tr><td>rigctld</td><td>A Hamlib <code>rigctld</code> プロセスまたは互換性のあるサーバーが既に実行されている。</td><td>ホストとTCPポート。</td></tr>
+              <tr><td>Hamlibのリンク</td><td>インストールしたHamlibライブラリを直接読み込むには、Scanline Studioが必要です。</td><td>ライブラリ、Hamlibリグモデル番号、CATシリアルポート、バウドレート、PTTメソッド。</td></tr>
+              <tr><td>flrig</td><td>サインイン <code>flrig</code> 無線機を既に制御しているインスタンス。</td><td>ホストとXML-RPCポート。</td></tr>
+              <tr><td>OmniRig (Windows、クライアント・モード)</td><td>すでにOmniRigを実行し、Scanline Studioを別のOmniRig -awareアプリケーションとリグを共有したい場合は、ロガーなど。Windows のみ。</td><td>接続設定は不要です。リグの選択は、OmniRigの構成ダイアログにあります。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>リンクされたHamlibシーケンス</h3>
+        <ol class="steps">
+          <li>通常の自動検出のためにHamlibライブラリパス空白を置いて、または特定の共有ライブラリを参照します。選択する <strong>試験結果</strong>.</li>
+          <li>検出されたリストからモデルを選択するか、Hamlib の数値モデル ID を入力します。</li>
+          <li>CATシリアルポートとバウドレートを選択します。</li>
+          <li>PTT を選択します。CAT は CAT 接続を使用します。RTS/DTR は選択した PTT ポートを使用します。VOX はキーのコマンドを送らず、無線機のオーディオトリガーVOXに依存します。</li>
+          <li>ログイン <strong>試験CAT</strong> そして、適用したら、 <strong>試験PTT</strong>.</li>
+          <li>選択する <strong>保存</strong>, その後 <strong>接続</strong>.保存した設定をコネクトし、新しく編集された値を最初に保存します。</li>
+        </ol>
+
+        <div class="warning"><strong>一度に1つのコントローラー。</strong> 別のプログラムが既にポートを所有しているとき、通常直接シリアルアクセスが失敗します。複数のアプリケーションが同じ無線機で動作しなければならないときに、rigctldやflrigなどの共有バックエンドを使用します。</div>
+
+        <h3>フィルタ帯域幅(トランシーバーヘッダ)</h3>
+        <p>接続されたバックエンドがサポートすると、メインウィンドウの上部にあるトランシーバーヘッダーカードに小さな帯域幅コントロールが表示されます。上記のオプションダイアログとは別です。3つの一般的なクイックピック、1800、2400、および2800 Hzを提供していますが、他の任意の値を入力して選択することができます <strong>セットセット</strong> リクエストすべてのバックエンドがこれをサポートするわけではありません。 flrig はサポートしていません。帯域幅の読み込みバックバックは、異なる無線機間で普通の Hz 値に確実に変換できません。</p>
+        <div class="warning"><strong>あまりにも狭いので、写真を破ることができます。</strong> 過度に狭いフィルタは、SSTVデコードまたはクリップ送信されたオーディオを破ることができます。無線機は、それを正確に一致させるのではなく、最も近い実質のフィルターにあなたの要求をサイレントにスナップすることができます。</div>
+
+        <h3>お気に入りごとに保存された帯域幅をフィルタリング</h3>
+        <p>各Favouriteは、フィルタ帯域幅を周波数とモードとともに保存し、選択すると3つすべてを適用します。モードを設定すると、無線機がそのモードのデフォルトフィルタに戻り、一部の無線機ではSSTVのためにはるかに狭いです。したがって、帯域幅はモードの後に常に送信されます。</p>
+        <p>クイックピックで <strong>編集リスト…</strong> ダイアログは、Favourite のモードをフォローします。SSB データモードの提供 1800, 2400 そして、 2800 Hz.FMモードは9000、12000および15000 Hzを提供します。2つのグループ間でFavouriteのモードを変更すると、その帯域幅が動きます。フィールドは自由に編集できるので、50と20000 Hzの間で任意の値を入力することができます。入力した値が正確に型付けされます。</p>
+        <p>この機能が存在する前に保存されたお気に入りは帯域幅を格納していません。SSB およびデータモード、FM モードの 15000 Hz で 2400 Hz を使用します。</p>
+        <div class="warning"><strong>お気に入りを選択すると、設定したフィルターを手元で上書きします。</strong> flrig や OmniRig などの帯域幅を設定できないバックエンドは、そのステップをスキップし、無線機のフィルタだけを残します。</div>
+
+        <h3>周波数の呼び出し</h3>
+        <p>ザ・オブ・ザ・ <strong>▾</strong> 周波数の読み出しの権利へのボタンは、一般的なSSTVとHamDRM(EasyPal)が周波数を呼ぶリストを開き、160 mから70 cmにバンドによってグループ化されます。各エントリは、その周波数を示しています。, サイドバンドのソースが与えます (USB, LSB または FM) そして、それがアナログSSTVを運ぶかどうか, HamDRM または両方。 <strong>EU</strong>, <strong>US</strong> または <strong>AU</strong> 地域呼び出し周波数をマークします。</p>
+        <p>エントリーを選択すると、Favourite を選択します。周波数を送信します。その後、モードは CAT を介してフィルタ幅です。HamDRM エントリーリクエスト 2800 Hz, ので a 2.5 kHz HamDRM 信号はより広いです 2400 Hz SSB デフォルト。その他のエントリの使用 2400 Hz お問い合わせ USB そして、 LSB, と 15000 Hz お問い合わせ FM.いつか <strong>SSB として PKT</strong> USB と LSB のボタンと同じ、データバリアント (PKTUSB, PKTLSB) として USB および LSB エントリが送信されます。FM エントリーは変更されません。</p>
+        <p>リストは、pd2tx.com、vk6ysf.com、および遅いスキャンテレビのWikipediaの記事から来ます。送信する前に、自分のライセンスとバンドプランをチェックしてください。</p>
+        <div class="warning"><strong>145.800 MHzはISSのダウンリンクです。</strong> マークされている <strong>ISSダウンリンク</strong>.国際宇宙局のみからSSTV画像を受信するために使用します。送信しないでください。</div>
+
+        <h3>Favourite が使用できるモード</h3>
+        <p>ザ・オブ・ザ・ <strong>編集リスト…</strong> ダイアログは6つのモードを提供します:USB、LSB、FM、Data-U、データLおよびデータFM。DATA モードは、通常、サウンドカードの SSTV を望むものではなく、無線のデータコネクタを使用します。すべての無線機が DATA- FM を持っているわけではありません。</p>
+        <p>SSTV(AM、CW、RTTY)では使用しないモードは提供されません。 <strong>保存電流</strong> 無線機は6つのモードの外に置いている間利用できないので、ダイアログが表示できないという好意を作成することはできません。</p>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="radio-tune-safety" class="help-topic" data-help-topic data-category="無線機とオーディオ" data-keywords="tune tx power pwr audio gain meter alc swr safety cutoff threshold ptt test dummy load チューンとTXの安全性">
+        <p class="topic-category">無線機とオーディオ</p>
+        <h2>チューンとTXの安全性</h2>
+        <p>無線/CATタブには、無線機のメーターに対してアプリケーション再生ゲインを設定するための制御トーンが含まれています。</p>
+
+        <ol class="steps">
+          <li>実用的で、より低いと始まるダミーロードか明確なテスト周波数を使用して下さい <strong>パープル</strong>.</li>
+          <li>選択する <strong>試験送信</strong>.Scanline StudioキーPTTを生成し、30秒までの安定したトーンを生成します。</li>
+          <li>スローリー・レイズ <strong>パープル</strong> 無線機のRFパワーを見ながら、 <a class="term" href="#glossary-alc">ALC</a> 適応症。</li>
+          <li>ALCが上回る前に止まります。選択する <strong>試験送信停止</strong> 時間制限が停止するか、または時間制限を解除します。</li>
+        </ol>
+        <p>無線機/CATタブには2つのPwrスライダがあり、 <strong>Pwr · SSTV</strong> そして、 <strong>Pwr · HamDRM</strong>, そして、そのチューンは常にSSTVレベルで再生します。HamDRM のチューンするには、Transmit タブで HamDRM を選択し、そこに Tune を使用します。参照 <a href="#transmit-drm">HamDRM レベルの設定</a>.</p>
+
+        <p><strong>TX を止めれば <a class="term" href="#glossary-swr">SWR</a> 余りに高い</strong> 接続された無線通信が2つの連続した気孔に対して選択したしきい値を超える値を報告した後、アクティブな伝送をキャンセルします。無線機やバックエンドがSWRを報告しない場合は、オプションは動作できません。</p>
+        <div class="safety"><strong>第一次保護ではありません。</strong> ソフトウェアのポーリングとCATは、失敗または遅れることができます。SWRカットオフは、トランシーバーのハードウェア保護、適切なアンテナシステム、またはオペレータ監視の代替ではなく、便利なバックストップです。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="audio-options" class="help-topic" data-help-topic data-category="無線機とオーディオ" data-keywords="audio options capture playback device sample rate tx clock offset stereo mono left right channel performance recording restart オーディオ設定">
+        <p class="topic-category">無線機とオーディオ</p>
+        <h2>オーディオ設定</h2>
+        <p>オーディオ設定は、SSTVがアプリケーションを入力して保存する場所を決定します。</p>
+        <dl>
+          <dt>キャプチャデバイス(RX)</dt><dd>受信した無線機オーディオを運ぶ入力。</dd>
+          <dt>再生装置(TX)</dt><dd>無線機の送信音声パスを出力します。</dd>
+          <dt>サンプリング周波数</dt><dd>5000から48500(11025 Hzはレガシーのデフォルト)まで、ヘルツ全体でDSP率。変更を保存すると、現在の受信を一時的に再開し、終了することにより、ライブで有効になります。録画が実行されている場合は、再起動するまで変更が待機する場合があります。</dd>
+          <dt>TXクロックオフセット</dt><dd>手動補正 - 1500から1500 Hz、測定された送信音クロックエラーの場合、例えば別の局が信号がわずかに速く聞こえるか遅くなると報告します。生成されたトーンタイミングは、デバイスサンプルレートではなく変更されます。実際の測定なしでゼロにしておく。</dd>
+          <dt>ステレオキャプチャソース</dt><dd>Mono は入力チャンネルをミックスします。左または右は、そのチャネルだけを選択します。</dd>
+          <dt>TX オーディオをステレオチャネルに別々に送信</dt><dd>両方のチャネルを必要とするインタフェースの出力を重複します。</dd>
+        </dl>
+        <div class="tip"><strong>デバイス名を変更できます。</strong> USB オーディオデバイスは、ポートの移動や OS の更新後に異なる列を列挙する可能性があります。ハードウェア変更後、レベルが消えた場合は、デバイスセレクターの双方を再確認します。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="decode-options" class="help-topic" data-help-topic data-category="オプションの参照" data-keywords="decode options sense squelch bpf demodulator hilbert pll zero crossing buffer off on extended auto stop restart sync slant snr signal to noise measure 解読オプション">
+        <p class="topic-category">オプションの参照</p>
+        <h2>解読オプション</h2>
+        <p>Decodeタブは受信機の動作を変更します。デフォルトで開始し、特定の受信の問題を解決するときに一度に1つの項目を変更します。これらのほとんどは、受信タブの同じ設定です。 <a href="#receive-controls">入力チェーン</a>.どちらの場所でも変更する。HamDRM の受信はここにのみ設定されます。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>セットアップ</th><th>意味する</th></tr></thead>
+            <tbody>
+              <tr><td>スケルチレベル</td><td>4つのステップ:低い、中(デフォルト)、最高、最も高い。より高価な値はノイズを拒絶するが、強い信号を必要とする。</td></tr>
+              <tr><td>RXバンドパスフィルタ</td><td>ノーマルはフィルタを無効にします。ワイドは推奨デフォルトです。シャープで非常に鋭いとより隣接したエネルギーを拒否しますが、ドリフトの許容範囲が少ないです。</td></tr>
+              <tr><td>デモディレータ</td><td><a class="term" href="#glossary-hilbert">ヒルバート変換</a> レガシーで整列されたデフォルトです。 <a class="term" href="#glossary-pll">PLL</a> そしてゼロ交差は選択可能な代わりです。AVT トレーニングは、PLL を内部的に使用しています。</td></tr>
+              <tr><td>RX バッファリング</td><td>オフラインでは、過去のライン再描画を防止します。メモリ内の行を保持しています。拡張された使用は、長いまたは困難な受信のためにディスクバックステージングを使用します。</td></tr>
+              <tr><td>自動停止</td><td>Erraticか弱い受信を放棄できます。</td></tr>
+              <tr><td>自動再起動</td><td>受信時に検出された強力な同期を再起動できます。</td></tr>
+              <tr><td>自動同期</td><td>デコード中の合成を再確立しようとします。</td></tr>
+              <tr><td>HamDRM 受信</td><td>デコード <a class="term" href="#glossary-drm">HamDRM</a> SSTV が実行される間、同じオーディオからの映像。デフォルトで。保存するときに適用されます。詳しくはこちら <a href="#receive-drm">HamDRM画像を受け取る</a>.</td></tr>
+              <tr><td>自動スラント</td><td>受信中に音時計スラントを修正します。RXバッファリングが必要です。</td></tr>
+              <tr><td>測定の受信 SNR</td><td>各ラインの同期パルスの信号対ノイズ比を測定し、そのライブと画像ごとの表示(参照) <a href="#receive-controls">信号の質: SNR</a>).デフォルトで。測定だけ。受取されたラインから適用されます。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>アルゴリズムのミッドイメージを切り替えるのではなく、その受信が終わるまで現在の画像の待ち時間を中断できるライブ変更。</p>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="general-storage-options" class="help-topic" data-help-topic data-category="オプションの参照" data-keywords="general storage folders locations images config settings json database history db log jpeg quality language restart move files 一般およびストレージオプション">
+        <p class="topic-category">オプションの参照</p>
+        <h2>一般およびストレージオプション</h2>
+        <p>一般タブは言語、ウィンドウの動作、マニュアルJPEGエクスポート品質、およびアプリケーションデータの場所を制御します。</p>
+
+        <dl>
+          <dt>窓の位置およびサイズを覚えて下さい</dt><dd>デフォルトサイズと位置で常に開くのではなく、Scanline Studioを起動する次回のメインウィンドウ(最大化された状態を含む)を左に先立った場所を復元します。</dd>
+          <dt>輸出品質(JPEG)</dt><dd>1–100圧縮品質は、ギャラリーのエクスポートボタンから受信したフレームをJPEGとして手動でエクスポートするときにのみ使用されます。受信した画像は、この設定に関係なくPNGとして自動保存されます。</dd>
+        </dl>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>所在地:</th><th>変更点</th><th>既存のデータ</th></tr></thead>
+            <tbody>
+              <tr><td>RX画像フォルダ</td><td>受付はすぐに保存されます。</td><td>既存の画像は移動しません。</td></tr>
+              <tr><td>自動保存RXオーディオ</td><td>新しい受信の生オーディオは、すぐに画像と一緒に保存されます。</td><td>既存の音声ファイルは移動しません。</td></tr>
+              <tr><td>ファイルフォルダの設定</td><td>ザ・オブ・ザ・ <code>settings.json</code> 位置はすぐに変わります。</td><td>アプリケーションは、その設定を場所の適用の一部として再配置します。</td></tr>
+              <tr><td>データベースファイルフォルダ</td><td>共有された <code>history.db</code> 次回の開始時に位置が変更されます。</td><td>移動はステージングされ、再起動が必要です。</td></tr>
+              <tr><td>アプリケーションログフォルダ</td><td>選択したフォルダにすぐに新しいログ出力スイッチ。</td><td>古いログは、書き込まれた場所のままです。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Config と Database のフォルダーボックスは、アクティブな場所を表示します。ステージされたデータベースの移動ニーズの完了時に、再起動プロンプトが表示されます。</p>
+        <div class="warning"><strong>マニュアル編集の前にバックアップします。</strong> 手動でコピーまたは編集する前にScanline Studioを閉じる <code>settings.json</code> または <code>history.db</code>.アプリケーションを閉じると、コピーを作るものです <code>history.db</code> 自分で完了 — 参照 <a href="#files-backup-privacy">ファイル、バックアップおよびプライバシー</a> 理由について。SQLiteデータベースファイルをテキストとしてマージしないでください。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="advanced-options" class="help-topic" data-help-topic data-category="オプションの参照" data-keywords="advanced dsp pll vco loop filter cutoff order zero crossing iir fir smoothing tx bpf lpf filter taps diagnostics defaults 高度なDSPオプション">
+        <p class="topic-category">オプションの参照</p>
+        <h2>高度なDSPオプション</h2>
+        <p>これらの制御は、低レベルの復調器およびレガシーアプリケーションから移植された透過フィルタパラメータを公開します。誰もこのタブに触れる必要はありません。デフォルトは、アプリケーションの残りの部分が期待しているものと既に一致しています。測定実験や診断、ルーチンチューニングではなく、測定された実験や診断のために存在します。</p>
+
+        <h3>PLL のデモディレータ調整</h3>
+        <p>PLL(フェーズロックループ)の復調器は、画像トーンの周波数を追跡して明るさを回復します。これらの値は、「PLL」がDecodeタブで選択した復調器であり、その選択に関係なくAVTのトレーニング中に常に適用されます。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>フィールド</th><th>変更内容</th><th>レンジ</th><th>デフォルト</th></tr></thead>
+            <tbody>
+              <tr><td><a class="term" href="#glossary-vco">VCO</a> ゲイン</td><td>ループが周波数エラーに反応するほど強くなります。より高速なトラックが、ノイズをオーバーシュートできます。</td><td>0.35–10</td><td>1.0</td></tr>
+              <tr><td>ループフィルター順序</td><td>トラッキング補正を施すと、適用される前に、何段階のステージがスムーズになります。</td><td>1–32</td><td>1</td></tr>
+              <tr><td>ループフィルター締切り</td><td>トラッキングループが応答を停止する周波数。</td><td>1–3900 Hz</td><td>1500 Hz</td></tr>
+              <tr><td>出力フィルター順序</td><td>回復された明るさ信号を滑らかにする何段階か。</td><td>1–32</td><td>3</td></tr>
+              <tr><td>出力フィルター締切り</td><td>回復された明るさ信号が消える上の周波数。</td><td>1–3900 Hz</td><td>900 Hz</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="warning"><strong>高いカットオフ値が画像を劣化させます。</strong> 2つの切り抜きフィールドは、有用なものをはるかに上回る値を受け入れます。PLL の復調器は、3900 Hz の最大下にある可視ヘルリンボンパターンに分解され、ハイベルトとゼロクロスのデモディレータが同じ設定でグラニーを得られる。安全範囲は3つすべて同じではありませんので、フィールドは1つを強制できません。測定された実験を意図的に実行しない限り、デフォルトで両方残します。</div>
+
+        <h3>ゼロクロス・デマンドレータチューニング</h3>
+        <p>ゼロクロスの差別化者は、トーン波形がゼロを通過するタイミングで異なる方法で明るさを回復します。「ゼロ交差」がデコードタブの選択した復調器であるとき、それは使用されます。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>フィールド</th><th>変更内容</th><th>レンジ</th><th>デフォルト</th></tr></thead>
+            <tbody>
+              <tr><td>スムーズなモード</td><td><a class="term" href="#glossary-iir">IIR</a> そして、 <a class="term" href="#glossary-fir">FIR</a> 回復された信号を滑らかにする2つの異なる数学のアプローチです。オフは誰にも当てはまりません。</td><td>IIR、FIR、オフ</td><td>IIR</td></tr>
+              <tr><td>出力フィルター順序</td><td>PLL の出力フィルター順序と同じ考え、上の。</td><td>1–32</td><td>3</td></tr>
+              <tr><td>出力フィルター締切り</td><td>PLL の出力フィルター締切りと同じ考え。</td><td>1–3900 Hz</td><td>900 Hz</td></tr>
+              <tr><td>スムース</td><td>スムーズなフィルタのカットオフ周波数。</td><td>500–8000 Hz</td><td>2200 Hz</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>TX オーディオフィルタリング</h3>
+        <p>これらは、上記(受信にのみ影響を及ぼす)の、送信時に、オーディオScanline Studioが生成されます。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>フィールド</th><th>変更内容</th><th>レンジ</th><th>デフォルト</th></tr></thead>
+            <tbody>
+              <tr><td>TXバンドパスフィルタを有効にする</td><td>送信されたオーディオをSSTVトーン範囲に制限し、帯域外ノイズを軽減します。</td><td>オン/オフ</td><td>オン</td></tr>
+              <tr><td>フィルタータップ</td><td>バンド・パスフィルターがいかに鋭くあるか。より多くのタップは、よりシャープに切断が、より多くのCPUをコストします。</td><td>2–512, 偶数のみ</td><td>24</td></tr>
+              <tr><td>TX のローパスフィルターを有効にする</td><td>選択した周波数上の送信されたオーディオコンテンツを削除します。</td><td>オン/オフ</td><td>オフ</td></tr>
+              <tr><td>低パスカットオフ</td><td>上記の低パスフィルタがオンになっているときに、送信されたオーディオが削除される周波数。</td><td>100–3000 Hz</td><td>2000 Hz</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="warning"><strong>ベースラインを記録します。</strong> これらの設定は、明らかなエラーメッセージなしでデコードまたはTXオーディオを悪化させることができます。一度に1つの値を変更し、代表的なWAVのテスト録画を維持し、使用してください <strong>デフォルトにリセットセクション</strong> 結果が悪化した場合。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="appearance-options" class="help-topic" data-help-topic data-category="オプションの参照" data-keywords="appearance theme dark mode light system font size large normal display eye strain screen brightness night decoding indicator blink 出現の選択">
+        <p class="topic-category">オプションの参照</p>
+        <h2>出現の選択</h2>
+        <p>外観タブは、アプリケーションがどのように見えるかを変更します。受信、送信、または保存されたデータに影響はありませんので、いつでもデータを試行して切り替えるのは安全です。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>セットアップ</th><th>おすすめ商品</th><th>それが何をするのか</th></tr></thead>
+            <tbody>
+              <tr><td>テーマ:</td><td>ライト、暗い、システム</td><td>[保存] を選択すると、アプリケーション全体の色をすぐに切り替えます。再起動は不要です。オペレーティングシステムのライト/ダーク設定を後に変更すると、自動的にスイッチがオンになります。</td></tr>
+              <tr><td>文字サイズ</td><td>ノーマル, 大きい</td><td>アプリケーション全体でテキストを大きく増加させ、サイズをコントロールします。小さな画面、高解像度表示、または単に読みやすく便利です。スライダーではなく1つの固定サイズです。館内には、内面の設定はありません。</td></tr>
+              <tr><td>デコードインジケータの点滅</td><td>オン, オフ</td><td>デフォルトで。トランシーバーヘッダーの RX インジケーターとステータスバーの RX インジケーターは両方、アンバーをオンにして読みます <strong>デコード中</strong> 画像を積極的に解読し、タブから表示します。このをオフにすると、アンバーの「デコード」色とテキストが保存されますが、点滅を停止し、代わりに安定した色を示します。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>3つの設定は、選択したらすぐに適用されます <strong>保存</strong>、オプションダイアログの他のすべてと同じです。 <strong>デフォルトにリセットセクション</strong> 3つすべてをLight、Normal、Onに戻しますが、保存すると効果のみをとります。</p>
+        <div class="tip"><strong>夜はお部屋で営業していますか?</strong> 暗闇は部屋を照明からインターフェイスを維持し、暗いの後であなたの目でより容易です。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="station-options" class="help-topic" data-help-topic data-category="オプションの参照" data-keywords="station options callsign operator name grid square default rst signal report macros overlay cw fsk log drm hamdrm profile robust normal fast vox tone 局オプション">
+        <p class="topic-category">オプションの参照</p>
+        <h2>局オプション</h2>
+        <p>局タブは、他の機能が静かに頼っています: テンプレートのマクロ, 識別, そして、ログこれらを再入力するように要求するだけでなく、ここから読み取ったすべての。</p>
+
+        <dl>
+          <dt>自局のコールサイン</dt><dd>TXオーバーレイエディタの「MY CALL」インサートフィールド、CW-IDテキスト、FSK 局識別、HamDRM 局ラベル、およびすべてのQSOログにフィードします。この空白を一度に5つすべて破るので、他の何も前に設定する価値があります。空のフィールドショー <strong>N0CALL</strong> 灰色のプレースホルダーテキスト — テンプレートの "MY CALL" フィールドまたは CW-ID は、実際のコールサインを設定せずに送信しても、そのプレースホルダに戻ってきていますが、FSK 識別、HamDRM 送信、および記録された QSOs はまだ空白として送信または記録します。</dd>
+          <dt>自局の名前</dt><dd>テンプレートの自局名欄のみで使います。空欄のときは <strong>NONAME</strong> が灰色で表示され、テンプレートにも同じ値が使われます。</dd>
+          <dt>自局グリッドロケーター</dt><dd>あなたのお役に立たせ <a class="term" href="#glossary-maidenhead-grid">Maidenhead グリッド</a> ロケータ。フィールドが検証されていないので、好きな無料のテキストの場所も機能します。「MY GRID」のオーバーレイフィールドに使用され、連絡先のグリッドとともに、テンプレートフィールドの距離とベアリングを計算します。空のフィールドショー <strong>XX00</strong> 灰色のプレースホルダテキストとして、テンプレートの「MY GRID」フィールドはそれに戻りますが、 <strong>XX00</strong> 実際のグリッドの四角ではなく、距離/ベアリングの計算はここで設定された実際のものを必要としています。</dd>
+          <dt>デフォルト RST</dt><dd>新規QSOをログにすると、送信フィールドと受信フィールドが埋め込まれます。デフォルト値 <strong>595</strong>灰色のプレースホルダーテキストとして表示されているので、入力するまで。SSTV 演算子交換可読性/強度/<em>ビデオビデオ</em>、古典的な可読性/強さではないです/<em>トーン</em> アマチュア無線で他の場所で使用したレポートは、599 はプレフィルに誤った報告になります。フィールドをクリアすると、何も入力し、毎回手作業で入力するのではなく、フィールドをクリアします。</dd>
+          <dt>HamDRM はプロフィールを送信します</dt><dd>3つのプロファイルは、Transmitタブが提供する <a href="#transmit-drm">HamDRM (EasyPal)</a>: 名称と6つの送信フィールドをそれぞれ。デフォルト(Robust、Normal、Fast)を使用するには名前を空にします。Transmitタブのカスタムプロファイルは別々に保持されます。</dd>
+          <dt>HamDRMの前にVOXトーンを送信</dt><dd>送信する 1 s、1700 Hz トーン各 HamDRM 伝送の前に、 <a class="term" href="#glossary-vox">VOX</a>-keyed 送信機は信号が始まるとき既にあります。デフォルトでオフします。</dd>
+        </dl>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="configurations" class="help-topic" data-help-topic data-category="ツールとリファレンス" data-keywords="configurations presets profile switch reset clone rename delete default saved settings operator station quick switch 構成">
+        <p class="topic-category">ツールとリファレンス</p>
+        <h2>構成</h2>
+        <p>設定は、無線機、インターフェイス、または操作のセットアップなど、アプリケーションの設定のグループを切り替えるためのスナップショットの名前です。</p>
+        <dl>
+          <dt>スイッチに</dt><dd>選択した保存された設定を適用します。送信や録音中に切替が拒否されます。</dd>
+          <dt>リセット</dt><dd>デフォルト設定に戻ります。</dd>
+          <dt>複製先…</dt><dd>現在の設定から新しい設定を作成します。</dd>
+          <dt>名前を変更…</dt><dd>設定の表示名を変更します。</dd>
+          <dt>削除…</dt><dd>確認後、選択した名前の構成を永久に削除します。</dd>
+        </dl>
+        <p>伝送や音声の録音が既にアクティブになったときにスイッチは、アウトライトを拒否されます。他の状況では、ライブを適用することができない設定は、部分的なアプリケーション警告を生成することができます。結果ダイアログを読んで、指示されたときに再起動します。</p>
+        <div class="note"><strong>未保存のオプション編集。</strong> 設定スイッチは保存された設定で動作します。既知のベースラインとして新しい設定を処理する前に、開いているオプションの変更を終了またはキャンセルします。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="calibration-tools" class="help-topic" data-help-topic data-category="ツールとリファレンス" data-keywords="calibration loopback self test tone generator wav decode export session log adif tools diagnostics 校正・ツールメニュー">
+        <p class="topic-category">ツールとリファレンス</p>
+        <h2>校正・ツールメニュー</h2>
+        <p>メニューは、セットアップや診断中に有用である自己テストとユーティリティをグループ化します。</p>
+
+        <h3>パンフレット</h3>
+        <ul>
+          <li><strong>ループバックテスト</strong> アプリケーションのパスを検証するために、内部でエンコードしてデコードします。パスは、ソフトウェアのパス作品を示しています。物理的なサウンドインターフェイス、ケーブル、無線機、またはRFパスをテストしません。</li>
+          <li><strong>トーン発生器…</strong> 選択した時間に選択したオーディオトーンを生成します。よく使う。無線機のセットアップによっては、ライブ送信機に達することができます。</li>
+        </ul>
+
+        <h3>ツール</h3>
+        <ul>
+          <li><strong>WAVファイルをデコード…</strong> SSTVデコーダーを介して互換性のあるオーディオ録画を再生し、HamDRMが受信したときに、HamDRMデコーダ。</li>
+          <li><strong>ログをADIFでエクスポート…</strong> ADIF形式のQSOログデータをエクスポートします。</li>
+          <li><strong>マクロ</strong> トークン参照とプレビューリゾルバを開きます。</li>
+        </ul>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="guided-fsk" class="help-topic" data-help-topic data-category="ツールとリファレンス" data-keywords="guided qso fsk-id v2 wire format packet interoperability developers manchester crc test vectors 交信ガイドワイヤーフォーマット · FSK v2">
+        <p class="topic-category">ツールとリファレンス</p>
+        <h2>交信ガイドワイヤーフォーマット · FSK v2</h2>
+        <div class="note">オフライン専用の実験です。実際の交信では通常の<a href="#identification">FSK-ID</a>を送ります。参照ツールが生成するのはWAVファイルのみです。識別子は未割り当てで、他の受信機との互換性も未確認です。試験音声を送信機に接続しないでください。</div>
+        <h3>普通のIDを保存します</h3>
+        <p>正常なFSK コールサイン、任意NRおよび閉鎖の監視を含む完全な通常のアナログSSTV映像とを始めて下さい。あらゆるサンプルをそのまま保ちます。NR にレポートを埋め込むか、コールサインを拡張しないでください。この実験では、CW やサウンドファイルなしで FSK 単独で使用しています。サイレンス、次のパケットの200ミリ秒、そしてサイレンスの200ミリ秒を追加します。ギャップは送信機の間隔を提供します。デコーダーはパケットだけを受け取ることができます。</p>
+        <p>下記のフォームに必要事項をご記入の上、送信してください。すべての整数者は、最初に署名されていない、最も重要なビットです。それぞれの論理ビットが2つの10 msのトーンを順番に送信します。ゼロは1500をそれから1700 Hz送ります。1 つは 1700 をそれから 1500 Hz 送ります。連続フェーズ、秒あたりの100の調子および1秒あたりの50論理ビットを使用して下さい。追加のスタートトーンはありません。各累積境界線を最も近いサンプルに丸め、結びつきます。ゼロから始まるトーンインデックスkの場合、付属のオーディオで始まります。 <code>floor((20+k) × sampleRate / 100 + 0.5)</code>.11,025 Hz C# 参照はフェーズゼロから始まります。48 kHz Python ジェネレーターは 0.53 のラジアンで起動します。両方とも、0.65の正弦振幅をフルスケールで使用します。受信機は任意の初期段階を許容しなければなりません。</p>
+        <h3>パケットレイアウト</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>スタートビット</th><th>ビット</th><th>バリュー</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>12</td><td>同期 <code>0x977</code>.退職したv1パイロットを注入する <code>0xD53</code>.</td></tr>
+              <tr><td>12</td><td>3</td><td>バージョン2、バイナリ010。</td></tr>
+              <tr><td>15</td><td>3</td><td>以下に示すように0–4をステップして下さい。</td></tr>
+              <tr><td>18</td><td>18</td><td>交換トークン0–262143。CQ で新しいランダムな値を選択します。返信やリピートのために再利用します。</td></tr>
+              <tr><td>36</td><td>5 + 5</td><td>送り長さ A、受取長さ B。それぞれは、Bを除く1–16文字はCQでゼロでなければなりません。</td></tr>
+              <tr><td>46</td><td>6 × (A+B)</td><td>送信者は、セパレータを受け取りません。各文字は、そのASCIIコードのマイナス32です。</td></tr>
+              <tr><td>46 + 6 × (A+B)</td><td>8 + 8</td><td>前回報告の新報、その後、前回の報告書のエコー。ゼロは、不在を意味します。</td></tr>
+              <tr><td>62 + 6 × (A+B)</td><td>16</td><td>同期を含む、すべての前ビット上のCRC。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>アッパーケース A-Z、数字、スラッシュを使用してください。各呼び出しは、文字と数字の両方を必要とします。リード、追跡または連続スラッシュ、同一の呼び出しとプレースホルダーを注入する <code>N0CALL</code>.決して捨てないでください。RSV の使用 R 1–5、S 1–9 および V 1–5 のため。エンコーダとして <code>1 + ((R−1) × 9 + S−1) × 5 + V−1</code>.226–255 を注入して下さい。例えば、 574 エンコードとして 214 そして、 585 として 220.</p>
+        <p>CRC が起動します <code>0xFFFF</code>.各入力ビットでは、XOR は現在のレジスタのビット 15 で行います。Shift 左のレジスタを1つ残し、 16 ビット。XOR 結果が 1 の場合、XOR で登録 <code>0x1021</code>.反射なし、最終的なXORまたは余分なゼロビット。結果16ビットを追加します。全長はあります <code>78 + 6 × (A+B)</code> 論理ビット。保存したバイトをファイルやヘックスの表現だけゼロで貼り付けます。CRC またはオーディオにパディングを含めることはありません。</p>
+        <h3>5つの有効なテストベクトル</h3>
+        <p>Caller PA1ABC と responseer DL2XYZ はトークンを使用する <code>0x23456</code>.ダッシュとは、不在を意味します。各行は、どのフィールドが存在するかを正確に特定します。Echo自体はレシートを確認します。CQはギャップを含む2.68のsを取ります。それぞれの2つのコール例は3.40のsをとります。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ステップステップ</th><th>→→から</th><th>新着情報</th><th>エコー</th><th>ビット</th></tr></thead>
+            <tbody>
+              <tr><td>0 · CQ</td><td>PA1ABC → —</td><td>—</td><td>—</td><td>114</td></tr>
+              <tr><td colspan="5">六角形 <code>97742345630308518628C0003FAD80</code></td></tr>
+              <tr><td>1・レポート</td><td>DL2XYZ → PA1ABC</td><td>574</td><td>—</td><td>150</td></tr>
+              <tr><td colspan="5">六角形 <code>97746345631A4B12E39EB08518628F5800FE4C</code></td></tr>
+              <tr><td>2・確認+レポート</td><td>PA1ABC → DL2XYZ</td><td>585</td><td>574</td><td>150</td></tr>
+              <tr><td colspan="5">六角形 <code>9774A345631B08518628E4B12E39EB735A069C</code></td></tr>
+              <tr><td>3・確認 + 73</td><td>DL2XYZ → PA1ABC</td><td>—</td><td>585</td><td>150</td></tr>
+              <tr><td colspan="5">六角形 <code>9774E345631A4B12E39EB08518628C03705FDC</code></td></tr>
+              <tr><td>4・ファイナル73</td><td>PA1ABC → DL2XYZ</td><td>—</td><td>—</td><td>150</td></tr>
+              <tr><td colspan="5">六角形 <code>97752345631B08518628E4B12E39E80003352C</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>受信機チェック</h3>
+        <p>同期とバージョンのトーンペアアライメントの両方を検索します。消去と同等な調子のペアを注入します。フィールドを抽出する前に長さを読みます。チェックの長さ、CRC、ステップおよびすべてのフィールドルール。1つのバーストのタイミング推定を組み合わせるが、2つの別々の有効なバーストまたは1つの尾のデコードを競合させる。隙間が最大持続時間は5.80秒です。</p>
+        <p>その画像の通常のFSK-IDと同じ送信機が必要です。トークンをCQを受け入れた場合だけに結合します。期待されるステップ、呼び出し、トークン、およびアクティブな連絡先と一致させるためにエコーの両方が必要です。繰り返しは2回進むことができません。トークンは、連絡先と一致し、認証を提供するのに役立ちます。何かが欠落しているか、または不一致している場合は、通常のIDを維持し、オペレータは写真をチェックアウトしてみましょう。決してデコードから送信するか、またはログを単独で記録しません。</p>
+        <h3>ファイルを再生成する</h3>
+        <p>ソースチェックアウトから.NET 10 SDK、.NET 8ランタイムとPython 3で実行します。Python 出力用の新しいディレクトリを使用します。</p>
+        <ol>
+          <li><code>dotnet run --project tools/ScanlineStudio.GuidedFsk -- samples ./lab</code></li>
+          <li><code>python3 scripts/guided_fsk_vectors.py --wav ./vectors</code></li>
+          <li><code>dotnet run --project tools/ScanlineStudio.GuidedFsk -- read ./vectors/2-tail.wav</code></li>
+        </ol>
+        <p><code>samples</code> 標準的な、尾だけおよび結合されたWAVsと5つのRobot 36セットを書きます。通常のID、画像の補完、サンプル平等および交換注文を確認します。Pythonジェネレーターは、48 kHz tails を独自に生成します。 <code>read</code> 8–96 kHzで64 MiBまでの16 -bitモノPCM WAVの最後の30 sを検査します。局または連絡先を有効化せずにパケットを印刷します。0 を終了すると、1 は一意の有効なパケットを意味しず、2 は入力またはツールエラーを意味します。</p>
+        <p>互換性テストでは、各標準と組み合わせたファイルを同じ受信機で比較します。バージョン、画像、コールサイン、NR、重複イベントを記録し、次の画像にロックします。未サポートのベースラインは非独占的です。参照はカバーScanlineだけを点検します。</p>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="sstv-modes" class="help-topic" data-help-topic data-category="ツールとリファレンス" data-keywords="sstv modes list martin scottie robot avt pasokon pd mr ml mn mc mp sc2 vis code supported which modes 対応するSSTVモード">
+        <p class="topic-category">ツールとリファレンス</p>
+        <h2>対応するSSTVモード</h2>
+        <p>Scanline Studio は、その前任者と2つの実験モードの SSTV モード、PD120W および JB60 をサポートしています。どちらのステーションでも、選択したモードをサポートするソフトウェアが必要です。WAV の輸入のために、16 -bit モノラル PCM を使用して下さい。Transmit タブのモードセレクターから以下のすべてのモードが使用可能で、各モードは VIS ヘッダから受け取る上で自動検出されます。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>家族の家族</th><th>モード</th></tr></thead>
+            <tbody>
+              <tr><td>Martin</td><td>M1, M2</td></tr>
+              <tr><td>Scottie</td><td>S1、S2、DX</td></tr>
+              <tr><td>Robot</td><td>36, 72, 24</td></tr>
+              <tr><td>PD</td><td>50, 90, 120, 160, 180, 240, 290</td></tr>
+              <tr><td>実験実験</td><td>PD120W (ワイドスクリーン、768×432、131 s、QSSTV -実験10.3)</td></tr>
+              <tr><td>実験実験</td><td>JB60 (カラー、640×496、61 s、QSSTV -実験10.3)</td></tr>
+              <tr><td>Pasokon</td><td>P3, P5, P7</td></tr>
+              <tr><td>MR/MLの特長</td><td>MR73, MR90, MR115, MR140, MR175, ML180, ML240, ML280, ML320</td></tr>
+              <tr><td>MN</td><td>MN73, MN110, MN140</td></tr>
+              <tr><td>MC</td><td>MC110, MC140, MC180</td></tr>
+              <tr><td>MP</td><td>MP73, MP115, MP140, MP175</td></tr>
+              <tr><td>SC2</td><td>SC2-60, SC2-120, SC2-180</td></tr>
+              <tr><td>AVT</td><td>AVT</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>受信タブのMODEカードのクイックモードボタン(参照) <a href="#receive-first-picture">最初の写真を受け取る</a>) これらの作業サブセットを保持します。スロットを右クリックして、上記の全リストから任意のモードに再割り当てます。</p>
+        <p>Transmitタブのモードセレクターも提供しています <strong>HamDRM (EasyPal)</strong>、SSTVではなく、クイックモードボタンにないデジタルモード。SSTVの横に自動的にHamDRMの写真が届きます(参照) <a href="#receive-drm">HamDRM画像を受け取る</a>).詳しくはこちら <a href="#transmit-drm">HamDRMで画像を送信します(EasyPal)</a>.</p>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="macros" class="help-topic" data-help-topic data-category="ツールとリファレンス" data-keywords="macros tokens template variables percent m date time callsign name grid frequency mode distance bearing his_grid preview custom field persist txt マクロとテンプレートのフィールド">
+        <p class="topic-category">ツールとリファレンス</p>
+        <h2>マクロとテンプレートのフィールド</h2>
+        <p>Macros は、TX テキスト要素のトークンを現在の局、無線機、時間、または QSO -fill 値に置き換えます。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>バリュー</th><th>ソース</th></tr></thead>
+            <tbody>
+              <tr><td>あなたのコールサイン、名前、格子</td><td>オプション → 局。</td></tr>
+              <tr><td><a class="term" href="#glossary-utc">UTC</a> 日付と時刻</td><td>コンピュータクロック。</td></tr>
+              <tr><td>Scanline Studio バージョン (<code>%v</code>)</td><td>実行中のプログラム。スターターテンプレートは、トップラインで使用します。</td></tr>
+              <tr><td>周波数および無線機モード</td><td>ライブCAT接続。無線状態が利用できなくなったら空白。</td></tr>
+              <tr><td>コール、グリッド、信号レポート、その他のQSOフィールド</td><td>テンプレートエディタのQSOは値を満たします。</td></tr>
+              <tr><td>間隔および軸受け</td><td>構成された格子およびから計算される <code>his_grid</code> テンプレート変数。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>営業拠点 <strong>ツール → マクロ</strong> 実行中のバージョンで利用可能な正確なトークンのスペルを表示し、局 /time値をプレビューします。どんなことでも <code>{word}</code> 上記の組み込みトークンの1つではないタイプがカスタムフィールドになります。QSO FILLバーにマッチする行を自動的に追加し、カードが送信されるたびに新鮮なものを解決します。誤ったトークンなので、消失するのではなく、予期しないエクストラQSO FILL行として表示されます。</p>
+        <p>同じエディタセッションで異なるテンプレートに切り替えると、カスタムフィールドの値は満たされています。そのため、フィールドは <code>{txt}</code> 複数のテンプレート間でメモやメッセージを再使用しても、毎回再入力することなく、メモやメッセージを再使用することができます。QSO FILLバーのクリック <strong>クリア</strong> ボタン、または新しいエディタセッションを開始し、リセットします。</p>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="keyboard-shortcuts" class="help-topic" data-help-topic data-category="ツールとリファレンス" data-keywords="keyboard shortcuts keys ctrl open image save frame export clipboard paste arrows nudge shift ready rack 1 9 search キーボードショートカット">
+        <p class="topic-category">ツールとリファレンス</p>
+        <h2>キーボードショートカット</h2>
+        <p>空き状況は、現在フォーカスを所有しているタブやエディタのコントロールに依存できます。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ショートカット</th><th>アクション</th></tr></thead>
+            <tbody>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>送信用のソースイメージを開きます。</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Transmit のテンプレートを保存し、Receive で現在のフレームをエクスポートし、選択した画像をギャラリーにエクスポートするか、ログフォームを保存します。</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd></td><td>受信したフレームを保存/エクスポートします。</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>エディタのコンテキストがそれを受け入れるとき、TXエディタでクリップボード画像を追加します。</td></tr>
+              <tr><td>矢印キー</td><td>有効作物や選択したエディタの幾何学を少量単位で判断します。</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + 矢印</td><td>サポートされているエディタのより大きいnudgeステップを使用してください。</td></tr>
+              <tr><td><kbd>Shift</kbd> + 矢印</td><td>サポートされているアクティブクロップジオメトリのサイズを変更します。</td></tr>
+              <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>TXエディタがショートカットを所有しているときにReady Rackテンプレートをリコールします。</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd> または <kbd>/</kbd></td><td>このヘルプガイドの焦点検索。</td></tr>
+              <tr><td><kbd>Esc</kbd></td><td>ヘルプ検索結果やモバイルコンテンツパネルを閉じます。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="files-backup-privacy" class="help-topic" data-help-topic data-category="サポート" data-keywords="files folders paths settings json bak backup corrupt unreadable recovery restore defaults history db sqlite wal shm write ahead logging journal images logs backup restore privacy telemetry password qrz windows linux macos appdata config ファイル、バックアップおよびプライバシー">
+        <p class="topic-category">サポート</p>
+        <h2>ファイル、バックアップおよびプライバシー</h2>
+        <p>アクティブな場所は、 <strong>オプション → 全般 → ストレージ</strong>.デフォルトは、オペレーティングシステムのアプリケーションデータ規約に従います。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>データデータ</th><th>典型的なファイル</th><th>バックアップ?</th></tr></thead>
+            <tbody>
+              <tr><td>アプリケーション設定</td><td><code>settings.json</code></td><td>はい、特に局のセットアップを完了した後。</td></tr>
+              <tr><td>履歴とQSO ログを受け取る</td><td><code>history.db</code>、プラス <code>history.db-wal</code> そして、 <code>history.db-shm</code> 彼らが現在いるとき</td><td>はい。これは、両方の機能によって共有されるSQLiteデータベースです。3つのファイルを一緒にコピーするか、またはアプリケーションを最初に閉じます。</td></tr>
+              <tr><td>受信した画像</td><td>構成されたRX画像フォルダ内のPNGファイル</td><td>はい、データベースのインデックスとは独立して画像が関係している場合。</td></tr>
+              <tr><td>診断</td><td>アプリケーションログファイル</td><td>通常は欠陥を調査するときだけ。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>データベースと設定の一貫性のある手動バックアップを作成する前に、Scanline Studioを閉じます。画廊の参考資料をそのまま保存したいとすれば、データベースやRX画像をまとめてバックアップします。</p>
+        <p><strong>自動設定バックアップ。</strong> 各時間 Scanline Studio は設定を保存し、以前のバージョンをそのまま保存します。 <code>settings.json.bak</code>.もしも <code>settings.json</code> 破損したファイル(電源カット後など)や欠落が見つかり、Scanline Studioは破損したファイルをそのまま動かします。 <code>settings.json.corrupt-&lt;date&gt;</code>バックアップを復元し、起動時に通知します。復元されたコピーは、最後の設定が変更される前にありますので、その変更、特にTX電源(Pwr)、SWRカットオフとQRZ.comログインを確認してください。使用可能なバックアップが存在しない場合、デフォルト設定で起動し、それを通知します。設定ファイルが全て(ファイルやフォルダーのパーミッションなど)で読み直したり修復できない場合、Scanline Studioはデフォルトまたはバックアップの設定を使用し、設定の変更を保存せず、起動時に通知します。許可を固定して再起動します。目的のすべての設定をリセットするには、Scanline Studioを閉じて、両方の削除します <code>settings.json</code> そして、 <code>settings.json.bak</code>.</p>
+        <p><strong>設定ファイルは読み込めない。</strong> 全体の場合 <code>settings.json</code> オプションが開くと、ダイアログはデフォルト値または古い値を表示し、一番下にあるように表示され、[保存] および [適用] がオフになります。オプションを閉じて、後で再度開く。</p>
+        <p><strong>Options ダイアログの未読設定です。</strong> 1つの部分だけを <code>settings.json</code> 破損(例えば、間違ったタイプのハンド編集された値)、オプションはまだ開いて、その部分のデフォルトを表示し、ダイアログの下部にある名前を付けます。保存すると、その部分の値を記述し、古いテキストを保持します。 <code>settings.json</code> 以下は <code>&lt;name&gt;.unreadable</code>; 設定プリセットは含まれません。破損したQRZ.comセクションで設定プリセットを適用すると、古いテキストを同じように保ちます。プリセット自体のQRZ.comセクションが破損している場合は、スキップされ、現在の部分は保持され、プリセットは一部適用として報告されます。破損したQRZ.comセクションでは、オプションはシステムキーリングに既に存在するパスワードを示しています。コールサインの検索結果は、QRZ.comの設定を再び保存するまでオフになります。このアプリは、そのようなコピーからパスワードを回復しません。次に、オプションでQRZ.comパスワードを設定または消去すると、コピーから古いパスワードが削除されます。削除するまでは、コピーの残りの部分が残ります <code>.unreadable</code> エントリー</p>
+        <div class="warning"><strong>アプリケーションが実行される間、 <code>history.db</code> データベース全体ではありません。</strong> Scanline Studio は SQLite の書き込み・アヘッドロギングを使用します。そのため、最近の連絡先と受信履歴はまだ座ることができます <code>history.db-wal</code> ファイルの横にある。コピー <code>history.db</code> その瞬間に失くし、それ自体で。最初にアプリケーションを閉じるだけで、その変更が戻ってくる <code>history.db</code> 2つの余分なファイルを削除するか、コピーします <code>history.db</code>, <code>history.db-wal</code> そして、 <code>history.db-shm</code> セットとして一緒に。これは、バックアップツールとファイル同期フォルダを手動でコピーするだけに適用されます。</div>
+        <ul>
+          <li>Scanline Studio は、製品テレメトリーやコア使用のためのクラウドアカウントを必要としません。</li>
+          <li>QRZ.com および構成された UDP 転送は、これらの統合を有効にして使用したときにのみデータを送信します。</li>
+          <li>QRZ.comパスワードは、利用可能なときにシステムキーリング(Windows Credential ManagerまたはLinux Secret Service)に保存されますので、コピー <code>settings.json</code> 再インストールされたバックアップには、パスワードが入力されないようにします。暗号化なしで保存されるシステムキーリングなし <code>settings.json</code>.macOSでは、Scanline Studioは現在macOSキーホルダーを使用しないため、常にケースです。パスワードがどこにあるか <code>settings.json</code>、それはまたあります <code>settings.json.bak</code> どんなことでも <code>settings.json.corrupt-…</code> ファイル。パスワードがキーホルダーに移動した後、または削除されます。 <code>settings.json.bak</code> 次の設定が保存されるまで、まだそれを保持します。 <code>settings.json.corrupt-…</code> ファイルが削除されるまで保存します。</li>
+          <li>パスワードがキーリングに移動した後に古いScanline Studioビルドが開始されたと、空のQRZ.comパスワードが表示されます。Enter では、新しいビルドを使用するか、新しいビルドを続けてください。</li>
+          <li><strong>ヘルプ → アプリケーションログを開く</strong> 現在の診断ログの場所を開けて下さい。パス、コールサイン、ホスト、または動作の詳細が表示される可能性があるため、共有する前にログを確認します。</li>
+          <li><strong>ヘルプ → バグ報告…</strong> そして、 <strong>ヘルプ → フィードバックを送信…</strong> Webブラウザでショートフォームを開きます。フォームの送信ボタンを押しても、何も送信されません。フォームは、web3forms.comサービスを介して電子メールで開発者に行きますので、インターネット接続が必要です。また、送信前にフォームが表示されますアプリケーションバージョン、オペレーティングシステムと.NETランタイムバージョンも含まれています。メールアドレスが入力された場合のみ、メールアドレスが送信されます。 <em>メールでのお問い合わせ</em>.</li>
+          <li>各バージョンでは、新しいバグ報告やフィードバックのリクエストとスタートアップで短い通知が表示されます。ベータ版はベータ版警告も表示されます。ダニが来るまで、すべてのスタートで表示されます <em>今回もバージョンアップで表示しないでください…</em>新しいバージョンがインストールされたときだけ、そして再び。</li>
+          <li><strong>Help → 更新を確認する…</strong> GitHubに新しいScanline Studioリリースをリクエストし、ダウンロードページへのリンクを表示したり、最新バージョンを持っていることを知らせてください。ベータ版は、新しいベータ版について語っています。同じチェックは、最初の起動から各開始時に実行され、新しいバージョンが存在する場合にのみメッセージが表示されます。コンタクト <code>api.github.com</code>IP アドレスとアプリケーションのバージョンが表示されるので、他に何も送信されません。チケット <em>更新通知を表示しない</em> 起動チェックを完全に停止する更新メッセージで。 <em>バージョンで再び表示しないでください…</em> 1つのバージョンのみを隠します。どちらでも変更できます。 <strong>アップデートをチェック…</strong> 結果。</li>
+        </ul>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="troubleshooting" class="help-topic" data-help-topic data-category="サポート" data-keywords="troubleshoot wayland x11 xwayland problems no decode no audio slanted image clipping ptt failed cat disconnected transmit error missing file gallery crash logs トラブルシューティング">
+        <p class="topic-category">サポート</p>
+        <h2>トラブルシューティング</h2>
+        <p>目に見える症状から始めて、一度に1つのことを変更し、失敗が断続的であるときにWAVの録画またはアプリケーションログを保存します。</p>
+
+        <h3>RXメートルは動かない</h3>
+        <ol class="steps">
+          <li>ヘッダが示していることを確認します <strong>受信停止</strong> そして、 <strong>自動検出</strong> Receive タブで設定します。 <strong>受信待機中</strong>.オートデセクトは <strong>パユース</strong>、ウォーターフォールはスクロールを保ちながら、レベルメーターと局 - IDデコードストップ。</li>
+          <li>無線機がオーディオを生成し、物理的なケーブルが接続されていることを確認します。</li>
+          <li>[オプション] → [オーディオ] でキャプチャデバイスを再選択します。</li>
+          <li>デバイスがステレオの場合、Mono、left、および右キャプチャソースをテストします。</li>
+          <li>OS入力権限、ミュート状態、デバイスルーティングを確認します。</li>
+        </ol>
+
+        <h3>可聴周波は見えますが、映像は始まりません</h3>
+        <ul>
+          <li>確認自動検出言う <strong>受信待機中</strong>, 未使用。</li>
+          <li>過度に高いスケルチレベルを下げます。</li>
+          <li>より広い無線機を使用してフィルターおよび正しいサイドバンドを受け取ります。</li>
+          <li>モードとVISヘッダーが失われた場合は、クイックモードボタンを選択して解読を開始してください。</li>
+          <li>信号を録音し、Decode WAVファイルで再試行します。</li>
+        </ul>
+
+        <h3>画像はスラントされます。</h3>
+        <ul>
+          <li>オプション→デコードでRXバッファリングとオートスラントを有効にします。</li>
+          <li>受付中は、Slant ppmを検査し、安定した見積り後の正しいスラントを使用しております。</li>
+          <li>あなたの外出スラントに関する持続的なTXレポートは、測定されたTXクロックオフセットが必要である可能性があります。値が推測しない。</li>
+        </ul>
+
+        <h3>受付は、最大またはXRUN増加を中断します。</h3>
+        <ul>
+          <li>他のアプリケーションを閉じて、オーディオデバイスやCPUを大きく使用します。</li>
+          <li>USB の音声インターフェイスに安定した関係があることを確認して下さい。</li>
+          <li>オーディオトランスポートが安定するまで、高度なDSP変更を回避します。</li>
+        </ul>
+
+        <h3>CAT または PTT が失敗します。</h3>
+        <ul>
+          <li>編集された無線機/CAT設定を保存して、接続を選択する前に保存します。</li>
+          <li>バックエンドテストを実行する前に、アクティブなセッションを切断します。</li>
+          <li>ホスト/ポートをrigctldまたはflrigでチェックし、ローカルでないとファイアウォールアクセスします。</li>
+          <li>リンクについて Hamlibライブラリ、モデル番号、シリアルデバイス、バウドレート、および PTT メソッド。</li>
+          <li>別のプログラムがシリアルポートを独占的に開いていないことを確認してください。</li>
+          <li>VOX はコマンドテストできません。実際の TX オーディオを検出する無線機に依存します。</li>
+        </ul>
+
+        <h3>Transmit が失敗するか、または停止します</h3>
+        <ul>
+          <li>再生装置の確認と準備イメージの選択</li>
+          <li>PTT および無線状態を短時間制御テストで点検して下さい。</li>
+          <li>もし、メッセージが SWR を高く報告したら、アンテナシステムを停止し、点検して下さい。カットオフを上げるだけではありません。</li>
+          <li>特定のエラーに対してアプリケーションログを開きます。</li>
+        </ul>
+
+        <h3>ギャラリーイメージが開いていない</h3>
+        <p>ファイルは、アプリケーション外で移動または削除されている可能性があります。選択します。, 設定されたRXイメージフォルダをチェックし、必要に応じてバックアップからファイルを復元。</p>
+
+        <h3>ダークモードや大きなテキストは、あなたが期待しているものではない</h3>
+        <ul>
+          <li>選択した確認 <strong>保存</strong> 出現タブに。保存後、設定はすぐに適用されますが、変更の残った未保存は効果がありません。</li>
+          <li><strong>システム</strong> テーマは、オペレーティングシステムのライト/ダーク設定に従います。OS の設定に関係なく、置くことを望むなら、直接光または暗闇を選んでください。</li>
+          <li>大型は、スライダではなく単一の固定サイズです。値が暗くない、または大きだけ。</li>
+        </ul>
+
+        <h3>駅は空に滞在する</h3>
+        <ul>
+          <li>確認する <strong>FSKデコード</strong> および/または <strong>CWデコード</strong> オプション → 識別でオンになっています。デフォルトでは両方ともオンになりますが、そこにはオフにすることができます。</li>
+          <li>全てではない局アプリケーションが認識する識別を送信します: a 局ご利用になる場合があります。 FSK/CW スピード、トーン、フォーマットで Scanline Studio 決して解読しない、または、すべてのトーンによって識別されない場合があります。</li>
+          <li>リストは、実際に受け取る場所からのみ記入します。バンドで活躍しているディレクトリではありません。</li>
+        </ul>
+
+        <h3>「予期しないエラー」メッセージが表示されます</h3>
+        <ul>
+          <li>Scanline Studio は、ユーザインタフェースのエラーをキャッチし、実行を続けました。最後のアクションは終了していない可能性があります。結果を確認し、もう一度お試しください。</li>
+          <li>メッセージはメインウィンドウをブロックしないので、 <strong>送信停止</strong> ほかのコントロールも使用可能です。毎分一度に現れます。</li>
+          <li>問題が続くと、アプリを再起動します。ユーザインタフェース(オーディオ、無線機、バックグラウンドワーク)の外でのエラーは、アプリを閉じることができます。</li>
+          <li>詳細はアプリケーションログ(ヘルプ → <strong>アプリケーションログを開く</strong>).問題を報告するときにその抜粋を含める。</li>
+        </ul>
+
+        <h3>Linux : ネイティブ・ウェイランド(実験)</h3>
+        <ul>
+          <li>デフォルトで Scanline Studio 実行を通して X11 (Wayland デスクトップ)設定は不要です。</li>
+          <li>代わりにネイティブのWaylandバックエンドを開始するには、環境変数でWaylandセッションからアプリケーションを起動します。 <code>SCANLINE_WAYLAND=1</code>, 例えば <code>SCANLINE_WAYLAND=1 ./ScanlineStudio.Host</code>.変数をX11に戻す。</li>
+          <li>Compositor は xdg-shell バージョン 3 以降で提供しなければなりません。これは、Sway 1.11とWeston 14でテストされました。あまりにも古い 2 つのコンポジタ: sway 1.9 と labwc 0.7 のみバージョン 2 を提供します。</li>
+          <li>ネイティブのバックエンドが起動できない場合は、Scanline Studio は名前を付けるメッセージを出力します。 <code>SCANLINE_WAYLAND</code> と出口。静かにX11に戻りません。</li>
+          <li>Waylandでは、コンポジターはアプリケーションではなくウィンドウを配置します。 <strong>窓の位置およびサイズを覚えて下さい</strong> 保存し、サイズと最大化された状態だけを復元します。X11セッションから保存されたポジションは変更されません。</li>
+          <li>Westonのkioskシェルは、ウィンドウよりもフルスクリーンサイズを小さくし、プロトコルエラーでScanline Studioを閉じます。</li>
+        </ul>
+
+        <div class="tip"><strong>便利なサポートバンドル。</strong> アプリケーションバージョンは、ヘルプ → 約、オペレーティングシステム、選択したオーディオとCATバックエンド、正確なエラーテキスト、再現手順、および関連するアプリケーションログ excerpt から注意してください。解読問題の再現が必要な時のみ、WAVを短くしてください。</div>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <article id="glossary" class="help-topic" data-help-topic data-category="サポート" data-keywords="glossary terms afc agc cat drm hamdrm papr dsp fsk id hamlib ppm ptt qso qsl rst sstv swr vis vox xrun adif alc avt training bpf lpf iir fir vco maidenhead grid nr utc wpm 用語集">
+        <p class="topic-category">サポート</p>
+        <h2>用語集</h2>
+        <p>このページを離れることなく、このガイドのどこにいても点在する用語に焦点を合わせたり、その定義を見ることができます。各用語は、ここで単一の定義にリンクします。</p>
+        <dl>
+          <dt id="glossary-adif">ADIF</dt><dd>アマチュアデータ交換フォーマット;標準ファイル形式ロギングソフトウェアは、QSOレコードを交換するために使用します。</dd>
+          <dt id="glossary-afc">AFC</dt><dd>自動周波数制御; 受信した同期トーンを測定し、そのわずかな周波数にデコードバックをシフトし、微調整される局を修正します。唯一ミストを補正します。騒音や干渉などは一切ありません。</dd>
+          <dt id="glossary-agc">AGC</dt><dd>自動ゲイン制御; 処理のための受け取られた信号レベルをnormalizes。</dd>
+          <dt id="glossary-alc">ALC</dt><dd>自動レベルの制御; ドライブを伝送するとき、オーディオを転送する無線回路は、それ以外の場合は、最終的なアンプをオーバードライブします。</dd>
+          <dt id="glossary-avt-training">AVT トレーニング</dt><dd>AVT SSTVモードファミリー用のデコーダー状態。これにより、着信信号を測定し、画像のロックを解除できます。これは、通常の検索/ロックされた状態の他のモードの使用とは異なる。</dd>
+          <dt id="glossary-bpf">BPF</dt><dd>バンドパスフィルタ。選択した周波数範囲を渡すと、その外部のすべてを拒否します。</dd>
+          <dt id="glossary-cat">CAT</dt><dd>コンピュータはトランシーバー制御を援助しました:無線との周波数、モード、PTTおよびテレメトリーコミュニケーション。</dd>
+          <dt id="glossary-drm">HamDRM</dt><dd>EasyPal と QSSTV が使用している DRM (Digital Radio Mondiale) のアマチュアの variant は、音声チャネル上に圧縮されたファイルとして画像を送信します。写真は、すべてで完了してきれいにするか、または全く到着しません。</dd>
+          <dt id="glossary-dsp">DSP</dt><dd>デジタル信号処理。</dd>
+          <dt id="glossary-fir">FIR</dt><dd>有限衝動の応答; 2 つの共通のデジタルフィルターの設計の 1 つ(また IIR を参照して下さい)。常に安定した、同じ鋭さのためのより多くの計算を必要とする費用で。</dd>
+          <dt id="glossary-fsk-id">FSK ID</dt><dd>SSTV 伝送の周りに送信される周波数シフトキー付き局識別データ。</dd>
+          <dt id="glossary-hamlib">Hamlib</dt><dd>多くのトランシーバーをサポートする無線制御ライブラリとツールセット。</dd>
+          <dt id="glossary-hilbert">ヒルバート変換</dt><dd>シグナルの瞬間的な周波数を回復するための数学的技術。デフォルトのシミュレータメソッドScanline Studioは、SSTVトーンを明るさ値に戻すために使用します。</dd>
+          <dt id="glossary-iir">IIR</dt><dd>無限衝動の応答;他の共通のデジタルフィルター設計(またFIRを見て下さい)。計算する方が安いですが、極端な設定に押し込まれると予測できないように振る舞うことができます。</dd>
+          <dt id="glossary-lpf">LPF</dt><dd>低パスフィルタ;選択したカットオフの下にある周波数を渡すと、上記のすべてのものを取り除きます。</dd>
+          <dt id="glossary-maidenhead-grid">Maidenhead グリッド</dt><dd>短いレターと番号コード(例:地球上の場所を識別するJO22)は、フルアドレスではなく、アマチュア無線全体で使用されているコンパクトな "where I am" です。</dd>
+          <dt id="glossary-nr">NR</dt><dd>シリアル/リファレンス番号、オプションの数値サブパケットFSK IDは、コールサインと一緒に運ぶことができます。</dd>
+          <dt id="glossary-pll">PLL</dt><dd>相ロックされたループ; 復調器方法の1つScanline Studioは、着信画像トーンを追跡し、そこから明るさを回復するために使用できます。</dd>
+          <dt id="glossary-ppm">PPM</dt><dd>数百万部の部分。ここでは、画像スラントを生成することができる小さなオーディオクロックエラーです。</dd>
+          <dt id="glossary-papr">PAPR</dt><dd>ピークから平均電力比。シグナルのピークは、平均出力よりもはるかに上昇します。HamDRM のピークは高いので、そのピークは平均がなくなる前にフル出力に達します。</dd>
+          <dt id="glossary-ptt">PTT</dt><dd>話すためにプッシュします。送信機キーの制御。</dd>
+          <dt id="glossary-qso">QSO</dt><dd>駅間の電波連絡</dd>
+          <dt id="glossary-qsl">QSL</dt><dd>無線機の連絡先の確認。多くの場合、デザインされたカードまたはSSTV画像で表されます。</dd>
+          <dt id="glossary-rst">RST</dt><dd>可読性、強さおよび調子信号レポート。SSTV 交換は関連するレポートの慣習を使用できます。</dd>
+          <dt id="glossary-snr">SNR</dt><dd>信号対ノイズ比、デシベルで:信号が周囲の騒音よりもはるかに強い。400–2500 Hzの騒音に対して、各ラインの同期パルスでScanline Studioが測定します。</dd>
+          <dt id="glossary-sstv">SSTV</dt><dd>スロースキャンテレビ: 無線機チャンネル上にオーディオ周波数のトーンとして運ばれた画像はまだ。</dd>
+          <dt id="glossary-swr">SWR</dt><dd>RFパスのインピーダンス不一致の徴候をスタンディングする。</dd>
+          <dt id="glossary-utc">UTC</dt><dd>調整された普遍的な時間;単一のタイムゾーンの無線機オペレータは、連絡先をログに使用して、異なるタイムゾーンからのレコードが比較できるようにします。</dd>
+          <dt id="glossary-vco">VCO</dt><dd>電圧制御発振器; 調整可能な内部発振器 PLLの復調器は、着眼画像トーンを追跡するために使用します。</dd>
+          <dt id="glossary-vis">VIS</dt><dd>縦間隔の信号:映像モードを識別するのに使用されるSSTVヘッダーコード。</dd>
+          <dt id="glossary-vox">VOX</dt><dd>音声操作の送信。入力オーディオを検知する際には、無線機キー自体を送信します。</dd>
+          <dt id="glossary-wpm">WPM</dt><dd>1分あたりの単語; CW (偽のコード) 同一証明に使用する速度の単位。</dd>
+          <dt id="glossary-xrun">XRUN</dt><dd>オーディオバッファは、通常、音声データが時間内に処理されていないことを示しています。</dd>
+        </dl>
+        <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
+      </article>
+
+      <footer class="page-footer">
+        <p>Scanline Studio · GPL-3.0-or-later · <span data-help-version>現在の位置:</span>.</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

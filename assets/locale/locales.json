@@ -2,5 +2,6 @@
   { "code": "en", "displayName": "English" },
   { "code": "de", "displayName": "Deutsch" },
   { "code": "fr", "displayName": "Français" },
-  { "code": "pt-BR", "displayName": "Português (Brasil)" }
+  { "code": "pt-BR", "displayName": "Português (Brasil)" },
+  { "code": "ja", "displayName": "日本語" }
 ]
