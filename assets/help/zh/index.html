@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Scanline Studio的离线用户指南,一个跨平台的SSTV接收,编辑,传输,画廊,和电台日志应用程序。">
+  <meta name="help-version" content="2026.09">
+  <title>Scanline Studio · 用户指南</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script>
+    window.ScanlineHelpStrings = {
+      noResultsTemplate: "没有找到“ {query} ” 的帮助话题。试取少出或异之。",
+      unversioned: "未转换"
+    };
+  </script>
+  <script src="../help-search.js" defer></script>
+  <script src="../help.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳过帮助内容</a>
+
+  <header class="app-header">
+    <div class="brand" aria-label="Scanline Studio 用户指南">
+      <span class="brand-mark" aria-hidden="true">S▥</span>
+      <span>
+        <span class="brand-name">Scanline Studio</span>
+        <span class="brand-subtitle">离线用户指南</span>
+      </span>
+    </div>
+
+    <div class="search-shell" role="search">
+      <label class="search-label" for="help-search">搜索此指南</label>
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="help-search" type="search" placeholder="搜索接收, CAT, 模板, 错误…" autocomplete="off" spellcheck="false" role="combobox" aria-haspopup="listbox" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+        <kbd class="search-shortcut" aria-hidden="true">Ctrl K</kbd>
+      </div>
+      <div id="search-results" class="search-results" role="listbox" aria-label="帮助搜索结果" hidden></div>
+    </div>
+
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="help-sidebar" aria-expanded="false">
+      目录
+    </button>
+  </header>
+
+  <noscript>
+    <p class="noscript-note">搜索和生成的内容菜单需要 JavaScript。所有帮助主题在下面仍然可以读取,没有它。</p>
+  </noscript>
+
+  <div class="layout">
+    <aside id="help-sidebar" class="sidebar" aria-label="帮助内容">
+      <h2 class="toc-heading">目录</h2>
+      <nav id="help-toc">
+        <p>正在装入内容…</p>
+      </nav>
+    </aside>
+
+    <main id="main-content" class="content">
+      <section class="hero" aria-labelledby="guide-title">
+        <p class="kicker">SSTV 操作员手册</p>
+        <h1 id="guide-title">Scanline Studio · 用户指南</h1>
+        <p class="hero-lede">
+          设置您的电台, 接收并检查 SSTV 图片, 准备模式精确的传输, 管理收到的图像, 并保存一个可搜索的 QSO 日志—— 全部来自一个工作空间。
+        </p>
+        <div class="hero-meta">
+          <span>指南修订: <span data-help-version>当前</span></span>
+          <span>工程离线</span>
+          <span>Windows · Linux · macOS</span>
+        </div>
+      </section>
+
+      <nav class="quick-links" aria-label="共同起点">
+        <a class="quick-link" href="#first-time-setup">
+          <span class="quick-link-label">从这里开始</span>
+          <span class="quick-link-title">设置应用程序</span>
+          <span class="quick-link-copy">选择音频设备,输入电台细节,并选择连接电台。</span>
+        </a>
+        <a class="quick-link" href="#receive-first-picture">
+          <span class="quick-link-label">直播时</span>
+          <span class="quick-link-title">接收图片</span>
+          <span class="quick-link-copy">检查关卡,开始监听,让VIS模式检测完成其余部分。</span>
+        </a>
+        <a class="quick-link" href="#troubleshooting">
+          <span class="quick-link-label">有什么不对劲吗?</span>
+          <span class="quick-link-title">麻烦解决了问题</span>
+          <span class="quick-link-copy">工作来自一些症状,例如没有解码,斜向图像,或者失败了PTT..</span>
+        </a>
+      </nav>
+
+      <article id="welcome" class="help-topic" data-help-topic data-category="开始" data-keywords="about overview purpose sstv yoniq mmsstv cross platform user interface tabs 欢迎来到 Scanline Studio">
+        <p class="topic-category">开始</p>
+        <h2>欢迎来到 Scanline Studio</h2>
+        <p>
+          Scanline Studio是一款跨平台的业余无线电应用软件,用于接收,准备,传输,组织,并记录模拟SSTV相片。它是一个由YONIQ,MMSSTV叉组成的地上重写,具有现代音频,CAT,图像,和电台日志工作流程。
+        </p>
+
+        <h3>5个主标签</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tab</th><th>用它来</th></tr></thead>
+            <tbody>
+              <tr><td>接收</td><td>监控音频,解码图片,检查同步和信号质量,并按当前帧行事。</td></tr>
+              <tr><td>发射</td><td>选择一个 SSTV 模式和图像,编辑出站框,设置标识并传送。</td></tr>
+              <tr><td>图库</td><td>浏览自动保存接收,搜索并标记它们,添加注释,导出,并链接到QSOs.</td></tr>
+              <tr><td>日志</td><td>创建并编辑 QSO 记录,搜索日志,并导入或导出 ADIF。</td></tr>
+              <tr><td><a href="#guided-qso">引导式通联</a></td><td>练习一个联系人,选择布局,批准每个直播图片。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note"><strong>设计下线。</strong> 核心接收,编辑,传输,画廊,和电台日志作品并不依赖于云服务。QRZ.com 呼号检索是一个可选的在线功能。</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="requirements" class="help-topic" data-help-topic data-category="开始" data-keywords="requirements hardware sound card interface radio transceiver cable audio operating system hamlib rigctld flrig 你需要的东西">
+        <p class="topic-category">开始</p>
+        <h2>你需要的东西</h2>
+        <p>准确的电台各有不同,但典型的空中设置包含了这些部分。</p>
+        <ul>
+          <li>一台Windows,Linux,或已安装了Scanline Studio的macOS计算机。</li>
+          <li>电台接收到的声音输入器</li>
+          <li>与电台传输音频输入相接的声音输出。</li>
+          <li>一个适合你计划使用的SSTV活性的业余电台收发信机。</li>
+          <li>合法的电台许可和操作权限,用于您的频率、模式和位置。</li>
+          <li>可选 <a class="term" href="#glossary-cat">CAT</a>/<a class="term" href="#glossary-ptt">PTT</a> 通过链接的 Hamlib 控制, <code>rigctld</code>,或 <code>flrig</code>.</li>
+        </ul>
+        <div class="safety"><strong>RF安全系统。</strong> 实际操作时用假负载进行测试。以低传输驱动为起点,在电台上收看ALC和SWR,并遵循电台和接口厂商的地平线,隔离线,任务周期指导。</div>
+        <p>CAT是可选的。使用(E) <strong>无(无无线电控制)</strong> ,您仍然可以接收并生成 TX 音频,但您必须调制并按下 Scanline Studio 以外的电台。</p>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="first-time-setup" class="help-topic" data-help-topic data-category="开始" data-keywords="initial first setup configure options audio capture playback callsign grid language storage cat save 第一次设置">
+        <p class="topic-category">开始</p>
+        <h2>第一次设置</h2>
+        <p>先完成音频和电台步骤。只有当您想要 Scanline Studio 读取并控制电台时,才会添加 CAT 控制。</p>
+
+        <ol class="steps">
+          <li>打开 <strong>选项</strong> 从主菜单。</li>
+          <li>开 <strong>音频</strong>,选择连接到RX音频的捕获设备,以及连接到TX音频的回放设备。</li>
+          <li>除非您有特定的 DSP 速率要求,否则要按默认比例保留样本率。测量到的传送声钟校正属于 <strong>TX 时间轴:</strong>,而不是样本率。选择正确的立体捕捉源, 如果您的界面暴露出两个频道。</li>
+          <li>开 <strong>电台</strong>,输入您的呼号,名称,和 Maidenhead 网格平方。这些值为种子模板和日志记录。</li>
+          <li>开 <strong>常规</strong>中,选择您的语言并审查存储位置。</li>
+          <li>如果您使用 CAT,请配置并测试该选项。 <strong>无线电/CAT</strong>.见 <a href="#radio-cat">无线电和CAT设置</a>.</li>
+          <li>选择 <strong>保存</strong>.</li>
+        </ol>
+
+        <div class="tip"><strong>保持第一个测试简单。</strong> 在添加自动PTT,QRZ.com,转发,或高级DSP更改之前,验证接收音频并解码。这使得断层更容易被隔离。</div>
+
+        <h3>选项标签一览</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>选项卡</th><th>记录在</th></tr></thead>
+            <tbody>
+              <tr><td>常规</td><td><a href="#general-storage-options">常规和存储选项</a></td></tr>
+              <tr><td>外观</td><td><a href="#appearance-options">外观选项</a></td></tr>
+              <tr><td>音频</td><td><a href="#audio-options">音频设置</a></td></tr>
+              <tr><td>无线电/CAT</td><td><a href="#radio-cat">无线电和CAT设置</a>, <a href="#radio-tune-safety">Tune和TX安全性</a></td></tr>
+              <tr><td>电台</td><td><a href="#station-options">电台选项</a></td></tr>
+              <tr><td>解码</td><td><a href="#decode-options">解码选项</a></td></tr>
+              <tr><td>电台标识</td><td><a href="#identification">电台识别</a></td></tr>
+              <tr><td>高级</td><td><a href="#troubleshooting">解决问题</a> 引用此处最可能要紧的设置。</td></tr>
+              <tr><td>QRZ.com</td><td><a href="#qrz-forwarding">QRZ.com 检索和 UDP 转发</a></td></tr>
+              <tr><td>转发</td><td><a href="#qrz-forwarding">QRZ.com 检索和 UDP 转发</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="workspace" class="help-topic" data-help-topic data-category="开始" data-keywords="main window layout menu header frequency favourites presets rx level power status tabs receive transmit gallery logbook file configurations calibration tools options help website github about application log menu bar calling frequencies easypal drm hamdrm 工作空间的参观">
+        <p class="topic-category">开始</p>
+        <h2>工作空间的参观</h2>
+        <p>固定的主窗口将电台状态保留在顶端,并在下面5个标签中指定任务工具。</p>
+
+        <h3>菜单栏</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>菜单</th><th>包含</th></tr></thead>
+            <tbody>
+              <tr><td>文件</td><td>打开源图像以进行传输,导出当前收到的帧并退出。</td></tr>
+              <tr><td>配置</td><td>切换、克隆、重命名或删除已保存的设置配置。见 <a href="#configurations">配置</a>.</td></tr>
+              <tr><td>校正</td><td>回回回回声自试和调子生成器。见 <a href="#calibration-tools">校正和工具菜单</a>.</td></tr>
+              <tr><td>工具</td><td>解码一个 WAV 文件,导出电台日志作为 ADIF, 以及宏引用。见 <a href="#calibration-tools">校正和工具菜单</a>.</td></tr>
+              <tr><td>选项</td><td>直接打开设置对话框。见下文"备选参考"专题。</td></tr>
+              <tr><td>帮助</td><td>用户指南,项目网站<a href="https://scanlinestudio.app">scanlinestudio.app</a>),工程的GitHub页面,应用程序日志文件夹,报告一个错误,发送反馈,检查更新,以及About(版本和许可证).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>页眉和收发信机控件</h3>
+        <ul>
+          <li><strong>频率和模式</strong> 显示连接的电台当前状态。当CAT被链接时,您可以请求频率或支持的电台模式。</li>
+          <li><strong>爱好</strong> 在一个动作中召回已存储的频率,模式和过滤带宽。使用 <strong>存储电流</strong> 或减减 <strong>编辑列表…</strong> 管理他们。见 <a href="#radio-cat">无线电和CAT控制</a> 带宽部分的表现。</li>
+          <li><strong>呼叫频率</strong>  <strong>▾</strong> 按钮的频率右边)列出了流行的SSTV和HamDRM按波段调用频率。选择一个调制电台并设定其模式和过滤宽度。见 <a href="#radio-cat">无线电和CAT控制</a>.</li>
+          <li><strong>接收电平</strong> 显示活抓级别。避免永久低读并避免被红色剪接。</li>
+          <li><strong>转动</strong> 是应用程序的 TX 回放增益。这不是操作系统的设备体积,也不是无线电的RF电源设置。它为 SSTV 和 HamDRM 分别保留一个级别: 标签 (<strong>Pwr · SSTV</strong> 或减减 <strong>Pwr · HamDRM</strong>)遵循传送标签上选择的模式,并显示您设置的级别。</li>
+          <li><strong>开始接收</strong> 财务报告和已审计财务报表 <strong>停止接收</strong> 控制音频捕捉。收发信机旁边的状态只读。标题和状态栏显示 <strong>接收已关</strong>, <strong>正在监听</strong>,一个被持有的模式, <strong>SSTV 已暂停</strong> 或减减 <strong>解码中</strong>.当地TX时,他们显示 <strong>发射中</strong> 或减减 <strong>正在发射测试音</strong>.更改正在闪烁的解码符 <a href="#appearance-options">外观选项</a>.</li>
+          <li><strong>停止发射</strong> 可在每页中找到。用它来阻止传输或Tune语调。发送时屏蔽对话框也显示停止。TX, Tune 和 PTT 测试时没有文件对话框。</li>
+        </ul>
+
+        <h3>状况指标</h3>
+        <dl>
+          <dt>CAT 链接</dt><dd>已配置的电台后端已连接。</dd>
+          <dt>TX 错误</dt><dd>最后一次传输尝试以出错或自动SWR截断而结束。它报告了最后的结果。它不会永久地阻止下一次尝试。</dd>
+          <dt>线条、斜线、缓冲、当前框架、日志条目</dt><dd>本届会议压缩操作遥测。</dd>
+        </dl>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="receive-first-picture" class="help-topic" data-help-topic data-category="接收" data-keywords="receive first image picture decode vis listen auto detect audio level save frame abort copy tx log qso prepare reply their call picture actions 接收您的第一张图片">
+        <p class="topic-category">接收</p>
+        <h2>接收您的第一张图片</h2>
+        <p>Scanline Studio 通常从它的 <a class="term" href="#glossary-vis">VIS</a> 当行到达时,页眉和从上到下填入图像。见 <a href="#sstv-modes">支持的 SSTV 模式</a> 用于完整其识别模式的列表。</p>
+
+        <ol class="workflow">
+          <li>将电台推向SSTV活性,并选择正确的侧带和滤波器。</li>
+          <li>确认 RX 公尺响应时, 不花很多时间在红色剪接范围。</li>
+          <li>在标题中打开 RX 音频。如果抓取失败, 打开 <strong>音频设置…</strong> 在状态栏中,选择输入并再次尝试。SSTV, 设定 <strong>自动检测</strong> 改为: <strong>正在监听</strong> 或选择 <strong>继续 SSTV</strong>.瀑布图可以移动,即使SSTV搜索被暂停。</li>
+          <li>等待一个有效的标题。检测到的模式,行进度,以及收到的图像自动更新。</li>
+        </ol>
+
+        <p>如果发件人头丢失或损坏,请在 <strong>模式</strong> 在接收分页上的卡片,可以立即在该模式中开始解码。选择活动模式时再次保留图片。选择 <strong>重新开始</strong> 以丢弃当前解码并重新开始。右键单击一个位置,可再选择两个选项。 <strong>持有此模式</strong> 锁定该模式的每一个后续接收, 并忽略发送者的 VIS 信头, 直到您选择 <strong>释放</strong>. <strong>重新指定此位置</strong> 以不同模式将槽指向。</p>
+
+        <h3>即将到来的框架中的行动</h3>
+        <ul>
+          <li>Enter 或正确 <strong>对方呼号</strong> 选择 <strong>准备回复</strong>.这个地址是您的开放式卡片, 并保存其图片、裁剪和布局。在替换另一个呼号前确认使用 Undo 恢复上一个回复。</li>
+          <li><strong>中止接收</strong> 放弃当前接收并返回搜索。</li>
+          <li>打开 <strong>图片动作</strong> (单位:千美元) <strong>导出图像…</strong> 或减减 <strong>解码 WAV…</strong>.</li>
+          <li>在同一菜单中,选择 <strong>用作 TX 背景</strong> 从收到的图片开始,或者 <strong>以内置方式插入</strong> 把它加进你的卡片。</li>
+          <li><strong>记录通联…</strong> 打开草稿。无需登录即可回复。</li>
+          <li><strong>录音</strong> 保存后期诊断或再解码的入声。</li>
+        </ul>
+
+        <div class="note"><strong>自动历史。</strong> 已完成的收件被保存在已配置的 RX 图像文件夹中的 PNG 文件,并在图片库中索引。手动 JPEG 导出质量不会改变这些历史 PNG 文件。</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="receive-controls" class="help-topic" data-help-topic data-category="接收" data-keywords="sync slant ppm resync correct slant squelch bpf bandpass notch agc buffer clipping auto stop restart sync source input chain dsp afc automatic frequency control signal quality snr signal to noise ratio noise level stations heard worked before fsk cw id new station callsign 接收控制和遥测">
+        <p class="topic-category">接收</p>
+        <h2>接收控制和遥测</h2>
+        <p>接收分页显示解码器正在做什么。你很少需要调整这里的一切。</p>
+
+        <h3>站前听到并工作过</h3>
+        <ul>
+          <li><strong>已收听电台</strong> 是一个运行中的身份列表应用程序自动从 FSK 或 CW 发送到其他站点的图片中读取。不需要你采取行动。每行显示解码标识(a 呼号,或"DE W1AW"等全CW文本),无论是出自FSK还是CW,时间为UTC,以及SSTV模式,最先更新,可达最新20.打开或关闭 FSK 或 CW 解码 <a href="#identification">电台识别</a>.</li>
+          <li><strong>曾经工作过</strong> 请检查当前接收器的呼号与您的电台日志对齐, 并显示其中之一 <strong>新建电台</strong> 或您最近与它接触的乐队和日期。一旦你不止一次登入呼号前面就出现了一个数这是快速的提醒,而不是替代检查你的日志之前,要求一个新的。</li>
+        </ul>
+
+        <h3>框架元数据</h3>
+        <p>密码 <strong>费雷梅·梅塔达塔</strong> 接入图片旁边的卡片显示当前接收的呼号, NR/RST, CW ID, 名称/ QTH / Grid from QRZ.com, 频率, 模式/ VIS, 启动时间, 以及文件大小, 外加一个每帧 <strong>备注</strong> 财务报告和已审计财务报表 <strong>旗帜</strong>.</p>
+        <p>FSK 或 CW 可以填充 <strong>对方呼号</strong>.对照图片检查。如果稍后的 FSK ID 不同意您的更正, 请选择 <strong>使用解码呼号</strong> 只有解码的 ID 正确。 <strong>查询 QRZ</strong> 能够添加名称、 QTH 和网格,如果 <a href="#qrz-forwarding">QRZ.com</a> 已配置。先前电台的查点仍贴有标签,从新的答复中排除。</p>
+
+        <h3>同步和倾斜</h3>
+        <ul>
+          <li><strong>来源</strong> 报告解码器是否正在搜索、锁定或输入 <a class="term" href="#glossary-avt-training">AVT培训</a>.</li>
+          <li><strong>倾斜 <a class="term" href="#glossary-ppm">ppm 语句</a></strong> 估计音钟不匹配会使画面倾斜。</li>
+          <li><strong>重同步(S)</strong> 要求解码器重新获得行时间。</li>
+          <li><strong>校正倾斜</strong> 启用缓冲时使用当前校正重新绘制缓冲行。</li>
+          <li><strong>静噪电平</strong> 改变一个信号在被当作 SSTV 处理之前必须有多强。更高的设置可以减少假解码,但可以错过弱信号。</li>
+        </ul>
+
+        <h3>输入链</h3>
+        <ul>
+          <li><strong><a class="term" href="#glossary-bpf">BPF</a></strong> 控制 RX 带-通过锐度。宽度是建议的起点。更尖锐的滤波器拒绝相邻的干扰,但能容忍更轻的漂移。虽有名相。 <strong>常规</strong> 完全关闭过滤器。相同的设置在选项 → 解码中(参见 <a href="#decode-options">解码选项</a>).中场变相等待接收结束。</li>
+          <li><strong>陷波</strong> 压制了狭义的干扰语气。点击频谱跟踪来选择它的频率,然后打开它。它默认是关闭的,在休会期间没有被记住。</li>
+          <li>除非你能看到光谱中的载体否则就把音符放下它是一个在信号带内放置的狭长滤波器,所以它会随干扰而去除相片。这种贸易值得与真正的承运人进行交易,而这种贸易是纯粹的损失。干扰消失后再关掉它</li>
+          <li><strong><a class="term" href="#glossary-agc">AGC</a> 增益</strong>, <strong>缓冲</strong>, <strong><a class="term" href="#glossary-xrun">XRUN</a></strong>,以及 <strong>剪辑</strong> 帮助诊断音频路径。</li>
+        </ul>
+
+        <h3>DSP</h3>
+        <ul>
+          <li><strong><a class="term" href="#glossary-afc">AFC</a></strong> 打开或关闭自动频率控制。默认情况下,它正在运行。AFC测量同步音调,将解码回向其标出频率,这纠正了调取略去的电台。如果你怀疑AFC锁定干扰而不是信号,就关掉它。</li>
+          <li>变化适用于当前情况。从下行起,校正不再增加,音调探测器恢复到其名义频率。已解码的行保留它们得到的校正。</li>
+          <li>AFC关机时, <strong>同步音调</strong> 信号质量卡上排行显示一个破折号,因为没有测量校正。</li>
+          <li>AVT 模式从不使用 AFC, 不管它被设定为什么。</li>
+        </ul>
+
+        <h3>信号质量: SNR</h3>
+        <p>密码 <strong>SNR</strong> 在信号质量卡上排行, <strong>SNR</strong> 显示状态栏中的芯片 <a class="term" href="#glossary-snr">信号与噪音比率</a> 以分音节表示的信号。高点比较好作为从真实的外出录音中获取的向导:可读取的图片测量了大约5–14 dB,而纯噪音的图片测量到0 dB以下。使用它来比较图片和条件,而不是作为固定的出行标记。</p>
+        <ul>
+          <li>它被测量在每个行的同步脉冲上(在线起行时大多数模式;在中间的Scottie模式).这种脉冲是一种平稳的语气,所以应用可以将语气与周围的噪音区分开来。噪声在固定的400–2500 Hz参考带上被计算出,其中包含整个SSTV信号。</li>
+          <li>活体图为上行16行的中位数。当图片结束时,整个图片的一个图(其所有行的中位数)与图像一起被存储并显示在 <a href="#gallery">图库</a>.</li>
+          <li>− 10 dB以下的读取显示为 <strong>&lt; −10 dB</strong> 及以上 50 dB 计为 <strong>&gt; 50 dB</strong>.</li>
+          <li>它在闲暇时显示出一线一线,何时 <strong>测量接收SNR</strong> 关闭在选项 ~ 解码中(参见 <a href="#decode-options">解码选项</a>),在同步脉冲定位时,每张照片的第一行,以及AVT模式,没有同步脉冲。</li>
+          <li>它只衡量。被解码的相片与它打开或关闭相同。</li>
+          <li>自动斜线关闭后,一个巨大的音卡时钟出错会使同步脉冲从所测位置漂移出。之后,该数字读取了低或已消失。自动向后切换</li>
+        </ul>
+
+        <div class="warning"><strong>不要只靠数字来调音。</strong> 如果一个图片清空解码,则避免更改静噪, BPF,或高级的演示器设置,仅仅为了让读出看起来不同。</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="spectrum-waterfall" class="help-topic" data-help-topic data-category="接收" data-keywords="waterfall spectrum fft signal display bins per pixel start span gain zero peak hold both spec wf notch click 光谱和瀑布图">
+        <p class="topic-category">接收</p>
+        <h2>光谱和瀑布图</h2>
+        <p>频谱显示当前的音频频率分布。瀑布图增加了时间历史。这些显示可以帮助你看到一个SSTV信号,干扰,漂移,以及剪接的症状。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>控制器</th><th>效果</th></tr></thead>
+            <tbody>
+              <tr><td>双相 / spec / WF</td><td>显示两个显示, 仅显示频谱, 或者只显示瀑布图。</td></tr>
+              <tr><td>宾斯/ px</td><td>改变水平光谱聚合和视觉细节。</td></tr>
+              <tr><td>开始/ 平面</td><td>选择显示的音频频率范围。</td></tr>
+              <tr><td>增益/ 零</td><td>只调整显示缩放。他们不会改变捕获的音频。</td></tr>
+              <tr><td>峰顶抱住</td><td>保留了最近的光谱峰值,使间歇性音调更容易被看到。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>点击频谱选择 RX noch 频率。Notch 影响解码器输入。已绘图的光谱和瀑布图不显示被过滤的结果。使用 <strong>峰顶抱住</strong> 将图片内容告诉载体:载体具有一个频率,而相片内容则没有。</p>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="record-redecode" class="help-topic" data-help-topic data-category="接收" data-keywords="record wav re-decode decode wav replay audio file diagnose failed reception tools 录音和重新解码音频">
+        <p class="topic-category">接收</p>
+        <h2>录音和重新解码音频</h2>
+        <p>录音可以让你重试一个边缘的接收器并保存证据来排除故障</p>
+        <ol class="steps">
+          <li>选择 <strong>录音</strong> 在您想要保存的信号之前或信号期间的接收分页上。</li>
+          <li>选择 <strong>停止录音</strong> 当完成时。</li>
+          <li>选择 <strong>工具 — 解码 WAV 文件…</strong> 或画框 <strong>解码 WAV…</strong> 行动。</li>
+          <li>选择 WAV 文件, 并在解码器重放时监视“ 接收” 标签。当HamDRM接收开始时,同样的重放也会解码文件中的任何HamDRM传输。</li>
+        </ol>
+        <p>只有在您知道传输模式且重放不会自动获取时,才尝试强制快速模式。如果原始录音被剪接或省略了信号,再解码无法恢复缺失的音频。</p>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="transmit-first-picture" class="help-topic" data-help-topic data-category="发射中" data-keywords="tx transmit first image browse stock mode auto manual switch change resize reflow duration geometry vis output device ptt halt power alc swr drm hamdrm easypal 传送相片">
+        <p class="topic-category">发射中</p>
+        <h2>传送相片</h2>
+        <p>在键入前准备相机和无线电编辑器会生成所选择的SSTV模式所需的精确像素尺寸。用 HamDRM (EasyPal) 数字化发送, 代替, 参见 <a href="#transmit-drm">与 HamDRM (EasyPal) 一起发送图片</a>.</p>
+
+        <ol class="workflow">
+          <li>开 <strong>发射</strong>,选择一个模式(参见 <a href="#sstv-modes">支持的 SSTV 模式</a> 对于完整列表)或Auto上之后的离开模式,在最后收到的模式中回复。</li>
+          <li>使用 <strong>浏览…</strong>,一个股票图像,一个接收到的图像,或者空白编辑器作为您的来源。</li>
+          <li>使用 PNG, JPEG 或 BMP 键。此β无法打开 TIFF 文件。在使用前将可信任的 TIFF 相片转换为 PNG 相片。</li>
+          <li>长于 4096 两边的像素负载缩放以适应 4096×4096,这仍然远比任何 SSTV 或减减 DRM 框架使用。这种相片的收成非常收紧,在空气中看起来会更柔软。超过250兆像素的图片被拒绝;先收缩。</li>
+          <li>整理和调整你的照片。 <strong>CQ</strong>, <strong>回复</strong> 财务报告和已审计财务报表 <strong>73</strong> 装入启动模板而不传输。如果您的卡片缺少呼号字段, 请选择回复或添加字段。检查 <strong>对方呼号</strong> 财务报告和已审计财务报表 <strong>RSV 已发送</strong> 在 QSO FILL 中。 <strong>查看 RX</strong> 返回到来图中。</li>
+          <li>请检查date=中的日期值 (帮助) 输出设备,TX模式和持续时间,识别和Pwr(TX音频级别).PTT 标签显示配置的方法。检查电台的键盘并检查频率是否清晰选择 <strong>发射</strong> 以应用卡片并发送。手动密钥参见 <a href="#requirements">你需要的东西</a>.</li>
+        </ol>
+        <p>在传送期间,进展显示百分比和所剩时间。使用 <strong>停止发射</strong> 输入 <a href="#workspace">标题</a> 以中止。成功回复后,选择 <strong>73</strong> 准备关闭卡或 <strong>记录通联…</strong> 以审查联系人。</p>
+
+        <div class="note"><strong>正在更改模式中编辑器。</strong> 您可以在图片仍在编辑中时更改模式——裁剪,模板元素,和背景都调整了大小,以自动适应新模式的尺寸和宽度比。切换回上一个模式可以恢复完全相同的布局,因此一个模式的改变总是这样可逆的。模式选择器仅在活动传输时被禁用。</div>
+
+        <div class="safety"><strong>在第一个RF传输之前。</strong> 使用 <a href="#radio-tune-safety">Tune和TX安全性</a> 以建立清洁的驱动级别。多余的音频可以引起ALC动作,溅出,质量差的SSTV,或者自动SWR截取。</div>
+        <div class="note"><strong>自动模式跟随。</strong> 自动通常匹配最后收到的回复模式。它不会做出不安全的中位传递更改,当已经装入的图像宽度不相容时,它可以拒绝更改。</div>
+
+        <h3>在转发时</h3>
+        <p>权力/<a class="term" href="#glossary-alc">ALC</a> 公尺显示活PWR,ALC,和 <a class="term" href="#glossary-swr">SWR</a> 从连接的无线电读取, 当它报告它们。它还显示了当前模式使用的音频频率范围的音调图,以及TX时钟读出。这些都证实传播正在取得进展,而不仅仅是时间已经过去。</p>
+
+        <h3>已发送帧</h3>
+        <p>传输标签上的"发送帧"列表保持了本会话的传输简史。每个条目都显示其结果(Sent, Stopped, or fail).右键单击框架 <strong>现在再转一次</strong> (立即发送历史框架,即使您目前的卡片不同)或 <strong>保存…</strong> (出出一纸。这段历史是仅限会话的。它不会像画廊接收历史一样在应用程序重新启动之间持续。</p>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="transmit-drm" class="help-topic" data-help-topic data-category="发射中" data-keywords="drm easypal digital sstv hamdrm receive receiving rx segments sync lost qsstv jpeg 2000 jp2 profile robust normal fast custom file size kb estimate mode a b e qam bandwidth protection interleave reed solomon rs vox tone pwr drive level alc papr callsign 与 HamDRM (EasyPal) 一起发送图片">
+        <p class="topic-category">发射中</p>
+        <h2>与 HamDRM (EasyPal) 一起发送图片</h2>
+        <p><a class="term" href="#glossary-drm">HamDRM</a> 将图片作为压缩的JPEG 2000文件发送,而不是模拟为SSTV吨。它与 EasyPal 和 QSSTV 兼容。HamDRM相片到达时没有噪音或斜线,或者根本没有,因此适合好路径和更高的分辨率。Scanline Studio 发送并接收 HamDRM; 见 <a href="#receive-drm">接收一幅 HamDRM 图片</a> 现下。</p>
+
+        <ol class="workflow">
+          <li>开 <strong>发射</strong>选择 <strong>HamDRM (EasyPal)</strong> 在模式列表的末尾。</li>
+          <li>选一个 <strong>简介</strong>: <strong>强壮</strong> 对于弱或微弱的信号, <strong>常规</strong> 用于典型的 HF 路径,或 <strong>快点</strong> 一个强大的,干净的渠道。</li>
+          <li>选一个 <strong>大小</strong> (320 × 240, 640 × 480 或减减 800 × 600)和a <strong>文件大小</strong> (4–100 KB).编辑器按所选大小作曲,与SSTV模式完全相同。</li>
+          <li>在编辑器里准备照片,检查 <strong>估计数</strong> 选中 <strong>发射</strong>.</li>
+        </ol>
+
+        <h3>文件大小和播放时间</h3>
+        <p>图片被压缩到大致选择的文件大小。一个更大的文件看起来更好,但需要更长的时间才能发送。密码 <strong>估计数</strong> 行显示当前图片和设置的真实压缩大小和播放时间;它更新了您更改某事后的一瞬间。每个传输都获得一个新的被时间标注的文件名,因此接收机从不错误地重复他们已经拥有的相片。名字取自背景图片的文档,或"图像"作空白画布。</p>
+
+        <h3>传输设置</h3>
+        <p>打开 <strong>传输设置</strong> 看看档案会发出什么更改任意字段切换配置文件到 <strong>自定义</strong>,它保持了你的价值观。</p>
+        <dl>
+          <dt>模式</dt><dd>A是最稳定的,B是标准选择,E是最快的。</dd>
+          <dt>带宽</dt><dd>2.2 kHz或2.5 kHz占领了带宽。如果您的发射机过滤器是窄的, 请使用 2.2 kHz。</dd>
+          <dt>调制</dt><dd>4 - QAM最强,64 - Qam最快。</dd>
+          <dt>保护</dt><dd>High 增加了比 Normal 更多的错误保护。</dd>
+          <dt>互开</dt><dd>长时间后,错误会随着时间推移而分散,并被推荐。标签描述的是实际发送的内容。</dd>
+          <dt>错误更正</dt><dd>额外Reed-Solomon数据(RS 1到RS 4)让一个接收机在丢失了部分时重建文件。高值发送更多数据。</dd>
+        </dl>
+
+        <h3>呼号和VOX音调</h3>
+        <p>HamDRM 发送您的呼号从 <a href="#station-options">电台选项</a> 在使用平白拉丁字母的9-特征标签中。密码 <strong>呼号</strong> 排行显示在播出时会发生什么;它会变成红色,带有提示,当你输入的内容与您输入的内容不同时。密码 <strong>VOX 音调</strong> (a 1 s s 声调在信号前,为 VOX 键入)设置在 <a href="#station-options">电台选项</a>.</p>
+
+        <h3>设置 HamDRM 级别</h3>
+        <p>SSTV是一个常态,而HamDRM有一个高 <a class="term" href="#glossary-papr">PAPR</a>:它的峰值比它的平均值高出了大约12-14 dB.因此Scanline Studio为HamDRM保留了单独的Pwr级别。选择 HamDRM 后, 信头和 Transmit-tab Pwr 幻灯片读取 <strong>Pwr · HamDRM</strong> 并只设置 HamDRM 级;您的 SSTV 级保持不变。选项中的 Radio / CAT 标签显示两个级别。</p>
+        <ol class="steps">
+          <li>在传送标签中选择 HamDRM, 理想的是在假负载中。</li>
+          <li>选择 <strong>测试音发射</strong> 在传输分页上或Tone生成器中。随着HamDRM的被选中,音调在HamDRM级别上播放。</li>
+          <li>升起普尔直到电台 <a class="term" href="#glossary-alc">ALC</a> 刚开始移动,然后退后一点点。音调略高于HamDRM的真实峰值,因此这是一个安全的天花板。</li>
+          <li>平均收视率只有HamDRM的20-30%左右这是正常的;峰值仍然达到完全输出。</li>
+        </ol>
+        <div class="safety"><strong>驾驶高度。</strong> HamDRM信号的过载毁了每接收机个信号保持ALC动作在HamDRM上低调,即使电量表看起来很弱。</div>
+        <h3 id="receive-drm">接收一幅 HamDRM 图片</h3>
+        <p>HamDRM 默认接收。它听的音频与SSTV接收的相同,所以你不会选择一个模式。在SSTV接收运行时,从EasyPal或QSSTV接收HamDRM传输。</p>
+        <ul>
+          <li>当一个文件到达时, RX 音频切换会转动琥珀并读取 <strong>解码中</strong>,至于 SSTV,则使用该词。状态栏芯片显示 <strong>HamDRM</strong>,强性模式,发送器的呼号以及分段的进展,例如 <strong>HamDRM B · PA0ABC · 12/40</strong>.为文件名翻过芯片</li>
+          <li><strong>HamDRM 同步已丢失</strong> 显示文件完成前信号下降的 5 秒。如果信号在那个时间回来,接收会继续。</li>
+          <li><strong>HamDRM 已收到</strong> 和文件名显示在文件完成时 8 秒。</li>
+        </ul>
+        <p>每一个收到的文件在“% 1” 中保存不变 <code>drm</code> RX 图像文件夹的子文件夹。图片也出现在画廊和收件历史中与发送者呼号。</p>
+        <p>要切换 HamDRM 接收, 清除 <strong>接收 HamDRM 和 SSTV</strong> 内 <a href="#decode-options">选项 – 解码</a>.尚不可用:请求缺失部分(BSR)和瀑布图文本。</p>
+
+        <div class="note"><strong>HamDRM没有用的。</strong> 仅选择 SSTV 模式之后的自动模式,所以它永远不会切换出 HamDRM。回回自试,VIS头,领音和声调图仅适用于SSTV.停止TX,SWR截取,Sent帧并再次传送,现在为SSTV工作。</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="image-editor" class="help-topic" data-help-topic data-category="发射中" data-keywords="image editor crop move scale rotate preview aspect letterbox safe area snap grid brightness contrast saturation gamma sharpen denoise new template cancel undo redo zoom multi select shift click lock duplicate copy paste style flatten fit stretch contain cover fit width fit height 编辑正在发送的图像">
+        <p class="topic-category">发射中</p>
+        <h2>编辑正在发送的图像</h2>
+        <p>TX 图像编辑器是 Transmit tab 的主窗格。没有单独的编辑窗口可打开。它结合了无损框架、图像调整和上覆组成:文本、框、行以及您底相上方的额外图片,也称为 <strong>背景情况</strong> (见 <a href="#background-vs-backdrop">背景与背景</a>).其模式精确预览显示准备传输的像素。</p>
+
+        <h3>框架图像</h3>
+        <ul>
+          <li>使用 <strong>移动</strong>, <strong>裁剪</strong>, <strong>缩放</strong>,以及 <strong>旋转</strong> 在画布上的工具。</li>
+          <li><strong>保留一面(信箱)</strong> 保持比例并填充未用的框架空间,而不是拉伸图像。</li>
+          <li><strong>将裁剪锁定到模式</strong> 将裁剪矩形限制在所选模式的宽比上。</li>
+          <li><strong>安全区</strong> 显示一个组成指南。它不裁剪传输框。</li>
+          <li><strong>吸附网格</strong> 在拖放或调整大小后将元素按到 5% 网格。</li>
+          <li>使用 <strong>适应窗口</strong>, <strong>100%</strong>,缩放控制只改变您对编辑器的看法。</li>
+        </ul>
+
+        <h3>添加和排列元素</h3>
+        <p>密码 <strong>+ 文本键</strong>, <strong>+ 框键</strong>,以及 <strong>+线条</strong> 工具在画布上放置新的覆盖元素。图片元素来自所覆盖的插入图像控制 <a href="#templates-overlays">模板、文本、框和图像</a>,它也描述了每个元素类型的样式选项。</p>
+        <ul>
+          <li>单击一个元素来选择它。 <strong>Shift - 单击</strong> 在画布上同时选择几个元素。多选择可以被拖曳,被粘住,被复制,或者一起被删除。它不能被重新大小、调整或作为一个群体重新组合。样式和几何变化适用于一个元素一次。</li>
+          <li><strong>锁定</strong> 阻止它被意外拖走的元素 <strong>复制</strong> 制作一个复制件,这是一个快速构建相关元素的方法。</li>
+          <li><strong>复制</strong>, <strong>剪切(E)</strong>,以及 <strong>粘贴</strong> 通过剪贴板移动或复制元素。 <strong>复制样式</strong> 财务报告和已审计财务报表 <strong>粘贴样式</strong> 将文字、框或行元素的外观(颜色、轮廓、字体和相近)挂入到另一个元素上 <em>类型相同</em>,而不改变其立场或内容。它们是灰色的图像元素, 当复制对象和目标类型不匹配时。</li>
+          <li>右键菜单 <strong>安排</strong> 子菜单重排序层 : <strong>举起手来</strong>, <strong>前进</strong>, <strong>向后发送</strong>, <strong>发送到后面</strong>.同一右键菜单上的单独项目 <strong>平整成图像</strong>,将一个元素永久地合并到背景相中。之后你就不能移动或重塑它。</li>
+          <li>右键菜单 <strong>旋转</strong> 子菜单将文本、框、行或图片元素转换。 <strong>顺时针旋转 90 °</strong>, <strong>逆时针旋转 90 °</strong>,以及 <strong>旋转 180 °</strong> 立刻转过来 <strong>旋转…</strong> 打开一个小字段以精确角度表示度。旋转在元素被锁定时会灰化出, 对于框或相片元素则会灰化 <strong>视角</strong> 正在对此进行活动——首先关闭视角。</li>
+          <li>图片元素的右键点击 <strong>适应窗口</strong> 子菜单有两个组。 <strong>伸缩</strong>, <strong>包含</strong>,以及 <strong>覆盖</strong> 改变图像像素如何填充 <em>当前</em> 框中选择一个选项。 <strong>适值安全区域</strong>, <strong>适应宽度</strong>,以及 <strong>适应高度</strong> 调整框大小以匹配 <strong>安全区</strong> 向导(其大小完全、宽度或高度完全),居中。两组在元素被锁定时被灰色化出。</li>
+          <li><strong>撤销</strong>/<strong>重做</strong> 覆盖编辑会话。</li>
+        </ul>
+
+        <h3 id="background-vs-backdrop">背景与背景</h3>
+        <p>这些声音类似,但保存方式不同:</p>
+        <ul>
+          <li>密码 <strong>背景情况</strong> 是整个框架所建的一张照片。装入它 <strong>浏览</strong> 或股票图像缩略图,均位于 <strong>一. 背景情况</strong> 的侧边栏。总是有一个。装入新一个代替它。您可以在会话的任意一点上加载第一个背景, 即使已经用文字、框或图片元素在画布上。这些内容都保留了下来。一旦一个背景加载, <strong>浏览</strong> 和股票缩略图保持禁用。要切换到不同的相片,请选择 <strong>新建模板</strong> 首先,它开始一个新鲜的卡。 <strong>撤销</strong> 财务报告和已审计财务报表 <strong>删除背景</strong> 两个都还在工作。 <strong>背景从未用模板保存。</strong> 一个模板只存储其上覆元素,这样您就可以对每个联系人使用不同的相片再使用同一个模板。</li>
+          <li>A <strong>背景情况</strong> 是插入的图片元素(Q)<strong>+ 图像</strong>),它已被发送到层叠的后部并被拉伸来填充相框。右键菜单 <strong>设置为背景</strong> 条目执行此任务。与背景不同, <strong>使用模板保存背景</strong>.用它来构建一个模板,将固定的,可再用相片烤入它的设计中(一个标志卡,一个固定的QSL背景,以及类似).</li>
+          <li>右键单击空画布并选择 <strong>变成背景</strong> 将当前背景转换成背景元素。在保存一个模板之前,这个模板是有用的,该模板应始终包括具体的照片。它在目前的作物和调整中烘焙,然后将背景留作空白。</li>
+          <li>右键单击背景元素并选择 <strong>变成背景</strong> 以转换回原样。它取代了当前作为背景加载的任意内容,并立即一击就去掉元素。 <strong>撤销</strong> 将上一个背景和已删除的元素一起恢复。一个背景元素被锁定,可以屏蔽画布的右键点击菜单。如果右键单击画布没有显示菜单,请使用 <strong>变成背景</strong> 按钮。 <strong>要点</strong> 在已停靠的边栏中列出。</li>
+          <li>右键单击空画布并选择 <strong>删除背景</strong> 清除当前背景相片,而不将其作为背景相片。与转向背景不同的是,照片被一击即刻丢弃。使用 <strong>撤销</strong> 把它带回来。</li>
+          <li>一次只有一个背景。设置或促进新的背景自动取代以前的背景。</li>
+        </ul>
+
+        <h3>调整图片</h3>
+        <p>亮度、对比度、饱和度、伽马、磨合度和登出度都与工作模板一起储存,并在绘制上覆之前加以应用。它们不会覆盖原始源文件。</p>
+
+        <h3>完成或丢弃</h3>
+        <ul>
+          <li><strong>发射</strong> (大而明显有色的按钮)将编辑器状态应用到所准备的TX帧上并立即开始传输。同样的卡片会保持开口,之后不变,所以你可以再次发出,继续编辑,或者放在一边,同时从中重新发送一个更老的相框。 <strong>已发送帧</strong>.使用 <strong>现在再转一次</strong> 只有在你准备好送出旧相框的时候</li>
+          <li><strong>全部撤销</strong> 在一击中取消每次编辑, 回到最早的保存步骤(撤销历史保存了 50 步骤)。 <strong>全部重做</strong> 是倒数 : 它在一击中重做每次被撤消的编辑。</li>
+          <li><strong>新建模板</strong> (在画布上方的栏杆上,旁边是Undo,Redo,Undo All和Redo全部)是关闭当前卡片的唯一动作。它丢弃了卡片,每次开始一个新鲜的空白编辑器。未保存的编辑丢失时会出现确认对话框。</li>
+        </ul>
+
+        <div class="warning"><strong>预览限制。</strong> 预览对收成,规模,调整,和叠加布置的准确性。它不模拟每个SSTV模式的完整传输-接收路径引入的染色体丢失或其他颜色效应。</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="templates-overlays" class="help-topic" data-help-topic data-category="发射中" data-keywords="template templates overlay overlays text box image line layer element inspector geometry font bold italic color fill outline shadow stack gradient picture fill rotation corner radius perspective macros qso fields insert ready rack library grid list view save load pin unpin rename delete import export 模板、文本、框、图像和行">
+        <p class="topic-category">发射中</p>
+        <h2>模板、文本、框、图像和行</h2>
+        <p>模板元素允许您在背景相片上方构建可重复使用的 QSL - 样式布局,然后保存并立即回忆这些布局供未来联系人使用。见 <a href="#background-vs-backdrop">背景与背景</a> 对于什么是和没有被拯救。</p>
+
+        <h3>构建布局</h3>
+        <ul>
+          <li>添加 <strong>文字</strong>, <strong>矩形</strong>, <strong>直线</strong>,或 <strong>图像</strong> 从工具栏中的元素,或右键单击空画布,然后从中选择一个。文本,框,和从右键单击菜单所放行使用点击点作为新元素的上-左角。图像来源包括一个文件,剪贴板,最后收到的图像,并接收历史。</li>
+          <li>在“元素”列表中或画布上选择一个元素,然后使用检查者的几何/图文/图文标签进行精确的位置、大小和外观。</li>
+          <li>Shift - 单击画布上的额外元素, 一次选择并移动几个(见 <a href="#image-editor">编辑正在发送的图像</a> 用于完整选择和分层控制。</li>
+        </ul>
+
+        <h3>文本样式</h3>
+        <p>文本元素可以使用任意捆绑的字体,以所选择的大小,粗体和/或斜体。平面填充色外,可以添加一个外观图案(中子)并有颜色和厚度,可调整偏移的投影,或者"3D堆"的重复复制效果并带有相继被抵消的控制。也可以使用梯度填充,或者将相片作为填充来代替平面颜色(从文件或剪贴板).选择哪个组合可以使文本清晰可见于你的背景相片。要删除图片填充并返回平面颜色,请选择 <strong>清除图片填充</strong> 从右键单击菜单,或使用 <strong>清除</strong> 按钮。</p>
+        <p>默认情况下,重新调整文本元素框的大小会缩小字体使其保持相配。后方框的生长不会使字体超过设定大小。右键单击文本元素并打开 <strong>成长为填充框</strong> 当有空间时,字体也会变大。它默认关闭,并适用于每个元素。为一个文本要素打开它并不影响任何其他内容。当模板重新装入时, 设置会重新关闭。已增长的字体大小被与模板一起保存,因此重新装入的模板仍然显示的是它上次所增长的大小,而不是其最初的设定大小。</p>
+
+        <h3>框和线条样式</h3>
+        <p>框支持填充颜色或梯度,带有厚度、圆角和不透明的可选边框。线条支持中风颜色和厚度。两者都是平面几何,而不是相片,所以它们混杂在任何背景上都是干净的。</p>
+
+        <h3>视角转型</h3>
+        <p>图像和盒状元素可以被扭曲为四角形而非平地矩形。这对让平面图看起来像是从一个角度躺下,比如在略微倾斜时将相片"被绑"到一个背景上是有用的。打开 <strong>视角</strong> 然后把四把拐角的手柄拖到帆布上</p>
+
+        <h3>插入活字段</h3>
+        <p>插入字段菜单将像他的呼号、他的网格、你的呼号、你的网格、频率、模式、UTC时间、日期、距离以及文字元素等符号放在一起。输入一个值, 一旦更新了每个显示符号的地方。字段按其价值来自以下几方面进行分类:</p>
+        <ul>
+          <li><strong>我这边</strong> -你的呼号名称和网格来自 <a href="#station-options">电台选项</a>,加上当前日期和时间。总是可以的。</li>
+          <li><strong>电台</strong> ——连接电台的活频和模式。如果没有连接到无线电,则在传输卡上显示空白。</li>
+          <li><strong>每 -- QSO个</strong> 字段包括对方电台的调用、网格和报告。检查突出显示的字段 <strong>QSO 财务</strong> 预览下面。缺失的值可以字面上显示在空中,例如 <code>{his_grid}</code>.报告以默认 RST 开头 <a href="#station-options">电台选项</a>.为这个联系人调整它。</li>
+        </ul>
+        <p>见 <a href="#macros">宏和模板字段</a> 以表示完整的参考,并计算距离/含量的方式。</p>
+
+        <h3>重用对方电台的图片位置</h3>
+        <p>选择 <strong>带图回复</strong> 和使用情况 <strong>准备回复</strong> 接收时,按先后顺序排列。车架等待接待结束后面的电台无法替换它。一个空框只出现在编辑器中,并且不会为向外图片提供像素。</p>
+        <p>要设计自己的布局,请选择 <strong>+ 图像 → 添加回复框架</strong> 或选择一个未解锁的内设和选择 <strong>用作答复框架</strong>.位置和相框大小,然后保存模板。布局在没有接收到的图片的情况下存储了帧。</p>
+        <p>要更改图片, 请选择 <strong>他们的照片</strong>,选择图片库中已完成的框架并选择 <strong>用于回复</strong>.请检查access-date=中的日期值 (帮助) 呼号和UTC时间。这可以更新所有回复框架, 或者在需要时添加一个。接收者和电台日志链接保持不变。撤消选择。 <strong>以内置方式插入</strong> 添加一个单独的固定副本。</p>
+
+        <p>发送前请检查旁边的字段名称 <strong>发射</strong>.空字段可以字面地出现在图片中。 <strong>拨号吧</strong> 打开电台设置。直到你摆好它, <code>%m</code> 显示 <code>N0CALL</code>.您仍然可以发送图片而不发短信。</p>
+        <h3>保存和回顾模板</h3>
+        <p>您仍然可以打开旧模板。在编辑一个前,如果您计划返回上一个β,请导出备份。保存或导入模板会写入 3 版本。旧版本不能导入 3 捆绑版本。使用 <strong>导出</strong> 在模板库中,共享一个回复版式,而无需保留在本地文件夹中的旧的套接字文件。</p>
+        <p><strong>保存模板</strong> 保存图层。要将背景照片保留在布局中, 请选择 <strong>包含照片</strong> 先说。这将调整后的照片转换为锁定的背景。 <strong>导出待发图像…</strong> 在不改变已保存的布局的情况下,将完成的图片写为 PNG。</p>
+        <ol class="steps">
+          <li>Enter 模板名称并选择 <strong>保存模板</strong>.密码 <strong>保存模板</strong> 按钮在画布上方的条形上方(旁边是Uddo、Redo、Uddo全部和Redo全部),没有打出名称,它只可用,蓝色,而蓝色 <strong>未保存的通行证</strong> 标签显示。右键点击画布或背景/回放图像,也可以提供 <strong>保存模板</strong>.如果您已经输入过一个名称, 它会立即使用该名称保存。否则它会填入下个免费的"tmp0","tmp1",. 名字并立即保存。</li>
+          <li>使用模板库过滤器来查找已保存的布局。切换间距 <strong>LIST</strong> 财务报告和已审计财务报表 <strong>GRID</strong> 视图,取出在面板上方的切换。你的选择被记住了。点击一行或一块来选择,并显示其载重、 Pin、导出和删除按钮。双击以加载,或右击以进行与菜单相同的动作。右键单击并选择 <strong>重命名</strong> 以编辑已设置的名称(Enter 承诺, Esc 返回)。被绑定的模板显示 <strong>临时</strong> 徽标。选择 <strong>键</strong> 在模板上将其放入 <strong>模板</strong> rack,TX编辑器中其他地方9个插槽的条形。</li>
+          <li>在模板架中,点击一次槽来选择它,并显示它的负载,Unpin,导出,并删除按钮。双击一个插槽来加载它,或右击它以进行与菜单相同的动作。右键单击并选择 <strong>重命名</strong> 以编辑已设置的名称(Enter 承诺, Esc 返回)。当编辑器有键盘焦点时,数字键 1–9 直接召回一个插槽。这是在不碰鼠标的情况下快速回复中- QSO 的方法。</li>
+          <li>装入未保存的工作先问: <strong>丢弃未保存的更改?</strong>,命名将替换它们的模板。显示插槽 <strong>已装入</strong> 是目前画布的源头它读到 <strong>• 已装入编辑器</strong> 之后你改变过什么</li>
+          <li>从模板架删除请求确认,命名模板及其槽号。从模板库列表中删除也要求确认,命名了模板。</li>
+          <li>使用 <strong>导出</strong> 以保存一个单文件捆绑,您可以和另一个操作员共享,以及 <strong>导入</strong> 帮你装上一个和你分享的人</li>
+          <li>此版本首次启动时,模板库会得到7个启动模板。二是给CQ呼号三是用信号报告回话两是73其中3个带着业余无线电图片来作为背景。它们是普通的模板——编辑,重命名,标注或自由删除。它们只被添加一次,从不替换已有的模板,被删除的启动器不会返回。</li>
+          <li>选择 <strong>进口立法</strong> 装入 a <code>.mtm</code> 或减减 <code>.mti</code> 模板文件来自遗留的 YONIQ / MMSSTV 安装。大部分内容(文字,位置,颜色,图像,框)都随身携带;少数只留下的效应(多站梯度,破折线/装饰行样式,下划线/穿插线,除发件人自己的呼号外,大多数宏符号)在此没有等同,被相近或被丢弃。一个状态信息告诉你,如果有什么需要调整。详细情况见于"日志".</li>
+        </ol>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="guided-qso" class="help-topic" data-help-topic data-category="发射中" data-keywords="guided qso cq responder report rsv 73 template contact practice fsk-id cw-id 引导式通联">
+        <p class="topic-category">发射中</p>
+        <h2>引导式通联</h2>
+        <p>开始实际通联或离线练习。每次发射图像前都需您确认。 <strong>练习应答</strong> · 练习 · 不发射，不记入日志</p>
+        <ol>
+          <li><strong>模板和应答标识</strong> · 选择已保存的模板或内置卡片。呼叫 CQ 时发送第 1、3、5 张图像，应答时发送第 2、4 张。可在“发射”选项卡中编辑模板。 呼叫 CQ，发送信号报告，最后可选择发送 73。 核对收到的 CQ，发送信号报告，最后确认收到对方的报告并发送 73。</li>
+          <li><a href="#identification">应答标识</a> · 应答默认使用 FSK-ID。如已启用，也可选 CW-ID 或两者。呼叫方使用本站设置。音频文件标识需手动发射。</li>
+          <li>通联前请在“选项”中设置本台呼号。 选择一个支持的 SSTV 模式。 <strong>准备呼叫 CQ</strong> / <strong>选择收到的 CQ</strong>. 请选择通过电台完整接收的图像。录音回放和之前步骤的图像不计入。 请核对图像中的发送方是否为正在通联的电台。</li>
+          <li>从图像中读取报告。发给本台的完整 CW 消息可提供报告建议。不能仅凭同步信噪比确定 RSV。 请确认对方已收到您发出的报告。如果对方复述了报告，数字必须与您发出的一致。 请输入要发给对方的 RSV 报告。 请输入三位 RSV 报告（1–5、1–9、1–5）。</li>
+          <li><strong>更换图像</strong> → <strong>检查发射内容</strong> · 请核对双方呼号、信号报告和图像。点击“检查发射内容”可查看发射时长和电台标识。 发射前请先监听，确认频率空闲。每次发射都需要您批准。停止后需重新检查。 → <strong>核对日志</strong></li>
+        </ol>
+        <p>本台呼号用 <code>%m</code>，对方呼号用 <code>{his_call}</code>。练习时 <code>{his_grid}</code> 使用 JO62。用 <code>UR RSV {rsv}</code> 给出信号报告，用 <code>R</code> 或 <code>R {rsv_received}</code> 确认收到对方的报告。结束通联的卡片应包含 <code>73</code>。</p>
+        <p>FSK-ID · <a href="#guided-fsk">FSK v2 (WAV)</a></p>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="identification" class="help-topic" data-help-topic data-category="发射中" data-keywords="identification id fsk cw morse sound file mmv callsign nr rst tail frequency wpm transmit decode rx hear stations heard window seconds 电台识别">
+        <p class="topic-category">发射中</p>
+        <h2>电台识别</h2>
+        <p>分步进行交换,打开 <a href="#guided-qso">引导式通联</a>.见 <a href="#guided-fsk">实验 FSK v2 参考</a> 用于基于文件的测试。实验音量从未被添加到活传输中。</p>
+        <p>标识设置配置于 <strong>备选办法 —— 识别</strong>.顶部区域(Off / CW / Sound 文件) 及其下方的复选框控制什么 <em>来人啊</em> 发送。单独的一对复选框控制应用程序的自动内容 <em>听到声音</em> 从其他站点。</p>
+
+        <h3>你送的东西</h3>
+        <ul>
+          <li><strong>传输时编码 FSK ID</strong> 启用时将配置的本站呼号编码。</li>
+          <li><strong>CW (Morse)</strong> 发送已配置 <strong>CW ID 文本</strong> 在选中位置 <strong>CW ID音调 (Hz).</strong> 财务报告和已审计财务报表 <strong>CW ID 速度 (WPM)</strong>.</li>
+          <li><strong>声音文件</strong> 播放一个支持的遗产 <code>.mmv</code> 音频文件,而不是 CW 标识。</li>
+          <li><strong><a class="term" href="#glossary-nr">NR</a>/RST</strong> 可将配置的静态子包添加到 <a class="term" href="#glossary-fsk-id">FSK ID</a>.它不是从当前电台日志交换器自动填充的。</li>
+        </ul>
+        <p>Transmitt标签的"Tail"摘要显示当前组合是FSK + CW,FSK + 声音文件,只有一种方法,还是关闭。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>外地</th><th>范围</th><th>默认</th></tr></thead>
+            <tbody>
+              <tr><td>CW ID 文本</td><td>自由文本</td><td><code>DE %m</code> (发送 " DE " 后插入您的呼号)</td></tr>
+              <tr><td>CW ID音调 (Hz).</td><td>100–3000 Hz</td><td>1000 Hz</td></tr>
+              <tr><td>CW ID 速度 (WPM)</td><td>10–50 <a class="term" href="#glossary-wpm">WPM</a></td><td>28 WPM</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>应用程序自动听到的</h3>
+        <p>两个单独的复选框让 Scanline Studio 聆听 <em>其他项目</em> 站台的识别信息并记录在您身上, 独立于您自己发送的:</p>
+        <ul>
+          <li><strong>收到时解码 FSK ID</strong> 读取由其他车站发送的FSK身份证明。</li>
+          <li><strong>收到时解码 CW ID</strong> 读取由其他车站发送的Morse标识,打开一个监听窗口(<strong>CW ID 抓取窗口(秒)</strong>, 5–20 秒, 默认 12) 围绕每个接收器。</li>
+        </ul>
+        <p>任何解码方式都出现于 <a href="#receive-controls">已收听电台</a> 在接收分页上。你不需要做其他任何事情来看到它。</p>
+
+        <div class="warning"><strong>合法身份仍然是你的责任。</strong> 确认选中的文本、呼号、方法和时间符合适用于您的电台的规则。</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="gallery" class="help-topic" data-help-topic data-category="图像和记录" data-keywords="gallery receive history images thumbnails filter today unlogged flagged search note export selected frame storage disk free image viewer copy show older snr signal to noise 浏览收到的图像">
+        <p class="topic-category">图像和记录</p>
+        <h2>浏览收到的图像</h2>
+        <p>美术馆是完成的接待的可搜索历史。选择一个缩略图来检查和管理这个框架。</p>
+
+        <h3>找到一个框架</h3>
+        <ul>
+          <li>过滤器由 <strong>全部(A)</strong>, <strong>今天,我们...</strong>, <strong>未记入日志</strong>,或 <strong>已标记</strong>.</li>
+          <li>由呼号,模式或注释搜索。最新选择最新匹配图片。</li>
+          <li>选择 <strong>刷新</strong> 重新装入历史和 <strong>最新数据</strong> 回到最新的框架。</li>
+          <li>网格显示最新的300相配相框。选择 <strong>显示旧的</strong> 在网格下方添加下一个 300。搜索和搜索 <strong>未记入日志</strong>/<strong>已标记</strong> 过滤器覆盖您的全部历史, 当 <strong>全部(A)</strong> 选中(E)<strong>今天,我们...</strong> 仍然缩小到今天的相框,所以即使还没有被屏幕显示,仍然能找到一个更古老相框。</li>
+        </ul>
+
+        <h3>与选择合作</h3>
+        <ul>
+          <li>添加一个注释或旗子上的重要框架。</li>
+          <li>密码 <strong>SNR</strong> 行显示图片在接收时所测的信号与噪声比率(见 <a href="#receive-controls">信号质量: SNR</a>).它显示了在此特性存在之前收到的图片的破折号,并取消了测量,或以AVT模式进行。</li>
+          <li>选择 <strong>导出</strong> 以选定的图像格式写出副本。常规标签的 JPEG 质量适用于您选择 JPEG 时。</li>
+          <li>选择 <strong>链接到 QSO…</strong> 以链接框架到已有的 QSO 或创建并链接到新的 QSO。</li>
+          <li>打开 Fit/ 100% 缩放的图像查看器, 打开前/ 下个导航, 剪贴板副本, 打开文件位置。</li>
+        </ul>
+
+        <h3>右键单击缩略图</h3>
+        <p>右键单击缩略图 <strong>链接到 QSO…</strong>, <strong>导出</strong>, <strong>用作 TX 背景</strong>, <strong>已标记</strong>, <strong>添加便条…</strong> 或减减 <strong>删除</strong>.要保留您现有的背景, 请选择框架并选择 <strong>以内置方式插入</strong> 在侧面板。</p>
+
+        <p>存储卡显示活动图像文件夹,命名会话,并显示可用的磁盘空间。默认情况下,历史文件名包含一个时间戳,模式,以及短的标识符。</p>
+        <div class="warning"><strong>将文件移出应用程序。</strong> 如果一个历史图像在文件管理器中被移动或删除,图片库条目可能不再打开。使用刷新来调和视图。</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="logbook" class="help-topic" data-help-topic data-category="图像和记录" data-keywords="logbook qso record callsign utc frequency mode sstv rst grid name qth country notes search edit save adif import export 日志和查找 QSOs">
+        <p class="topic-category">图像和记录</p>
+        <h2>日志和查找 QSOs</h2>
+        <p>日志标签存储电台联系人同时接收应用程序数据库中的历史。</p>
+
+        <h3>记录 a QSO</h3>
+        <ol class="steps">
+          <li>选择 <strong>新设</strong> 打开 <strong>记录通联…</strong> 从收到或您准备的答复。如果另一个电台正在接收中,请从回复中打开草稿,以保持原始联系。</li>
+          <li>请检查access-date=中的日期值 (帮助) 呼叫,UTC次,频率,电台和SSTV模式。 <strong>现在</strong> 设定结束时间。重新调整时检查频率源。寄出的报告来自成功的答复,收到的报告来自解码的NR/RST.审查标有的任何值 <strong>默认</strong> ,并按需要编辑。</li>
+          <li>使用(E) <strong>图片待取</strong>中,等待匹配图片,或确认保存时没有链接。选择 <strong>保存通联</strong> 写唱片。可选 UDP 转发遵循本地保存。</li>
+        </ol>
+
+        <h3>搜索和编辑</h3>
+        <p>以确切的呼号和UTC日期范围过滤。如果窗体干净, 选择一行打开它。如果您有未保存的更改, 请选择 <strong>编辑选中的</strong> 以切换记录。切换、启动新条目或关闭应用程序在丢弃更改前询问。选择 <strong>保存更改</strong> 以更新记录。</p>
+
+        <h3><a class="term" href="#glossary-adif">ADIF</a> 交换</h3>
+        <p>使用 <strong>导入…</strong> 从 ADIF 文件添加记录,并 <strong>导出…</strong> 以写入匹配记录。导入会添加文件的全部记录或没有: 如果失败, 没有添加 QSOs, 您可以修复文件并再次导入。</p>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="qrz-forwarding" class="help-topic" data-help-topic data-category="图像和记录" data-keywords="qrz.com lookup callsign credentials username password keyring keychain credential manager forwarding udp wsjt-x loggedadif gridtracker n1mm log4om port privacy QRZ.com 检索和 UDP 转发">
+        <p class="topic-category">图像和记录</p>
+        <h2>QRZ.com 检索和 UDP 转发</h2>
+        <p>两种融合都是可选的。配置到选项中, 前提是它们是您日志工作流程的一部分。</p>
+
+        <h3>QRZ.com</h3>
+        <ul>
+          <li>启用呼号查找并输入您的 QRZ.com 证书 <strong>选项 × QRZ.com</strong>.</li>
+          <li>使用 <strong>测试</strong> 检查证书。</li>
+          <li>在“接收标签”的“框架元数据卡”上选择 <strong>查询 QRZ</strong> 旁边的呼号可拉出名称、QTH和网格。见 <a href="#receive-controls">接收控制和遥测</a>.</li>
+        </ul>
+        <p>此屏幕只配置呼号检索。当前应用程序没有为 QRZ Logbook 上传提供选项控制。</p>
+        <div class="warning"><strong>信用存储。</strong> Windows上,QRZ.com密码被保存在Windows Credential Manager中,而Linux上则保存在系统密钥环上(Secret Service,例如GNOME密钥环或KWallet).由更早的版本所保存的密码在启动时会在那里自动移动。如果没有可用的系统密钥环,密码会留在设置文件中而不加密,而QRZ.com标签会显示警告。macOS上的情况总是如此,因为Scanline Studio目前没有使用macOS键链。使用独有的密码,而不是用于其他账户的再使用密码。</div>
+        <p>如果密钥环被锁定, 密码字段显示 <strong>密钥环已锁定</strong> 备忘 <strong>解锁密钥环</strong> 按钮。选择它以解锁密钥环并显示密码。保留字段和保存不会更改或删除所存储的密码。如果密钥环无法存储密码, <strong>保存</strong> 显示出错,其他设置也没有被保存。如果密码被存储在本会话中没有的密钥环中, 字段将显示 <strong>系统密钥环不可用</strong>; 输入的密码在设置文件中未加密地存储。</p>
+
+        <h3>ADIF 超过 UDP</h3>
+        <p>下级 <strong>选项 – 转发</strong>,添加每个目的地的名称、主机和端口。每个新登录的 QSO 作为 WSJT-X 协议发送到启用的目的地 <code>LoggedADIF</code> 留言。常见的本地端口包括:用于GridTracker的2237和用于一些N1MM Logger+或Log4OM安排的2333.检查接收申请的端口文件。</p>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="radio-cat" class="help-topic" data-help-topic data-category="无线电和音频" data-keywords="radio cat backend none rigctld hamlib linked flrig host port serial model baud ptt vox cat rts dtr connect test connection bandwidth filter passband preset 1800 2400 2800 favourite favourites per-favourite 9000 12000 15000 usb lsb fm data-u data-l data-fm pktusb pktlsb pktfm store current calling frequency frequencies call easypal drm hamdrm digital sstv band plan 14.230 14.233 iss ariss 145.800 region eu us au 无线电和CAT设置">
+        <p class="topic-category">无线电和音频</p>
+        <h2>无线电和CAT设置</h2>
+        <p>打开 <strong>选项-无线电/CAT</strong>,选择一个后端,输入其连接细节,测试,保存,然后连接真实的电台会话。 <strong>测试连接</strong>, <strong>连接</strong>,以及 <strong>断开</strong> 都在同一标签上,位于后端设置下方,而不是在主窗口的收发信机标题上。</p>
+        <p>一旦连接,传送电源,图纳测试语气,以及自动高-<a class="term" href="#glossary-swr">SWR</a> 截取在单独的话题中 : <a href="#radio-tune-safety">Tune和TX安全性</a>.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>后端</th><th>什么时候选?</th><th>主要设置</th></tr></thead>
+            <tbody>
+              <tr><td>无</td><td>您控制应用程序外的调音和 PTT。</td><td>没有连接设置。</td></tr>
+              <tr><td>rigctld</td><td>A Hamlib <code>rigctld</code> 进程或兼容服务器已经运行。</td><td>主机和TCP端口。</td></tr>
+              <tr><td>链接 Hamlib</td><td>您想要 Scanline Studio 直接装入已安装的 Hamlib 库。</td><td>库,Hamlib电台型号,CAT串口,baud率,和PTT方法。</td></tr>
+              <tr><td>flrig</td><td>一个 <code>flrig</code> 已经控制了无线电</td><td>主机和XML-RPC端口。</td></tr>
+              <tr><td>OmniRig (Windows, 客户端模式)</td><td>您已经运行了 OmniRig, 并想要 Scanline Studio 与另一个 OmniRig —— 了解的应用程序共享电台, 如日志。仅出Windows.</td><td>这里没有连接设置。Rig 选择位于 OmniRig 的配置对话框中。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>链接到 Hamlib 序列</h3>
+        <ol class="steps">
+          <li>将 Hamlib 库路径留作普通自动检测,或浏览到特定的共享库。选择 <strong>测试</strong>.</li>
+          <li>从检测到的列表中选择一个模型,或者输入 Hamlib 的数字模型 ID。</li>
+          <li>选择 CAT 串行端口和 baud 速率。</li>
+          <li>选择 PTT。CAT使用CAT连接。RTS/DTR使用所选的PTT端口。VOX不发送密钥指令,并依赖于电台的音频触发VOX.</li>
+          <li>运行 <strong>测试 CAT</strong> 在适用的情况下, <strong>测试 PTT</strong>.</li>
+          <li>选择 <strong>保存</strong>,则 <strong>连接</strong>.连接使用已保存的设置, 所以首先保存新编辑的值。</li>
+        </ol>
+
+        <div class="warning"><strong>一次一个控制器。</strong> 当另一个程序已经拥有了端口时,直接串行访问通常会失败。当多个应用程序必须使用同一台电台工作时,使用rigctld或flrig等共享后端。</div>
+
+        <h3>过滤带宽 (收发信机页眉)</h3>
+        <p>当连接后端支持时,在主窗口上方的收发信机头卡上会出现一个小的带宽控制。它与上面的选项对话框是分开的。它提供了三个常见的快取, 1800, 2400, 和 2800 Hz, 但你可以输入其他的值并选择 <strong>设定</strong> 请求它。并不是每个后端都支持这一点. flrig并不:其带宽回放无法可靠地转换成不同电台的平面Hz值。</p>
+        <div class="warning"><strong>过于狭入能破相。</strong> 一个过于狭窄的过滤器可以打破SSTV解码或剪辑传输的音频。电台也可能悄悄地将您的请求接到它最近的真正的过滤器,而不是精确地匹配。</div>
+
+        <h3>过滤每个最爱存储的带宽</h3>
+        <p>每个爱好者都会在其频率和模式旁存储一个带宽过滤器,并在选择时应用所有三个。设置模式使电台回到默认的滤波器中,一些电台上对SSTV来说太窄了。因此,带宽总是在模式后发送。</p>
+        <p>快速的选取在 <strong>编辑列表…</strong> 对话框遵循您为最爱选择的模式。SSB和数据模式提供1800,2400和2800 Hz.FM模式提供9000,12000和15000 Hz.改变两个组之间的喜好模式会随它而移动带宽。字段保持可自由编辑,这样您就可以在 50 和 20000 Hz 之间输入任意值,您输入的值会与输入的数值完全一样发送。</p>
+        <p>此特性存在之前存储的爱好者没有被存储带宽。它在SSB和数据模式上使用2400 Hz,在FM模式上则使用15000 Hz.</p>
+        <div class="warning"><strong>选择一个最爱覆盖您用手设置的过滤器。</strong> 不能设置带宽的后端,例如 flrig 和 OmniRig,跳过该步并离开电台的过滤器。</div>
+
+        <h3>呼叫频率</h3>
+        <p>密码 <strong>▾</strong> 按钮到频率读出右侧打开一个受欢迎的SSTV和HamDRM(EasyPal)调用频率列表,按从160米到70厘米的频段分组。每个条目都显示其频率,其源给出的侧带(USB,LSB或FM),以及它是否搭载了模拟SSTV,HamDRM或两者。 <strong>EU</strong>, <strong>US</strong> 或减减 <strong>AU</strong> 标记一个区域呼叫频率。</p>
+        <p>选取一个条目像选择最爱:它发送频率,然后是模式,然后通过CAT发送一个过滤宽度。HamDRM条目请求2800 Hz,因为一个2.5 kHz HamDRM信号比2400 Hz SSB默认要宽。其他条目则使用USB和LSB上的2400 Hz,而FM上的15000 Hz.何时 <strong>SSB 作为 PKT</strong> 检查时,USB和LSB条目作为数据变体(PKTUSB,PKTLSB)发送,与USB和LSB按钮相同。FM 条目不变。</p>
+        <p>列表出自pd2tx.com,vk6ysf.com和维基百科关于慢扫描电视的文章。在你传送前,请检查您的执照和乐队计划。</p>
+        <div class="warning"><strong>145.800 MHz是国际空间站下行链路。</strong> 是标记的 <strong>国际空间站下行链路</strong>.使用它只能接收国际空间电台的SSTV图像。不要传送到那里。</div>
+
+        <h3>爱好者可以使用哪些模式</h3>
+        <p>密码 <strong>编辑列表…</strong> 对话框提供六种模式:USB,LSB,FM,DATA-U,DATa-L和DATA -- FM.DATA模式使用电台的数据连接器而不是它的麦克风路径,这通常是你想要的声卡SSTV.并不是每个电台都有DATA -FM.</p>
+        <p>SSTV(AM,CW和RTTY)不使用的模式不提供。 <strong>存储电流</strong> 当电台坐落在这六个模式之外时, 则无法创建对话框无法显示的偏好。</p>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="radio-tune-safety" class="help-topic" data-help-topic data-category="无线电和音频" data-keywords="tune tx power pwr audio gain meter alc swr safety cutoff threshold ptt test dummy load Tune和TX安全性">
+        <p class="topic-category">无线电和音频</p>
+        <h2>Tune和TX安全性</h2>
+        <p>电台 / CAT 标签包含一个控制语调,用于设定应用程序回放收益与电台的仪表相对。</p>
+
+        <ol class="steps">
+          <li>在实际操作时使用假负载或清晰的测试频率,从低频开始 <strong>转动</strong>.</li>
+          <li>选择 <strong>测试音发射</strong>.Scanline Studio键 PTT并生成最长达30秒的平稳基调。</li>
+          <li>慢慢提高 <strong>转动</strong> 收看电台RF的电源和 <a class="term" href="#glossary-alc">ALC</a> 迹象。</li>
+          <li>在ALC变成过量前停止。选择 <strong>停止测试音</strong> 或让时间限制停止它。</li>
+        </ol>
+        <p>电台/CAT分机有两个Pwr滑动器, <strong>Pwr · SSTV</strong> 财务报告和已审计财务报表 <strong>Pwr · HamDRM</strong>,而它的"通纳"总是在SSTV级演奏。要为 HamDRM 调谐,请在发送标签上选择 HamDRM 并使用 Tune ; 见 <a href="#transmit-drm">设置 HamDRM 级别</a>.</p>
+
+        <p><strong>停止 TX 如果 <a class="term" href="#glossary-swr">SWR</a> 太高了!! 太高了!!</strong> 在连接的电台报告超过所选阈值的连续两次投票后,取消主动传输。如果电台或后端不报告 SWR, 选项将无法工作。</p>
+        <div class="safety"><strong>不是首要保护。</strong> 软件投票和CAT可能会出故障或滞后。SWR截取是方便后站,不是收发信机的硬件保护的替代品,是合适的天线系统,或者操作员监控。</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="audio-options" class="help-topic" data-help-topic data-category="无线电和音频" data-keywords="audio options capture playback device sample rate tx clock offset stereo mono left right channel performance recording restart 音频设置">
+        <p class="topic-category">无线电和音频</p>
+        <h2>音频设置</h2>
+        <p>音频设置决定 SSTV 进入和离开应用程序的地方。</p>
+        <dl>
+          <dt>抓取设备 (RX)</dt><dd>携带的输入接收了无线电音频。</dd>
+          <dt>回放设备 (TX)</dt><dd>输入电台传输音频路径的输出。</dd>
+          <dt>采样率</dt><dd>整个hertz中的DSP率,从5000到48500(11025 Hz是遗产默认).保存更改应用它通过短暂地重开抓取和结束任何当前接收来进行活化。如果录音正在运行,更改可能要等到重新启动。</dd>
+          <dt>TX 时间轴:</dt><dd>手动校正, - 1500 到 1500 Hz,用于一个被测量到的传送音钟错误,例如当另一个电台报告您的信号听起来稍快或慢。它的改变产生了音调时间,而不是设备样本率。留为零而无正量。</dd>
+          <dt>立体声捕捉源</dt><dd>Mono 混合两个输入通道; 左右只选择该通道。</dd>
+          <dt>将 TX 音频分别发送到两个立体声频道</dt><dd>重复传输输出用于需要两个通道的接口。</dd>
+        </dl>
+        <div class="tip"><strong>设备名称可以更改。</strong> USB音频设备在移动端口或更新OS后可能会有不同的列举。如果在硬件变化后关卡会消失,则重新检查两个设备选择器。</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="decode-options" class="help-topic" data-help-topic data-category="选项参考" data-keywords="decode options sense squelch bpf demodulator hilbert pll zero crossing buffer off on extended auto stop restart sync slant snr signal to noise measure 解码选项">
+        <p class="topic-category">选项参考</p>
+        <h2>解码选项</h2>
+        <p>解码分页更改了接收机行为。从默认开始,在解决特定接收问题时一次更改一个项目。这些设置大多与收件标签上显示的设置相同 <a href="#receive-controls">输入链</a>.在任意一个地方换一个都改变两个地方HamDRM 仅在此设定接收。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>设置</th><th>含义</th></tr></thead>
+            <tbody>
+              <tr><td>静噪电平</td><td>四个步骤:低,中(默认),高,最高。更高的价值拒绝更多的噪音,但需要一个更强大的信号。</td></tr>
+              <tr><td>RX 带- 通过过滤器</td><td>正常会禁用滤波器; 宽度是推荐的默认; 尖锐和非常尖锐会拒绝更相邻的能量,但对漂移不太宽容。</td></tr>
+              <tr><td>调制解调器</td><td><a class="term" href="#glossary-hilbert">希尔伯特变身</a> 是遗留的默认值。 <a class="term" href="#glossary-pll">PLL</a> 零通过是可供选择的选项。AVT训练无论内部使用PLL.</td></tr>
+              <tr><td>RX 缓冲</td><td>关闭防止过去线的重划; 在内存中持有行; 扩展使用磁盘后置中继方式进行长或困难的接收。</td></tr>
+              <tr><td>自动停止</td><td>可以放弃不稳定或弱弱的接收。</td></tr>
+              <tr><td>自动重新启动</td><td>可以在接收时检测到的更强大的同步状态上重启。</td></tr>
+              <tr><td>自动同步</td><td>试图在解码时重建同步。</td></tr>
+              <tr><td>HamDRM 收到数</td><td>解码 <a class="term" href="#glossary-drm">HamDRM</a> SSTV 接收运行时从同一音频中获取的图片。默认的保存时适用。见 <a href="#receive-drm">接收一幅 HamDRM 图片</a>.</td></tr>
+              <tr><td>自动向外斜</td><td>在接收时纠正音标偏斜。需要RX缓冲。</td></tr>
+              <tr><td>测量接收SNR</td><td>测量每行同步脉冲上的信号与噪音比率,并显示其活性和相片相(见 <a href="#receive-controls">信号质量: SNR</a>).默认的仅量取出。它从下一行开始适用。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>可能会打乱当前图片的活性变化会等接收结束,而不是切换中图像算法。</p>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="general-storage-options" class="help-topic" data-help-topic data-category="选项参考" data-keywords="general storage folders locations images config settings json database history db log jpeg quality language restart move files 常规和存储选项">
+        <p class="topic-category">选项参考</p>
+        <h2>常规和存储选项</h2>
+        <p>General tab 控制语言,窗口行为,手动 JPEG 导出质量,以及应用程序数据位置。</p>
+
+        <dl>
+          <dt>记住窗口位置和大小</dt><dd>恢复您上次在下次启动 Scanline Studio 时离开主窗口的位置(包括最大状态),而不是总是在默认大小和位置打开。</dd>
+          <dt>出口质量 (JPEG)</dt><dd>1–100压缩质量,仅在您手动导出从 Gallery 导出按钮中以 JPEG 的形式导出已接收的框架时使用。接收到的图像总是自动保存为 PNG, 不论此设置如何。</dd>
+        </dl>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>地点</th><th>什么样的变化</th><th>现有数据</th></tr></thead>
+            <tbody>
+              <tr><td>RX 图像文件夹</td><td>新的接待会马上在那里被保存下来。</td><td>已存在的图像不移动。</td></tr>
+              <tr><td>自动保存 RX 音频</td><td>新接收器的原始音频与图像一起立即被保存。</td><td>现有音频文件不被移动。</td></tr>
+              <tr><td>配置文件文件夹</td><td>密码 <code>settings.json</code> 位置立即改变。</td><td>应用程序会迁移其设置,作为应用位置的一部分。</td></tr>
+              <tr><td>数据库文件文件夹</td><td>共享的 <code>history.db</code> 在下次启动时更改位置。</td><td>移动已进行,需要重新启动。</td></tr>
+              <tr><td>应用程序日志文件夹</td><td>立即新建日志输出切换到选中的文件夹。</td><td>旧的木头仍然保存在原地。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>配置和数据库文件夹框显示活动位置。当一个分阶段的数据库移动需要完成时会出现一个重新启动提示。</p>
+        <div class="warning"><strong>手动编辑前退后。</strong> 手动复制或编辑前关闭 Scanline Studio <code>settings.json</code> 或减减 <code>history.db</code>.关闭申请是复制 <code>history.db</code> 自行完成——见 <a href="#files-backup-privacy">文件、备份和隐私</a> 为什么?不将 SQLite 数据库文件合并为文本。</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="advanced-options" class="help-topic" data-help-topic data-category="选项参考" data-keywords="advanced dsp pll vco loop filter cutoff order zero crossing iir fir smoothing tx bpf lpf filter taps diagnostics defaults 高级 DSP 选项">
+        <p class="topic-category">选项参考</p>
+        <h2>高级 DSP 选项</h2>
+        <p>这些控制会暴露出从遗留应用程序中移植的低级降级和传输-过滤参数。几乎没有人需要触摸这个标签。默认值已经符合应用程序的其余部分的期望。它用于测量的实验和诊断,而不是常规的调理。</p>
+
+        <h3>PLL 降级器调制</h3>
+        <p>PLL(相锁回路)的降级器会跟踪到来图片音的频率来恢复亮度。这些值适用于Decode标签上所选择的“ PLL” 演示符, 并且无论该选择如何, 总是在 AVT 训练期间适用。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>外地</th><th>它会改变什么</th><th>范围</th><th>默认</th></tr></thead>
+            <tbody>
+              <tr><td><a class="term" href="#glossary-vco">VCO</a> 增益</td><td>循环对频率错误的反应有多强。轨道越高越快,但噪音会射出过多的子弹。</td><td>0.35–10</td><td>1.0</td></tr>
+              <tr><td>循环过滤顺序</td><td>有多少个阶段在追踪修正被应用之前就平滑了。</td><td>1–32</td><td>1</td></tr>
+              <tr><td>循环过滤器截断</td><td>跟踪回路的频率停止响应。</td><td>1–3900 Hz</td><td>1500 Hz</td></tr>
+              <tr><td>输出过滤器顺序</td><td>多少个阶段能平滑恢复的亮度信号。</td><td>1–32</td><td>3</td></tr>
+              <tr><td>输出过滤器断接</td><td>回收出亮度信号的上方频率被平滑去。</td><td>1–3900 Hz</td><td>900 Hz</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="warning"><strong>高截断值会降低图片。</strong> 这两个切入字段接受的值远高于任何有用的值。PLL 降级器破解为远低于3900 Hz最大值的可见的herringbone图案,其中希尔伯特和零交叉降级器仅在同一种场合得到谷分。安全范围对这三者并不相同,因此战地无法执行一。除非你是故意进行一个有分寸的实验否则就别碰他们</div>
+
+        <h3>零相通降级器调制</h3>
+        <p>零交叉的歧义者通过计时来恢复出不同的亮度,即调子波形多频繁地跨出零。每当解码标签上所选取的"零过关"为被选中的降级器时,都会使用。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>外地</th><th>它会改变什么</th><th>范围</th><th>默认</th></tr></thead>
+            <tbody>
+              <tr><td>平滑模式</td><td><a class="term" href="#glossary-iir">IIR</a> 财务报告和已审计财务报表 <a class="term" href="#glossary-fir">FIR</a> 是两种不同的数学方法来平滑已恢复的信号; Off 不适用。</td><td>IIR, FIR, 关闭</td><td>IIR</td></tr>
+              <tr><td>输出过滤器顺序</td><td>和PLL的输出过滤顺序相同,在上。</td><td>1–32</td><td>3</td></tr>
+              <tr><td>输出过滤器断接</td><td>与PLL的输出过滤断接相同,上。</td><td>1–3900 Hz</td><td>900 Hz</td></tr>
+              <tr><td>平滑状态</td><td>平滑滤波器的断接频率。</td><td>500–8000 Hz</td><td>2200 Hz</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>TX 音频过滤</h3>
+        <p>这些形状是音频Scanline Studio在传输时生成的,独立于上面的降级器设置(这只影响接收).</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>外地</th><th>它会改变什么</th><th>范围</th><th>默认</th></tr></thead>
+            <tbody>
+              <tr><td>启用 TX 带- 通过过滤器</td><td>限制将音频传输到SSTV音调范围,减少出带噪声。</td><td>打开/关闭</td><td>开</td></tr>
+              <tr><td>过滤自带</td><td>带子的滤波器有多敏锐更多的水龙头切得更尖锐,但花费更多的CPU.</td><td>2–512, 仅表示偶数</td><td>24</td></tr>
+              <tr><td>启用 TX 低通滤波器</td><td>删除所选频率以上的已传输音频内容。</td><td>打开/关闭</td><td>关</td></tr>
+              <tr><td>低通关</td><td>当上面的低通滤波器打开时,传送音频的上方频率被去除。</td><td>100–3000 Hz</td><td>2000 Hz</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="warning"><strong>记录基线。</strong> 这些设置可以使解码或TX音频更糟糕,而不会有明显的出错消息。一次更改一个值,保留一个具有代表性的 WAV 测试记录,并使用 <strong>重置区域为默认值</strong> 如果结果恶化。</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="appearance-options" class="help-topic" data-help-topic data-category="选项参考" data-keywords="appearance theme dark mode light system font size large normal display eye strain screen brightness night decoding indicator blink 外观选项">
+        <p class="topic-category">选项参考</p>
+        <h2>外观选项</h2>
+        <p>外观标签会改变应用程序的外观。它对接收,传输,或你的保存数据没有任何影响,所以随时尝试回转是安全的。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>设置</th><th>选择</th><th>它会做什么</th></tr></thead>
+            <tbody>
+              <tr><td>主题</td><td>光,暗,系统</td><td>光和暗一选择"保存",就切换整个应用程序的颜色。不需要重新启动。系统遵循操作系统的光/暗设置,如果稍后更改,则自动切换。</td></tr>
+              <tr><td>字号</td><td>普通, 大号</td><td>在整个应用程序中,文字和控制大小大增。这在小型屏幕,高分辨率显示器上有用,或只是方便阅读。它是一个固定的大小,而不是一个滑动器。两者之间没有间断。</td></tr>
+              <tr><td>解码指示器闪烁</td><td>打开,打开</td><td>默认的收发信机标题的 RX 指示器和状态栏的 RX 指示器都转出琥珀并读取 <strong>解码中</strong> 当图像正在积极解码时,可以从任何标签中可见。关闭这个保持了琥珀"去除"的颜色和文字,但停止了眨眼,而是显示出平稳的颜色。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>选择后立即应用所有三个设置 <strong>保存</strong>,与选项对话框中的其他所有内容相同。 <strong>重置区域为默认值</strong> 返回全部三个字为 Light, Normal, 和 On, 但只有在保存时才生效。</p>
+        <div class="tip"><strong>晚上在暗室里工作吗?</strong> 黑暗阻止接口把房间点亮黑暗后你的眼睛会更容易</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="station-options" class="help-topic" data-help-topic data-category="选项参考" data-keywords="station options callsign operator name grid square default rst signal report macros overlay cw fsk log drm hamdrm profile robust normal fast vox tone 电台选项">
+        <p class="topic-category">选项参考</p>
+        <h2>电台选项</h2>
+        <p>电台标签中包含其它特性的值, 安静地依赖: 模板宏, 标识, 电台日志全部从这里读取, 而不是要求您重打它们。</p>
+
+        <dl>
+          <dt>本台呼号</dt><dd>提供 TX 覆盖编辑器的"MY Call"插入-字段, CW-ID文本, FSK 电台标识, HamDRM 电台标签,以及您日志的每个 QSO.留下这个空白一次打破所有五个, 所以它值得设置比其他任何事情。空字段显示 <strong>N0CALL</strong> 作为灰色占位符文本——模板的"MY Call"字段或CW-ID如果在不设置真实的呼号的情况下进行传输,也会回落到该占位符上,但FSK标识,HamDRM传输和已登录的QSOs仍然发送或记录为空白。</dd>
+          <dt>您的姓名</dt><dd>仅用于模板中的“我的姓名”字段。留空时灰色占位符显示为 <strong>NONAME</strong> ，模板也会使用该值。</dd>
+          <dt>本台网格定位码</dt><dd>您的 <a class="term" href="#glossary-maidenhead-grid">Maidenhead 网格</a> 定位仪。字段没有验证,所以您喜欢的任何自由文本位置都会工作。用于"MY GRID"覆盖字段,并连同一个联系人的网格一起计算出相距和为模板字段所承载。空字段显示 <strong>XX00</strong> 作为灰色的占位符文本,一个模板的"MY GRID"字段倒回了它——但是 <strong>XX00</strong> 不是一个真实的网格平方, 因此距离/ 内含的计算仍然需要在这里设置一个真实的。</dd>
+          <dt>默认 RST</dt><dd>当您开始登录新的 QSO 时, 预填已发送和接收字段。默认为 <strong>595</strong>,以灰色占位符文本显示,直到您输入自己的文本。SSTV 运算符交换可读性/Strength/<em>视频</em>,而不是经典可读性/Strength/<em>调音</em> 业余无线电中其它部分使用的报表,所以 599 将错误的报表进行预填。清理地盘,如果你宁愿预先填空,并且每次都用手进入它。</dd>
+          <dt>HamDRM 传输配置文件</dt><dd>发送标签的三种配置 <a href="#transmit-drm">HamDRM (EasyPal)</a>:一个名字和六个传输字段各一个。留一个空名来使用默认值(Robust, Normal, Fast).Transmit tab 自定义配置文件被单独保存。</dd>
+          <dt>在 HamDRM 之前发送一个 VOX 音调</dt><dd>每次HamDRM传输前发送一个 1 s, 1700 Hz 音调 <a class="term" href="#glossary-vox">VOX</a>- 键入发射机已经打开了,当信号启动时。默认关闭。</dd>
+        </dl>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="configurations" class="help-topic" data-help-topic data-category="工具和参考资料" data-keywords="configurations presets profile switch reset clone rename delete default saved settings operator station quick switch 配置">
+        <p class="topic-category">工具和参考资料</p>
+        <h2>配置</h2>
+        <p>配置被命名为用于交换应用程序设置组的快照,比如在电台,接口,或操作设置之间。</p>
+        <dl>
+          <dt>切换到</dt><dd>应用所选保存的配置。在传输或录音时拒绝切换。</dd>
+          <dt>重设</dt><dd>切换回默认配置。</dd>
+          <dt>克隆到…</dt><dd>从当前配置创建新配置。</dd>
+          <dt>重命名…</dt><dd>更改配置的显示名。</dd>
+          <dt>删除…</dt><dd>在确认后永久删除选中的命名配置。</dd>
+        </dl>
+        <p>当传输或录音已经激活时,开关会被彻底拒绝。在其他情况下,无法应用的设置可产生部分应用警告。读取结果对话框, 当命令时重新启动。</p>
+        <div class="note"><strong>未保存的选项编辑。</strong> 配置切换在已保存的设置上运行。在将新配置作为您已知的基准之前, 完成或取消打开的选项更改。</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="calibration-tools" class="help-topic" data-help-topic data-category="工具和参考资料" data-keywords="calibration loopback self test tone generator wav decode export session log adif tools diagnostics 校正和工具菜单">
+        <p class="topic-category">工具和参考资料</p>
+        <h2>校正和工具菜单</h2>
+        <p>菜单将自我测试和在设置或诊断过程中有用的公用事业分组。</p>
+
+        <h3>校正</h3>
+        <ul>
+          <li><strong>环回自检</strong> 内部编码和解码以验证应用程序路径。一张通行证显示软件路径的工作原理。它不测试您的物理声音界面,有线,电台,或 RF 路径。</li>
+          <li><strong>音频发生器…</strong> 生成选定持续时间的音频音调。仔细使用。根据电台设置,音频可能到达一个活发射机。</li>
+        </ul>
+
+        <h3>工具</h3>
+        <ul>
+          <li><strong>解码 WAV 文件…</strong> 通过SSTV解码器重放相容的音频录入,而当HamDRM接收时,则使用HamDRM解码器。</li>
+          <li><strong>导出 ADIF 日志…</strong> 以 ADIF 格式导出 QSO 日志数据。</li>
+          <li><strong>宏</strong> 打开符号引用和一个预览解析器。</li>
+        </ul>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="guided-fsk" class="help-topic" data-help-topic data-category="工具和参考资料" data-keywords="guided qso fsk-id v2 wire format packet interoperability developers manchester crc test vectors 引导式通联有线格式 ^ FSK v2">
+        <p class="topic-category">工具和参考资料</p>
+        <h2>引导式通联有线格式 ^ FSK v2</h2>
+        <div class="note">仅用于离线实验。实际通联仍发送常规 <a href="#identification">FSK-ID</a>。参考工具只生成 WAV 文件。该草案尚未获分配标识符，也未验证与其他接收机的兼容性。请勿将测试音频接入发射机。</div>
+        <h3>保留普通 ID</h3>
+        <p>从完整的普通模拟SSTV相片开始,包括它的正常FSK 呼号相片,可选NR相片和收尾后卫相片。所有样本都保持完好从不将报表嵌入到 NR 中,也不扩展呼号。在这项实验中,仅使用FSK,没有CW或声音文件。附加 200 ms 的静音,下面的包,然后是 200 ms.空档提供发射机间隔。解码器可能只收到包裹</p>
+        <p>将下所出田地分出为序。所有整数都是无符号的,最显著的位数是第一。每个逻辑位按顺序发送出2个 10 ms 音量。0发送1500,然后1700Hz.一个发送1700 然后1500 Hz。使用相连续相,每秒为100个吨位,而每秒为50个逻辑位。没有额外的开始语调。将每个累积边界绕到最近的样本,连接起来。对于从零开始的音调索引 k, 它在附加音频中的起始是 <code>floor((20+k) × sampleRate / 100 + 0.5)</code>.11,025 Hz C#参考从零相起。48 kHz Python发电机起于0.53弧度。两者均使用0.65全比例的正宽。接收机必须容忍任意的初始阶段。</p>
+        <h3>包装布局</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>开始位</th><th>位数</th><th>数值</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>12</td><td>同步 <code>0x977</code>.拒绝已退役的 v1 飞行员 <code>0xD53</code>.</td></tr>
+              <tr><td>12</td><td>3</td><td>2版本, 二进制 010.</td></tr>
+              <tr><td>15</td><td>3</td><td>第0–4步如下。</td></tr>
+              <tr><td>18</td><td>18</td><td>交换牌0–262143在 CQ 上选择新的随机值。复用为回相并作复相。</td></tr>
+              <tr><td>36</td><td>5 + 5</td><td>发件人长度A,收件人长度B.每个字母都是1–16字符,但B必须是CQ的零。</td></tr>
+              <tr><td>46</td><td>6 × (A+B)</td><td>发件人然后接收,没有分离器。每个字符都是它的ASCII代码减32.</td></tr>
+              <tr><td>46 + 6 × (A+B)</td><td>8 + 8</td><td>新的报告,然后是前一份报告的回响。零表示缺席。</td></tr>
+              <tr><td>62 + 6 × (A+B)</td><td>16</td><td>CRC 覆盖所有前几位,包括同步。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>使用大写 A- Z, 数字和斜线。每通呼号都需要一个字母和一个数字。拒绝领头、跟踪或连续鞭打、相同的呼叫和占位符 <code>N0CALL</code>.永远不要断断续续。RSV则使用R 1–5,S 1–9和V 1–5.编码为 <code>1 + ((R−1) × 9 + S−1) × 5 + V−1</code>.拒绝 226–255。例如,574编码为214,585编码为220.</p>
+        <p>CRC 开始于 <code>0xFFFF</code>.对于每个输入位, XOR 使用当前寄存器的比特 15。Shift 寄存器为一,保留了 16 位。如果 XOR 结果是 1, XOR 则寄存器为 <code>0x1021</code>.没有反射,最终XOR或额外零位。附加产生的 16 位数。总长度是 <code>78 + 6 × (A+B)</code> 逻辑位。仅为文件或六进制表达式而将最后一个存储的字节加为低零。永不包含在 CRC 或音频中粘贴。</p>
+        <h3>5个有效的测试向量</h3>
+        <p>呼叫者 PA1ABC 和响应者 DL2XYZ 使用符号 <code>0x23456</code>.破折叠意味着缺席。每行指定必须包含的字段。复声本身证实收到。CQ需要2.68 s,包括空档。每个双调例取3.40 s.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>步骤</th><th>从__到_</th><th>新设</th><th>回声</th><th>位数</th></tr></thead>
+            <tbody>
+              <tr><td>0 · CQ</td><td>PA1ABC → —</td><td>—</td><td>—</td><td>114</td></tr>
+              <tr><td colspan="5">十六进制 <code>97742345630308518628C0003FAD80</code></td></tr>
+              <tr><td>1 报告</td><td>DL2XYZ → PA1ABC</td><td>574</td><td>—</td><td>150</td></tr>
+              <tr><td colspan="5">十六进制 <code>97746345631A4B12E39EB08518628F5800FE4C</code></td></tr>
+              <tr><td>2 + 确认报告</td><td>PA1ABC → DL2XYZ</td><td>585</td><td>574</td><td>150</td></tr>
+              <tr><td colspan="5">十六进制 <code>9774A345631B08518628E4B12E39EB735A069C</code></td></tr>
+              <tr><td>3 + 确认73</td><td>DL2XYZ → PA1ABC</td><td>—</td><td>585</td><td>150</td></tr>
+              <tr><td colspan="5">十六进制 <code>9774E345631A4B12E39EB08518628C03705FDC</code></td></tr>
+              <tr><td>4 — 最终73</td><td>PA1ABC → DL2XYZ</td><td>—</td><td>—</td><td>150</td></tr>
+              <tr><td colspan="5">十六进制 <code>97752345631B08518628E4B12E39E80003352C</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>接收机检查</h3>
+        <p>搜索双调-pair对齐的同步和版本。拒绝去除和对等分数。取出田地前读取长短。请检查archive-date=中的日期值 (帮助) 长度, CRC, step and all field rules.将一次爆破的计时估计值合并,但拒绝两次独立的有效爆破或一尾相冲突的解码。空档期最长为 5.80 s.</p>
+        <p>需要与该图片上普通的FSK-ID相同的发件人。仅在接受 CQ 时才绑上一个符号。需要预期的步骤,无论是呼叫、信号还是任何回声,以匹配主动联系人。重复不能推进两次。一个符号帮助匹配一个联系人,并且不提供认证。如果有遗漏或有异议,请保留普通的ID并让接线员检查图片。永远不要单独从解码器中发送或日志。</p>
+        <h3>复制文件</h3>
+        <p>用.NET 10 SDK,.NET 8 运行时间和 Python 3 运行时间从源检出中运行这些命令。Python 输出时使用新目录。</p>
+        <ol>
+          <li><code>dotnet run --project tools/ScanlineStudio.GuidedFsk -- samples ./lab</code></li>
+          <li><code>python3 scripts/guided_fsk_vectors.py --wav ./vectors</code></li>
+          <li><code>dotnet run --project tools/ScanlineStudio.GuidedFsk -- read ./vectors/2-tail.wav</code></li>
+        </ol>
+        <p><code>samples</code> 写出有5个 Robot 36 套装标准,只用尾部和组合的 WAVs。它检查普通的ID,图片完成,样本平等和交换顺序。Python发电机独立出产48 kHz尾。 <code>read</code> 检查 16 - 位单 PCM WAV 上到 64 MiB 上 8–96 kHz 的 30 s。它不验证电台或联系人就打印一个包。Exit 0表示成功,1表示没有唯一有效的包,而2表示输入或工具出错。</p>
+        <p>对于兼容性测试,可以比较同一接收机上的每个标准和合并文件。记录其版本,图片,呼号,NR,重复事件并锁定下一张图片。不支持的基线是没有定论的。证明人调查只涉及Scanline.</p>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="sstv-modes" class="help-topic" data-help-topic data-category="工具和参考资料" data-keywords="sstv modes list martin scottie robot avt pasokon pd mr ml mn mc mp sc2 vis code supported which modes 支持的 SSTV 模式">
+        <p class="topic-category">工具和参考资料</p>
+        <h2>支持的 SSTV 模式</h2>
+        <p>Scanline Studio支持其前身的SSTV模式和两个实验模式,即PD120W和JB60.两个站台都需要支持所选模式的软件。WAV导入时,使用16 - 位单 PCM.下面的每一种模式都可以从 Transmit 标签上的模式选择器中获取,每个模式在从它的 VIS 信头接收时都会自动被检测出。</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>家庭</th><th>模式</th></tr></thead>
+            <tbody>
+              <tr><td>Martin</td><td>M1, M2</td></tr>
+              <tr><td>Scottie</td><td>S1, S2, DX 数据</td></tr>
+              <tr><td>Robot</td><td>36, 72, 24</td></tr>
+              <tr><td>PD</td><td>50, 90, 120, 160, 180, 240, 290</td></tr>
+              <tr><td>实验</td><td>PD120W (宽屏幕, 768 × 432, 131 s, QSSTV - 实验10.3).</td></tr>
+              <tr><td>实验</td><td>JB60 (颜色, 640 × 496, 61 s, QSSTV - 实验性 10.3).</td></tr>
+              <tr><td>Pasokon</td><td>P3, P5, P7</td></tr>
+              <tr><td>管理/管理责任</td><td>MR73, MR90, MR115, MR140, MR175, ML180, ML240, ML280, ML320</td></tr>
+              <tr><td>MN</td><td>MN73, MN110, MN140</td></tr>
+              <tr><td>MC</td><td>MC110, MC140, MC180</td></tr>
+              <tr><td>MP</td><td>MP73, MP115, MP140, MP175</td></tr>
+              <tr><td>SC2</td><td>SC2-60, SC2-120, SC2-180</td></tr>
+              <tr><td>AVT</td><td>AVT</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>MODE 卡片在收件分页上的快速模式按钮(参见 <a href="#receive-first-picture">接收您的第一张图片</a>持有其中的一个工作子集。右键单击一个槽,将它从上面完整的列表中重新指定为任意模式。</p>
+        <p>传送标签模式选择器也提供 <strong>HamDRM (EasyPal)</strong>,一个不是SSTV且不在快取模式按钮上的数字模式。HamDRM 图片自动在 SSTV 旁边收到(参见 <a href="#receive-drm">接收一幅 HamDRM 图片</a>).见 <a href="#transmit-drm">与 HamDRM (EasyPal) 一起发送图片</a>.</p>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="macros" class="help-topic" data-help-topic data-category="工具和参考资料" data-keywords="macros tokens template variables percent m date time callsign name grid frequency mode distance bearing his_grid preview custom field persist txt 宏和模板字段">
+        <p class="topic-category">工具和参考资料</p>
+        <h2>宏和模板字段</h2>
+        <p>Macros用当前电台,电台,时间,或 QSO - 填充值来取代 TX 文本元素中的符号。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>数值</th><th>来源</th></tr></thead>
+            <tbody>
+              <tr><td>您的呼号, 名称, 网格</td><td>备选案文 × 电台。</td></tr>
+              <tr><td><a class="term" href="#glossary-utc">UTC</a> 日期和时间</td><td>电脑时钟。</td></tr>
+              <tr><td>Scanline Studio 版本<code>%v</code>)</td><td>运行程序。起步器模板在他们的上行使用。</td></tr>
+              <tr><td>频率和无线电模式</td><td>活的CAT连接。当没有无线电状态时空出。</td></tr>
+              <tr><td>他的呼号,网格,信号报告, 和其他QSO字段</td><td>模板编辑器的QSO填充值。</td></tr>
+              <tr><td>距离和承载</td><td>从您配置的网格和 <code>his_grid</code> 模板变量。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>打开 <strong>工具 + 宏</strong> 以查看运行中的版本中可用的精确符号拼写并预览电台 / 时间值。任意 <code>{word}</code> 键入上方不是内置符号之一的字段后,它会自动在 QSO FILL 栏上添加匹配行,每次发卡时都会解析出新鲜度。因此,一个拼错的符号作为出乎意料的额外QSO FILL行出现,而不是消失。</p>
+        <p>切换到同一编辑器会话中不同的模板时, 自定义字段的值会保留填入, 所以像字段 <code>{txt}</code> 可以在多个模板中保存一个便条或消息再利用,而无需每次重编。点击 QSO FILL 栏 <strong>清除</strong> 按钮,或启动新的编辑器会话,重新设置。</p>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="keyboard-shortcuts" class="help-topic" data-help-topic data-category="工具和参考资料" data-keywords="keyboard shortcuts keys ctrl open image save frame export clipboard paste arrows nudge shift ready rack 1 9 search 键盘快捷键">
+        <p class="topic-category">工具和参考资料</p>
+        <h2>键盘快捷键</h2>
+        <p>可用性可以取决于目前哪个标签或编辑器控制拥有焦点。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>快捷键</th><th>行动</th></tr></thead>
+            <tbody>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>打开源图像进行传输。</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>在 Transmit 上保存模板,在 Ducen 上导出当前框架,在 Gallery 中导出所选图片或保存日志窗体。</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd></td><td>保存/ 导出当前收到的框架。</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>当编辑器上下文接受时,在 TX 编辑器中添加剪贴板图像。</td></tr>
+              <tr><td>箭头键</td><td>将活动收割或选定的编辑器几何调整为小量。</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + 箭头</td><td>使用编辑器所支持的更大的下方步骤。</td></tr>
+              <tr><td><kbd>Shift</kbd> + 箭头</td><td>将活动作物几何的大小调整到支持的位置。</td></tr>
+              <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>当 TX 编辑器拥有快捷键时, 记得 Ready Rack 模板。</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd> 或减减 <kbd>/</kbd></td><td>在此帮助指南中聚焦搜索。</td></tr>
+              <tr><td><kbd>Esc</kbd></td><td>关闭帮助搜索结果或移动内容面板。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="files-backup-privacy" class="help-topic" data-help-topic data-category="支助" data-keywords="files folders paths settings json bak backup corrupt unreadable recovery restore defaults history db sqlite wal shm write ahead logging journal images logs backup restore privacy telemetry password qrz windows linux macos appdata config 文件、备份和隐私">
+        <p class="topic-category">支助</p>
+        <h2>文件、备份和隐私</h2>
+        <p>您的活动位置显示于以下 <strong>备选案文 · 一般办法 · 储存</strong>.默认遵循操作系统的应用数据常规。</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>数据</th><th>典型文件</th><th>退后点?</th></tr></thead>
+            <tbody>
+              <tr><td>应用程序设置</td><td><code>settings.json</code></td><td>是的,特别是在完成电台设置后。</td></tr>
+              <tr><td>接收历史和 QSO 电台日志</td><td><code>history.db</code>附加时, <code>history.db-wal</code> 财务报告和已审计财务报表 <code>history.db-shm</code> 当他们在场时</td><td>对这是一个SQLite数据库,由两个功能共享。将三个文件复制到一起, 或者先关闭应用程序。</td></tr>
+              <tr><td>收到图像</td><td>配置的 RX 图像文件夹中的 PNG 文件</td><td>是的,如果图片与数据库索引无关重要的话。</td></tr>
+              <tr><td>诊断</td><td>应用程序日志文件</td><td>通常只在调查过错时才会出现。</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>在对数据库和设置进行一致的手动备份之前关闭 Scanline Studio。如果您想要让 Gallery 引用继续有用, 请备份数据库和 RX 图像。</p>
+        <p><strong>自动设置备份。</strong> Scanline Studio每次保存其设置时,它都会将上一个版本保留在旁边作为 <code>settings.json.bak</code>.若为 <code>settings.json</code> 后被发现已损坏(例如断电后)或缺失, Scanline Studio 将被损坏的文件移到一边作为 <code>settings.json.corrupt-&lt;date&gt;</code>,恢复备份,并在启动时告诉你。恢复的复制来自您上次设置更改之前, 因此检查该更改, 特别是 TX 功率(Pwr), SWR 断接和您的 QRZ.com 登录。如果不存在可用的备份, 它会从默认设置开始, 并告诉你这样的情况。如果一个设置文件完全无法读取或修复(例如由于文件或其文件夹的权限),Scanline Studio使用默认或备份设置,不保存任何设置更改,并在启动时告诉你;修改权限并重新启动。要按目的重设所有设置, 请关闭 Scanline Studio 并删除两者 <code>settings.json</code> 财务报告和已审计财务报表 <code>settings.json.bak</code>.</p>
+        <p><strong>设置文件不可读。</strong> 如果整个 <code>settings.json</code> 无法在选项打开时被读取,对话框显示默认值或更旧值,在下方说,保存并应用退出。关闭选项, 稍后再打开。</p>
+        <p><strong>选项对话框中的不可读设置。</strong> 如果只有一部分的话 <code>settings.json</code> 已损坏(例如错误类型的手动编辑值),“选项”仍然打开,显示该部分的默认值,并在对话框下方命名。保存您为该部分写的值并保留旧文本 <code>settings.json</code> 下级 <code>&lt;name&gt;.unreadable</code>;设置预设从不包含。在被损坏的 QRZ.com 区域上应用一个设置预设,使其旧文本保持相同的方式。如果预设内部的 QRZ.com 部分被损坏,则跳过,保留您的当前部分,并且预设仅报告部分应用。QRZ.com 区域损坏后, 选项仍然显示一个已经存在于系统密钥环中的密码; 呼号浏览功能停止, 直到您再次保存 QRZ.com 设置。该应用程序无法从此副本中恢复密码。当您下次设置或清除选项中的 QRZ.com 密码时, 旧密码会被从副本中移除; 其余副本将保留到删除为止 <code>.unreadable</code> 输入。</p>
+        <div class="warning"><strong>申请运行期间, <code>history.db</code> 并不是整个数据库。</strong> Scanline Studio使用SQLite 写入- ahead 记录,所以最近的联系人和接收历史仍然可以坐落在 <code>history.db-wal</code> 旁边的文件。复制 <code>history.db</code> 那时他们自己就失去了自己要么先关闭应用程序,然后将这些修改折叠回 <code>history.db</code> 并删除另外两个文件,或复制 <code>history.db</code>, <code>history.db-wal</code> 财务报告和已审计财务报表 <code>history.db-shm</code> 一起成为一组人。这适用于备份工具和文件同步文件夹,如同手动复制一样。</div>
+        <ul>
+          <li>Scanline Studio不要求产品遥测或用于核心用途的云账户。</li>
+          <li>QRZ.com并配置了UDP转发数据,只有在您启用和使用这些集成时才会发送数据。</li>
+          <li>QRZ.com密码保存在系统密钥环(Windows Credential Manager或Linux Secret Service)中,当有密码可用时,所以复制一份。 <code>settings.json</code> 不包括它,恢复的备份需要再次输入的密码。没有系统密钥环,它就会被存储而不加密 <code>settings.json</code>.macOS上的情况总是这样,因为Scanline Studio目前没有使用macOS键链。密码所在的地方 <code>settings.json</code>中,它也出现在 <code>settings.json.bak</code> 和任何 <code>settings.json.corrupt-…</code> 文档。密码移动到密钥环或被删除后, <code>settings.json.bak</code> 仍然保存到下个设置保存; a <code>settings.json.corrupt-…</code> 文件保存到删除该文件。</li>
+          <li>一个更古老的Scanline Studio构建在密码被移动到密钥环后开始,显示一个空的QRZ.com密码。Enter又在那里,或者继续使用更新的建筑。</li>
+          <li><strong>帮助 – 打开应用程序日志</strong> 打开当前诊断日志位置。在共享日志之前先审查日志, 因为路径、呼号、主机或操作细节可能存在。</li>
+          <li><strong>帮助 —— 报告一个错误…</strong> 财务报告和已审计财务报表 <strong>帮助 ~ 发送反馈…</strong> 在您的网页浏览器中打开一个简短的表格。在您按下表单的发送按钮之前, 任何信息都不会发出。表格通过web3forms.com服务通过电子邮件发送给开发者,因此需要互联网连接。它还包括应用程序版本,操作系统和.NET运行时版本,表格在发送前显示。您的电子邮件地址只有在选中时才会发送 <em>我们能通过电子邮件联系你吗?</em>.</li>
+          <li>每个新版本在新内容启动时都会显示短通知并请求被错误报告和反馈;β版本也会显示β警告。它显示在每一个开始,直到你勾选 <em>别再看这个版本了…</em>,然后只有在安装了更新的版本时才再次使用。</li>
+          <li><strong>帮助 ~ 检查更新…</strong> 请求 GitHub 更新 Scanline Studio 的发布,并显示下载页面的链接,或者告诉你您已经拥有了最新的版本。一个β版本也被告知了较新的β.相同的检查从第一次发射开始,每次启动时都会运行一次,并且只在出现更新的版本时才会显示消息。它会联系到的 <code>api.github.com</code>,它查看了您的 IP 地址和应用程序版本;没有其它发送。选中 <em>从不显示更新通知</em> 在一个更新消息中完全停止启动检查; <em>别再出现版本了…</em> 只隐藏一个版本。两者都可以在任意中再次被更改 <strong>检查更新…</strong> 结果。</li>
+        </ul>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="troubleshooting" class="help-topic" data-help-topic data-category="支助" data-keywords="troubleshoot wayland x11 xwayland problems no decode no audio slanted image clipping ptt failed cat disconnected transmit error missing file gallery crash logs 解决问题">
+        <p class="topic-category">支助</p>
+        <h2>解决问题</h2>
+        <p>从可见的症状开始,一次改变一件事,并在故障间歇时保留WAV记录或应用日志。</p>
+
+        <h3>RX 公尺不动</h3>
+        <ol class="steps">
+          <li>检查信头显示 <strong>停止接收</strong> 财务报告和已审计财务报表 <strong>自动检测</strong> 在接收标签上设定为 <strong>正在监听</strong>.当自动检测时 <strong>已暂停</strong>,瀑布图继续滚动,但关卡计和电台 - ID解码站。</li>
+          <li>确认电台正在产生音频,物理有线连接。</li>
+          <li>重新选择 option → Audio 中的抓取设备。</li>
+          <li>如果设备是立体的,则测试Mono,左取和右取源。</li>
+          <li>请检查access-date=中的日期值 (帮助) OS 输入权限,哑音状态,以及设备的路由。</li>
+        </ol>
+
+        <h3>音频可见, 但没有图片开始</h3>
+        <ul>
+          <li>确认自动检测显示 <strong>正在监听</strong>,没有被暂停。</li>
+          <li>降低过高的静噪水平。</li>
+          <li>使用更宽的电台接收过滤器并正确侧带。</li>
+          <li>如果您知道模式和 VIS 标题丢失, 请选择其快速模式按钮开始解码。</li>
+          <li>记录信号并用解码 WAV 文件重试。</li>
+        </ul>
+
+        <h3>图像是斜的</h3>
+        <ul>
+          <li>在选项 → 解码中启用 RX 缓冲和自动斜放。</li>
+          <li>在接收期间,检查斜向ppm,并在获得稳定估计后使用正向斜。</li>
+          <li>持续TX报告您的斜向显示可能表示需要测量到的TX时钟相抵。不要猜测值。</li>
+        </ul>
+
+        <h3>接待中断或XRUN增加</h3>
+        <ul>
+          <li>关闭大量使用音频设备或CPU的其他应用程序。</li>
+          <li>确认USB音频接口有稳定的连接。</li>
+          <li>在音频传输稳定之前避免高级DSP变化。</li>
+        </ul>
+
+        <h3>CAT 或 PTT 失败</h3>
+        <ul>
+          <li>在选择连接前保存已编辑的 Radio / CAT 设置。</li>
+          <li>在运行后端测试前断开活动会话。</li>
+          <li>检查主机/端口的 rigctld 或 flrig, 如果不是本地的, 请检查防火墙访问。</li>
+          <li>对于链接的Hamlib,测试库,模型编号,序列设备,baud率,以及PTT方法。</li>
+          <li>确保另一个程序没有完全打开串行端口。</li>
+          <li>VOX不能被命令测试:它依赖于无线电检测实际TX音频。</li>
+        </ul>
+
+        <h3>发送失败或停止</h3>
+        <ul>
+          <li>确认一个播放设备, 并选择已准备的图像。</li>
+          <li>检查PTT和无线电状态,并进行短控测试。</li>
+          <li>如果消息报告为高SWR,则停止并检查天线系统。不只是提高截断。</li>
+          <li>打开特定错误的应用程序日志。</li>
+        </ul>
+
+        <h3>图片库图像将不会打开</h3>
+        <p>文件可能在应用程序外被移动或删除。选择刷新, 检查配置的 RX 图像文件夹, 并在需要时从备份中恢复文件。</p>
+
+        <h3>黑暗模式或大文本不是你期望的</h3>
+        <ul>
+          <li>确认您选中 <strong>保存</strong> 在外观标签上。两种设置一旦被保存就立即适用,但未保存的更改没有效果。</li>
+          <li><strong>系统</strong> 主题遵循您的操作系统的光/暗设置。如果您想要保留光或暗, 请直接选择光或暗, 不论 OS 设置如何。</li>
+          <li>大是单个固定大小,不是滑子。之间没有值,只有普通值或大值。</li>
+        </ul>
+
+        <h3>听到的车站都空着</h3>
+        <ul>
+          <li>确认 <strong>FSK 解码</strong> 和(或) <strong>CW 解码</strong> 在选项 – 识别中打开。两者都是默认的,但要么可以在那里关闭。</li>
+          <li>并不是每个电台都会发送应用程序识别:一个电台可能以速度,音调使用FSK / CW,或者格式Scanline Studio不解码,或者根本不是用音调识别。</li>
+          <li>名单只包含在您实际收到的站点中。它不是一个关于谁活跃在乐队的目录。</li>
+        </ul>
+
+        <h3>出现“ 意外错误” 消息</h3>
+        <ul>
+          <li>Scanline Studio在用户界面中出错并持续运行。最后一个动作可能还没有完成: 检查它的结果, 再试一次。</li>
+          <li>消息不会阻断主窗口, 所以 <strong>停止发射</strong> 其它控制器仍然可以使用。每分钟最多出现一次</li>
+          <li>如果问题继续存在,请重新启动应用程序。用户界面外出出错(Audio,电台,背景工作)仍能关闭应用程序。</li>
+          <li>详细情况见应用程序日志 (帮助)-. <strong>打开应用程序日志</strong>).报告问题时包括这个节选。</li>
+        </ul>
+
+        <h3>Linux : 本土Wayland(实验性)</h3>
+        <ul>
+          <li>默认 Scanline Studio 运行于 X11 (XWayland 在 Wayland 桌面上).这不需要设置。</li>
+          <li>要启动本地的Wayland后端, 请用环境变量从Wayland会话启动应用程序 <code>SCANLINE_WAYLAND=1</code>,例如, <code>SCANLINE_WAYLAND=1 ./ScanlineStudio.Host</code>.删除要返回 X11 的变量。</li>
+          <li>堆肥器必须提供xdg-shell版本的3或更后。这在"摇摆"1.11和"威斯顿"14上进行了测试。两个过于老化的堆肥:摇摆1.9和labwc 0.7只提供2版本。</li>
+          <li>如果本地后端无法启动, Scanline Studio 将打印一个命名的消息 <code>SCANLINE_WAYLAND</code> 和出入口。。。它不会悄悄地回到 X11。</li>
+          <li>在Wayland上,混凝土放置了窗口,而不是应用程序。 <strong>记住窗口位置和大小</strong> 然后只保存和恢复大小和最大状态。X11会话所保存的位置保持不变。</li>
+          <li>威斯顿的"活字亭"外壳,它迫使一个比窗口更小的全屏大小,以协议出错关闭了Scanline Studio.</li>
+        </ul>
+
+        <div class="tip"><strong>有用的支持捆绑。</strong> 请注意Help ~ About的应用程序版本,操作系统,所选音频和CAT后端,准确错误文本,复制步骤,以及相关的应用程序-log节录。仅当需要复制解码出问题时,才会包含一个短 WAV。</div>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <article id="glossary" class="help-topic" data-help-topic data-category="支助" data-keywords="glossary terms afc agc cat drm hamdrm papr dsp fsk id hamlib ppm ptt qso qsl rst sstv swr vis vox xrun adif alc avt training bpf lpf iir fir vco maidenhead grid nr utc wpm 词汇表">
+        <p class="topic-category">支助</p>
+        <h2>词汇表</h2>
+        <p>在本指南的任何地方都覆盖或聚焦一个被点-下行名词,以查看其定义而无需离开页面。每一个名词都与这里的单一定义相链接。</p>
+        <dl>
+          <dt id="glossary-adif">ADIF</dt><dd>业余数据交换格式;标准文件格式记录软件用于交换QSO记录。</dd>
+          <dt id="glossary-afc">AFC</dt><dd>自动频率控制; 测量收到的同步音调并让解码回向其标定频率, 校正一个调取稍关的电台。它只更正了错误的调整。它对噪音和干扰没有任何作用。</dd>
+          <dt id="glossary-agc">AGC</dt><dd>自动增益控制; 常规化接收信号级别进行处理。</dd>
+          <dt id="glossary-alc">ALC</dt><dd>自动级别控制;在传输音频时减少驱动的无线电回路,否则会超过最后的放大器。</dd>
+          <dt id="glossary-avt-training">AVT培训</dt><dd>AVT SSTV模式家族的解码器状态,需要先测量到的信号才能锁定并解码图片。这不同于普通搜索/锁定其他模式的使用。</dd>
+          <dt id="glossary-bpf">BPF</dt><dd>Band-pass滤波器;通过一个选定的频率范围并拒绝它以外的一切。</dd>
+          <dt id="glossary-cat">CAT</dt><dd>计算机辅助收发信机控制:频率,模式,PTT,以及用电台进行遥测通信。</dd>
+          <dt id="glossary-drm">HamDRM</dt><dd>EasyPal和QSSTV使用DRM(数字电台Mondiale)的业余变体来将相片作为压缩文件通过语音频道发送。照片要么完整而干净的到来,要么根本就没有。</dd>
+          <dt id="glossary-dsp">DSP</dt><dd>数字信号处理。</dd>
+          <dt id="glossary-fir">FIR</dt><dd>有限度的冲动反应;两种常见的数字滤波器设计之一(也参看IIR).总是稳定的,代价是需要为同样的锐度进行更多的计算。</dd>
+          <dt id="glossary-fsk-id">FSK ID</dt><dd>频率转换的按键电台识别数据围绕SSTV传输发送。</dd>
+          <dt id="glossary-hamlib">Hamlib</dt><dd>一个无线电控制库和工具箱支持许多收发信机。</dd>
+          <dt id="glossary-hilbert">希尔伯特变身</dt><dd>一种恢复信号瞬间频率的数学技术;默认的降级方法Scanline Studio用于将接入的SSTV吨重新转换为亮度值。</dd>
+          <dt id="glossary-iir">IIR</dt><dd>无限冲动反应;其他常见的数字滤波器设计(又见FIR.计算成本比较低廉,但如果被推到极端的设置中,其行为表现会更不可预测。</dd>
+          <dt id="glossary-lpf">LPF</dt><dd>低通滤波器;通过频率低于所选择的截取,并去除上方的所有。</dd>
+          <dt id="glossary-maidenhead-grid">Maidenhead 网格</dt><dd>一个短字母和数字代码(例如。JO22),可以识别出地球上的一个位置,跨业余无线电用于紧凑的"我所在"而不是完整的地址。</dd>
+          <dt id="glossary-nr">NR</dt><dd>序列/ 引用号, 这里可选的子包装 FSK 标识可以随您呼号一起携带。</dd>
+          <dt id="glossary-pll">PLL</dt><dd>相锁回路;其中一种被降级的方法Scanline Studio可以用来跟踪所接入的图片基调并从中恢复出亮度。</dd>
+          <dt id="glossary-ppm">PPM</dt><dd>每百万个部件;在这里,一个可以产生图像斜面的小型音频时钟错误。</dd>
+          <dt id="glossary-papr">PAPR</dt><dd>峰值与平均功率比;信号的峰值比平均功率高出多远。HamDRM's是高的,因此它的峰值远比平均值达到完全输出。</dd>
+          <dt id="glossary-ptt">PTT</dt><dd>推来推去说话; 键入发射机的控件。</dd>
+          <dt id="glossary-qso">QSO</dt><dd>电台之间有联络</dd>
+          <dt id="glossary-qsl">QSL</dt><dd>确认电台联系人;常以所设计的卡片或SSTV相片为代表。</dd>
+          <dt id="glossary-rst">RST</dt><dd>可读性、强度和语气信号报告SSTV交易所可使用相关报告公约。</dd>
+          <dt id="glossary-snr">SNR</dt><dd>信号与噪声之比,分贝:信号比周围的噪声强多。Scanline Studio在每行同步脉冲上测量出它,与400–2500 Hz中的噪声相抗衡。</dd>
+          <dt id="glossary-sstv">SSTV</dt><dd>慢扫描电视:仍然通过广播频道作为音频频率音量携带的图像。</dd>
+          <dt id="glossary-swr">SWR</dt><dd>站立波比;指RF路径中阻力不匹配。</dd>
+          <dt id="glossary-utc">UTC</dt><dd>协调世界时;单一时区无线电操作员使用记录联系人,因此不同时区的记录仍然具有可比性。</dd>
+          <dt id="glossary-vco">VCO</dt><dd>电压控制振荡器;PLL降级器使用的可捕性内振荡器来跟踪来袭相片的声调。</dd>
+          <dt id="glossary-vis">VIS</dt><dd>垂直间隔信号:用于识别图片模式的SSTV头码。</dd>
+          <dt id="glossary-vox">VOX</dt><dd>语音操作传输;当检测到输入音频时,无线电键本身。</dd>
+          <dt id="glossary-wpm">WPM</dt><dd>每分钟单词;用于CW(摩斯码)识别的快取单位。</dd>
+          <dt id="glossary-xrun">XRUN</dt><dd>一个音频缓冲器被潜入或超支,通常表示音频数据没有及时处理。</dd>
+        </dl>
+        <footer class="article-footer"><a href="#guide-title">回到顶端</a></footer>
+      </article>
+
+      <footer class="page-footer">
+        <p>Scanline Studio · GPL-3.0-or-later · <span data-help-version>当前</span>.</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
