@@ -545,6 +545,9 @@
         </ol>
         <div class="note"><strong>Signal detected?</strong> The banner stays up while TX waits for fresh receiver audio and CAT readings. Activity restarts the five-second quiet check. A weak signal can go undetected. If you hear traffic, choose <strong>Cancel automatic TX</strong> or <strong>Stop TX</strong>. Leaving the tab also cancels automatic TX.</div>
         <p>Scanline requires an idle decoder and continuous S-meter readings from −60 to −42 dB relative to S9. A busy channel or missing readings can hold the queue for up to two minutes. Tuning away, losing the connection or receiving a newer picture can cancel the turn. Automatic TX expires after 30 minutes. A cancelled send does not retry. Check the picture and frequency again before sending manually.</p>
+        <p>An audio gap restarts the quiet check. A conflicting callsign cancels the queued reply. If Scanline cannot confirm that PTT has released, the exchange stops at the current step.</p>
+        <div class="note"><strong>PTT release unconfirmed. Check the radio now. The image may have been sent. Do not retry.</strong></div>
+        <p>Remove fields unavailable in Guided QSO: {freq}, {mode}, {his_grid}, {dist}, {bearing}.</p>
         <h3>Manual transmission</h3>
         <ol>
           <li>The responder defaults to <strong>FSK-ID</strong>. Select CW-ID or Both if enabled in <a href="#identification">station identification</a>. Callers use their station settings. Guided QSO cannot send sound-file IDs, even manually. Use the Transmit tab for a sound-file ID.</li>

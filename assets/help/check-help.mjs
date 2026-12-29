@@ -45,8 +45,13 @@ function checkGuideStructure(guide) {
     fail(`${label} Expected at least 28 help topics, found ${topics.length}.`);
   }
 
+  const ui = JSON.parse(fs.readFileSync(path.join(helpDirectory, "../locale", guide.code + ".json"), "utf8"));
+  const guided = topics.find(t => t.id === "guided-qso")?.html ?? "";
+  for (const key of ["GuidedQso.CheckPtt", "GuidedQso.UnavailableFields", "MainWindow.Tabs.Transmit"]) {
+    if (!guided.includes(ui[key])) fail(`${label} Guided QSO help is missing ${key}.`);
+  }
+
   if (guide.code === "ja" || guide.code === "zh") {
-    const ui = JSON.parse(fs.readFileSync(path.join(helpDirectory, "../locale", guide.code + ".json"), "utf8"));
     const disclaimer = guide.code === "ja" ? "送信者を認証するものではありません" : "不能用于验证发送方的身份";
     if (!html.includes(disclaimer)) fail(`${label} Missing token authentication warning.`);
     if (guide.code === "zh") {
