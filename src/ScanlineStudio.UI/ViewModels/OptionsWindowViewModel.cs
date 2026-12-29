@@ -161,7 +161,8 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
     private bool _followingTour;
     private TourSettings _tourSettings = new();
     private TourSettings _tourDefaults = new();
-    private bool _tourSettingsChanged;
+    private TourSettings _tourEdits = new();
+    private bool _resetTours;
     internal Func<int, bool>? CanRunTour { get; set; }
     public bool CanLaunchTour => SelectedTourTab is >= 0 and <= GuidedTourViewModel.LastRoute &&
         !IsKeyingTestActive && (CanRunTour?.Invoke(SelectedTourTab) ?? true);
@@ -177,8 +178,9 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
         set
         {
             if (SelectedTourTab is < 0 or > GuidedTourViewModel.LastRoute || ShowTourNextVisit == value) return;
-            _tourSettingsChanged = true;
-            _tourSettings = _tourSettings.With(GuidedTourViewModel.TabKey(SelectedTourTab), value);
+            var key = GuidedTourViewModel.TabKey(SelectedTourTab);
+            _tourEdits = _tourEdits.With(key, value);
+            _tourSettings = _tourSettings.With(key, value);
             OnPropertyChanged();
         }
     }
@@ -823,7 +825,9 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
         };
         Tour.Dismissed += id =>
         {
-            _tourSettings = _tourSettings.With(GuidedTourViewModel.TabKey(id), false);
+            var key = GuidedTourViewModel.TabKey(id);
+            if (_resetTours || _tourEdits.NextVisit.ContainsKey(key)) _tourEdits = _tourEdits.With(key, false);
+            _tourSettings = _tourSettings.With(key, false);
             OnPropertyChanged(nameof(ShowTourNextVisit));
         };
         PropertyChanged += (_, e) =>

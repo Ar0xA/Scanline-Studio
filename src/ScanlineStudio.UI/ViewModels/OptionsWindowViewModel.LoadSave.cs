@@ -785,7 +785,9 @@ public sealed partial class OptionsWindowViewModel
             // must not be read from inside it. One atomic UpdateAsync call, not two independent
             // LoadAsync/SaveAsync round trips (that's what let this whole-document save race a
             // concurrent writer of e.g. AudioDeviceSettings.TxVolumePercent in the first place).
-            var tours = _tourSettingsChanged ? _tourSettings : null;
+            // The displayed defaults depend on setup progress. Persist only explicit choices.
+            var edits = _tourEdits;
+            var resetTours = _resetTours;
             var rememberWindowPosition = RememberWindowPosition;
             var jpegQuality = JpegQuality;
             var appTheme = AppTheme;
@@ -794,10 +796,13 @@ public sealed partial class OptionsWindowViewModel
             var drmUpdate = CaptureDrmOptionsUpdate();
             await _settingsStore.UpdateAsync(appSettings =>
             {
-                if (tours != null)
+                if (resetTours || edits.NextVisit.Count != 0)
                 {
-                    appSettings = SetAsideIfUnreadable(appSettings, TourSettings.SectionKey, TourSettingsJsonContext.Default.TourSettings)
-                        .WithSection(TourSettings.SectionKey, tours, TourSettingsJsonContext.Default.TourSettings);
+                    var type = TourSettingsJsonContext.Default.TourSettings;
+                    appSettings = SetAsideIfUnreadable(appSettings, TourSettings.SectionKey, type);
+                    var saved = resetTours ? new TourSettings() : appSettings.GetSection(TourSettings.SectionKey, type) ?? new();
+                    foreach (var (key, enabled) in edits.NextVisit) saved = saved.With(key, enabled);
+                    appSettings = appSettings.WithSection(TourSettings.SectionKey, saved, type);
                 }
                 appSettings = SetAsideIfUnreadable(appSettings, DrmSettings.SectionKey, DrmSettingsJsonContext.Default.DrmSettings);
                 appSettings = SetAsideIfUnreadable(appSettings, WindowGeometrySettings.SectionKey, WindowGeometrySettingsJsonContext.Default.WindowGeometrySettings);
@@ -815,6 +820,11 @@ public sealed partial class OptionsWindowViewModel
                 return updatedAppSettings.WithSection(
                     AppearanceSettings.SectionKey, currentAppearance with { Theme = appTheme, FontScale = fontScale, DecodingIndicatorBlinks = decodingIndicatorBlinks }, AppearanceSettingsJsonContext.Default.AppearanceSettings);
             });
+            if (ReferenceEquals(_tourEdits, edits))
+            {
+                _tourEdits = new();
+                _resetTours = false;
+            }
             // Live-apply, same reasoning as the Theme/FontScale blocks immediately below -- an
             // already-open RadioStatusViewModel must react to this without an app restart.
             _appearanceSettings.NotifyDecodingIndicatorBlinksChanged(decodingIndicatorBlinks);

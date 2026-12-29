@@ -33,7 +33,8 @@ public sealed partial class OptionsWindowViewModel
         // the same reason (see its own line), applied here too.
         SelectedCulture = AvailableCultures.FirstOrDefault(c => c.Name == OptionsSettingsService.Defaults.CultureCode) ?? _localization.CurrentCulture;
         _tourSettings = _tourDefaults;
-        _tourSettingsChanged = true;
+        _tourEdits = new();
+        _resetTours = true;
         OnPropertyChanged(nameof(ShowTourNextVisit));
         RememberWindowPosition = true;
         JpegQuality = 85;

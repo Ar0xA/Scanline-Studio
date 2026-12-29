@@ -229,4 +229,27 @@ public sealed partial class MainViewModelTests
         settings.Sections["GuidedQsoTourSeen"] = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(json);
         Assert.Equal(show, TourSettings.Load(settings).NextVisit["GuidedQso"]);
     }
+
+    [AvaloniaFact]
+    public async Task TourOptions_GalleryChangeDoesNotFreezeFirstVisitOrOverwriteAnotherReminder()
+    {
+        using var store = new FakeSettingsStore();
+        using var options = TourOptions(store);
+        options.SelectedTourTab = MainViewModel.GalleryTabIndex;
+        options.ShowTourNextVisit = true;
+        var type = TourSettingsJsonContext.Default.TourSettings;
+        store.Settings = store.Settings.WithSection(TourSettings.SectionKey, new TourSettings().With("Logbook", true), type);
+        await options.SaveCommand.ExecuteAsync(null);
+        Assert.Null(options.SaveErrorMessage);
+        var saved = Assert.IsType<TourSettings>(store.Settings.GetSection(TourSettings.SectionKey, type));
+        Assert.True(saved.NextVisit["Gallery"]);
+        Assert.True(saved.NextVisit["Logbook"]);
+        Assert.DoesNotContain("Receive", saved.NextVisit.Keys);
+        Assert.DoesNotContain("GuidedQso", saved.NextVisit.Keys);
+        store.Settings = store.Settings.WithSection(GuidedQsoSettings.SectionKey, new GuidedQsoSettings(),
+            GuidedQsoSettingsJsonContext.Default.GuidedQsoSettings);
+        var (main, _, _, _, _, _) = CreateMainViewModel(store: store);
+        main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
+        Assert.False(main.Tour.Active);
+    }
 }
