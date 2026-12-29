@@ -1,0 +1,196 @@
+# A guided SSTV QSO in Scanline Studio
+
+Design proposal · 29 December 2026 · base `0.9.5-beta` at `007a09b5`
+
+**Give the operator one next picture to review.** Start with **Call CQ** or **Answer CQ**. Scanline chooses the template, fills it, keeps the contact together across pictures and prepares the next reply. The operator checks the picture, listens for the end of the other station's transmission and presses **Send** each time. Either station can use ordinary SSTV throughout.
+
+[Open the interactive walkthrough](sstv-qso-walkthrough.html) locally to try the five pictures, change a report and compare an ordinary reception with matching or conflicting IDs. It uses fictional exchanges and has no radio connection.
+
+Build the guided exchange first. Develop **both FSK and CW exchange messages** against recordings in parallel. Keep normal identification unchanged by default. Offer enhanced transmission only after testing it against existing receivers. A station that receives just the image must be able to finish the entire QSO.
+
+## 1. What the operator sees
+
+The [WSJT-X guide](https://wsjt.sourceforge.io/wsjtx-main_en.html) shows the useful interaction pattern of choosing a contact, generating the next message and reviewing the exchange before logging. SSTV pictures vary in duration, anyone can transmit on the same frequency and a callsign alone says nothing about the intended recipient. Use completed pictures and explicit choices as the clock. There are no time slots or automatic retries.
+
+[VE6TL's SSTV walkthrough, pages 23–24](https://sastar.ve6hams.ca/files/SSTVINTRO.pdf#page=23) illustrates the CQ, report, reply with optional picture inset and optional final 73. [QSSTV's transmit guide](https://www.qsl.net/o/on4qz/qsstv/manual/_t_x_s_s_t_v.html) also uses an RSV field and a received-picture element. Keep that familiar vocabulary.
+
+### One exchange from both stations
+
+A is PA1ABC. B is DL2XYZ. The reports deliberately differ. Each station reports **the picture it received**. R means “I received your report”. The final courtesy picture is offered by default and can be skipped.
+
+| Turn | Picture on air | What the receiving operator sees next |
+|---|---|---|
+| 1 · A calls | **CQ SSTV DE PA1ABC** | B chooses **Answer PA1ABC**. The report card opens with A's call, B's identity and a suggested report. |
+| 2 · B reports | **PA1ABC DE DL2XYZ · UR RSV 574** | A chooses DL2XYZ from the replies. **They gave me 574** and **I give them 585** appear separately. |
+| 3 · A confirms and reports | **DL2XYZ DE PA1ABC · R 574 · UR RSV 585** | B checks that A acknowledged 574. Scanline prepares **Confirm & 73** with 585. |
+| 4 · B closes | **PA1ABC DE DL2XYZ · R 585 · TNX 73** | A can **Send final 73** or **Finish & review log**. B can review the log immediately. |
+| 5 · A closes | **DL2XYZ DE PA1ABC · 73** | B sees **Final 73 received** on the same contact if still open. Neither side prepares another reply. |
+
+A's log is sent 585, received 574. B's is sent 574, received 585. No report is invented if one is unreadable. Offer **Ask for repeat** via the ordinary editor, or **Keep listening**. A repeat never counts as the next turn.
+
+### Fit the existing four tabs
+
+Follow the [operator review](operator-ui-review.md) and [current window](src/ScanlineStudio.UI/Views/MainWindow.axaml). Keep normal manual operation intact.
+
+- **Receive** — add **Answer CQ** to the existing Prepare reply actions. During a contact, show the locked call, expected picture and one action above the current frame metadata. A small list of replies to our CQ uses the existing recent pictures with time, call, source and thumbnail. Never pick the first or strongest caller for the operator. New frames never steal focus or change tabs.
+- **Transmit** — add **Call CQ** and **Set up exchange…** beside the starter shortcuts. While active, use that row for progress, **View RX**, **Change step** and **End QSO**. Reuse QSO Fill for reports and the large canvas for a preview. Use the existing transmit button with a specific label such as **Send report to PA1ABC**. Keep mode, duration including IDs, keying method and global Stop TX visible. On success offer **View RX** and show the expected reply.
+- **Gallery** — preserve **Use for reply** as an explicit inset override. A historical picture can supply artwork or start an ordinary manual reply. It cannot satisfy a live turn.
+- **Logbook** — **Review log** opens one editable draft. Keep the existing dirty-draft prompt, explicit Save and single picture link. Offer the primary received frame by default and let the operator change it. Never overwrite manual corrections, save twice on a late 73 or auto-forward a draft.
+
+Example at A after choosing B, with enhanced data available
+
+```text
+RECEIVE  ·  Waiting for a report               PA1ABC
+DL2XYZ   14:06 UTC   Martin M1   FSK + CW agree
+To PA1ABC   ·   They gave me 574        [Review reply]
+
+TRANSMIT  ·  3 of 5   Confirm + report   [View RX] [End QSO]
+To DL2XYZ     They gave me [574]          I give them [585]
+              From both IDs              Suggested · Edit
+┌─────────────────────────────────────────────────────────┐
+│ DL2XYZ DE PA1ABC              [Their received picture]  │
+│ R 574                    UR RSV 585                     │
+└─────────────────────────────────────────────────────────┘
+Martin M1   ·   Full duration incl. IDs   ·   CAT
+[Change template]   [Change step]   [Send reply to DL2XYZ]
+```
+
+**Ordinary ID only** shows “DL2XYZ sent this picture. Is it for PA1ABC?” with **For me**, **Another station** and a blank received report. While an ID is pending the operator can already read the picture and type a call. A matching enhanced frame can fill and prepare in the background. A disagreement shows the two readings alongside the picture and requires **Use picture / correct fields**. Never silently replace a typed value.
+
+Use compact rows, text alongside colour, keyboard focus in reading order and no default Enter-to-transmit. Collapse details before shrinking the pictures. Check both locales at 1280 × 720, normal and Large. Keep identification switches in Options → Identification. No new permanent pane or fifth tab.
+
+### Set up once
+
+Show five thumbnail rows in **Set up exchange** in on-air order. Each has a role, saved template, **Choose**, **Edit a copy** and a preview with sample data. Show which rows I send as caller (1, 3, 5) or responder (2, 4). Allow one saved layout for multiple rows. Include a switch to offer the last 73 and a report preference. A dry run previews both sides without keying.
+
+| Slot | Required visible information | Initial layout |
+|---|---|---|
+| CQ | CQ and my call | Existing CQ |
+| Report | Both calls and my report | Existing reply, optional reply picture |
+| Confirm + report | Both calls, acknowledgement and my report | Copy of reply with an acknowledgement line |
+| Confirm + 73 | Both calls, acknowledgement and 73 | Copy of 73 with an acknowledgement line |
+| Final 73 | Both calls and 73 | Existing 73 banner |
+
+Reuse `%m` for my call, `{his_call}`, `{his_grid}`, `{rsv}` for the report I give and the existing contact-bound picture. Propose **one** new fill field `{rsv_received}` for the confirmed report they gave me. Use an explicit R on acknowledgement layouts. Provide a plain R variant when a report was acknowledged without numeric echo. Never print an unconfirmed number. Generate fresh sample artwork only from built-in text/shapes and operator-selected images.
+
+Bind slot choices to [template IDs](src/ScanlineStudio.Application/ITemplateStore.cs), independent of translated names or rack positions. Store mappings and preferences separately from template files. Show **Choose replacement** on deletion or reimport with a new ID. Preserve user edits, undo, background and normal template export. Check field presence and resolved values, warn about clipping, and show actual rendered output for visual checks. One-off edits belong to this card. If the editor has unsaved work, prompt before replacing it. Never load a template into it on an RX callback.
+
+## 2. How to suggest an honest report
+
+Use the [IARU Region 1 RSV scale, page 36](https://www.iaru-r1.org/wp-content/uploads/2019/10/1-Eth-operating-EN-iaru-PRINT-1july2008.pdf#page=36). Keep a three-digit editable field with a short picker for each digit. Show the basis of each suggestion on demand.
+
+| Digit | What can fill it | When uncertain |
+|---|---|---|
+| R · readability 1–5 | Operator judges whether calls and text can be read. | Use the configured starting value marked **Default**, or leave blank. |
+| S · strength 1–9 | When available, summarize fresh [rig readings relative to S9](src/ScanlineStudio.Abstractions/Radio/RadioState.cs) during this picture only. Validate calibration and conversion per backend before suggesting a digit. | No rig, stale samples or unsupported meter means default or manual. Zero dB relative to S9 means S9. |
+| V · video 1–5 | Show the picture and its [stored sync-pulse SNR](src/ScanlineStudio.Abstractions/Imaging/IReceiveHistoryStore.cs). Later suggest V from a validated mapping of reception evidence to operator ratings. | No valid measurement, AVT, or poor confidence means default or manual. A completed frame can still be unreadable. |
+
+Start with the configured `DefaultRst` (normally 595), respecting an intentionally blank setting. Label it **Default**. Never infer the received report from it. Let users choose **Suggest from measurements** once calibrated. Keep corrections sticky for that turn. Display a measured dB value separately from RSV. Scanline measures sync tone against noise in 400–2500 Hz, which cannot directly determine text readability, S units, image quality or an FT8 report.
+
+The older telemetry survey predates [the shipped estimator](src/ScanlineStudio.Abstractions/Sstv/ISstvDecoder.cs). [SNR-HFNOISE](BACKLOG.md) still lacks real HF validation. Collect permissioned captures including fading, slant, interference, clean sync with damaged text and multiple modes. Have operators independently grade original received pictures. Test on held-out stations and modes against the default-only baseline. Report errors per digit, especially falsely high ratings, coverage and overrides. Ship a suggestion only where it improves on the baseline. Do not assign arbitrary dB cutoffs.
+
+## 3. Carry the exchange in both IDs
+
+**Keep the ordinary FSK callsign and CW identification usable on their own.** Exchange data is optional redundancy. The on-air picture always carries the complete human exchange.
+
+### Why the existing NR field fails
+
+The [MMSSTV FSKID description](https://www.slowscantv.com/information/mmsstv/fskid.php) defines a callsign followed by an optional contest number. Checked the local MMSSTV and YONIQ FSKID notes and both YONIQ code paths with CP932 decoding.
+
+- TX `Main.cpp` 6904–6965 filters the exchange and skips its first three characters. RX `sstv.cpp` 2465–2551 accepts up to 16 call characters and eight text NR characters or a compact number. `Main.cpp` 3628–3651 protects the current contact and prepends **595** to the decoded suffix.
+- In an offline [Scanline encoder](src/ScanlineStudio.Core.Sstv/FskStationIdEncoder.cs) probe, setting NR/RST to `574` produced identical audio to callsign alone. `574123` sends the suffix 123, displayed as **595123**. Hiding 574 in `595574` would create a spurious contest exchange. Preserve the existing static NR setting and keep this legacy display out of the assistant's received RSV.
+- The local QSSTV reference `src/sstv/visfskid.cpp` 165–198 (UTF-8) emits a call at the checksum and clears a string longer than nine characters. Appending data to a call risks losing even the sender. Test long and portable calls against the same receiver's ordinary baseline. Include `W1G`, whose checksum is also the end marker `0x01`. This QSSTV source checks for the marker before processing a checksum. The effect on an actual receiver needs testing.
+- YONIQ `Main.cpp` 7016–7026 orders FSK before CW or sound-file ID. Its `sstv.cpp` 2942–2949 sends the least significant bit first, despite the order pictured in `fskid.txt`. Follow actual code and captured audio.
+
+### Proposed exchange, version 1 for lab testing
+
+Use a single immutable message to render the card and both tails. A starts a fresh exchange token on CQ. Enhanced FSK answers echo that token. CW-only replies require manual association. A selects one caller, then both calls and the token must match. A deliberate repeat reuses the turn and token. A new CQ starts afresh. Acknowledgement means the previous report was received. FSK can also echo its exact value.
+
+| Step | FSK from → to | New RSV | Acknowledged RSV | Human-readable CW candidate |
+|---|---|---|---|---|
+| CQ | PA1ABC → all | — | — | `DE PA1ABC CQ K` |
+| REPORT | DL2XYZ → PA1ABC | 574 | — | `DE DL2XYZ PA1ABC UR 574 K` |
+| CONFIRM + REPORT | PA1ABC → DL2XYZ | 585 | 574 | `DE PA1ABC DL2XYZ R 585 K` |
+| CONFIRM + 73 | DL2XYZ → PA1ABC | — | 585 | `DE DL2XYZ PA1ABC RR73 SK` |
+| FINAL 73 | PA1ABC → DL2XYZ | — | — | `DE PA1ABC DL2XYZ 73 SK` |
+
+**CW.** Keep `DE <sender>` first for the [existing extractor](src/ScanlineStudio.Core.Cw/CwIdCallsignExtractor.cs). Its pattern accepts at most 15 characters and misses prefix forms such as `EA8/PA1ABC`. Preserve the full written call and allow manual entry. Send ordinary spaced letters, including S and K. The short form acknowledges by step, with no token or numeric echo. Require the complete grammar, end marker, valid calls, correct addressee and valid report. A truncated message may still provide an ordinary ID. CW by itself can propose a turn but needs explicit confirmation. Never rewrite custom CW text, change WPM, enable a disabled ID or replace sound-file ID behind the operator's back. Offer the structured CW preset explicitly.
+
+**FSK.** First test a separately framed burst **after** the unchanged standard FSK packet, any NR and the entire CW message. This protects the start time of legacy CW. With no CW, place the burst after the ordinary FSK guard and a tested reset gap. Keep one PTT cycle. Never emit a second ordinary callsign, encode data inside NR or borrow narrow-mode sync. Do not append anything to a sound-file ID until separately qualified.
+
+A candidate for measuring feasibility, with no marker claimed as allocated
+
+| Field | Bits | Rule |
+|---|---:|---|
+| Distinct sync | 12 | Fresh guard/start. Select against existing receivers and false triggers. |
+| Version and step | 3 + 3 | Reject unknown versions and steps. |
+| Exchange token | 18 | Random per new CQ, scoped by calls and active exchange. |
+| Call lengths | 5 + 5 | 1–16 characters each, zero destination only for CQ. |
+| Calls | 6 per character | Full uppercase calls including slash. Reject unrepresentable or truncated calls. |
+| New and acknowledged RSV | 8 + 8 | Each uses 225 valid combinations, plus absent. Reject reserved values and invalid step combinations. |
+| Error check | 16 | CRC over header fields and payload. Publish exact parameters, packing, bit order and independent test vectors before adoption. |
+
+Use byte buffers for protocol data. Test Manchester coding across sync through CRC at 22 ms per transmitted tone. This costs 6.60 s for two six-character calls (150 data bits) or 11.88 s for two 16-character calls, **before** reset and guards. Two consecutive equal tones last 44 ms, close to the legacy 50 ms guard detector. An unknown marker only resets an aligned decoder. Check shifted starts, the first six transmitted bits against `0x2A` and `0x2D`, field boundaries, dropouts, clock error, false VIS, false NR and next-frame acquisition. See [the receiver state machine](src/ScanlineStudio.Core.Sstv/NarrowFskHeaderDecoder.cs). Reject this framing if old receivers misbehave.
+
+**Timing matters.** The 28 WPM report above takes 13.18 s including the 300 ms footer, ordinary six-character FSK call without NR and 11.47 s of Morse. Adding 6.60 s of new FSK and 222 ms of guards/start brings it to about 20 s before a reset gap. Show total airtime before Send. Use actual encoder sample counts, including filters, NR and tails, for preview, playback and completion. Give enhanced RX a separate bounded capture budget. Check long calls and slow speeds before keying. When over budget offer **Send standard** or a qualified single channel. Never clip a message, key again or silently change settings.
+
+**Compatibility policy.** Options → Identification offers Standard (default), then qualified enhanced FSK, CW or Both. Both is the preferred enhanced profile. Only a valid enhanced FSK offer or an explicit operator choice can enable enhanced replies. Ordinary configurable CW can also say `DE PA1ABC CQ K`. Never negotiate capabilities from CW alone. An FSK token confirms the exchange context only. For each optional channel require a specific capability indication or explicit operator selection. For the first experiments select the channel pair manually at both ends. With ordinary stations, missing capability or a lost extension, stay on the standard picture path. Keep passive detection optional. Treat all claims as untrusted. Confirm both IDs agree on shared fields before combining them. A missing channel leaves one labelled suggestion. An explicit conflict, incorrect echoed report, wrong token, unexpected step or a message addressed elsewhere cannot advance the exchange. No decoded data ever keys the radio.
+
+## 4. Does Scanline need a better CW decoder?
+
+**Fix capture and separation first. Keep the adaptive decoder as the baseline.** The current [CW window](src/ScanlineStudio.Application/SstvSessionService.CwId.cs) starts at estimated picture end, so the footer and FSK consume part of its 5–20 s (default 12 s). A separate enhanced listener should retain the full tail within a declared limit, mark reliable FSK boundaries, isolate likely Morse intervals and finish early on a complete message and end-of-transmission evidence. A timeout ends listening for metadata. It never signals a clear frequency.
+
+### Offline experiment on this branch
+
+I generated Scanline MN73 audio at 11,025 Hz using its analogue encoder, FSK call enabled, no NR, 1,000 Hz Morse and no experimental second FSK burst. Durations start at nominal picture end, including the footer. These are sample counts rounded to milliseconds.
+
+| CW message | 28 WPM | 20 WPM |
+|---|---:|---:|
+| DE PA1ABC | 5.805 s | 7.343 s |
+| CQ from the table above | 8.025 s | 10.451 s |
+| Report | 13.179 s | 17.666 s |
+| Confirm + report | 12.782 s | 17.111 s |
+| Confirm + 73 | 12.822 s | 17.167 s |
+| Final 73 | 12.029 s | 16.057 s |
+
+A separate truncation check with sender PA1ABC and recipient DL2XYZ at 28 WPM returned `DE PA1ABC DL2XYZ UR 57I` at 12 seconds and the full `DE PA1ABC DL2XYZ UR 574 K` at 20 seconds. At five seconds the sender was misread as PA1AN. Plausible calls and good timing scores are insufficient evidence.
+
+I also compared [ClassicalCwDecoder](src/ScanlineStudio.Core.Cw/ClassicalCwDecoder.cs) and [DeepCW at a0ec852](https://github.com/e04/deepcw-engine/tree/a0ec8524a6594ce563fe20bfad0f62eaf938e523) offline. Each row has 12 messages (the six above at both speeds) scored by exact full transcript after trimming. Each clip was 20 seconds with trailing silence. Mixed audio includes the ordinary FSK. For isolated audio I zeroed the first 18,853 samples after adding noise, a fixed 1.710 s cutoff derived from the FSK-only controls. That is an optimistic test of separation.
+
+| White noise standard deviation relative to peak | Scanline mixed | DeepCW mixed | Scanline isolated | DeepCW isolated |
+|---|---:|---:|---:|---:|
+| None | 12/12 | 0/12 | 12/12 | 12/12 |
+| 0.25 × peak | 12/12 | 0/12 | 12/12 | 11/12 |
+| 1 × peak | 2/12 | 0/12 | 2/12 | 11/12 |
+
+DeepCW often added characters before an otherwise correct DE. In six FSK-only controls it produced some text in all six mixed clips and one isolated clip. None was a complete exchange. Scanline returned empty text in all six controls both ways. These 42 synthetic inputs, each tested twice, measure neither RF performance nor false-accept rates in the field.
+
+Reproduction notes — encode a flat RGB (128, 64, 200) frame, FSK sender identical to the DE call. Derive picture end from the empty-call, FSK-enabled encode length less 3,307 samples. For each speed (28 then 20), use table order then one PA1ABC FSK-only control. Draw independent Gaussian noise in row order per clip including zero scale, NumPy 1.26.4 `default_rng(42)`, float32 output, no clipping. Use the same samples for both decoders. The test scripts and inputs were temporary. The comparison used the upstream full model (SHA-256 `cd5ee38106348ad86a8f2d40ef1ce7dccea0d7f7fbfd0f2dee0fd1a8a28773ae`). Use the upstream Python example's linear resampling, full model, step/finalize logic and metadata with ONNX Runtime CPU 1.32.0. No external model or dependency is included in Scanline.
+
+### Next decoder trial
+
+The September project review ruled out bundling the old AGPL version and dropped the sidecar. Upstream now lists [MIT at this revision](https://github.com/e04/deepcw-engine/blob/a0ec8524a6594ce563fe20bfad0f62eaf938e523/LICENSE). Its [model metadata](https://github.com/e04/deepcw-engine/blob/a0ec8524a6594ce563fe20bfad0f62eaf938e523/model.onnx.json) covers 400–1,200 Hz. Scanline searches 100–3,000 Hz. [ggmorse](https://github.com/ggerganov/ggmorse) advertises automatic pitch detection over 200–1,200 Hz. [ditdah](https://github.com/yuvadm/ditdah) offers adaptive timing. Neither alternative has been benchmarked here.
+
+1. Test the existing decoder with automatic separation, complete-tail capture, a second timing pass on doubtful characters and strict message parsing. Preserve ordinary free-text ID display. Do not repair a callsign by guessing the expected station.
+2. Repeat the comparison behind [ICwIdDecoder](src/ScanlineStudio.Abstractions/Cw/ICwIdDecoder.cs) in a test harness. Include the extra FSK burst, off-frequency tones, QSB, QRM, missing letters, slash calls, overlapping stations, truncated IDs and negatives. Obtain the two real YONIQ captures in [BACKLOG H1](BACKLOG.md) and independent off-air recordings. Hold out entire operators and radios.
+3. Score wrong recipients, false acknowledgements, incorrect digits, missed messages, latency, CPU and memory. Require zero false accepted exchanges on the negative regression set and no loss of normal ID accuracy. Report sample sizes and uncertainty. Only consider an optional local second pass if it improves held-out exact exchanges without increasing wrong suggestions. Recheck provenance, notices, model and runtime packaging on all platforms before any dependency decision.
+
+## 5. Implementation order and acceptance
+
+| Slice | Work | Evidence to move on |
+|---|---|---|
+| 1 · Guided cards | In Application, add a pure exchange state machine with caller and responder paths. In UI, add a dispatcher-owned view model, setup and dry run using [MainViewModel.Workflow](src/ScanlineStudio.UI/ViewModels/MainViewModel.Workflow.cs), [starter designs](src/ScanlineStudio.Application/DefaultTemplateSeeder.cs) and [PrepareReply](src/ScanlineStudio.UI/ViewModels/TxImageEditorPaneViewModel.Reply.cs). | Both roles finish with ID decoding off. Changing templates preserves fields. Normal manual TX, dirty work and default settings survive. |
+| 2 · Live exchange | Connect live candidates, report provenance, approved sends, recovery and [one log draft](src/ScanlineStudio.UI/ViewModels/LogbookPaneViewModel.Contact.cs). Add measured suggestions separately as evidence permits. | Wrong station, stopped TX, late IDs, conflicting values, old files, resends and unsaved log edits cannot change the confirmed exchange. |
+| 3 · Interoperability lab | Specify both formats, exact timing budget and test vectors. Test RX-only parsing and WAV-only TX before enabling any new RF path. Run the decoder trial. | Independent captures and implementations agree. Publish the experimental specification, compatibility matrix and failures. |
+| 4 · Opt-in enhanced operation | Pass immutable per-send options through Application to the existing encoder. Reuse playback, cancellation and PTT safety. Add EN/DE settings, help and recovery messages. | Two-station tests in both roles, with mixed software, each channel separately and both together. Leave any failing combination unavailable. |
+
+### Rules that keep the right station on screen
+
+- Keep one active exchange in memory. Persist template preferences only. Track role, locked calls, selected pictures, expected step, sent and received reports with provenance, optional token, draft revision and send attempt. Each step cycles through waiting, reviewing and sending. **Change step** requires a deliberate choice. **End QSO** clears the exchange without saving or transmitting. Never resume armed after restart.
+- [WAV replay shares the live decoder](src/ScanlineStudio.Application/ISstvSessionService.cs). Track live/file/test origin and source generation at the feed. Exclude mixed-source pictures and tails. Capture the nonzero reception sequence synchronously at mode detection. Join history by live `ReceptionId`, pin the persistent picture ID and revalidate after awaits. A restart signal alone is ambiguous. A late save, CW decode, lookup or another caller cannot retarget a card. Manual correction wins. Prefer ordinary FSK over CW for an untouched call. Reject self and ambiguous IDs.
+- Prepare only from a completed analogue picture. Keep the selected peer, picture and reports across later [ContactReception](src/ScanlineStudio.UI/ViewModels/ReplyContact.cs) instances. Use the latest explicitly accepted frame for an inset unless the operator pinned another. Preserve a manual path if saving fails. Never infer a received report from legacy `ReceivedReport` without identifying its source.
+- Freeze image, fields, RF settings summary, mode, IDs, revision and attempt before sending. Recheck after asynchronous preparation and on settings or auto-follow changes. Invalidate stale previews. Route every assisted send through [TxControls](src/ScanlineStudio.UI/ViewModels/TxControlsPaneViewModel.cs) and [session TX](src/ScanlineStudio.Application/SstvSessionService.Transmit.cs). Add one correlated outcome for CQ as well as replies. Existing `ReplySent` alone misses CQ. Advance once on matching success only. Stop, SWR cutoff, cancellation, failure or unrelated TX leave the card available for review. Never equate local success with remote acknowledgement.
+- No changes on audio callbacks beyond bounded handoff. Decode off the audio/UI threads. Coalesce live telemetry, buffer ordered exchange events in a bounded queue and suspend suggestions on overflow. Cancel stale work on source change or disposal. UI uses Application services, DI and localized strings. Add source-generated `[LoggerMessage]` events for commands, I/O and failures. No raw audio in logs.
+- Test default-off audio byte-for-byte against the baseline. For enhanced operation compare ordinary image, ID, NR, CW, false triggers, duplicate log effects and acquisition of the immediately following frame on older Scanline, MMSSTV, YONIQ and QSSTV. Record exact versions and mode support. Include short, long, narrow and AVT pictures, no ID, custom CW, sound-file ID, all NR variants, partial tails and different sample rates. Use independent WAV captures, documented tolerances and rounding, plus two plan reviews and staged code audits for DSP or threading changes. No compatibility claim until measured.
+
+**First operator trial.** Let one person call CQ and a second answer using only the ordinary image. Introduce a second caller, a wrong CW digit, a stopped send and a changed report. Then reverse roles. Each operator should be able to say who will receive the next picture, what it will say and which report will be logged without opening settings. Repeat with enhanced metadata. Record corrections, inadvertent sends, time to prepare and time on air separately.
