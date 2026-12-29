@@ -28,7 +28,7 @@ Choose **Help → Tour this tab**. Each popup points to the actual controls. Use
 
 Choose **Take a tour** on the Audio or Radio / CAT page in Options or in the Tone Generator dialog. **Help → Template editor tour** opens Transmit. If both Transmit and Template Editor reminders are enabled, complete or skip the Transmit overview first. The editor tour starts the next time you open Transmit.
 
-The radio header stays accessible on the main tabs. Only Guided QSO starts with a first-use reminder. Automatic tours wait for a later visit if an image is being decoded, the radio is tuning or transmitting, or automatic TX is armed. The preferences are stored per tour in `TabTours`. An existing `GuidedQsoTourSeen` preference is respected until a new choice is saved.
+The radio header stays accessible on the main tabs. Receive opens once after the welcome notice, or at startup if the notice is hidden. Its reminder clears when the walkthrough appears, even if you switch tabs. Guided QSO has its own first-use reminder. Automatic tours wait for a later visit if an image is being decoded, the radio is tuning or transmitting, or automatic TX is armed. The preferences are stored per tour in `TabTours`. An existing `GuidedQsoTourSeen` preference is respected until a new choice is saved.
 
 ## Template setup and automatic TX
 
