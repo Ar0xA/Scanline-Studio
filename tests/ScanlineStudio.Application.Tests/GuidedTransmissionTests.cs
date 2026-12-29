@@ -40,6 +40,7 @@ public sealed class GuidedTransmissionTests
     [InlineData("busy")]
     [InlineData("cancel")]
     [InlineData("during-stop")]
+    [InlineData("late-id")]
     [InlineData("after-stop")]
     [InlineData("reconnect")]
     [InlineData("stopped")]
@@ -74,8 +75,20 @@ public sealed class GuidedTransmissionTests
         Observe();
         await service.StartReceivingAsync();
         using var watch = new GuidedChannelWatch(h.Radio, service, clock, cts.Token);
-        watch.BeginTurn();
         var mode = SstvModeRegistry.Rm12;
+        if (scenario == "late-id")
+        {
+            h.Decoder.OnPushSamples = _ =>
+            {
+                h.Decoder.RaiseModeDetected(mode);
+                h.Decoder.RaiseLineDecoded(new(mode.ImageHeight - 2, Image(1, 1)));
+                h.Decoder.RaiseStationIdDecoded(new("DL2XYZ"));
+            };
+            h.Audio.PushCapturedSamples(new float[64]);
+            h.Decoder.OnPushSamples = null;
+            Assert.Equal("DL2XYZ", service.CurrentGuidedIdentity?.Fsk);
+        }
+        watch.BeginTurn(service.CurrentGuidedIdentity);
         var tx = Assert.IsAssignableFrom<IGuidedTransmission>(await service.ReviewGuidedAsync(mode,
             Image(mode.ImageWidth, mode.ImageHeight), "PA1ABC", GuidedIdentification.Fsk, automatic: watch));
         Assert.True(tx.Identification.FskIdEnabled);
@@ -159,6 +172,32 @@ public sealed class GuidedTransmissionTests
             case "busy": Observe(-10); Observe(); break;
             case "stale": clock.Advance(1001); break;
             case "cancel": cts.Cancel(); break;
+            case "late-id":
+                var inside = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                using (var drain = new ManualResetEventSlim())
+                {
+                    h.Decoder.OnPushSamples = _ =>
+                    {
+                        inside.SetResult();
+                        if (drain.Wait(TimeSpan.FromSeconds(4)))
+                            h.Decoder.RaiseStationIdDecoded(new("G3TEST"));
+                    };
+                    var finalChunk = Task.Run(() => h.Audio.PushCapturedSamples(new float[64]));
+                    await inside.Task.WaitAsync(TimeSpan.FromSeconds(4));
+                    bool conflict = false;
+                    h.Audio.OnStopCaptureAsync = async () =>
+                    {
+                        drain.Set();
+                        await finalChunk;
+                        conflict = service.CurrentGuidedIdentity?.Conflict == true;
+                    };
+                    await Assert.ThrowsAsync<InvalidOperationException>(() => service.TransmitGuidedAsync(tx));
+                    Assert.True(conflict);
+                    Assert.Empty(h.Radio.PttCalls);
+                    Assert.Empty(h.Audio.PlaybackSamples);
+                    h.Audio.OnStopCaptureAsync = null;
+                }
+                return;
             case "during-stop": h.Audio.OnStopCaptureAsync = () => { cts.Cancel(); return Task.CompletedTask; }; break;
             case "failed-stop": h.Audio.OnStopCaptureAsync = () => Task.FromException(new IOException("Failed stop")); break;
             case "after-stop": h.Devices.OnRefreshAsync = () => { Observe(-20); Observe(); }; break;

@@ -91,6 +91,7 @@ public sealed partial class GuidedQsoPaneViewModel
 
     private bool ValidIncoming() => _pendingReply == null ||
         (SameChannel(_pendingReply.Picture) && Inbox.Eligible(_pendingReply.Picture) && !_pendingReply.Picture.Conflict &&
+         ReferenceEquals(_pendingReply.Evidence, _session.CurrentGuidedIdentity) &&
          _pendingReply.Picture.Fsk == _exchange?.Peer &&
          _pendingReply.Picture.Sequence == _session.CurrentReceptionSequence);
 
@@ -117,7 +118,7 @@ public sealed partial class GuidedQsoPaneViewModel
         if (pending != null) pending.PropertyChanged += CheckSender;
         try
         {
-            watch.BeginTurn();
+            watch.BeginTurn(_pendingReply?.Evidence);
             SetWait("AutoUnknown");
             Refresh();
             await ReviewCoreAsync(watch);

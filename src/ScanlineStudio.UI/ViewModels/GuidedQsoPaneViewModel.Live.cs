@@ -34,7 +34,7 @@ public sealed partial class GuidedQsoPaneViewModel
 
     // Keep only the immediately preceding receive step until its reply is sent.
     private sealed record PendingReply(GuidedPicture Picture, GuidedQso Before, SstvModeDefinition? Mode,
-        ReceiveHistoryEntry? Primary, DateTimeOffset Started);
+        ReceiveHistoryEntry? Primary, DateTimeOffset Started, GuidedIdentity? Evidence);
     private PendingReply? _pendingReply;
 
     [ObservableProperty] private bool _live;
@@ -268,13 +268,16 @@ public sealed partial class GuidedQsoPaneViewModel
             _problem = "RigChanged";
             return;
         }
-        if (Automatic && (picture.Conflict || picture.Fsk != sender || picture.Sequence != _session.CurrentReceptionSequence))
+        // Pin the exact evidence the operator saw before any asynchronous rendering.
+        var evidence = picture.Evidence;
+        if (Automatic && (evidence == null || !ReferenceEquals(evidence, _session.CurrentGuidedIdentity) ||
+            picture.Conflict || picture.Fsk != sender || picture.Sequence != _session.CurrentReceptionSequence))
         {
             Disarm();
             _problem = "Conflict";
             return;
         }
-        _pendingReply = new(picture, q, _mode, _primary, _started);
+        _pendingReply = new(picture, q, _mode, _primary, _started, evidence);
         if (q.Turn == QsoTurn.Cq) _started = entry.ReceivedAt;
         if (ReadReport) _primary = entry;
         _mode ??= mode;

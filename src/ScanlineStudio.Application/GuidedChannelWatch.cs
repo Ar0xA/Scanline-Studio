@@ -21,6 +21,7 @@ public sealed class GuidedChannelWatch : IDisposable
     private readonly long _epoch;
     private readonly long _started;
     private long _sequence;
+    private GuidedIdentity? _approvedSender;
     private long _turn;
     private long _turnStarted;
     private static readonly TimeSpan TurnLimit = TimeSpan.FromMinutes(2);
@@ -88,7 +89,7 @@ public sealed class GuidedChannelWatch : IDisposable
         }
     }
 
-    public void BeginTurn()
+    public void BeginTurn(GuidedIdentity? approvedSender = null)
     {
         var sequence = _session.CurrentReceptionSequence;
         var capture = Capture;
@@ -101,6 +102,7 @@ public sealed class GuidedChannelWatch : IDisposable
             _interruptions = Interruptions;
             _inputAt = null;
             _sequence = sequence;
+            _approvedSender = approvedSender;
             _capture = capture;
             _controlRevision = _radio.LastKnownState?.ControlRevision;
             _accepted = null;
@@ -176,6 +178,8 @@ public sealed class GuidedChannelWatch : IDisposable
         var latest = _radio.LastKnownState;
         lock (_gate)
         {
+            if (_approvedSender != null && !ReferenceEquals(_approvedSender, _session.CurrentGuidedIdentity))
+                return GuidedChannelState.Invalid;
             if (_invalid || !_waiting || (generation != null && generation != _turn) ||
                 _clock.GetElapsedTime(_turnStarted) >= TurnLimit) return GuidedChannelState.Invalid;
             if (_interruptions != Interruptions)

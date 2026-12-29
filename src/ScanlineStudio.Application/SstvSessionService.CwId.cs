@@ -298,6 +298,7 @@ public sealed partial class SstvSessionService
 
             var callsign = CwIdCallsignExtractor.Extract(result.Text);
             var info = new CwIdDecodedInfo(receptionId, result.Text, callsign, result.Confidence, result.ToneHz, result.Wpm, CwDecoderBackend.Classical);
+            RecordIdentity(info.ReceptionSequence, info.Callsign, info.Text);
             SafeLog(() => Log.CwIdDecoded(_logger, receptionId, result.Text, result.Confidence, stopwatch.ElapsedMilliseconds));
             RaiseCwIdDecoded(info);
         }
@@ -311,7 +312,6 @@ public sealed partial class SstvSessionService
     {
         try
         {
-            RecordIdentity(info.ReceptionSequence, info.Callsign, info.Text);
             CwIdDecoded?.Invoke(info);
         }
         catch (Exception ex)
