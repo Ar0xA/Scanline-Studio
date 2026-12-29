@@ -1,0 +1,271 @@
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using ScanlineStudio.Abstractions.Imaging;
+using ScanlineStudio.Abstractions.Cw;
+using ScanlineStudio.Abstractions.Radio;
+using ScanlineStudio.Application;
+using ScanlineStudio.Core.Imaging;
+using ScanlineStudio.UI.ViewModels;
+
+namespace ScanlineStudio.UI.Tests;
+
+public sealed partial class MainViewModelTests
+{
+    private static FakeImageFileLoader GuidedLoader() =>
+        new() { ResultToReturn = new ArrayImageSource(1, 1, new Rgb24[] { new(18, 30, 42) }) };
+
+    private static void Arrive(FakeSstvSessionService session, FakeReceiveHistoryStore history, long seq, string call)
+    {
+        session.CurrentReceptionSequence = seq;
+        session.IsLiveReceptionStart = true;
+        session.RaiseModeDetected(TestMode);
+        session.RaiseStationIdDecoded(new(call, ReceptionSequence: seq));
+        history.RaiseRecorded(LiveEntry(seq));
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static async Task ReadLiveAsync(GuidedQsoPaneViewModel pane)
+    {
+        pane.SelectedPicture = Assert.Single(pane.Inbox.Pictures);
+        await pane.LoadPictureCommand.ExecuteAsync(null);
+        Assert.True(pane.Reading);
+        Assert.Empty(pane.TheirReport);
+        Assert.False(pane.ConfirmedR);
+    }
+
+    private static async Task SendLiveAsync(GuidedQsoPaneViewModel pane)
+    {
+        Assert.False(pane.CanSend);
+        Assert.True(pane.CanReview);
+        await pane.ReviewCommand.ExecuteAsync(null);
+        Assert.True(pane.CanSend);
+        await pane.SendCommand.ExecuteAsync(null);
+        Assert.False(pane.CanSend);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GuidedLive_BothRolesRequireApprovalAndKeepOneAccurateDraft(bool caller)
+    {
+        var (main, session, _, history, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC");
+        var pane = main.TxControls.GuidedQso;
+        var editor = main.ActiveEditor;
+        main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
+        await pane.StartLiveCommand.ExecuteAsync(caller ? "Caller" : "Responder");
+        Assert.True(pane.Live);
+        await pane.AdvanceCommand.ExecuteAsync(null);
+        await pane.SendCommand.ExecuteAsync(null);
+        Assert.Equal(QsoTurn.Cq, pane.Turn);
+        Assert.Empty(session.TransmitCalls);
+        if (caller) await SendLiveAsync(pane);
+        Arrive(session, history, 1, "DL2XYZ");
+        await ReadLiveAsync(pane);
+        Assert.Equal("DL2XYZ", pane.SenderCall);
+        if (caller)
+        {
+            await pane.AcceptPictureCommand.ExecuteAsync(null);
+            Assert.Equal(QsoTurn.Report, pane.Turn);
+            pane.TheirReport = "574";
+        }
+        await pane.AcceptPictureCommand.ExecuteAsync(null);
+        Assert.True(pane.NeedsReport);
+        Assert.Empty(pane.Report);
+        Assert.False(pane.CanReview);
+        pane.Report = "564";
+        await pane.ReviewCommand.ExecuteAsync(null);
+        Assert.True(pane.CanSend);
+        pane.Report = "585";
+        Assert.False(pane.CanSend);
+        await SendLiveAsync(pane);
+        Assert.Equal(caller ? GuidedIdentification.Station : GuidedIdentification.Fsk, session.GuidedReviews.Last());
+        Assert.Empty(pane.Inbox.Pictures);
+        Arrive(session, history, 2, "DL2XYZ");
+        await ReadLiveAsync(pane);
+        if (!caller) pane.TheirReport = "574";
+        await pane.AcceptPictureCommand.ExecuteAsync(null);
+        Assert.True(pane.ReadAck);
+        pane.ConfirmedR = true;
+        pane.Echo = "595";
+        await pane.AcceptPictureCommand.ExecuteAsync(null);
+        Assert.Equal("GuidedQso.CheckAck", pane.Problem);
+        pane.Echo = "585";
+        await pane.AcceptPictureCommand.ExecuteAsync(null);
+        if (!caller) await SendLiveAsync(pane);
+        Assert.True(pane.CanFinish);
+        if (caller) await SendLiveAsync(pane);
+        else pane.FinishCommand.Execute(null);
+        Assert.True(pane.CanLog);
+        Assert.Equal(caller ? 3 : 2, session.TransmitCalls.Count);
+        Assert.Same(editor, main.ActiveEditor);
+        main.Logbook.FormCallsign = "UNSAVED";
+        main.Logbook.ConfirmRequested = _ => Task.FromResult(false);
+        await pane.ReviewLogCommand.ExecuteAsync(null);
+        Assert.True(pane.CanLog);
+        Assert.Equal("UNSAVED", main.Logbook.FormCallsign);
+        main.Logbook.ConfirmRequested = _ => Task.FromResult(true);
+        await pane.ReviewLogCommand.ExecuteAsync(null);
+        Assert.False(pane.CanLog);
+        Assert.Equal(MainViewModel.LogbookTabIndex, main.SelectedTabIndex);
+        Assert.Equal("DL2XYZ", main.Logbook.FormCallsign);
+        Assert.Equal("574", main.Logbook.FormRstReceived);
+        Assert.Equal("585", main.Logbook.FormRstSent);
+        main.Logbook.FormRstReceived = "584";
+        await pane.ReviewLogCommand.ExecuteAsync(null);
+        Assert.Equal("584", main.Logbook.FormRstReceived);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GuidedLive_LateConflictRequiresACallFromTheOperator(bool edited)
+    {
+        var (main, session, _, history, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC");
+        var pane = main.TxControls.GuidedQso;
+        await pane.StartLiveCommand.ExecuteAsync("Responder");
+        Arrive(session, history, 1, "DL2XYZ");
+        await ReadLiveAsync(pane);
+        if (edited) pane.SenderCall = "G3TEST";
+        session.RaiseCwIdDecoded(new(1, "DE G3TEST", "G3TEST", .9, 800, 28, CwDecoderBackend.Classical));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(edited ? "G3TEST" : "", pane.SenderCall);
+        await pane.AcceptPictureCommand.ExecuteAsync(null);
+        if (!edited)
+        {
+            Assert.True(pane.Reading);
+            pane.SenderCall = "G3TEST";
+            await pane.AcceptPictureCommand.ExecuteAsync(null);
+        }
+        Assert.Equal(QsoTurn.Report, pane.Turn);
+        Assert.True(pane.CanUseDefault);
+        pane.UseDefaultCommand.Execute(null);
+        Assert.Equal("595", pane.Report);
+        Assert.Contains("G3TEST DE PA1ABC", pane.OutgoingText);
+        await pane.ReviewCommand.ExecuteAsync(null);
+        Assert.True(pane.CanSend);
+        await main.LoadOperatorSettingsAsync();
+        Assert.False(pane.CanSend);
+        await pane.SendCommand.ExecuteAsync(null);
+        Assert.Empty(session.TransmitCalls);
+    }
+
+    [AvaloniaFact]
+    public async Task GuidedLive_RigDriftRevokesReviewEvenBeforeQueuedPollIsProcessed()
+    {
+        using var radio = new FakeRadioSessionService();
+        var original = new RadioState(14230000, RadioMode.Usb, false, -20, DateTimeOffset.UtcNow);
+        radio.LastKnownState = original;
+        var (main, session, _, _, _, _) = CreateMainViewModel(guidedCall: "PA1ABC", guidedRadio: radio);
+        session.GuidedRigToReturn = GuidedRig.Capture(radio);
+        var pane = main.TxControls.GuidedQso;
+        await pane.StartLiveCommand.ExecuteAsync("Caller");
+        await pane.ReviewCommand.ExecuteAsync(null);
+        radio.Push(original with { SignalStrengthDb = -3 });
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(pane.CanSend);
+        radio.PushConnectionEvent(new(RadioConnectionState.Disconnected, null, null, DateTimeOffset.UtcNow));
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(pane.CanSend);
+        await pane.ReviewCommand.ExecuteAsync(null);
+        Assert.True(pane.CanSend);
+        radio.Push(original with { Mode = RadioMode.Lsb });
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(pane.CanSend);
+        await pane.ReviewCommand.ExecuteAsync(null);
+        Assert.True(pane.CanSend);
+        radio.LastKnownState = original with { FrequencyHz = 14233000 };
+        await pane.SendCommand.ExecuteAsync(null);
+        Assert.False(pane.CanSend);
+        Assert.Empty(session.TransmitCalls);
+    }
+
+    [AvaloniaFact]
+    public async Task GuidedLive_ChangingReplyIdRequiresNewReviewAndStationFallbackIsExplicit()
+    {
+        var (main, session, _, history, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC");
+        var pane = main.TxControls.GuidedQso;
+        await pane.StartLiveCommand.ExecuteAsync("Responder");
+        Arrive(session, history, 1, "DL2XYZ");
+        await ReadLiveAsync(pane);
+        await pane.AcceptPictureCommand.ExecuteAsync(null);
+        pane.Report = "564";
+        await pane.ReviewCommand.ExecuteAsync(null);
+        pane.ReplyIdIndex = 1;
+        Assert.False(pane.CanSend);
+        await pane.ReviewCommand.ExecuteAsync(null);
+        pane.ReplyIdIndex = 2;
+        Assert.False(pane.CanSend);
+        await pane.ReviewCommand.ExecuteAsync(null);
+        pane.StationIds = true;
+        Assert.False(pane.CanSend);
+        await pane.ReviewCommand.ExecuteAsync(null);
+        Assert.Equal([GuidedIdentification.Fsk, GuidedIdentification.Cw, GuidedIdentification.Both,
+            GuidedIdentification.Station], session.GuidedReviews);
+        Assert.Empty(session.TransmitCalls);
+    }
+
+    [AvaloniaFact]
+    public async Task GuidedLive_StopEvenWhenPlaybackReturnsNormallyRequiresNewReview()
+    {
+        var (main, session, _, history, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC");
+        var pane = main.TxControls.GuidedQso;
+        await pane.StartLiveCommand.ExecuteAsync("Caller");
+        session.GuidedUnavailable = true;
+        await pane.ReviewCommand.ExecuteAsync(null);
+        Assert.False(pane.CanSend);
+        session.GuidedUnavailable = false;
+        await pane.ReviewCommand.ExecuteAsync(null);
+        session.TransmitGate = new();
+        var attempt = pane.SendCommand.ExecuteAsync(null);
+        Assert.True(main.TxControls.IsTransmitting);
+        pane.ResetCommand.Execute(null);
+        await pane.SendCommand.ExecuteAsync(null);
+        Assert.Single(session.TransmitCalls);
+        main.TxControls.StopTransmitCommand.Execute(null);
+        session.TransmitGate.SetResult();
+        await attempt;
+        Assert.False(pane.CanSend);
+        Assert.Equal("GuidedQso.Unsent", pane.Problem);
+        Assert.Equal(QsoTurn.Cq, pane.Turn);
+        session.TransmitGate = null;
+        session.CurrentReceptionSequence = 1;
+        await SendLiveAsync(pane);
+        Arrive(session, history, 1, "OLD1");
+        Assert.Empty(pane.Inbox.Pictures);
+        Arrive(session, history, 2, "NEW2");
+        await ReadLiveAsync(pane);
+        Assert.Equal("NEW2", pane.SenderCall);
+    }
+
+    [AvaloniaFact]
+    public async Task GuidedLive_LoadInterruptedByReplayCannotAdvance()
+    {
+        var loader = GuidedLoader();
+        var (main, session, _, history, _, _) = CreateMainViewModel(loader: loader, guidedCall: "PA1ABC");
+        var pane = main.TxControls.GuidedQso;
+        await pane.StartLiveCommand.ExecuteAsync("Responder");
+        Arrive(session, history, 1, "DL2XYZ");
+        pane.SelectedPicture = Assert.Single(pane.Inbox.Pictures);
+        loader.UseManualGating = true;
+        var load = pane.LoadPictureCommand.ExecuteAsync(null);
+        session.ReceptionSourceEpoch++;
+        Assert.Single(loader.PendingLoads).SetResult(loader.ResultToReturn!);
+        await load;
+        await pane.AcceptPictureCommand.ExecuteAsync(null);
+        Assert.False(pane.Reading);
+        Assert.Equal(QsoTurn.Cq, pane.Turn);
+        Assert.Empty(session.TransmitCalls);
+    }
+
+    [AvaloniaFact]
+    public async Task GuidedLive_NoPracticeFallbackForUnsetStation()
+    {
+        var (main, session, _, _, _, _) = CreateMainViewModel();
+        var pane = main.TxControls.GuidedQso;
+        await pane.StartLiveCommand.ExecuteAsync("Caller");
+        Assert.False(pane.Live);
+        Assert.Equal("GuidedQso.SetCall", pane.Problem);
+        await pane.SendCommand.ExecuteAsync(null);
+        Assert.Empty(session.TransmitCalls);
+    }
+}

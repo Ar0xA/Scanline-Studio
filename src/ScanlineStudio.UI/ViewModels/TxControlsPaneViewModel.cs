@@ -581,7 +581,8 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         _templateStore = templateStore;
         _imageSourceWriter = imageSourceWriter;
         _readyRackLogger = readyRackLogger;
-        GuidedQso = new(sstvSession, settingsStore, templateStore, preparer, macroTextResolver, localization, logger);
+        GuidedQso = new(sstvSession, radioSession, settingsStore, templateStore, preparer, macroTextResolver, localization,
+            logger, imageFileLoader, SendGuidedAsync);
 
         AvailableModes = sstvSession.AvailableModes;
         AvailableTargets = [.. AvailableModes.Select(m => (TxTarget)new SstvTarget(m)), new DrmTarget()];
@@ -861,6 +862,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     {
         Dispatcher.UIThread.Post(() =>
         {
+            GuidedQso.OnRadioChanged(state);
             ShowSwrMeter = _radioSession.Capabilities.HasFlag(RadioCapabilities.SwrMeter);
             ShowAlcMeter = _radioSession.Capabilities.HasFlag(RadioCapabilities.AlcMeter);
             ShowPowerMeter = _radioSession.Capabilities.HasFlag(RadioCapabilities.PowerMeter);
@@ -2077,11 +2079,12 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     /// Resend button's code-behind calls its command directly with no <c>CanExecute</c> re-check, and
     /// nothing calls <see cref="ResendSentFrameCommand"/>'s own <c>NotifyCanExecuteChanged</c>, so
     /// <see cref="CanResendSentFrame"/> is never actually consulted at runtime.</para></summary>
-    private async Task TransmitCoreAsync(IImageSource image, TxTarget target, TargetGeometry geometry, string? sourceFileName, bool refreshMacros, DrmSend? drm)
+    private async Task<bool> TransmitCoreAsync(IImageSource image, TxTarget target, TargetGeometry geometry, string? sourceFileName, bool refreshMacros, DrmSend? drm,
+        IGuidedTransmission? guided = null)
     {
         if (IsTargetLocked || IsRunningLoopbackSelfTest)
         {
-            return;
+            return false;
         }
 
         if ((target is DrmTarget) != (drm is not null))
@@ -2154,7 +2157,12 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
 
             _transmitCts.Token.ThrowIfCancellationRequested();
 
-            if (target is SstvTarget sstv)
+            if (guided != null)
+            {
+                await _sstvSession.TransmitGuidedAsync(guided, _transmitCts.Token);
+                _transmitCts.Token.ThrowIfCancellationRequested();
+            }
+            else if (target is SstvTarget sstv)
             {
                 await _sstvSession.TransmitAsync(sstv.Mode, image, _transmitCts.Token);
             }
@@ -2230,7 +2238,12 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
 
             OnTransmitEndedForDrmEstimate();
         }
+        return sentFrameOutcome == TxHistoryOutcome.Completed;
     }
+
+    private Task<bool> SendGuidedAsync(IGuidedTransmission tx) =>
+        TransmitCoreAsync(tx.Image, new SstvTarget(tx.Mode), tx.Mode.ToGeometry(), null,
+            refreshMacros: false, drm: null, guided: tx);
 
     /// <summary>Appends to <see cref="SentFrames"/>, newest first, evicting past
     /// <see cref="SentFramesCapacity"/>; like <c>RxImagePaneViewModel.AddPreviousFrameAsync</c>, the trimmed

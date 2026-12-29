@@ -37,12 +37,14 @@ public sealed partial class MainViewModelTests
         ColorEncoding: ColorEncoding.RgbSequential, LineSegments: []);
 
     private static (MainViewModel ViewModel, FakeSstvSessionService SstvSession, FakeReceivedImageBuffer ReceivedImage, FakeReceiveHistoryStore ReceiveHistoryStore, FakeFilePickerService FilePicker, FakeUrlLauncher UrlLauncher)
-        CreateMainViewModel(FakeFeedbackFormLauncher? feedbackForms = null, FakeVersionNoticeService? versionNotice = null, FakeUpdateChecker? updateChecker = null, FakeUpdatePreferencesService? updatePreferences = null, IServiceProvider? services = null, FakeTemplateStore? templates = null, FakeImageFileLoader? loader = null, FakeImageSourceWriter? writer = null)
+        CreateMainViewModel(FakeFeedbackFormLauncher? feedbackForms = null, FakeVersionNoticeService? versionNotice = null, FakeUpdateChecker? updateChecker = null, FakeUpdatePreferencesService? updatePreferences = null, IServiceProvider? services = null, FakeTemplateStore? templates = null, FakeImageFileLoader? loader = null, FakeImageSourceWriter? writer = null, string? guidedCall = null, FakeRadioSessionService? guidedRadio = null)
     {
         var sstvSession = new FakeSstvSessionService { AvailableModes = [TestMode] };
         var receiveHistoryStore = new FakeReceiveHistoryStore();
         var filePicker = new FakeFilePickerService();
         var settingsStore = new FakeSettingsStore();
+        if (guidedCall != null) settingsStore.Settings = settingsStore.Settings.WithSection(OperatorSettings.SectionKey,
+            new OperatorSettings { Callsign = guidedCall }, OperatorSettingsJsonContext.Default.OperatorSettings);
 
         var rxImage = new RxImagePaneViewModel(
             sstvSession,
@@ -84,7 +86,7 @@ public sealed partial class MainViewModelTests
             new FakeFilePickerService(),
             new FakeLocalizationService(),
             settingsStore,
-            new FakeRadioSessionService(),
+            guidedRadio ?? new FakeRadioSessionService(),
             new MacroTextResolver(),
             NullLogger<TxControlsPaneViewModel>.Instance,
             NullLogger<TxImageEditorPaneViewModel>.Instance,
@@ -113,7 +115,7 @@ public sealed partial class MainViewModelTests
             txControls,
             logbook,
             decoderTrace,
-            new FakeRadioSessionService(),
+            guidedRadio ?? new FakeRadioSessionService(),
             sstvSession,
             new FakeLocalizationService(),
             TestOptionsSettings.Create(settingsStore),

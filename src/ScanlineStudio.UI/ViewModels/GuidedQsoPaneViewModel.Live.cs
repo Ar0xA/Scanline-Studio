@@ -1,0 +1,361 @@
+using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using ScanlineStudio.Abstractions.Imaging;
+using ScanlineStudio.Abstractions.Radio;
+using ScanlineStudio.Abstractions.Sstv;
+using ScanlineStudio.Application;
+
+namespace ScanlineStudio.UI.ViewModels;
+
+public sealed partial class GuidedQsoPaneViewModel
+{
+    private readonly IImageFileLoader _loader;
+    private readonly IRadioSessionService _radio;
+    private readonly Func<IGuidedTransmission, Task<bool>> _send;
+    internal Func<ReplyContact, Task<bool>>? OpenLog { get; set; }
+    internal Func<string>? Keying { get; set; }
+
+    private SstvModeDefinition? _mode;
+    private IImageSource? _rendered;
+    private IGuidedTransmission? _approval;
+    private QsoCard? _approvedCard;
+    private GuidedPicture? _loaded;
+    private ReceiveHistoryEntry? _primary;
+    private ReplyContact? _draft;
+    private DateTimeOffset _started;
+    private DateTimeOffset _reportSentAt;
+    private bool _logOpened;
+    private bool _sending;
+    private long _revision;
+    private bool _senderEdited;
+    private ReceiveHistoryEntry? _shown;
+
+
+    [ObservableProperty] private bool _live;
+    [ObservableProperty] private SstvModeDefinition? _callingMode;
+    [ObservableProperty] private GuidedPicture? _selectedPicture;
+    [ObservableProperty] private string _senderCall = "";
+    [ObservableProperty] private string _theirReport = "";
+    [ObservableProperty] private string _echo = "";
+    [ObservableProperty] private bool _confirmedR;
+    [ObservableProperty] private bool _stationIds;
+
+    public IReadOnlyList<SstvModeDefinition> Modes => _session.AvailableModes;
+    public bool PracticeStep => !Live && Active && !Completed;
+    public bool Listening => Live && _exchange is { OurTurn: false } && !Completed;
+    public bool SendingStep => Live && _exchange is { OurTurn: true };
+    public bool Reading => Listening && _loaded != null && _loaded == SelectedPicture;
+    public bool ReadReport => Reading && Turn is QsoTurn.Report or QsoTurn.ConfirmAndReport;
+    public bool ReadAck => Reading && Turn is QsoTurn.ConfirmAndReport or QsoTurn.ConfirmAndClose;
+    public bool ShowStationChoice => Live && ShowReplyId;
+    public bool CanReview => SendingStep && _rendered != null && _mode != null;
+    public bool CanSend => CanReview && _approval != null;
+    public bool CanLog => Live && Completed && !_logOpened && _primary != null;
+    public bool ShowBuiltin => Active && _exchange!.OurTurn && (_layout == null || _problem == "IncompleteLayout");
+    public string IncomingCaption => !Live || _shown == null ? T("Incoming")
+        : T("Signal", _shown.ModeId, SnrDisplay.Format(_strings, _shown.SnrDb));
+    private string DefaultReport => _station.DefaultRst ?? OperatorSettings.DefaultRstFallback;
+    public bool CanUseDefault => Live && NeedsReport && GuidedQso.IsReport(DefaultReport);
+    public string DefaultLabel => T("Default", DefaultReport);
+    public string Status => Live ? T("Live", _mode?.DisplayName ?? "—") : T(Idle ? "Choose" : "Offline");
+    public string AcceptLabel => T(Turn == QsoTurn.Cq ? "AcceptCq" : "ForMe", _exchange?.Station ?? "");
+    public string SendLabel => Turn == QsoTurn.Cq ? T("SendCq") : T("SendTo", _exchange?.Peer ?? "—");
+    public string? ReviewSummary
+    {
+        get
+        {
+            if (_approval is not { } tx) return null;
+            var id = tx.Identification;
+            var ids = new List<string>();
+            if (id.FskIdEnabled)
+            {
+                ids.Add(T("Fsk") + " " + id.Callsign);
+                if (!string.IsNullOrEmpty(id.NrRstText)) ids.Add(T("ConfiguredNr", id.NrRstText));
+            }
+            if (id.CwEnabled) ids.Add(T("Cw") + " " + id.CwResolvedText);
+            var mode = tx.Mode.DisplayName;
+            if (tx.Rig is { FrequencyHz: > 0, Mode: { } modulation })
+                mode += " · " + _strings.GetString("Panes.RxImage.LatchedFrequencyWithModeFormat",
+                    tx.Rig.FrequencyHz.Value / 1_000_000m, modulation);
+            return T("ReviewSummary", mode, Math.Ceiling(tx.Duration.TotalSeconds),
+                ids.Count == 0 ? T("PictureOnly") : string.Join(" · ", ids), Keying?.Invoke() ?? "—");
+        }
+    }
+
+    private int Width => _mode?.ImageWidth ?? 320;
+    private int Height => _mode?.ImageHeight ?? 256;
+
+    [RelayCommand]
+    private Task StartLiveAsync(string role) => RunAsync("StartLive", async () =>
+    {
+        if (!Idle || role is not ("Caller" or "Responder")) return;
+        await LoadSettingsAsync();
+        if (_disposed) return;
+        var station = _station.Callsign?.Trim().ToUpperInvariant();
+        if (station == null || !GuidedQso.IsCall(station))
+        {
+            _problem = "SetCall";
+            return;
+        }
+        var caller = role == "Caller";
+        if (caller && CallingMode == null)
+        {
+            _problem = "SelectMode";
+            return;
+        }
+        Inbox.Prune();
+        Live = true;
+        _started = DateTimeOffset.UtcNow;
+        _mode = caller ? CallingMode : null;
+        _exchange = GuidedQso.Start(station, caller);
+        Report = "";
+        await PrepareAsync();
+    });
+
+    partial void OnSelectedPictureChanged(GuidedPicture? value)
+    {
+        if (!Listening) return;
+        ClearReading();
+        Incoming = null;
+        _shown = null;
+        _problem = null;
+        Refresh();
+    }
+
+    partial void OnSenderCallChanged(string value) => _senderEdited = true;
+
+    private void UpdateSuggestion(object? sender, PropertyChangedEventArgs args)
+    {
+        if (_loaded == null || sender != _loaded || _senderEdited) return;
+        var suggested = _loaded.Suggested ?? "";
+        var changed = SenderCall.Length != 0 && SenderCall != suggested;
+        SenderCall = changed ? "" : suggested;
+        _senderEdited = false;
+        if (_loaded.Conflict || changed)
+        {
+            _problem = "Conflict";
+            OnPropertyChanged(nameof(Problem));
+        }
+    }
+
+    private void ClearReading()
+    {
+        if (_loaded != null) _loaded.PropertyChanged -= UpdateSuggestion;
+        _loaded = null;
+        SenderCall = TheirReport = Echo = "";
+        ConfirmedR = false;
+    }
+
+    [RelayCommand]
+    private Task LoadPictureAsync() => RunAsync("LoadPicture", async () =>
+    {
+        if (!Listening) return;
+        var picture = SelectedPicture;
+        ClearReading();
+        Incoming = null;
+        _shown = null;
+        if (picture?.Entry == null || !Inbox.Eligible(picture))
+        {
+            Inbox.Prune();
+            _problem = "ChoosePicture";
+            return;
+        }
+        var image = await _loader.LoadOriginalAsync(picture.Entry.FilePath);
+        if (_disposed || SelectedPicture != picture) return;
+        if (!Inbox.Eligible(picture))
+        {
+            Inbox.Prune();
+            _problem = "ChoosePicture";
+            return;
+        }
+        Incoming = _rx.Blit(image);
+        _inset = image;
+        _shown = picture.Entry;
+        _loaded = picture;
+        _loaded.PropertyChanged += UpdateSuggestion;
+        SenderCall = picture.Suggested ?? "";
+        _senderEdited = false;
+        if (picture.Conflict) _problem = "Conflict";
+    });
+
+    [RelayCommand]
+    private Task AcceptPictureAsync() => RunAsync("AcceptPicture", async () =>
+    {
+        if (!Reading || _exchange is not { } q || _loaded is not { Entry: { } entry } picture) return;
+        if (!Inbox.Eligible(picture))
+        {
+            ClearReading();
+            Inbox.Prune();
+            _problem = "ChoosePicture";
+            return;
+        }
+        var sender = SenderCall.Trim().ToUpperInvariant();
+        var report = ReadReport ? TheirReport.Trim() : null;
+        var echo = ReadAck && !string.IsNullOrWhiteSpace(Echo) ? Echo.Trim() : null;
+        var card = new QsoCard(q.Turn, sender, q.Turn == QsoTurn.Cq ? null : q.Station, report,
+            ReadAck && ConfirmedR, echo);
+        if (q.Accept(card) is not { } accepted)
+        {
+            _problem = !GuidedQso.IsCall(sender) || sender == q.Station || (q.Peer != null && sender != q.Peer)
+                ? "CheckSender" : ReadReport && !GuidedQso.IsReport(report) ? "InvalidReport" : "CheckAck";
+            return;
+        }
+        var mode = Modes.FirstOrDefault(m => m.Id == entry.ModeId);
+        if (mode == null)
+        {
+            _problem = "SelectMode";
+            return;
+        }
+        if (q.Turn == QsoTurn.Cq) _started = entry.ReceivedAt;
+        if (ReadReport) _primary = entry;
+        _mode ??= mode;
+        _exchange = accepted;
+        ClearReading();
+        SelectedPicture = null;
+        Inbox.AdvancePast(picture.Sequence);
+        await PrepareAsync();
+    });
+
+    internal void OnRadioChanged(RadioState state)
+    {
+        if (_disposed || _approval is not { } tx) return;
+        if (tx.Rig.FrequencyHz != state.FrequencyHz || tx.Rig.Mode != state.Mode ||
+            tx.Rig != GuidedRig.Capture(_radio)) RadioChanged();
+    }
+
+    private void RadioChanged()
+    {
+        Revoke();
+        _problem = "RigChanged";
+        OnPropertyChanged(nameof(Problem));
+    }
+
+    internal void StationSettingsChanged()
+    {
+        if (Live && !_disposed) Revoke();
+    }
+
+    private void Revoke()
+    {
+        _revision++;
+        _approvedCard = null;
+        _approval = null;
+        OnPropertyChanged(nameof(CanSend));
+        OnPropertyChanged(nameof(ReviewSummary));
+    }
+
+    partial void OnReplyIdIndexChanged(int value) => Revoke();
+    partial void OnStationIdsChanged(bool value) => Revoke();
+
+    [RelayCommand]
+    private void UseDefault()
+    {
+        if (_disposed || Busy || !CanUseDefault) return;
+        Action(_log, "UseDefault");
+        Report = DefaultReport;
+    }
+
+    [RelayCommand]
+    private void UseBuiltIn()
+    {
+        if (_disposed || Busy || !ShowBuiltin || Turn == null) return;
+        Action(_log, "UseBuiltIn");
+        _layout = QsoCardLayout.BuiltIn(Turn.Value);
+        Render();
+    }
+
+    private GuidedIdentification Identification => _exchange!.IsCaller || StationIds
+        ? GuidedIdentification.Station : (GuidedIdentification)ReplyIdIndex;
+
+    [RelayCommand]
+    private Task ReviewAsync() => RunAsync("Review", async () =>
+    {
+        Revoke();
+        if (!CanReview || _exchange is not { } q || _mode == null || _rendered == null ||
+            q.Prepare(Report) is not { } card) return;
+        var image = _rendered;
+        var choice = Identification;
+        var revision = _revision;
+        var tx = await _session.ReviewGuidedAsync(_mode, image, q.Station, choice);
+        if (_disposed || revision != _revision || _exchange != q || _rendered != image || choice != Identification || q.Prepare(Report) != card) return;
+        if (tx == null)
+        {
+            _problem = "CheckId";
+            return;
+        }
+        if (tx.Rig != GuidedRig.Capture(_radio))
+        {
+            RadioChanged();
+            return;
+        }
+        Outgoing = _tx.Blit(tx.Image);
+        _approvedCard = card;
+        _approval = tx;
+    });
+
+    [RelayCommand]
+    private Task SendAsync() => !CanSend ? Task.CompletedTask : RunAsync("Send", async () =>
+    {
+        if (_exchange is not { } q || _approval is not { } approved || _approvedCard is not { } card ||
+            card != q.Prepare(Report)) return;
+        if (approved.Rig != GuidedRig.Capture(_radio))
+        {
+            RadioChanged();
+            return;
+        }
+        Revoke();
+        _sending = true;
+        try
+        {
+            if (!await _send(approved))
+            {
+                if (q.Prepare(Report) != card) Render();
+                _problem = "Unsent";
+                return;
+            }
+        }
+        finally
+        {
+            _sending = false;
+        }
+        if (_disposed || _exchange != q) return;
+        if (card.Report != null) _reportSentAt = DateTimeOffset.UtcNow;
+        // This read is a cutoff for all older starts, including pending dispatcher posts.
+        // It is never used to assign an ID or a saved image to a reception.
+        Inbox.AdvancePast(_session.CurrentReceptionSequence);
+        Sent(q, card);
+        await PrepareAsync();
+    });
+
+    [RelayCommand]
+    private Task ReviewLogAsync() => RunAsync("ReviewLog", async () =>
+    {
+        if (!CanLog || OpenLog == null || _primary == null ||
+            _exchange is not { Peer: { } peer, Received: { } received, Sent: { } sent }) return;
+        if (_draft == null)
+        {
+            var reception = new ContactReception();
+            reception.Record(_primary);
+            reception.ReceiveReport(received);
+            _draft = new(reception, peer, null, null, null, _primary.ModeId, _started, _primary.FrequencyHz, _primary.RigMode);
+            reception.Complete(new(_draft, sent, _reportSentAt));
+        }
+        _logOpened = await OpenLog(_draft);
+    });
+
+    private void ResetLive()
+    {
+        Live = false;
+        StationIds = false;
+        _mode = null;
+        _rendered = null;
+        _primary = null;
+        _shown = null;
+        _draft = null;
+        _logOpened = false;
+        ClearReading();
+        SelectedPicture = null;
+        Revoke();
+    }
+}

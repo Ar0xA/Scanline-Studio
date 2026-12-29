@@ -10,6 +10,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using ScanlineStudio.Abstractions.Localization;
 using ScanlineStudio.Application;
+using ScanlineStudio.Abstractions.Imaging;
+using ScanlineStudio.Settings;
 using ScanlineStudio.Core.Localization;
 using ScanlineStudio.UI.Settings;
 using ScanlineStudio.UI.Tests;
@@ -195,7 +197,8 @@ public sealed class OperatorWorkflowTests
         {
             App.ApplyFontScale(scale);
             var session = new FakeSstvSessionService { AvailableModes = [RealWindowTestSupport.TestMode] };
-            var vm = CreateMain(session, locale, services, new FakeTemplateStore(), realImages: true);
+            var arrivals = new FakeReceiveHistoryStore();
+            var vm = CreateMain(session, locale, services, new FakeTemplateStore(), realImages: true, arrivals);
             window = new MainWindow { Width = 1280, Height = 720, DataContext = vm };
             window.Show();
             Dispatcher.UIThread.RunJobs();
@@ -225,6 +228,49 @@ public sealed class OperatorWorkflowTests
             Click(Find(pane.AdvanceCommand), window);
             Assert.Equal(QsoTurn.ConfirmAndReport, pane.Turn);
             Assert.Empty(session.TransmitCalls);
+
+            Click(Find(pane.ResetCommand), window);
+            var live = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "LiveResponder");
+            CheckVisible(live, window);
+            Click(live, window);
+            Assert.True(pane.Listening);
+            void Receive(long sequence)
+            {
+                session.IsLiveReceptionStart = true;
+                session.CurrentReceptionSequence = sequence;
+                session.RaiseModeDetected(RealWindowTestSupport.TestMode);
+                session.RaiseStationIdDecoded(new("DL2XYZ", ReceptionSequence: sequence));
+                arrivals.RaiseRecorded(new ReceiveHistoryEntry($"rx-{sequence}", DateTimeOffset.UtcNow,
+                    RealWindowTestSupport.TestMode.Id, "contact.png", null, ReceiveDecodeState.Completed) { ReceptionId = sequence });
+                Dispatcher.UIThread.RunJobs();
+                pane.SelectedPicture = Assert.Single(pane.Inbox.Pictures);
+                Dispatcher.UIThread.RunJobs();
+                Click(Find(pane.LoadPictureCommand), window);
+                Assert.True(pane.Reading);
+            }
+            Receive(1);
+            Click(Find(pane.AcceptPictureCommand), window);
+            pane.Report = "574";
+            Dispatcher.UIThread.RunJobs();
+            var send = Find(pane.SendCommand);
+            CheckVisible(send, window);
+            Assert.False(send.IsEffectivelyEnabled);
+            Click(Find(pane.ReviewCommand), window);
+            Assert.Empty(session.TransmitCalls);
+            Assert.True(send.IsEffectivelyEnabled);
+            Click(send, window);
+            Assert.Single(session.TransmitCalls);
+            Receive(2);
+            CheckVisible(Find(pane.AcceptPictureCommand), window);
+            pane.TheirReport = "585";
+            pane.ConfirmedR = true;
+            pane.Echo = "574";
+            Dispatcher.UIThread.RunJobs();
+            Click(Find(pane.AcceptPictureCommand), window);
+            Assert.Equal(QsoTurn.ConfirmAndClose, pane.Turn);
+            Assert.Contains("R 585", pane.OutgoingText);
+            Assert.Single(session.TransmitCalls);
+
         }
         finally
         {
@@ -251,10 +297,13 @@ public sealed class OperatorWorkflowTests
         Assert.InRange(bottom.Y, 1, window.ClientSize.Height);
     }
 
-    private static MainViewModel CreateMain(FakeSstvSessionService session, ILocalizationService locale, IServiceProvider services, FakeTemplateStore templates, bool realImages = false)
+    private static MainViewModel CreateMain(FakeSstvSessionService session, ILocalizationService locale, IServiceProvider services, FakeTemplateStore templates, bool realImages = false, FakeReceiveHistoryStore? arrivals = null)
     {
         var store = new FakeSettingsStore();
-        var history = new FakeReceiveHistoryStore();
+        var history = arrivals ?? new FakeReceiveHistoryStore();
+        if (arrivals != null)
+            store.Settings = store.Settings.WithSection(OperatorSettings.SectionKey, new OperatorSettings { Callsign = "PA1ABC" },
+                OperatorSettingsJsonContext.Default.OperatorSettings);
         var radio = new FakeRadioSessionService();
         var picker = new FakeFilePickerService();
         var log = new FakeLogbookSessionService();
@@ -266,7 +315,8 @@ public sealed class OperatorWorkflowTests
                 NullLogger<QsoLinkWindowViewModel>.Instance, new FakeReceivedFrameExporter(), picker, store, urls,
                 new FakeClipboardImageService(), NullLogger<ImageViewerWindowViewModel>.Instance,
                 new FakeRxAudioAutoSaver(), new FakeRxStationIdAttacher()),
-            new TxControlsPaneViewModel(session, new FakeImageFileLoader(), new FakeStockImageLibrary(),
+            new TxControlsPaneViewModel(session, new FakeImageFileLoader
+                { ResultToReturn = arrivals == null ? null : RealWindowTestSupport.CreateSource(320, 240) }, new FakeStockImageLibrary(),
                 realImages ? new Core.Imaging.TransmitImagePreparer(RealWindowTestSupport.FontPath) : new FakeTransmitImagePreparer(),
                 picker, locale, store, radio, new MacroTextResolver(),
                 NullLogger<TxControlsPaneViewModel>.Instance, NullLogger<TxImageEditorPaneViewModel>.Instance,

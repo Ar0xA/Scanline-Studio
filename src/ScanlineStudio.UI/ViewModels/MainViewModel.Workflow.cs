@@ -27,6 +27,13 @@ public partial class MainViewModel
     private void ConnectWorkflow()
     {
         RxImage.GuidedInbox = TxControls.GuidedQso.Inbox;
+        TxControls.GuidedQso.Keying = () => KeyingDisplay;
+        TxControls.GuidedQso.OpenLog = async contact =>
+        {
+            if (!await Logbook.OpenDraftAsync(contact, null)) return false;
+            SelectedTabIndex = LogbookTabIndex;
+            return true;
+        };
         RxImage.PropertyChanged += OnReceptionChanged;
         RxHistory.PropertyChanged += (_, e) =>
         {

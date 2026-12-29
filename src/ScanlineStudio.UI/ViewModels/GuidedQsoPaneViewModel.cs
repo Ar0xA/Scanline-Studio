@@ -13,8 +13,8 @@ namespace ScanlineStudio.UI.ViewModels;
 
 public sealed record QsoLayoutChoice(string? Id, string Name);
 
-/// <summary>One station, one exchange. Rehearsals operate only on local images. No radio,
-/// session or logbook commands are available to the simulator.</summary>
+/// <summary>One station, one exchange. Practice advances only on simulated turns.
+/// Live contacts require an explicit review and a separate send command for every picture.</summary>
 public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
 {
     private readonly ISstvSessionService _session;
@@ -39,10 +39,15 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     private bool _disposed;
     private string? _problem;
 
-    public GuidedQsoPaneViewModel(ISstvSessionService session, ISettingsStore settings, ITemplateStore templates, ITransmitImagePreparer preparer,
-        IMacroTextResolver macros, ILocalizationService strings, ILogger logger)
+    public GuidedQsoPaneViewModel(ISstvSessionService session, IRadioSessionService radio, ISettingsStore settings, ITemplateStore templates, ITransmitImagePreparer preparer,
+        IMacroTextResolver macros, ILocalizationService strings, ILogger logger,
+        IImageFileLoader loader, Func<IGuidedTransmission, Task<bool>> send)
     {
+        _radio = radio;
+        _loader = loader;
+        _send = send;
         _session = session;
+        _callingMode = session.AvailableModes.Count > 0 ? session.AvailableModes[0] : null;
         Inbox = new(session, strings);
         _settings = settings;
         _templates = templates;
@@ -75,16 +80,17 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     public bool NeedsReport => _exchange is { OurTurn: true, Turn: QsoTurn.Report or QsoTurn.ConfirmAndReport };
     public bool CanFinish => Turn == QsoTurn.Final73;
     public bool Completed => Turn == QsoTurn.Complete;
-    public bool CanAdvance => Active && !Completed && _problem == null && (_exchange?.OurTurn == false || Outgoing != null);
+    public bool CanAdvance => PracticeStep && _problem == null && (_exchange?.OurTurn == false || Outgoing != null);
     public string? Problem => _problem != null ? T(_problem) : InSetup && HasMissingSlot ? T("Missing") : null;
     public string? Contact => _exchange is { } q
         ? T(q.IsCaller ? "Caller" : "Responder", q.Station, q.Peer ?? "—") : null;
     public string Title => _exchange is not { } q ? T(InSetup ? "Setup" : "Start") :
-        Completed ? T("Complete") : T(q.OurTurn ? "MyTurn" : "TheirTurn", (int)q.Turn + 1, T(q.Turn.ToString()));
+        Completed ? T(Live ? "ContactComplete" : "Complete") : T(q.OurTurn ? "MyTurn" : Reading ? "ReadTurn" : "TheirTurn", (int)q.Turn + 1, T(q.Turn.ToString()));
     public string Reports => T("Reports", _exchange?.Sent ?? "—", _exchange?.Received ?? "—");
     public string ActionLabel => T(_exchange?.OurTurn == true ? "SimulateSend" : "SimulateReceive");
     public string? OutgoingText { get; private set; }
     public bool NoIncoming => Incoming == null;
+    public string EmptyCaption => T(Listening ? "NoPictures" : "NoIncoming");
     public string PreviewTitle => T(_exchange?.OurTurn == false ? "LastSent" : "Outgoing");
     public Bitmap? Preview => _exchange?.OurTurn == false ? _lastSent : Outgoing;
     public string? PreviewText => _exchange?.OurTurn == false ? _lastSentText : OutgoingText;
@@ -239,19 +245,24 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     {
         if (_exchange is not { } q) return;
         if (q.OurTurn)
-        {
-            _lastSent = Outgoing;
-            _lastSentText = OutgoingText;
-            (_sent, _tx) = (_tx, _sent);
-            _exchange = q.AfterSuccessfulSend(q.Prepare(Report) ?? throw new InvalidOperationException());
-        }
+            Sent(q, q.Prepare(Report) ?? throw new InvalidOperationException());
         else
             ReceiveExample();
         await PrepareAsync();
     });
 
+    private void Sent(GuidedQso q, QsoCard card)
+    {
+        _lastSent = Outgoing;
+        _lastSentText = OutgoingText;
+        (_sent, _tx) = (_tx, _sent);
+        _exchange = q.AfterSuccessfulSend(card);
+    }
+
     private async Task PrepareAsync()
     {
+        Revoke();
+        _rendered = null;
         _layout = null;
         Outgoing = null;
         OutgoingText = null;
@@ -266,7 +277,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
             _ => throw new InvalidOperationException(),
         };
         var layout = id == null ? QsoCardLayout.BuiltIn(q.Turn)
-            : await _templates.LoadLayoutAsync(id, 320, 256, _inset);
+            : await _templates.LoadLayoutAsync(id, Width, Height, _inset);
         if (_disposed || _exchange != q) return;
         _layout = layout;
         Render();
@@ -274,28 +285,34 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
 
     private IImageSource? Compose(TemplateDocument layout, QsoCard card)
     {
-        var filled = QsoCardLayout.Fill(layout, card, _macros, _station, peerGrid: "JO62");
+        var filled = QsoCardLayout.Fill(layout, card, _macros, _station, peerGrid: Live ? null : "JO62");
         if (filled == null) return null;
         if (card.From == _exchange?.Station)
             OutgoingText = string.Join(" · ", filled.Elements.OfType<TemplateTextElement>().Select(t => t.Content));
-        return _preparer.ApplyTemplate(new BlankImageSource(320, 256, new(0, 0, 0)), filled);
+        return _preparer.ApplyTemplate(new BlankImageSource(Width, Height, new(0, 0, 0)), filled);
     }
 
     partial void OnReportChanged(string value)
     {
-        if (!Busy && NeedsReport) Render();
+        if (NeedsReport && !_sending) Render();
     }
 
     private void Render()
     {
         if (_disposed || _layout == null) return;
+        Revoke();
+        _rendered = null;
         Outgoing = null;
         OutgoingText = null;
         _problem = null;
         try
         {
-            if (_exchange?.Prepare(Report) is not { } card) _problem = "InvalidReport";
-            else if (Compose(_layout, card) is { } output) Outgoing = _tx.Blit(output);
+            if (_exchange?.Prepare(Report) is not { } card) _problem = Live && Report.Length == 0 ? "NoReport" : "InvalidReport";
+            else if (Compose(_layout, card) is { } output)
+            {
+                Outgoing = _tx.Blit(output);
+                _rendered = output;
+            }
             else _problem = "IncompleteLayout";
         }
         catch (Exception ex)
@@ -309,9 +326,11 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void Finish()
     {
-        if (Busy || _exchange is not { CanFinish: true } q) return;
+        if (_disposed || Busy || _exchange is not { Turn: QsoTurn.Final73 } q) return;
         Action(_log, "Finish");
         _exchange = q.Finish();
+        Revoke();
+        _rendered = null;
         Outgoing = null;
         OutgoingText = null;
         _layout = null;
@@ -325,6 +344,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         if (Busy || _disposed) return;
         Action(_log, "Reset");
         _exchange = null;
+        ResetLive();
         _layout = null;
         _inset = null;
         Incoming = Outgoing = _lastSent = null;
@@ -361,6 +381,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     public void Dispose()
     {
         _disposed = true;
+        ClearReading();
         _strings.CultureChanged -= Refresh;
         _rx.Dispose();
         _tx.Dispose();

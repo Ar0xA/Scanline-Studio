@@ -582,12 +582,14 @@ public partial class MainViewModel : ViewModelBase
     /// when the editor opened, since that field is not itself reloaded by this method.</summary>
     public async Task LoadOperatorSettingsAsync()
     {
+        TxControls.GuidedQso.StationSettingsChanged();
         try
         {
             var snapshot = await _optionsSettingsService.LoadAsync();
             Callsign = snapshot.Callsign;
             DefaultRst = snapshot.DefaultRst;
             _keying = (snapshot.RadioBackendId, snapshot.HamlibPttType);
+            TxControls.GuidedQso.StationSettingsChanged();
             OnPropertyChanged(nameof(KeyingDisplay));
             ActiveEditor?.RefreshOperatorSettings(new OperatorSettings
             {

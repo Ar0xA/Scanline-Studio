@@ -1210,6 +1210,7 @@ public sealed partial class RadioStatusViewModel : ViewModelBase
             // real connection (see CatLinked's own doc comment), and this is what lets CatLinked go
             // dark for the first, optimistic one and relight only for the genuinely-confirmed second.
             CatLinked = _radioSession.IsGenuinelyConnected;
+            TxControls?.GuidedQso.StationSettingsChanged();
 
             // spec/18-path-to-1.0.md High item 10, round-1 plan-review blocker: IsKeyed is only
             // ever refreshed by a SUCCESSFUL poll (OnStateChanged above) -- a transport failure
