@@ -34,6 +34,16 @@ internal sealed unsafe partial class MiniAudioCaptureSession : IDisposable
     private static readonly TimeSpan CloseTimeout = TimeSpan.FromSeconds(5);
 
     private readonly IntPtr _handle;
+    private readonly CaptureLossCounter? _loss;
+    private int _lastOverruns;
+
+    // Called only by the drain thread or after it has joined. Never take the
+    // lifetime lock here, since Dispose holds its writer while joining us.
+    private void ObserveLoss()
+    {
+        if (_loss != null)
+            _loss.Observe(ref _lastOverruns, NativeAudio.scanline_audio_capture_session_overrun_count(_handle));
+    }
     private readonly Thread _drainThread;
     private volatile bool _stopping;
 
@@ -69,11 +79,12 @@ internal sealed unsafe partial class MiniAudioCaptureSession : IDisposable
     /// (default) reproduces today's exact pre-existing behavior -- the device opens with 1
     /// channel, unchanged. <see cref="AudioChannelSource.Left"/>/<see cref="AudioChannelSource.Right"/>
     /// open the device with 2 channels instead and extract only the named one.</param>
+    /// <param name="loss">Engine-owned loss revision, retained across capture sessions.</param>
     public MiniAudioCaptureSession(
         string deviceId, int sampleRate, ILogger logger, int ringCapacityFrames = 16384,
         ThreadPriority? drainThreadPriority = null, int periodSizeInFrames = 0, int periods = 0,
         AudioChannelSource channelSource = AudioChannelSource.Mono,
-        bool loopback = false)
+        bool loopback = false, CaptureLossCounter? loss = null)
     {
         // Functional-audit fix (Tier A Batch 1 re-audit round 2): validated BEFORE the native
         // device even opens, not just to avoid the leak below -- AudioDeviceSettings.CaptureThreadPriority
@@ -106,6 +117,7 @@ internal sealed unsafe partial class MiniAudioCaptureSession : IDisposable
         }
 
         _logger = logger;
+        _loss = loss;
 
         // Opus-review fix: this session never held its own reference to the native context --
         // only MiniAudioDeviceEnumerator did, so a live capture session's continued correctness
@@ -395,6 +407,7 @@ internal sealed unsafe partial class MiniAudioCaptureSession : IDisposable
 
             if (framesRead > 0)
             {
+                ObserveLoss();
                 // A fresh copy, not a view into the reused scratch buffer -- see SamplesAvailable's
                 // own doc comment for why. This allocates once per drain iteration, which is fine
                 // here: this thread has no hard real-time constraint (only the native callback
@@ -539,6 +552,7 @@ internal sealed unsafe partial class MiniAudioCaptureSession : IDisposable
                 {
                     _drainThread.Join();
                 }
+                ObserveLoss();
 
                 // Run the native close on its own thread and bound the wait -- see CloseTimeout's doc
                 // comment for why this is necessary (a confirmed, reproducible hang otherwise). A P/Invoke
@@ -580,5 +594,19 @@ internal sealed unsafe partial class MiniAudioCaptureSession : IDisposable
 
         [LoggerMessage(Level = LogLevel.Warning, Message = "Capture session's native close (during a failed construction) timed out -- the device may have been unplugged; its MiniAudioContext reference was deliberately not released")]
         public static partial void CaptureCloseTimedOutDuringConstruction(ILogger logger);
+    }
+}
+
+// Each session owns its native count. Only the revision is shared across sessions.
+internal sealed class CaptureLossCounter
+{
+    private long _revision;
+    internal long Revision => Interlocked.Read(ref _revision);
+
+    internal void Observe(ref int last, int count)
+    {
+        if (count == last) return;
+        last = count;
+        Interlocked.Increment(ref _revision);
     }
 }

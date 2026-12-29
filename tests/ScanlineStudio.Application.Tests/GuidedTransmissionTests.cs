@@ -23,6 +23,10 @@ public sealed class GuidedTransmissionTests
     }
 
     [Theory]
+    [InlineData("overrun")]
+    [InlineData("overrun-at-stop")]
+    [InlineData("standalone-id")]
+    [InlineData("standalone-nr")]
     [InlineData("queued-busy")]
     [InlineData("off-failed")]
     [InlineData("off-replaced")]
@@ -106,6 +110,32 @@ public sealed class GuidedTransmissionTests
         Observe();
         Assert.Equal(GuidedChannelState.Ready, watch.Status);
 
+        if (scenario is "overrun" or "standalone-id" or "standalone-nr")
+        {
+            var ids = 0;
+            service.StationIdDecoded += _ => ids++;
+            if (scenario == "overrun") h.Audio.CaptureOverrunCount++;
+            else h.Decoder.OnPushSamples = _ => h.Decoder.RaiseStationIdDecoded(
+                scenario == "standalone-nr" ? new(NrText: "595123") : new("DL2XYZ"));
+            Observe();
+            h.Decoder.OnPushSamples = null;
+            Assert.Equal(scenario == "overrun" ? 0 : 1, ids);
+            for (int i = 0; i < 20; i++)
+            {
+                Assert.Equal(GuidedChannelState.Listening, watch.Status);
+                Observe();
+            }
+            Assert.Equal(GuidedChannelState.Ready, watch.Status);
+            return;
+        }
+        if (scenario == "overrun-at-stop")
+        {
+            h.Audio.OnStopCaptureAsync = () => { h.Audio.CaptureOverrunCount++; return Task.CompletedTask; };
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.TransmitGuidedAsync(tx));
+            Assert.Empty(h.Radio.PttCalls);
+            Assert.Empty(h.Audio.PlaybackSamples);
+            return;
+        }
         if (scenario.StartsWith("off-", StringComparison.Ordinal))
         {
             if (scenario == "off-timeout") h.Radio.HangOnCallNumber = 2;
@@ -295,7 +325,7 @@ public sealed class GuidedTransmissionTests
         public FakeSstvDecoder Decoder { get; } = new() { SampleRate = 11025 };
         public SstvSessionService Session { get; }
 
-        public Station(bool fsk, bool cw, bool realEncoder, TimeSpan? timeout = null, TimeProvider? clock = null)
+        public Station(bool fsk, bool cw, bool realEncoder, TimeSpan? timeout = null, TimeProvider? clock = null, ISstvDecoder? live = null)
         {
             var settings = new FakeSettingsStore
             {
@@ -313,7 +343,7 @@ public sealed class GuidedTransmissionTests
                     }, StationIdSettingsJsonContext.Default.StationIdSettings),
             };
             Session = new SstvSessionService(Audio, Devices, new FakeAudioDeviceMuteQuery(), settings,
-                Decoder,
+                live ?? Decoder,
                 realEncoder ? new AnalogFmSstvEncoder(11025) : new FakeSstvEncoder(),
                 new MacroTextResolver(), new FakeWaterfallSource(), new FakeReceivedImageBuffer(), Radio,
                 new FakeCwIdDecoder(), NullLogger<SstvSessionService>.Instance, timeout, null, null, null)
@@ -494,5 +524,49 @@ public sealed class GuidedTransmissionTests
             Assert.True(service.CurrentGuidedIdentity?.Conflict);
             Assert.Equal("PA1ABC", service.CurrentGuidedIdentity?.Fsk);
         }
+    }
+
+    [Fact]
+    public async Task AutomaticCqWaitsAfterStandaloneFskDecodedFromAudio()
+    {
+        const int rate = 11025;
+        var segments = FskStationIdEncoder.Generate("W1AW", null);
+        var signal = AnalogFmSstvEncoder.RenderSegments(segments, rate).ToArray();
+        using var decoder = new RestartableSstvDecoder(new SstvDecoderSettings().Resolve(), rate);
+        var clock = new MeterClock();
+        var h = new Station(true, false, false, clock: clock, live: decoder);
+        await using var service = h.Session;
+        using var states = new System.Reactive.Subjects.Subject<RadioState>();
+        using var connections = new System.Reactive.Subjects.Subject<RadioConnectionEvent>();
+        h.Radio.StateChanges = states;
+        h.Radio.ConnectionEvents = connections;
+        h.Radio.Capabilities = RadioCapabilities.PttControl | RadioCapabilities.SignalMeter;
+        h.Radio.IsGenuinelyConnected = true;
+        h.Radio.LastKnownState = new RadioState(14230000, RadioMode.Usb, false, -50, clock.GetUtcNow());
+        await service.StartReceivingAsync();
+        var mode = SstvModeRegistry.Rm12;
+        using var watch = new GuidedChannelWatch(h.Radio, service, clock, CancellationToken.None);
+        watch.BeginTurn();
+        var tx = Assert.IsAssignableFrom<IGuidedTransmission>(await service.ReviewGuidedAsync(mode,
+            Image(mode.ImageWidth, mode.ImageHeight), "PA1ABC", GuidedIdentification.Fsk, automatic: watch));
+        var chunk = 0;
+        var heard = -1;
+        service.StationIdDecoded += info => { if (info.Callsign == "W1AW") heard = chunk; };
+        var audio = new float[32 * 2756];
+        signal.CopyTo(audio, 15 * 2756);
+        for (;chunk<32;chunk++)
+        {
+            clock.Advance();
+            var state = new RadioState(14230000, RadioMode.Usb, false, -50, clock.GetUtcNow());
+            h.Radio.LastKnownState = state;
+            h.Audio.PushCapturedSamples(audio.AsMemory(chunk * 2756, 2756));
+            states.OnNext(state);
+            if (heard >= 0 && chunk >= 20) break;
+        }
+        Assert.True(heard >= 0, "Decoder did not hear W1AW");
+        Assert.Equal(GuidedChannelState.Listening, watch.Status);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.TransmitGuidedAsync(tx));
+        Assert.Empty(h.Radio.PttCalls);
+        Assert.Empty(h.Audio.PlaybackSamples);
     }
 }

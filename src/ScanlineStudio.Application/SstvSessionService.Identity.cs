@@ -78,6 +78,9 @@ public sealed partial class SstvSessionService
 
     private void ObserveFsk(FskStationIdDecodedInfo info)
     {
+        // An ordinary ID (including NR only) is channel activity even when the
+        // decoder never locks a picture. Keep sender attribution independent.
+        if (_inLivePush) Interlocked.Increment(ref _inputInterruptions);
         // A missed VIS leaves the previous sequence in place. Only accept calls in the
         // five seconds of live samples following the first completed image, never NR alone.
         if (info.Callsign == null || !_inLivePush || _tailStart is not { } start) return;

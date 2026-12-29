@@ -27,6 +27,8 @@ public sealed class FakeAudioEngine : IAudioEngine
     private bool _disposed;
 
     private int _captureOverrunCount;
+    private long _captureLossRevision;
+    public long? CaptureLossRevision => Interlocked.Read(ref _captureLossRevision);
 
     public bool IsCapturing { get; private set; }
 
@@ -45,7 +47,11 @@ public sealed class FakeAudioEngine : IAudioEngine
     public int CaptureOverrunCount
     {
         get => IsCapturing ? _captureOverrunCount : 0;
-        set => _captureOverrunCount = value;
+        set
+        {
+            if (Interlocked.Exchange(ref _captureOverrunCount, value) != value)
+                Interlocked.Increment(ref _captureLossRevision);
+        }
     }
 
     public event Action<ReadOnlyMemory<float>>? SamplesCaptured;

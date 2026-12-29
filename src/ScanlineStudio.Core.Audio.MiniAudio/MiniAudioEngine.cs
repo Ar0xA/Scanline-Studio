@@ -233,6 +233,9 @@ public sealed partial class MiniAudioEngine : IAudioEngine
     /// why it's an accepted, not fixed, tradeoff).</summary>
     public int CaptureOverrunCount => _captureSession?.OverrunCount ?? 0;
 
+    private readonly CaptureLossCounter _captureLoss = new();
+    public long? CaptureLossRevision => _captureLoss.Revision;
+
     /// <summary>Piece Band-1 (pre-Phase-2 audit): the most recent exception thrown by a
     /// <see cref="SamplesCaptured"/> subscriber, or null if none has thrown. Round-2 functional-
     /// audit fix: this used to pass through to the active capture session's own
@@ -491,10 +494,8 @@ public sealed partial class MiniAudioEngine : IAudioEngine
     /// this fix introduces or a gap it closes.</summary>
     private async Task DisposeCaptureSessionAsync(MiniAudioCaptureSession session)
     {
-        // Checked once here, at the single point every capture-stop path (explicit StopCaptureAsync
-        // and engine-teardown DisposeAsync) funnels through -- never polled live on the drain thread
-        // itself (see docs/logging-guidelines.md's hot-path rule). A non-zero count means RX samples
-        // were silently dropped during this session; today that was completely invisible.
+        // Log only at shutdown. The drain thread publishes a separate nonblocking
+        // revision for Guided QSO without logging on the audio path.
         if (session.OverrunCount > 0)
         {
             Log.CaptureOverrunsDetected(_logger, session.OverrunCount);
@@ -526,7 +527,7 @@ public sealed partial class MiniAudioEngine : IAudioEngine
             var sessionLogger = _loggerFactory?.CreateLogger<MiniAudioCaptureSession>() ?? (ILogger)_logger;
             return new MiniAudioCaptureSession(
                 device.Id, sampleRate, sessionLogger, drainThreadPriority: drainThreadPriority,
-                periodSizeInFrames: periodSizeInFrames, periods: periods, channelSource: channelSource);
+                periodSizeInFrames: periodSizeInFrames, periods: periods, channelSource: channelSource, loss: _captureLoss);
         }
         catch (ArgumentOutOfRangeException ex)
         {

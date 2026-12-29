@@ -26,8 +26,8 @@ public sealed class GuidedChannelWatch : IDisposable
     private long _turnStarted;
     private static readonly TimeSpan TurnLimit = TimeSpan.FromMinutes(2);
     private long _lastInput;
-    private long _interruptions;
-    private long Interruptions => (_session as SstvSessionService)?.InputInterruptions ?? 0;
+    private long? _interruptions;
+    private long? Interruptions => _session is SstvSessionService service ? service.InputInterruptions : 0;
     private long? _inputAt;
     private long Input => (_session as SstvSessionService)?.LiveInputTimestamp ?? 0;
     // A delayed CAT callback must not make old decoder input appear fresh.
@@ -180,7 +180,7 @@ public sealed class GuidedChannelWatch : IDisposable
         {
             if (_approvedSender != null && !ReferenceEquals(_approvedSender, _session.CurrentGuidedIdentity))
                 return GuidedChannelState.Invalid;
-            if (_invalid || !_waiting || (generation != null && generation != _turn) ||
+            if (_invalid || _interruptions == null || !_waiting || (generation != null && generation != _turn) ||
                 _clock.GetElapsedTime(_turnStarted) >= TurnLimit) return GuidedChannelState.Invalid;
             if (_interruptions != Interruptions)
             {

@@ -518,4 +518,20 @@ public class MiniAudioCaptureSessionTests
         process.WaitForExit();
         output = stdoutTask.Result;
     }
+
+    [Fact]
+    public void CaptureLossRevisionSurvivesIndependentSessionCounts()
+    {
+        var loss = new CaptureLossCounter();
+        int first = 0, second = 0;
+        loss.Observe(ref first, 0);
+        Assert.Equal(0, loss.Revision);
+        loss.Observe(ref first, 4);
+        loss.Observe(ref first, 4);
+        Assert.Equal(1, loss.Revision);
+        loss.Observe(ref second, 0);
+        loss.Observe(ref first, 5);
+        loss.Observe(ref second, 5);
+        Assert.Equal(3, loss.Revision);
+    }
 }

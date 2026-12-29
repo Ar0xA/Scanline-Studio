@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 // YCbCr +128 offset, RM12's forced VIS parity bit) were only findable that way: a round-trip test
 // alone can pass while both the encoder and decoder are wrong in the same direction.
 [assembly: InternalsVisibleTo("ScanlineStudio.Core.Sstv.Tests")]
+[assembly: InternalsVisibleTo("ScanlineStudio.Application.Tests")]
 
 // Round-9 D2-audit finding: ScanlineStudio.Host.Tests' SstvCompositionRootTests needs the
 // RestartableSstvDecoder.Inner*ForTests accessors to prove the actual DI composition root

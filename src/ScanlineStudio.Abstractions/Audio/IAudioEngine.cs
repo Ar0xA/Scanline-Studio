@@ -97,6 +97,11 @@ public interface IAudioEngine : IAsyncDisposable
     /// Dispose takes.</summary>
     int CaptureOverrunCount { get; }
 
+    /// <summary>Nonblocking loss notification. Advances when the capture producer detects
+    /// missing audio and survives StopCaptureAsync, including loss during the final drain.
+    /// Engines without this signal cannot support attended automatic TX.</summary>
+    long? CaptureLossRevision => null;
+
     /// <param name="periodSizeInFrames">Requested native hardware/backend buffer period size (0 =
     /// backend default, unchanged from before this parameter existed).</param>
     /// <param name="periods">Requested native period count (0 = backend default).</param>
