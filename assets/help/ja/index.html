@@ -103,7 +103,7 @@
               <tr><td>送信</td><td>SSTVモードとイメージを選択し、外出フレームを編集し、識別を設定して送信します。</td></tr>
               <tr><td>ギャラリー</td><td>保存された受信を自動的にブラウズし、検索してフラグを付けて、メモを追加したり、エクスポートしたり、QSOsにリンクしたりします。</td></tr>
               <tr><td>ログ</td><td>QSO レコードの作成と編集、ログを検索し、ADIF をインポートまたはエクスポートします。</td></tr>
-              <tr><td><a href="#guided-qso">交信ガイド</a></td><td>実際の交信またはオフライン練習を選びます。送信ごとに確認するか、自動送信を選べます。</td></tr>
+              <tr><td><a href="#guided-qso">交信ガイド</a></td><td>模擬交信を行うか、手動または自動送信で実際に交信します。</td></tr>
             </tbody>
           </table>
         </div>
@@ -511,9 +511,11 @@
         <footer class="article-footer"><a href="#guide-title">トップへ戻る</a></footer>
       </article>
 
-      <article id="guided-qso" class="help-topic" data-help-topic data-category="送信中" data-keywords="guided qso cq responder report rsv 73 template contact practice fsk-id cw-id 交信ガイド">
+      <article id="guided-qso" class="help-topic" data-help-topic data-category="送信中" data-keywords="guided qso cq responder report rsv 73 template contact simulation fsk-id cw-id 交信ガイド">
         <p class="topic-category">送信中</p>
         <h2>交信ガイド</h2>
+        <p>設定をまだ保存していない場合は、初めてタブを開いたときにガイドが始まります。「<strong>操作ガイド</strong>」で再表示できます。[?] にポインターを合わせるか、ボタンを押すと説明が表示されます。</p>
+        <p><strong>交信シミュレーション · CQを出す</strong> / <strong>交信シミュレーション · CQに応答</strong> · サンプル画像でCQの送出や応答をシミュレーションします。Scanlineが相手局を務めます。模擬交信と操作ガイドでは送信もログへの記録も行いません。</p>
         <p><strong>ガイド付きQSOのテンプレートを設定</strong> · 保存時に5枚すべてを確認します。実際の交信では <code>{his_grid}</code> を使わないでください。</p>
         <p><strong>背景を選択…</strong> · 各カードの背景を1枚選びます。複数選ぶとカードの作成時にランダムで1枚が選ばれます。ファイルは移動しないでください。 <strong>×</strong> · テンプレートの背景に戻す.</p>
         <h3>自動送信 · FSK-ID</h3>
@@ -522,7 +524,6 @@
         <p>送信予約中。新しい受信音声とCATの信号強度を待っています。 信号を検出しました。周波数が空くまで送信を待ちます。 送信予約中。5秒間の空きを確認中です。信号が聞こえたら解除してください。</p>
         <div class="note">CAT · −60 … −42 dB (S9) · 5 s · max. 120 s. <strong>自動送信を解除</strong> / <strong>送信停止</strong>.</div>
         <h3>送信内容を確認</h3>
-        <p>実際の交信またはオフライン練習を選びます。送信ごとに確認するか、自動送信を選べます。 <strong>応答の練習</strong> · 練習 · 送信もログ記録もしません</p>
         <ol>
           <li><strong>ガイド付きQSOのテンプレートを設定</strong> · 保存済みのテンプレートか内蔵カードを選びます。CQを出す側は1・3・5枚目、応答する側は2・4枚目を送信します。テンプレートは「送信」で編集できます。 CQを出してレポートを送り、必要に応じて最後に73を送ります。 受信したCQを確認し、レポートを送り、了解と73を返します。</li>
           <li><a href="#identification">応答時のID</a> · 応答側の既定値はFSK-IDです。設定で有効ならCW-IDまたは両方を選べます。CQを出す側は自局の設定を使います。音声ファイルによるIDは手動送信が必要です。</li>

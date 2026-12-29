@@ -103,7 +103,7 @@
               <tr><td>Nadawanie</td><td>Wybierz tryb SSTV i obraz, edytuj ramkę wychodzącą, ustaw identyfikację i transmituj ją.</td></tr>
               <tr><td>Galeria</td><td>Przeglądaj automatycznie zapisane przyjęcia, wyszukaj je i oznacz, dodaj notatki, eksportuj i podłącz do QSOs.</td></tr>
               <tr><td>Dziennik</td><td>Tworzenie i edytowanie rekordów QSO, wyszukiwanie dziennika oraz import lub eksport ADIF.</td></tr>
-              <tr><td><a href="#guided-qso">Asystent QSO</a></td><td>Rozpocznij łączność lub trening. Sprawdzaj każde nadanie albo wybierz automatyczne nadawanie.</td></tr>
+              <tr><td><a href="#guided-qso">Asystent QSO</a></td><td>Symuluj QSO offline lub nawiąż łączność w eterze z nadawaniem ręcznym albo automatycznym.</td></tr>
             </tbody>
           </table>
         </div>
@@ -511,9 +511,11 @@
         <footer class="article-footer"><a href="#guide-title">Powrót do góry</a></footer>
       </article>
 
-      <article id="guided-qso" class="help-topic" data-help-topic data-category="Nadawanie" data-keywords="guided qso cq responder report rsv 73 template contact practice fsk-id cw-id Asystent QSO">
+      <article id="guided-qso" class="help-topic" data-help-topic data-category="Nadawanie" data-keywords="guided qso cq responder report rsv 73 template contact simulation fsk-id cw-id Asystent QSO">
         <p class="topic-category">Nadawanie</p>
         <h2>Asystent QSO</h2>
+        <p>Jeśli nie ma zapisanej konfiguracji, przewodnik uruchomi się po pierwszym otwarciu karty. Wybierz <strong>Przewodnik</strong>, aby go powtórzyć. Wskaż lub naciśnij [?], aby wyświetlić objaśnienie.</p>
+        <p><strong>Symuluj QSO · Nadaj CQ</strong> / <strong>Symuluj QSO · Odpowiedz na CQ</strong> · Symuluj wywołanie CQ lub odpowiedź z przykładowymi obrazami. Scanline odgrywa rolę korespondenta. Symulacja i przewodnik nie uruchamiają nadajnika ani nie zapisują QSO.</p>
         <p><strong>Ustaw szablony prowadzonego QSO</strong> · Przy zapisie sprawdzane jest wszystkich pięć kart. W eterze pomiń <code>{his_grid}</code>.</p>
         <p><strong>Tło…</strong> · Wybierz jedno tło dla karty lub kilka zdjęć, aby przy tworzeniu każdej karty losować jedno z nich. Nie przenoś plików. <strong>×</strong> · Przywróć tło szablonu.</p>
         <h3>Automatyczne TX · FSK-ID</h3>
@@ -522,7 +524,6 @@
         <p>TX w kolejce. Oczekiwanie na dźwięk RX i aktualne odczyty CAT. Wykryto sygnał. Nadawanie po zwolnieniu częstotliwości. TX w kolejce. Sprawdzanie 5 s ciszy. Anuluj, jeśli słyszysz sygnał.</p>
         <div class="note">CAT · −60 … −42 dB (S9) · 5 s · max. 120 s. <strong>Anuluj automatyczne TX</strong> / <strong>Zatrzymaj TX</strong>.</div>
         <h3>Sprawdź przed nadaniem</h3>
-        <p>Rozpocznij łączność lub trening. Sprawdzaj każde nadanie albo wybierz automatyczne nadawanie. <strong>Ćwicz odpowiedź</strong> · Trening · Bez nadawania i wpisu do dziennika</p>
         <ol>
           <li><strong>Ustaw szablony prowadzonego QSO</strong> · Wybierz zapisane szablony lub wbudowane karty. Gdy nadajesz CQ, wysyłasz karty 1, 3 i 5. Gdy odpowiadasz, wysyłasz karty 2 i 4. Szablony edytujesz na karcie Nadawanie. Nadaj CQ, podaj raport i opcjonalnie nadaj 73 na zakończenie. Sprawdź odebrane CQ, podaj raport i potwierdź odbiór, nadając 73.</li>
           <li><a href="#identification">ID odpowiedzi</a> · Domyślnie odpowiedź używa FSK-ID. Jeśli włączono CW-ID, można wybrać CW-ID lub oba rodzaje. Wywołujący stosuje ustawienia stacji. Pliki dźwiękowe wymagają ręcznego nadawania.</li>

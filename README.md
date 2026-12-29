@@ -15,11 +15,15 @@ Options dialog covering audio devices, CAT backends, and station identification 
 
 ## Guided SSTV contacts
 
-Open **Guided QSO** between Gallery and Logbook. **Set Guided QSO templates** checks all five
-cards before saving. Practice offline, review each send manually or choose **Automatic TX**
+Open **Guided QSO** between Gallery and Logbook. Select **Take a tour** or open any **[?]**
+for help. Try **Simulate QSO · Call CQ** or **Simulate QSO · Answer CQ** to exchange sample
+pictures with Scanline without transmitting or logging. **Set Guided QSO templates** checks all
+five cards before saving.
+
+For live contacts, review each send manually or choose **Automatic TX**
 for one contact with ordinary FSK-ID. Check your station RSV before starting and enter incoming
-reports from the pictures. Confirming a picture queues TX after five quiet seconds on a compatible
-CAT S-meter. Stay at the radio. A weak signal can go undetected. Stop TX cancels the queue.
+reports from the pictures. Confirming a picture queues TX immediately. Transmission can begin
+after five quiet seconds on a compatible CAT S-meter. Stay at the radio. A weak signal can go undetected. Stop TX cancels the queue.
 
 - [Operator guide](assets/help/index.html#guided-qso) and [interactive design walkthrough](sstv-qso-walkthrough.html)
 - [Experimental FSK v2 packet format and test vectors](assets/help/index.html#guided-fsk)

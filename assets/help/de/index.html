@@ -115,7 +115,7 @@
               <tr><td>Senden</td><td>SSTV-Modus und Bild wählen, das ausgehende Bild bearbeiten, die Kennung festlegen und senden.</td></tr>
               <tr><td>Galerie</td><td>Automatisch gespeicherte Empfangsbilder durchblättern, suchen und markieren, Notizen hinzufügen, exportieren und mit QSOs verknüpfen.</td></tr>
               <tr><td>Logbuch</td><td>QSO-Einträge anlegen und bearbeiten, das Log durchsuchen sowie ADIF importieren oder exportieren.</td></tr>
-              <tr><td><a href="#guided-qso">Geführtes QSO</a></td><td>Starte ein Live-QSO oder übe offline. Prüfe jede Sendung selbst oder wähle automatisches Senden.</td></tr>
+              <tr><td><a href="#guided-qso">Geführtes QSO</a></td><td>Simuliere ein QSO offline oder sende im Funkbetrieb manuell oder automatisch.</td></tr>
             </tbody>
           </table>
         </div>
@@ -511,9 +511,11 @@
         </ol>
         <footer class="article-footer"><a href="#guide-title">Nach oben</a></footer>
       </article>
-      <article id="guided-qso" class="help-topic" data-help-topic data-category="Senden" data-keywords="geführtes qso cq antwort rapport rsv 73 vorlagen kontakt üben fsk-id cw-id">
+      <article id="guided-qso" class="help-topic" data-help-topic data-category="Senden" data-keywords="geführtes qso cq antwort rapport rsv 73 vorlagen kontakt simulation fsk-id cw-id">
         <p class="topic-category">Senden</p>
         <h2>Geführtes QSO</h2>
+        <p>Ohne gespeicherte Einrichtung startet beim ersten Besuch ein Rundgang. Mit <strong>Rundgang</strong> kannst du ihn jederzeit wiederholen. Zeige auf [?] oder wähle es aus, um eine Erklärung zu lesen.</p>
+        <p><strong>QSO simulieren · CQ rufen</strong> / <strong>QSO simulieren · CQ beantworten</strong> · Simuliere einen CQ-Ruf oder eine Antwort mit Beispielbildern. Scanline spielt die Gegenstation. Simulation und Rundgang senden nichts und legen keinen Logeintrag an.</p>
         <p><strong>Vorlagen für geführte QSOs festlegen</strong> · Beim Speichern werden alle fünf Karten geprüft. Lass <code>{his_grid}</code> im Funkbetrieb weg.</p>
         <p><strong>Hintergrund…</strong> · Wähle pro Karte ein Bild oder mehrere für einen zufälligen Hintergrund bei jeder neuen Karte. Verschiebe die Dateien danach nicht. <strong>×</strong> · Vorlagenhintergrund verwenden.</p>
         <h3>Automatisch senden · FSK-ID</h3>
@@ -522,7 +524,6 @@
         <p>TX vorgemerkt. Warte auf Empfangston und aktuelle CAT-Signalwerte. Signal erkannt. Senden erst, wenn die Frequenz frei ist. TX vorgemerkt. Prüfe 5 Sekunden Ruhe. Bei Aktivität abbrechen.</p>
         <div class="note">CAT · −60 … −42 dB (S9) · 5 s · max. 120 s. <strong>Automatik stoppen</strong> / <strong>TX stoppen</strong>.</div>
         <h3>Sendung prüfen</h3>
-        <p>Öffne die Registerkarte vor dem Logbuch. Mit <strong>Antwort üben</strong> kannst du ein QSO mit simulierten Bildern durchspielen. Die Übung sendet nichts und legt keinen Logeintrag an.</p>
         <ol>
           <li>Prüfe und speichere die fünf Karten unter <strong>Vorlagen für geführte QSOs festlegen</strong>. Wer CQ ruft, sendet den Aufruf, die Bestätigung mit Rapport und auf Wunsch eine letzte 73. Wer antwortet, sendet den Rapport und später die Bestätigung mit 73.</li>
           <li>Für Antworten ist <strong>FSK-ID</strong> voreingestellt. CW-ID oder Beide stehen bei entsprechender <a href="#identification">Stationskennung</a> zur Verfügung. Beim CQ-Ruf gelten die Stationseinstellungen. Für eine Audiodatei als Kennung nutze das manuelle Senden.</li>

@@ -4,7 +4,24 @@ Implementation plan · 29 December 2026 · base `0.9.5-beta` at `007a09b5`
 
 **Give the operator one next picture to review.** Start with **Call CQ** or **Answer CQ**. Scanline chooses the template, fills it, keeps the contact together across pictures and prepares the next reply. In manual mode the operator checks the picture, listens for the end of the other station's transmission and presses **Send** each time. Either station can use ordinary SSTV throughout.
 
-[Open the interactive walkthrough](sstv-qso-walkthrough.html) locally to try the five pictures, change a report and compare an ordinary reception with matching or conflicting IDs. This early concept alternates between stations. In the app, open **Guided QSO** before Logbook and practice from one station throughout. Practice uses simulated pictures and never transmits or logs.
+[Open the interactive walkthrough](sstv-qso-walkthrough.html) locally to try the five pictures, change a report and compare an ordinary reception with matching or conflicting IDs. This early concept alternates between stations. In the app, open **Guided QSO** before Logbook and simulate a QSO from one station throughout. The simulation uses sample pictures and never transmits or logs.
+
+## Learning the controls
+
+On the first visit without saved Guided QSO settings, a five-step tour highlights the two simulation buttons, templates, calling CQ, answering and automatic TX. **Skip tour** and **Finish tour** remember the choice independently of the card setup. **Take a tour** replays it from the start screen. The **[?]** buttons support hover, click and keyboard activation. A tour cannot start a real or simulated contact.
+
+### Suggested tours for the other screens
+
+Three simulated reviews covered a first-time operator, a returning MMSSTV operator and keyboard or large-text use. These are design proposals pending operator testing. Only the Guided QSO tour is implemented.
+
+| Priority | Task | How the operator knows it worked |
+| --- | --- | --- |
+| 1 | Receive a first picture | Choose an audio input, check levels, and verify **Listening**. A moving waterfall can coexist with paused decoding. Show **Resume SSTV** and offer a WAV example. |
+| 2 | Prepare a reply | Check **Their call**, choose **Prepare reply**, then **Reply + picture**. Verify the callsign, picture and report on Transmit. End at preview with **Stop TX** identified. |
+| 3 | Reuse a Gallery picture | Explain how **Use for reply** changes the picture while keeping the recipient and how **Insert as inset** adds a copy. Verify the call and UTC. |
+| 4 | Log a contact | Review the draft, sent and received reports, station and linked picture. Leave Save to the operator. |
+
+Offer these by task in Help and from the relevant tab. Keep the controls available for stopping radio activity. Do not start a tour automatically during reception of a picture, tuning, transmission or an armed contact.
 
 ## Template setup and automatic TX
 
@@ -19,7 +36,7 @@ Each slot can keep its own template background, use a single local photo or choo
 ## Try a manual contact
 
 1. Open **Guided QSO** before **Logbook**. In **Set Guided QSO templates**, preview each of the five cards and save your choices. The responder starts with **FSK-ID**. **CW-ID** and **Both** are available when enabled in station settings. The caller uses the station settings.
-2. Try **Practice answering** first. For live use, set your callsign in Options and choose **Call CQ manually** or **Answer CQ manually**. A responder takes the mode from the accepted CQ.
+2. Try **Simulate QSO · Answer CQ** first. For live use, set your callsign in Options and choose **Call CQ manually** or **Answer CQ manually**. A responder takes the mode from the accepted CQ.
 3. Pick a completed live picture, press **Open picture**, check the sender and confirm the picture is a CQ or addressed to you. Only recent saved live receptions are eligible. Use manual Transmit if the picture was never saved or the ID uses a sound file.
 4. Check the report they gave you against the picture. **Use CW report** appears for a complete matching directed message when CW reception is enabled. Confirm acknowledgements yourself. Leave the echo blank unless they repeated your report.
 5. Enter the RSV you give them. The optional station default fills this field once and stays editable. Sync SNR is shown separately. **Change picture** clears your pending reply and lets you reopen or replace the received picture before sending. A missing or unsuitable layout can be replaced for this turn with **Use built-in card**.
@@ -49,7 +66,7 @@ A's log is sent 585, received 574. B's is sent 574, received 585. No report is i
 
 ### Give Guided QSO its own tab
 
-Add **Guided QSO** before **Logbook** in the [fixed window](src/ScanlineStudio.UI/Views/MainWindow.axaml). Keep the Logbook shortcut and draft routing tied to its new index. The operator stays at one station for the entire contact. Keep practice and live actions visually distinct.
+Add **Guided QSO** before **Logbook** in the [fixed window](src/ScanlineStudio.UI/Views/MainWindow.axaml). Keep the Logbook shortcut and draft routing tied to its new index. The operator stays at one station for the entire contact. Keep simulated and live actions visually distinct.
 
 - **Guided QSO** — choose **Call CQ**, **Answer a CQ** or **Set Guided QSO templates**. Compare the last received picture on the left with the next outgoing picture on the right. Show the contact, step, reports and one primary action. While waiting, keep the last sent picture labelled as such. Show mode, duration including IDs, keying method and global Stop TX before a live send. The operator approves each transmission.
 - **Receive** — offer **Answer CQ** for a selected live picture. For replies to our CQ, list recent candidates in Guided QSO with time, call, source and thumbnail. The operator chooses the station. New frames never steal focus or change tabs.
