@@ -47,6 +47,8 @@ function checkGuideStructure(guide) {
 
   if (guide.code === "ja" || guide.code === "zh") {
     const ui = JSON.parse(fs.readFileSync(path.join(helpDirectory, "../locale", guide.code + ".json"), "utf8"));
+    const disclaimer = guide.code === "ja" ? "送信者を認証するものではありません" : "不能用于验证发送方的身份";
+    if (!html.includes(disclaimer)) fail(`${label} Missing token authentication warning.`);
     if (guide.code === "zh") {
       const check = "在电台上确认 PTT 的实际状态，并监听确认频率空闲";
       const tooltip = ui["Workflow.KeyingHelp"];
