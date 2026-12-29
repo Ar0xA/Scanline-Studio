@@ -178,9 +178,11 @@ public sealed class OperatorWorkflowTests
     }
 
     [AvaloniaTheory]
-    [InlineData("en")]
-    [InlineData("de")]
-    public async Task GuidedQsoTabRehearsesAReplyInTheMainWindow(string language)
+    [InlineData("en", AppFontScale.Normal)]
+    [InlineData("de", AppFontScale.Normal)]
+    [InlineData("en", AppFontScale.Large)]
+    [InlineData("de", AppFontScale.Large)]
+    public async Task GuidedQsoTabRehearsesAReplyInTheMainWindow(string language, AppFontScale scale)
     {
         var original = App.Services;
         var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
@@ -191,7 +193,7 @@ public sealed class OperatorWorkflowTests
         MainWindow? window = null;
         try
         {
-            App.ApplyFontScale(AppFontScale.Large);
+            App.ApplyFontScale(scale);
             var session = new FakeSstvSessionService { AvailableModes = [RealWindowTestSupport.TestMode] };
             var vm = CreateMain(session, locale, services, new FakeTemplateStore(), realImages: true);
             window = new MainWindow { Width = 1280, Height = 720, DataContext = vm };
@@ -204,6 +206,11 @@ public sealed class OperatorWorkflowTests
             CheckVisible(Find(pane.SetupCommand), window);
             Click(Find(pane.SetupCommand), window);
             Assert.True(pane.InSetup);
+            var preview = window.GetVisualDescendants().OfType<Button>().Single(b =>
+                b.Command == pane.PreviewLayoutCommand && b.CommandParameter as string == "ConfirmAndReport");
+            CheckVisible(preview, window);
+            Click(preview, window);
+            Assert.NotNull(pane.Sample);
             CheckVisible(Find(pane.SaveSetupCommand), window);
             Click(Find(pane.SaveSetupCommand), window);
             Assert.True(pane.Idle);

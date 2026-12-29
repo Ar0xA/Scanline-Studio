@@ -61,6 +61,8 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private QsoLayoutChoice? _confirmLayout;
     [ObservableProperty] private QsoLayoutChoice? _closeLayout;
     [ObservableProperty] private QsoLayoutChoice? _finalLayout;
+    [ObservableProperty] private Bitmap? _sample;
+    private QsoTurn? _sampleTurn;
 
     public QsoTurn? Turn => _exchange?.Turn;
     public bool Active => _exchange != null;
@@ -70,7 +72,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     public bool CanFinish => Turn == QsoTurn.Final73;
     public bool Completed => Turn == QsoTurn.Complete;
     public bool CanAdvance => Active && !Completed && _problem == null && (_exchange?.OurTurn == false || Outgoing != null);
-    public string? Problem => _problem == null ? null : T(_problem);
+    public string? Problem => _problem != null ? T(_problem) : InSetup && HasMissingSlot ? T("Missing") : null;
     public string? Contact => _exchange is { } q
         ? T(q.IsCaller ? "Caller" : "Responder", q.Station, q.Peer ?? "—") : null;
     public string Title => _exchange is not { } q ? T(InSetup ? "Setup" : "Start") :
@@ -82,6 +84,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     public string PreviewTitle => T(_exchange?.OurTurn == false ? "LastSent" : "Outgoing");
     public Bitmap? Preview => _exchange?.OurTurn == false ? _lastSent : Outgoing;
     public string? PreviewText => _exchange?.OurTurn == false ? _lastSentText : OutgoingText;
+    public string? SampleTitle => _sampleTurn is { } turn ? T("SampleTitle", (int)turn + 1, T(turn.ToString())) : null;
 
     private string T(string key, params object[] args) => _strings.GetString("GuidedQso." + key, args);
     private void Refresh() => OnPropertyChanged(string.Empty);
@@ -101,11 +104,65 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         CloseLayout = Find(_profile.ConfirmAndClose);
         FinalLayout = Find(_profile.Final73);
         InSetup = true;
-        if (HasMissingSlot) _problem = "Missing";
     });
 
     private bool HasMissingSlot => CqLayout == null || ReportLayout == null || ConfirmLayout == null ||
         CloseLayout == null || FinalLayout == null;
+
+    partial void OnCqLayoutChanged(QsoLayoutChoice? value) => ClearSample();
+    partial void OnReportLayoutChanged(QsoLayoutChoice? value) => ClearSample();
+    partial void OnConfirmLayoutChanged(QsoLayoutChoice? value) => ClearSample();
+    partial void OnCloseLayoutChanged(QsoLayoutChoice? value) => ClearSample();
+    partial void OnFinalLayoutChanged(QsoLayoutChoice? value) => ClearSample();
+
+    private void ClearSample()
+    {
+        _sampleTurn = null;
+        Sample = null;
+        OnPropertyChanged(nameof(SampleTitle));
+        if (InSetup)
+        {
+            _problem = null;
+            OnPropertyChanged(nameof(Problem));
+        }
+    }
+
+    private QsoLayoutChoice? Choice(QsoTurn turn) => turn switch
+    {
+        QsoTurn.Cq => CqLayout,
+        QsoTurn.Report => ReportLayout,
+        QsoTurn.ConfirmAndReport => ConfirmLayout,
+        QsoTurn.ConfirmAndClose => CloseLayout,
+        QsoTurn.Final73 => FinalLayout,
+        _ => null,
+    };
+
+    [RelayCommand]
+    private Task PreviewLayoutAsync(string slot) => RunAsync("PreviewLayout", async () =>
+    {
+        if (!InSetup || !Enum.TryParse<QsoTurn>(slot, out var turn)) return;
+        ClearSample();
+        if (Choice(turn) is not { } choice)
+        {
+            _problem = "Missing";
+            return;
+        }
+
+        var caller = turn is QsoTurn.Cq or QsoTurn.ConfirmAndReport or QsoTurn.Final73;
+        var outgoing = ExampleCard(turn, PracticeCall, _other, caller ? "574" : "585");
+        var inset = turn == QsoTurn.Cq ? null : Compose(QsoCardLayout.BuiltIn(turn - 1),
+            ExampleCard(turn - 1, _other, PracticeCall, caller ? "585" : "574"));
+        var layout = choice.Id == null ? QsoCardLayout.BuiltIn(turn)
+            : await _templates.LoadLayoutAsync(choice.Id, 320, 256, inset);
+        if (_disposed || choice != Choice(turn)) return;
+        if (Compose(layout, outgoing) is not { } image)
+        {
+            _problem = "IncompleteLayout";
+            return;
+        }
+        _sampleTurn = turn;
+        Sample = _tx.Blit(image);
+    });
 
     [RelayCommand]
     private Task SaveSetupAsync() => RunAsync("SaveSetup", async () =>
@@ -125,6 +182,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         };
         await _settings.UpdateAsync(s => s.WithSection(GuidedQsoSettings.SectionKey, profile,
             GuidedQsoSettingsJsonContext.Default.GuidedQsoSettings));
+        ClearSample();
         InSetup = false;
     });
 
@@ -134,7 +192,11 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         _station = settings.GetSection(OperatorSettings.SectionKey, OperatorSettingsJsonContext.Default.OperatorSettings) ?? new();
         _profile = settings.GetSection(GuidedQsoSettings.SectionKey, GuidedQsoSettingsJsonContext.Default.GuidedQsoSettings) ?? new();
         ReplyIdIndex = Enum.IsDefined(_profile.ReplyId) ? (int)_profile.ReplyId : 0;
+        _other = PracticeCall == "DL2XYZ" ? "PA1ABC" : "DL2XYZ";
     }
+
+    private string PracticeCall => _station.Callsign?.Trim().ToUpperInvariant() is { } call && GuidedQso.IsCall(call)
+        ? call : "PA1ABC";
 
     [RelayCommand]
     private Task RehearseAsync(string role) => RunAsync("Rehearse", async () =>
@@ -142,27 +204,26 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         if (!Idle || role is not ("Caller" or "Responder")) return;
         await LoadSettingsAsync();
         if (_disposed) return;
-        var own = _station.Callsign?.Trim().ToUpperInvariant();
-        if (own == null || !GuidedQso.IsCall(own)) own = "PA1ABC";
-        _other = own == "DL2XYZ" ? "PA1ABC" : "DL2XYZ";
-        _exchange = GuidedQso.Start(own, role == "Caller");
+        _exchange = GuidedQso.Start(PracticeCall, role == "Caller");
         Report = _station.DefaultRst ?? OperatorSettings.DefaultRstFallback;
         if (!_exchange.IsCaller) ReceiveExample();
         await PrepareAsync();
     });
 
+    private static QsoCard ExampleCard(QsoTurn turn, string from, string to, string? acknowledged) => turn switch
+    {
+        QsoTurn.Cq => new(turn, from, null),
+        QsoTurn.Report => new(turn, from, to, "574"),
+        QsoTurn.ConfirmAndReport => new(turn, from, to, "585", true, acknowledged),
+        QsoTurn.ConfirmAndClose => new(turn, from, to, null, true, acknowledged),
+        QsoTurn.Final73 => new(turn, from, to),
+        _ => throw new ArgumentOutOfRangeException(nameof(turn)),
+    };
+
     private void ReceiveExample()
     {
         var q = _exchange!;
-        var card = q.Turn switch
-        {
-            QsoTurn.Cq => new QsoCard(q.Turn, _other, null),
-            QsoTurn.Report => new QsoCard(q.Turn, _other, q.Station, "574"),
-            QsoTurn.ConfirmAndReport => new QsoCard(q.Turn, _other, q.Station, "585", true, q.Sent),
-            QsoTurn.ConfirmAndClose => new QsoCard(q.Turn, _other, q.Station, null, true, q.Sent),
-            QsoTurn.Final73 => new QsoCard(q.Turn, _other, q.Station),
-            _ => throw new InvalidOperationException(),
-        };
+        var card = ExampleCard(q.Turn, _other, q.Station, q.Sent);
         var picture = Compose(QsoCardLayout.BuiltIn(card.Turn), card) ?? throw new InvalidOperationException();
         Incoming = _rx.Blit(picture);
         _inset = picture;
@@ -264,6 +325,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         _inset = null;
         Incoming = Outgoing = _lastSent = null;
         _lastSentText = null;
+        ClearSample();
         OutgoingText = null;
         InSetup = false;
         _problem = null;

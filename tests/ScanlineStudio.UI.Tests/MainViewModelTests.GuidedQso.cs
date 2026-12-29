@@ -65,6 +65,36 @@ public sealed partial class MainViewModelTests
     }
 
     [AvaloniaFact]
+    public async Task GuidedQso_PreviewsAllAssignmentsWithoutStartingAndClearsStalePictures()
+    {
+        var templates = new FakeTemplateStore();
+        await templates.SaveAsync("cq", "CQ only", new([]));
+        templates.Layouts["cq"] = QsoCardLayout.BuiltIn(QsoTurn.Cq);
+        var (main, session, _, _, _, _) = CreateMainViewModel(templates: templates);
+        var pane = main.TxControls.GuidedQso;
+        await pane.SetupCommand.ExecuteAsync(null);
+        foreach (var turn in Enum.GetValues<QsoTurn>().Except([QsoTurn.Complete]))
+        {
+            await pane.PreviewLayoutCommand.ExecuteAsync(turn.ToString());
+            Assert.NotNull(pane.Sample);
+            Assert.Null(pane.Problem);
+            Assert.False(pane.Active);
+        }
+        pane.ReportLayout = pane.Layouts.Single(t => t.Id == "cq");
+        Assert.Null(pane.Sample);
+        await pane.PreviewLayoutCommand.ExecuteAsync("Report");
+        Assert.Equal("GuidedQso.IncompleteLayout", pane.Problem);
+        Assert.Null(pane.Sample);
+        pane.ReportLayout = pane.Layouts[0];
+        Assert.Null(pane.Problem);
+        await pane.PreviewLayoutCommand.ExecuteAsync("Report");
+        Assert.NotNull(pane.Sample);
+        pane.ResetCommand.Execute(null);
+        Assert.Null(pane.Sample);
+        Assert.Empty(session.TransmitCalls);
+    }
+
+    [AvaloniaFact]
     public async Task GuidedQso_SetupPersistsByIdAndFlagsDeletedTemplate()
     {
         var templates = new FakeTemplateStore();
@@ -89,6 +119,9 @@ public sealed partial class MainViewModelTests
         await templates.DeleteAsync("myID");
         await pane.SetupCommand.ExecuteAsync(null);
         Assert.Null(pane.ReportLayout);
+        Assert.Equal("GuidedQso.Missing", pane.Problem);
+        await pane.PreviewLayoutCommand.ExecuteAsync("Cq");
+        Assert.NotNull(pane.Sample);
         Assert.Equal("GuidedQso.Missing", pane.Problem);
         await pane.SaveSetupCommand.ExecuteAsync(null);
         Assert.True(pane.InSetup);

@@ -43,24 +43,38 @@
                     Content="{loc:Translate GuidedQso.Setup}" Command="{Binding SetupCommand}"/>
         </Grid>
         <ScrollViewer Grid.Row="1" IsVisible="{Binding InSetup}">
-            <Grid ColumnDefinitions="Auto,*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
-                <TextBlock Grid.ColumnSpan="3" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.SetupHelp}" TextWrapping="Wrap"/>
+            <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                <TextBlock Grid.ColumnSpan="4" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.SetupHelp}" TextWrapping="Wrap"/>
                 <TextBlock Grid.Row="1" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Cq}"/>
                 <ComboBox Grid.Row="1" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding CqLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
+                <Button Grid.Row="1" Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                        Command="{Binding PreviewLayoutCommand}" CommandParameter="Cq" Content="{loc:Translate GuidedQso.Preview}"/>
                 <TextBlock Grid.Row="2" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Report}"/>
                 <ComboBox Grid.Row="2" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding ReportLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
+                <Button Grid.Row="2" Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                        Command="{Binding PreviewLayoutCommand}" CommandParameter="Report" Content="{loc:Translate GuidedQso.Preview}"/>
                 <TextBlock Grid.Row="3" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.ConfirmAndReport}"/>
                 <ComboBox Grid.Row="3" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding ConfirmLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
+                <Button Grid.Row="3" Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                        Command="{Binding PreviewLayoutCommand}" CommandParameter="ConfirmAndReport" Content="{loc:Translate GuidedQso.Preview}"/>
                 <TextBlock Grid.Row="4" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.ConfirmAndClose}"/>
                 <ComboBox Grid.Row="4" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding CloseLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
+                <Button Grid.Row="4" Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                        Command="{Binding PreviewLayoutCommand}" CommandParameter="ConfirmAndClose" Content="{loc:Translate GuidedQso.Preview}"/>
                 <TextBlock Grid.Row="5" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Final73}"/>
                 <ComboBox Grid.Row="5" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding FinalLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
-                <TextBlock Grid.Row="1" Grid.Column="2" Grid.RowSpan="5" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Fields}" TextWrapping="Wrap"/>
+                <Button Grid.Row="5" Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                        Command="{Binding PreviewLayoutCommand}" CommandParameter="Final73" Content="{loc:Translate GuidedQso.Preview}"/>
+                <StackPanel Grid.Row="1" Grid.RowSpan="7" Grid.Column="3" Spacing="6">
+                    <TextBlock Classes="IndustryGbTitle" Text="{Binding SampleTitle}"/>
+                    <Image Source="{Binding Sample}" Stretch="Uniform" StretchDirection="DownOnly"/>
+                </StackPanel>
+                <TextBlock Grid.Row="6" Grid.ColumnSpan="3" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Fields}" TextWrapping="Wrap"/>
                 <Button Grid.Row="7" Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
                         Command="{Binding SaveSetupCommand}" Content="{loc:Translate GuidedQso.Save}"/>
             </Grid>
