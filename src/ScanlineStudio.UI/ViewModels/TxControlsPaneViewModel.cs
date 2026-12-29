@@ -2176,6 +2176,13 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
                 drmResult = await _sstvSession.TransmitDrmAsync(image, drm!.FileName, drm.Settings, _transmitCts.Token);
             }
         }
+        catch (PttReleaseUnconfirmedException ex) when (guided != null)
+        {
+            Log.TransmitFailed(_logger, geometry.Id, ex);
+            ErrorMessage = _localization.GetString("GuidedQso.CheckPtt");
+            sentFrameOutcome = TxHistoryOutcome.Failed;
+            throw;
+        }
         catch (OperationCanceledException)
         {
             // A manual Stop TX click is an intentional user action -- no scary error text for that

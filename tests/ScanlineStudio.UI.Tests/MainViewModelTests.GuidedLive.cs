@@ -385,4 +385,25 @@ public sealed partial class MainViewModelTests
         await pane.SendCommand.ExecuteAsync(null);
         Assert.Empty(session.TransmitCalls);
     }
+
+    [AvaloniaFact]
+    public async Task GuidedLive_UnconfirmedReleaseBlocksRepeatAndAdvance()
+    {
+        var (main, session, _, _, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC");
+        var pane = main.TxControls.GuidedQso;
+        await pane.StartLiveCommand.ExecuteAsync("Caller");
+        await pane.ReviewCommand.ExecuteAsync(null);
+        session.TransmitGate = new();
+        var attempt = pane.SendCommand.ExecuteAsync(null);
+        session.TransmitGate.SetException(new PttReleaseUnconfirmedException());
+        await attempt;
+        Assert.True(pane.ReleaseUnconfirmed);
+        Assert.Equal(QsoTurn.Cq, pane.Turn);
+        Assert.False(pane.CanReview);
+        await pane.ReviewCommand.ExecuteAsync(null);
+        await pane.SendCommand.ExecuteAsync(null);
+        Assert.Single(session.TransmitCalls);
+        pane.ResetCommand.Execute(null);
+        Assert.False(pane.ReleaseUnconfirmed);
+    }
 }

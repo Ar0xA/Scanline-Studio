@@ -172,6 +172,7 @@
   "GuidedQso.CheckSender": "Prüfe den Absender anhand des Bildes und des laufenden QSOs.",
   "GuidedQso.CheckAck": "Bestätige die Empfangsbestätigung. Ein wiederholter Rapport muss übereinstimmen.",
   "GuidedQso.CheckId": "Prüfe Rufzeichen und aktive Kennungen in den Optionen. CW muss dein Rufzeichen enthalten. Audiodateien erfordern manuelles Senden.",
+  "GuidedQso.CheckPtt": "PTT-Freigabe unbestätigt. Funkgerät sofort prüfen. Das Bild wurde möglicherweise gesendet. Nicht erneut senden.",
   "GuidedQso.Unsent": "Senden gestoppt oder fehlgeschlagen. Prüfe Funkgerät und Einstellungen und kontrolliere das Bild erneut.",
   "GuidedQso.Station": "Stationskennung übernehmen",
   "GuidedQso.Review": "Sendung prüfen",

@@ -50,12 +50,12 @@ public sealed partial class GuidedQsoPaneViewModel
     public bool PracticeStep => !Live && Active && !Completed;
     public bool Listening => Live && _exchange is { OurTurn: false } && !Completed;
     public bool SendingStep => Live && _exchange is { OurTurn: true };
-    public bool CanChangePicture => SendingStep && _pendingReply != null;
+    public bool CanChangePicture => !ReleaseUnconfirmed && SendingStep && _pendingReply != null;
     public bool Reading => Listening && _loaded != null && _loaded == SelectedPicture;
     public bool ReadReport => Reading && Turn is QsoTurn.Report or QsoTurn.ConfirmAndReport;
     public bool ReadAck => Reading && Turn is QsoTurn.ConfirmAndReport or QsoTurn.ConfirmAndClose;
     public bool ShowStationChoice => Live && ShowReplyId;
-    public bool CanReview => SendingStep && _rendered != null && _mode != null;
+    public bool CanReview => !ReleaseUnconfirmed && SendingStep && _rendered != null && _mode != null;
     public bool CanSend => CanReview && _approval != null;
     public bool CanLog => Live && Completed && !_logOpened && _primary != null;
     public bool ShowBuiltin => Active && _exchange!.OurTurn && (_layout == null || _problem == "IncompleteLayout");

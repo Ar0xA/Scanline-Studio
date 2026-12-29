@@ -38,9 +38,9 @@ public sealed partial class SstvSessionService
     }
 
     private Task PlaySstvAsync(SstvModeDefinition mode, IImageSource image, StationIdTransmitOptions stationId,
-        double offset, bool bpf, int taps, bool lpf, double cutoff, long samples, CancellationToken ct, GuidedRig? guidedRig = null, GuidedChannelWatch.Permit? automatic = null) =>
+        double offset, bool bpf, int taps, bool lpf, double cutoff, long samples, CancellationToken ct, ReviewedPicture? guided = null) =>
         PlayWithPttAsync(_encoder.EncodeBatchedAsync(mode, image, stationId, offset, bpf, taps, lpf, cutoff, ct),
-            _encoder.SampleRate, TxLevelFamily.Sstv, ct, totalSamplesEstimate: samples, guidedRig: guidedRig, automatic: automatic);
+            _encoder.SampleRate, TxLevelFamily.Sstv, ct, totalSamplesEstimate: samples, guided: guided);
 
     public Task TuneAsync(TxLevelFamily family, double frequencyHz, TimeSpan duration, CancellationToken ct = default)
     {
@@ -260,7 +260,7 @@ public sealed partial class SstvSessionService
     // now specifically so PumpToPlaybackAsync can consume batches directly -- see that method's own
     // comment for why flattening back to individual floats before this point would erase the entire
     // point of batching.
-    private async Task PlayWithPttAsync(IAsyncEnumerable<ReadOnlyMemory<float>> samples, int sampleRate, TxLevelFamily family, CancellationToken ct, long? totalSamplesEstimate = null, GuidedRig? guidedRig = null, GuidedChannelWatch.Permit? automatic = null)
+    private async Task PlayWithPttAsync(IAsyncEnumerable<ReadOnlyMemory<float>> samples, int sampleRate, TxLevelFamily family, CancellationToken ct, long? totalSamplesEstimate = null, ReviewedPicture? guided = null)
     {
         // Round-12 finding: single-flight guard, checked before ANYTHING else -- no RX pause, no
         // device resolution, no PTT touched. See _transmitInFlight's own doc comment for the failure
@@ -295,6 +295,8 @@ public sealed partial class SstvSessionService
 
         try
         {
+            var guidedRig = guided?.Rig;
+            var automatic = guided?.Automatic;
             var wasReceiving = _isReceiving;
             var stoppedCleanly = true;
             if (automatic != null && (!wasReceiving || _pttCoordinator.BelievesKeyed()))
@@ -332,6 +334,7 @@ public sealed partial class SstvSessionService
             // it.
             var pttKeyedOnRealRig = false;
             var automaticClaimed = false;
+            object? keyedConnection = null;
 
             // Declared out here, not alongside its own snapshot assignment inside the try below -- the
             // cleanup finally needs to read this. The 0 placeholder (and keyEpochAfterOwnKeyAttempt's,
@@ -437,7 +440,13 @@ public sealed partial class SstvSessionService
                         if (pttKeyedOnRealRig) throw new InvalidOperationException("PTT is still active.");
                         ct.ThrowIfCancellationRequested();
                     }
-                    else _pttCoordinator.PublishKeyedSlot(attempt);
+                    else
+                    {
+                        if (guided != null)
+                            keyedConnection = _radioSession.ConnectionIdentity ??
+                                throw new InvalidOperationException("The monitored radio disconnected.");
+                        _pttCoordinator.PublishKeyedSlot(attempt);
+                    }
 
                     // Set BEFORE the await deliberately: a SetPttAsync that throws mid-command can still
                     // have physically keyed the rig, so "keyed" is the only safe assumption for the
@@ -502,6 +511,7 @@ public sealed partial class SstvSessionService
                             ObjectDisposedException.ThrowIf(_disposed, this);
                             if (automatic.Connection != _radioSession.ConnectionIdentity)
                                 throw new InvalidOperationException("The monitored radio disconnected.");
+                            keyedConnection = automatic.Connection;
                             automaticClaimed = pttKeyedOnRealRig = true;
                         }
                     }
@@ -660,7 +670,7 @@ public sealed partial class SstvSessionService
                     {
                         try
                         {
-                            unkeyConfirmed = await UnkeyForCleanupAsync(pttKeyedOnRealRig).ConfigureAwait(false);
+                            unkeyConfirmed = await UnkeyForCleanupAsync(pttKeyedOnRealRig, keyedConnection).ConfigureAwait(false);
                         }
                         catch (Exception ex)
                         {
@@ -723,13 +733,14 @@ public sealed partial class SstvSessionService
                         {
                             // No `unkeyConfirmed = true` here -- nothing rechecks this block's own outer
                             // `if` condition afterward (this whole block runs at most once per call).
+                            unkeyConfirmed = keyedConnection == _radioSession.ConnectionIdentity;
                             SafeLog(() => Log.PttCleanupUnkeySkippedConfirmedElsewhere(_logger));
                         }
                         else
                         {
                             try
                             {
-                                await UnkeyForCleanupAsync(pttKeyedOnRealRig).ConfigureAwait(false);
+                                unkeyConfirmed = await UnkeyForCleanupAsync(pttKeyedOnRealRig, keyedConnection).ConfigureAwait(false);
                             }
                             catch (Exception ex)
                             {
@@ -738,6 +749,9 @@ public sealed partial class SstvSessionService
                             }
                         }
                     }
+
+                    if (guided != null && keyedConnection != null && !unkeyConfirmed)
+                        guided.ReleaseFailed = true;
 
                     if (wasReceiving)
                     {

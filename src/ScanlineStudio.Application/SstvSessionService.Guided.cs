@@ -6,6 +6,14 @@ using ScanlineStudio.Core.Imaging;
 
 namespace ScanlineStudio.Application;
 
+/// <summary>PTT may still be asserted. The image may already have been sent.</summary>
+public sealed class PttReleaseUnconfirmedException : InvalidOperationException
+{
+    public PttReleaseUnconfirmedException() : base("PTT release was not confirmed.") { }
+    public PttReleaseUnconfirmedException(string message) : base(message) { }
+    public PttReleaseUnconfirmedException(string message, Exception innerException) : base(message, innerException) { }
+}
+
 public enum GuidedIdentification { Fsk, Cw, Both, Station }
 
 /// <summary>Last reported CAT state. Meter readings and observation timestamps are
@@ -41,6 +49,7 @@ public sealed partial class SstvSessionService
     private sealed record ReviewedPicture(SstvSessionService Owner, SstvModeDefinition Mode, IImageSource Image, string Station,
         GuidedIdentification Choice, GuidedAudio Audio, long Samples, GuidedRig Rig, GuidedChannelWatch.Permit? Automatic) : IGuidedTransmission
     {
+        public bool ReleaseFailed { get; set; }
         private int _claimed;
         public bool Claim(SstvSessionService session) =>
             ReferenceEquals(Owner, session) && Interlocked.Exchange(ref _claimed, 1) == 0;
@@ -133,13 +142,18 @@ public sealed partial class SstvSessionService
 
             ct.ThrowIfCancellationRequested();
             await PlaySstvAsync(mode, image, audio.Id, audio.Offset, audio.Bpf, audio.Taps, audio.Lpf, audio.Cutoff,
-                picture.Samples, ct, picture.Rig, picture.Automatic).ConfigureAwait(false);
+                picture.Samples, ct, picture).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
+        }
+        catch (Exception ex) when (picture.ReleaseFailed)
+        {
+            throw new PttReleaseUnconfirmedException("PTT release was not confirmed.", ex);
         }
         finally
         {
             lease?.EndTransmission();
         }
+        if (picture.ReleaseFailed) throw new PttReleaseUnconfirmedException();
     }
 
     private string ValidateGuidedRig(GuidedRig reviewed, CancellationToken ct)

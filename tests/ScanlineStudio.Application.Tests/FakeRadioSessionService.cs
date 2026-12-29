@@ -4,6 +4,7 @@ namespace ScanlineStudio.Application.Tests;
 
 internal sealed class FakeRadioSessionService : IRadioSessionService
 {
+    public object? ConnectionIdentity { get; set; } = new object();
     public List<bool> PttCalls { get; } = [];
 
     public RadioState? LastKnownState { get; set; }

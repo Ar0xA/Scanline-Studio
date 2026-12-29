@@ -172,6 +172,7 @@
   "GuidedQso.CheckSender": "Pastikan tanda panggil pengirim pada gambar sesuai dengan stasiun lawan saat ini.",
   "GuidedQso.CheckAck": "Pastikan stasiun lawan telah mengonfirmasi penerimaan laporan Anda. Jika laporan itu diulang, angkanya harus sama.",
   "GuidedQso.CheckId": "Periksa tanda panggil Anda dan jenis ID yang aktif di Opsi. Teks CW harus memuat tanda panggil Anda. Berkas audio hanya dapat dipancarkan secara manual.",
+  "GuidedQso.CheckPtt": "Pelepasan PTT belum terkonfirmasi. Segera periksa radio. Gambar mungkin sudah terkirim. Jangan kirim ulang.",
   "GuidedQso.Unsent": "Transmisi dihentikan atau gagal. Periksa radio dan pengaturan, lalu periksa kembali.",
   "GuidedQso.Station": "Gunakan pengaturan ID stasiun",
   "GuidedQso.Review": "Periksa transmisi",

@@ -30,12 +30,16 @@ public sealed partial class SstvSessionService
     // method still owns the actual awaited unkey command and every Log.* call; the coordinator owns
     // only the epoch-snapshot/pessimistic-latch/confirmed-clear state transitions (see that class's
     // own doc comment for the full lost-update-race reasoning this decomposition preserves).
-    private async Task<bool> UnkeyForCleanupAsync(bool pttKeyedOnRealRig)
+    private async Task<bool> UnkeyForCleanupAsync(bool pttKeyedOnRealRig, object? keyedConnection = null)
     {
         var attempt = _pttCoordinator.BeginConfirmUnkey(pttKeyedOnRealRig);
 
         using var unkeyCts = new CancellationTokenSource(_cleanupTimeout);
-        if (await TryUnkeyPttAsync(pttKeyedOnRealRig, unkeyCts.Token).ConfigureAwait(false))
+        // Preserve the emergency OFF attempt. An acknowledgement from a different
+        // connection cannot establish the state of the radio that received ON.
+        var sameRadio = keyedConnection == null || keyedConnection == _radioSession.ConnectionIdentity;
+        if (await TryUnkeyPttAsync(pttKeyedOnRealRig, unkeyCts.Token).ConfigureAwait(false) &&
+            sameRadio && (keyedConnection == null || keyedConnection == _radioSession.ConnectionIdentity))
         {
             var commitResult = _pttCoordinator.CommitConfirmedUnkey(attempt);
             if (commitResult == PttSafetyCoordinator.PttUnkeyCommitResult.Confirmed)
@@ -47,7 +51,7 @@ public sealed partial class SstvSessionService
                 SafeLog(() => Log.PttUnkeyRaceLostToNewerKey(_logger));
             }
 
-            return true;
+            return commitResult == PttSafetyCoordinator.PttUnkeyCommitResult.Confirmed;
         }
 
         if (pttKeyedOnRealRig)

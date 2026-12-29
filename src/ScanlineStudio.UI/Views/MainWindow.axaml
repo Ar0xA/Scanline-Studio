@@ -217,7 +217,13 @@
 
         <!-- VFO / Favourites / Transceiver header cards: see Views/RadioHeaderView.axaml.
              Always visible regardless of which tab is active. -->
-        <views:RadioHeaderView Grid.Row="1" DataContext="{Binding RadioStatus}" />
+        <DockPanel Grid.Row="1">
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource IndustryAttentionTint}" Padding="8,4"
+                    IsVisible="{Binding TxControls.GuidedQso.ReleaseUnconfirmed}">
+                <TextBlock Text="{loc:Translate GuidedQso.CheckPtt}" TextWrapping="Wrap" FontWeight="Bold"/>
+            </Border>
+            <views:RadioHeaderView DataContext="{Binding RadioStatus}" />
+        </DockPanel>
 
         <!-- Fixed Receive/Transmit/Gallery/Guided QSO/Logbook tabs (spec/09-ui.md), replacing the former
              Dock.Avalonia DockControl. Each pane view-model is a plain DI singleton, rendered via

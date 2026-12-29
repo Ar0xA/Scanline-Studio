@@ -24,6 +24,9 @@ public sealed class GuidedTransmissionTests
 
     [Theory]
     [InlineData("queued-busy")]
+    [InlineData("off-failed")]
+    [InlineData("off-replaced")]
+    [InlineData("off-timeout")]
     [InlineData("queued-timeout")]
     [InlineData("queued-stale")]
     [InlineData("queued-retune")]
@@ -45,7 +48,7 @@ public sealed class GuidedTransmissionTests
     [InlineData("stalled")]
     public async Task AutomaticRequiresFreshContinuousQuietThroughPtt(string scenario)
     {
-        var h = new Station(true, false, false, scenario == "queued-timeout" ? TimeSpan.FromMilliseconds(350) : null);
+        var h = new Station(true, false, false, scenario is "queued-timeout" or "off-timeout" ? TimeSpan.FromMilliseconds(350) : null);
         await using var service = h.Session;
         using var cts = new CancellationTokenSource();
         using var states = new System.Reactive.Subjects.Subject<RadioState>();
@@ -84,6 +87,22 @@ public sealed class GuidedTransmissionTests
         Observe();
         Assert.Equal(GuidedChannelState.Ready, watch.Status);
 
+        if (scenario.StartsWith("off-", StringComparison.Ordinal))
+        {
+            if (scenario == "off-timeout") h.Radio.HangOnCallNumber = 2;
+            h.Radio.BeforeSetPtt = on =>
+            {
+                if (on) return;
+                if (scenario == "off-replaced") h.Radio.ConnectionIdentity = new object();
+                else throw new TimeoutException();
+            };
+            await Assert.ThrowsAsync<PttReleaseUnconfirmedException>(() => service.TransmitGuidedAsync(tx));
+            Assert.NotEmpty(h.Audio.PlaybackSamples);
+            Assert.Single(h.Radio.PttCalls, on => on);
+            h.Radio.BeforeSetPtt = null;
+            await Assert.ThrowsAsync<ArgumentException>(() => service.TransmitGuidedAsync(tx));
+            return;
+        }
         if (scenario.StartsWith("queued-", StringComparison.Ordinal))
         {
             var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -313,4 +332,18 @@ public sealed class GuidedTransmissionTests
     // Exact 32-bit sample identity. This compares routing, not independent decoder parity.
     private static bool Identical(float[] first, float[] second) =>
         MemoryMarshal.AsBytes(first.AsSpan()).SequenceEqual(MemoryMarshal.AsBytes(second.AsSpan()));
+
+    [Fact]
+    public async Task ManualGuidedRejectsDisconnectInProgress()
+    {
+        var h = new Station(true, false, false);
+        await using var service = h.Session;
+        var mode = SstvModeRegistry.Rm12;
+        var tx = await service.ReviewGuidedAsync(mode, Image(mode.ImageWidth, mode.ImageHeight),
+            "PA1ABC", GuidedIdentification.Fsk);
+        h.Radio.ConnectionIdentity = null;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.TransmitGuidedAsync(tx!));
+        Assert.Empty(h.Radio.PttCalls);
+        Assert.Empty(h.Audio.PlaybackSamples);
+    }
 }

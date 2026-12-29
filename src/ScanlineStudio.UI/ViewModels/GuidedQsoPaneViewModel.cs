@@ -61,6 +61,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     }
 
     [ObservableProperty] private bool _busy;
+    [ObservableProperty] private bool _releaseUnconfirmed;
     [ObservableProperty] private bool _inSetup;
     [ObservableProperty] private Bitmap? _incoming;
     [ObservableProperty] private Bitmap? _outgoing;
@@ -86,7 +87,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     public bool Idle => !Active && !InSetup;
     public bool ShowReplyId => InSetup || !Automatic && _exchange is { IsCaller: false, OurTurn: true };
     public bool NeedsReport => _exchange is { OurTurn: true, Turn: QsoTurn.Report or QsoTurn.ConfirmAndReport };
-    public bool CanFinish => Turn == QsoTurn.Final73;
+    public bool CanFinish => !ReleaseUnconfirmed && Turn == QsoTurn.Final73;
     public bool Completed => Turn == QsoTurn.Complete;
     public bool CanAdvance => PracticeStep && _problem == null && (_exchange?.OurTurn == false || Outgoing != null);
     public string? Problem => InSetup && _invalidSlot is { } turn && _problem != null
@@ -361,7 +362,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void Finish()
     {
-        if (_disposed || Busy || _exchange is not { Turn: QsoTurn.Final73 } q) return;
+        if (_disposed || Busy || !CanFinish || _exchange is not { Turn: QsoTurn.Final73 } q) return;
         Action(_log, "Finish");
         Disarm();
         ConsumePicture();
@@ -382,6 +383,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         Action(_log, "Reset");
         _exchange = null;
         ResetLive();
+        ReleaseUnconfirmed = false;
         _layout = null;
         _inset = null;
         Incoming = Outgoing = _lastSent = null;
@@ -395,13 +397,20 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
 
     private async Task RunAsync(string command, Func<Task> work)
     {
-        if (_disposed || Busy) return;
+        if (_disposed || Busy || ReleaseUnconfirmed) return;
         Action(_log, command);
         Busy = true;
         try
         {
             _problem = null;
             await work();
+        }
+        catch (PttReleaseUnconfirmedException ex)
+        {
+            ReleaseUnconfirmed = true;
+            Disarm();
+            Revoke();
+            Failure(_log, command, ex);
         }
         catch (Exception ex)
         {
