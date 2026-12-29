@@ -137,6 +137,9 @@ if (!searchEngine) {
 }
 
 if (searchEngine) {
+  for (const word of ["Fréquence", "受信", "慢扫描", "Приём", "Łączność"]) {
+    if (!searchEngine.normalized(word)) fail(`Search discarded "${word}".`);
+  }
   const searchIndex = englishGuide.topics.map((topic, documentOrder) => {
     const body = topic.html.replace(/<[^>]+>/g, " ");
     return {

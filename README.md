@@ -13,11 +13,25 @@ OmniRig (Windows-only) for frequency and PTT. Also built: RX history + logbook (
 ADIF UDP forwarding to GridTracker2/N1MM/Log4OM), QRZ lookup, a waterfall/spectrum display, and an
 Options dialog covering audio devices, CAT backends, and station identification (CW-ID/FSK, NR/RST).
 
-English and German locales ship today (`assets/locale/en.json`, `assets/locale/de.json`).
+## Guided SSTV contacts
 
-1.0 and the confirmed 1.1 target (the TX Template Editor redesign) are both complete. No milestone
-past 1.1 is open yet — [BACKLOG.md](BACKLOG.md) tracks current work, and the commit history tracks
-what has shipped since.
+Use **Guided QSO** after Logbook to practice offline or work a station one picture at a time.
+Assign five layouts, review the reports and approve each live transmission. Replies default to
+ordinary FSK-ID. CW-ID and both identifiers are available when enabled in station settings.
+The picture carries the exchange. No received ID can key the radio or save a contact.
+
+- [Operator guide](assets/help/index.html#guided-qso) and [interactive design walkthrough](sstv-qso-walkthrough.html)
+- [Experimental FSK v2 packet format and test vectors](assets/help/index.html#guided-fsk)
+- [Offline reference tool](tools/ScanlineStudio.GuidedFsk/README.md) and [compatibility results](sstv-qso-assistant.md#reproduce-the-compatibility-checks)
+
+The experimental FSK message is confined to WAV files. It leaves the entire ordinary picture,
+callsign, optional NR and closing guard intact. Full receiver interoperability is still being tested.
+
+## Language and Help
+
+Choose the interface language in **Options → General**. **Help → User guide** opens the
+matching offline guide, with English as the fallback. See the [language list](assets/locale/locales.json)
+and [translation instructions](assets/help/README.md#adding-a-translated-guide).
 
 ## Start here
 

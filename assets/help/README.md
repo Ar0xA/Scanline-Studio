@@ -91,3 +91,21 @@ doesn't exactly match the English one. It uses only Node.js built-ins and does n
 - `help-search.js` — pure offline search and ranking shared by the browser and structural check.
 - `help.js` — generated contents, search UI, keyboard behavior, active-topic tracking, and the hover/focus term-tooltip mechanism.
 - `check-help.mjs` — dependency-free structural regression check.
+
+## Keep translations aligned
+
+Use the culture tag in `assets/locale/locales.json` for the language picker. For a regional or
+script-specific culture such as `pt-BR` or `zh-Hans`, use the two-letter language for file lookup.
+For example, the Brazilian Portuguese files belong in `assets/locale/pt.json`, `assets/help/pt/`
+and `assets/feedback/pt/`. Only one variant per two-letter language can be active in a build.
+
+Keep all UI keys, .NET format items, macro tokens, keyboard shortcuts, HTML IDs and link targets.
+Translate the visible text and search labels. Preserve file extensions, commands, sample calls,
+tone pairs, numbers, checksums and test vectors. Keep the distinction between ordinary live FSK-ID
+and the experimental WAV format explicit. Use the same wording for important actions in the guide
+and on screen, especially Stop TX, approval, logging and deletion.
+
+Check the two feedback templates as well as Help. Keep form field names, values, runtime variables
+and script placeholders intact. Test the form without submitting it. Keep the website's English help
+body and shared search script in sync with the packaged originals. Preserve the website's canonical
+URL and icons. Test search in the language's own script and check large text at 1280 × 720.
