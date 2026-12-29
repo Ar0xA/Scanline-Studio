@@ -321,6 +321,8 @@ public sealed partial class SstvSessionService : ISstvSessionService
                 }
 
                 PushSamplesToDecoder(samples, fromFile: false);
+                // One atomic heartbeat for automatic Guided QSO. Never wait for CAT or UI here.
+                if (!samples.IsEmpty) Interlocked.Exchange(ref _liveInputTimestamp, System.Diagnostics.Stopwatch.GetTimestamp());
             }
             catch (Exception ex)
             {

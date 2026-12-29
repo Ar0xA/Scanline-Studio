@@ -1006,7 +1006,7 @@ internal sealed class FakeSstvSessionService : ISstvSessionService
     public List<GuidedIdentification> GuidedReviews { get; } = [];
     public bool GuidedUnavailable { get; set; }
     public Task<IGuidedTransmission?> ReviewGuidedAsync(SstvModeDefinition mode, IImageSource image, string station,
-        GuidedIdentification choice, CancellationToken ct = default)
+        GuidedIdentification choice, GuidedChannelWatch? automatic = null, CancellationToken ct = default)
     {
         GuidedReviews.Add(choice);
         return Task.FromResult<IGuidedTransmission?>(GuidedUnavailable ? null
@@ -1772,6 +1772,9 @@ internal sealed class FakeFilePickerService : IFilePickerService
 
     /// <summary>Opt-in: same as <see cref="ImageFilePickGate"/>, for <see cref="PickClipboardImageAsync"/>.</summary>
     public TaskCompletionSource<string?>? ClipboardPickGate { get; set; }
+
+    public string[] Backgrounds { get; set; } = [];
+    public Task<string[]> PickBackgroundFilesAsync() => Task.FromResult(Backgrounds);
 
     public Task<string?> PickImageFileAsync() =>
         ThrowOnPickImageFile is { } ex ? Task.FromException<string?>(ex)

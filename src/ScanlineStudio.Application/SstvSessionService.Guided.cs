@@ -39,7 +39,7 @@ public sealed partial class SstvSessionService
         bool Bpf, int Taps, bool Lpf, double Cutoff);
 
     private sealed record ReviewedPicture(SstvSessionService Owner, SstvModeDefinition Mode, IImageSource Image, string Station,
-        GuidedIdentification Choice, GuidedAudio Audio, long Samples, GuidedRig Rig) : IGuidedTransmission
+        GuidedIdentification Choice, GuidedAudio Audio, long Samples, GuidedRig Rig, GuidedChannelWatch.Permit? Automatic) : IGuidedTransmission
     {
         private int _claimed;
         public bool Claim(SstvSessionService session) =>
@@ -77,7 +77,7 @@ public sealed partial class SstvSessionService
     }
 
     public async Task<IGuidedTransmission?> ReviewGuidedAsync(SstvModeDefinition mode, IImageSource image,
-        string station, GuidedIdentification choice, CancellationToken ct = default)
+        string station, GuidedIdentification choice, GuidedChannelWatch? automatic = null, CancellationToken ct = default)
     {
         ReviewingGuided(_logger, mode.Id, choice);
         ct.ThrowIfCancellationRequested();
@@ -87,6 +87,9 @@ public sealed partial class SstvSessionService
         if (image.Width != mode.ImageWidth || image.Height != mode.ImageHeight)
             throw new ArgumentException("Image dimensions must match the selected mode.", nameof(image));
         var rig = GuidedRig.Capture(_radioSession);
+        var permit = automatic?.CurrentPermit();
+        if (automatic != null && (permit == null || choice != GuidedIdentification.Fsk || automatic.Rig != rig || !automatic.CanContinue))
+            return null;
         var pixels = ArrayImageSource.CopyFrom(image);
         var lease = _encoder as ISstvEncoderReconfiguration;
         lease?.BeginTransmission();
@@ -99,7 +102,7 @@ public sealed partial class SstvSessionService
             ct.ThrowIfCancellationRequested();
             if (GuidedRig.Capture(_radioSession) != rig)
                 throw new InvalidOperationException("The radio changed during review.");
-            return new ReviewedPicture(this, mode, pixels, station, choice, audio, count, rig);
+            return new ReviewedPicture(this, mode, pixels, station, choice, audio, count, rig, permit);
         }
         finally
         {
@@ -112,6 +115,9 @@ public sealed partial class SstvSessionService
         if (reviewed is not ReviewedPicture picture || !picture.Claim(this))
             throw new ArgumentException("A reviewed SSTV picture is required.", nameof(reviewed));
 
+        using var linked = picture.Automatic is { } watch
+            ? CancellationTokenSource.CreateLinkedTokenSource(ct, watch.Cancellation) : null;
+        if (linked != null) ct = linked.Token;
         var mode = picture.Mode;
         var image = picture.Image;
         Log.TxStarting(_logger, mode.Id, image.Width, image.Height);
@@ -127,7 +133,7 @@ public sealed partial class SstvSessionService
 
             ct.ThrowIfCancellationRequested();
             await PlaySstvAsync(mode, image, audio.Id, audio.Offset, audio.Bpf, audio.Taps, audio.Lpf, audio.Cutoff,
-                picture.Samples, ct, picture.Rig).ConfigureAwait(false);
+                picture.Samples, ct, picture.Rig, picture.Automatic).ConfigureAwait(false);
             ct.ThrowIfCancellationRequested();
         }
         finally

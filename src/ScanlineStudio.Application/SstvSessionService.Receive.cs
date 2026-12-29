@@ -191,6 +191,7 @@ public sealed partial class SstvSessionService
         _audioEngine.SamplesCaptured += _audioAutoSaveHandler;
         _audioEngine.SamplesCaptured += _cwIdHandler;
         StartDrmWorkerLocked();
+        Interlocked.Increment(ref _captureGeneration);
         _isReceiving = true;
         // Configurations-preset backlog, Phase 1 (2026-08-28): latched here, at the exact point
         // capture is confirmed genuinely open -- see this field's own doc comment for why it isn't
@@ -235,13 +236,37 @@ public sealed partial class SstvSessionService
         }
     }
 
-    private async Task StopReceivingLockedAsync()
+    private long _liveInputTimestamp;
+    internal long LiveInputTimestamp => Interlocked.Read(ref _liveInputTimestamp);
+    private long _captureGeneration;
+    internal long CaptureGeneration => Interlocked.Read(ref _captureGeneration);
+
+    // Check while holding the same gate as ordinary RX restarts. A timed-out driver stop
+    // must not be mistaken for a successful handover just because _isReceiving is false.
+    private async Task<bool> PauseForAutomaticTxAsync(GuidedChannelWatch.Permit watch, CancellationToken ct)
+    {
+        if (!await _rxTransitionGate.WaitAsync(_cleanupTimeout, ct).ConfigureAwait(false))
+            throw new TimeoutException("Timed out waiting for live capture.");
+        try
+        {
+            ct.ThrowIfCancellationRequested();
+            watch.RequireClear(this, _radioSession, paused: false);
+            return await StopReceivingLockedAsync().ConfigureAwait(false);
+        }
+        finally
+        {
+            ReleaseRxTransitionGate();
+        }
+    }
+
+    private async Task<bool> StopReceivingLockedAsync()
     {
         if (!_isReceiving)
         {
-            return;
+            return false;
         }
 
+        var stopped = true;
         _audioEngine.SamplesCaptured -= _decoderHandler;
         _audioEngine.SamplesCaptured -= _waterfallHandler;
         _audioEngine.SamplesCaptured -= _levelMeterHandler;
@@ -293,6 +318,7 @@ public sealed partial class SstvSessionService
                 // AGC reset (ultracode finding #6) un-run and no "RX stopped" line ever logged on this
                 // specific path, even though _isReceiving still correctly flips false via the finally
                 // either way.
+                stopped = false;
                 SafeLog(() => Log.CleanupStepFailed(_logger, "StopCapture", ex));
                 stopTask = Task.CompletedTask;
             }
@@ -316,6 +342,7 @@ public sealed partial class SstvSessionService
                 // the playback side, which is flagged, not fixed): MiniAudioEngine's own claim step
                 // nulls _captureSession AND unsubscribes SamplesAvailable together, before release, so
                 // the abandoned session cannot interleave audio into the new one.
+                stopped = false;
                 SafeLog(() => Log.CaptureStopWatchdogFired(_logger, _cleanupTimeout));
                 _ = stopTask.ContinueWith(
                     t => SafeLog(() => Log.CleanupStepFailed(_logger, "StopCapture (finished after watchdog)", t.Exception!)),
@@ -325,6 +352,7 @@ public sealed partial class SstvSessionService
             }
             catch (Exception ex)
             {
+                stopped = false;
                 SafeLog(() => Log.CleanupStepFailed(_logger, "StopCapture", ex));
             }
         }
@@ -376,5 +404,6 @@ public sealed partial class SstvSessionService
         HandleAudioCaptureReset();
 
         SafeLog(() => Log.RxStopped(_logger));
+        return stopped;
     }
 }

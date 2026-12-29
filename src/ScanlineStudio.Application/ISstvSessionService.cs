@@ -657,7 +657,7 @@ public interface ISstvSessionService : IAsyncDisposable
     /// <summary>Freeze the rendered image, resolved IDs and timing. Returns null when the
     /// requested ID conflicts with station settings. Never keys the radio.</summary>
     Task<IGuidedTransmission?> ReviewGuidedAsync(SstvModeDefinition mode, IImageSource image,
-        string station, GuidedIdentification choice, CancellationToken ct = default);
+        string station, GuidedIdentification choice, GuidedChannelWatch? automatic = null, CancellationToken ct = default);
 
     /// <summary>Send exactly the reviewed picture after checking for settings drift.</summary>
     Task TransmitGuidedAsync(IGuidedTransmission reviewed, CancellationToken ct = default);

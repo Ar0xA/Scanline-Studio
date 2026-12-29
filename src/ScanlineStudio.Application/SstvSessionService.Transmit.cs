@@ -38,9 +38,9 @@ public sealed partial class SstvSessionService
     }
 
     private Task PlaySstvAsync(SstvModeDefinition mode, IImageSource image, StationIdTransmitOptions stationId,
-        double offset, bool bpf, int taps, bool lpf, double cutoff, long samples, CancellationToken ct, GuidedRig? guidedRig = null) =>
+        double offset, bool bpf, int taps, bool lpf, double cutoff, long samples, CancellationToken ct, GuidedRig? guidedRig = null, GuidedChannelWatch.Permit? automatic = null) =>
         PlayWithPttAsync(_encoder.EncodeBatchedAsync(mode, image, stationId, offset, bpf, taps, lpf, cutoff, ct),
-            _encoder.SampleRate, TxLevelFamily.Sstv, ct, totalSamplesEstimate: samples, guidedRig: guidedRig);
+            _encoder.SampleRate, TxLevelFamily.Sstv, ct, totalSamplesEstimate: samples, guidedRig: guidedRig, automatic: automatic);
 
     public Task TuneAsync(TxLevelFamily family, double frequencyHz, TimeSpan duration, CancellationToken ct = default)
     {
@@ -260,7 +260,7 @@ public sealed partial class SstvSessionService
     // now specifically so PumpToPlaybackAsync can consume batches directly -- see that method's own
     // comment for why flattening back to individual floats before this point would erase the entire
     // point of batching.
-    private async Task PlayWithPttAsync(IAsyncEnumerable<ReadOnlyMemory<float>> samples, int sampleRate, TxLevelFamily family, CancellationToken ct, long? totalSamplesEstimate = null, GuidedRig? guidedRig = null)
+    private async Task PlayWithPttAsync(IAsyncEnumerable<ReadOnlyMemory<float>> samples, int sampleRate, TxLevelFamily family, CancellationToken ct, long? totalSamplesEstimate = null, GuidedRig? guidedRig = null, GuidedChannelWatch.Permit? automatic = null)
     {
         // Round-12 finding: single-flight guard, checked before ANYTHING else -- no RX pause, no
         // device resolution, no PTT touched. See _transmitInFlight's own doc comment for the failure
@@ -296,6 +296,9 @@ public sealed partial class SstvSessionService
         try
         {
             var wasReceiving = _isReceiving;
+            var stoppedCleanly = true;
+            if (automatic != null && (!wasReceiving || _pttCoordinator.BelievesKeyed()))
+                throw new InvalidOperationException("Automatic TX requires live RX and released PTT.");
             if (wasReceiving)
             {
                 // Round-15 finding 3 flagged this call as having the identical "hang here strands
@@ -308,7 +311,8 @@ public sealed partial class SstvSessionService
                 // before its own bounded stop attempt, so "not receiving" is truthfully the state on
                 // a timeout regardless of whether the underlying native close ever finishes, closing
                 // the exact gap round 15 correctly identified but didn't yet have a design for.
-                await StopReceivingAsync().ConfigureAwait(false);
+                if (automatic == null) await StopReceivingAsync().ConfigureAwait(false);
+                else stoppedCleanly = await PauseForAutomaticTxAsync(automatic, ct).ConfigureAwait(false);
                 // User-reported gap (2026-08-18): see CapturePausedForTransmitChanged's own doc comment.
                 // Raised AFTER the await completes -- capture is genuinely stopped by the time a
                 // subscriber sees this, not merely "about to stop." Deliberately OUTSIDE the guarded
@@ -362,6 +366,7 @@ public sealed partial class SstvSessionService
                 // failure mode for a possibly-still-transmitting rig; de-duplicating it would risk
                 // under-warning.
                 pttKeyedOnRealRig = _pttCoordinator.BelievesKeyed();
+                if (!stoppedCleanly) throw new InvalidOperationException("Capture did not stop cleanly.");
 
                 // Round-15 finding 3: these three awaits had no bound of their own either -- unlike
                 // findings 1/2 (round 14), PTT is NOT yet keyed at this point, so a hang here is not
@@ -426,6 +431,12 @@ public sealed partial class SstvSessionService
                     // each sit in a per-core store buffer while the OTHER side's read runs first -- this call
                     // reads _disposed as false, DisposeAsync reads this field as null, and neither side sees
                     // the other. PublishKeyedSlot's Interlocked.Exchange is a full fence, closing that gap.
+                    if (automatic != null)
+                    {
+                        if (pttKeyedOnRealRig) throw new InvalidOperationException("PTT is still active.");
+                        automatic.RequireClear(this, _radioSession, paused: true);
+                        ct.ThrowIfCancellationRequested();
+                    }
                     _pttCoordinator.PublishKeyedSlot(attempt);
 
                     // Set BEFORE the await deliberately: a SetPttAsync that throws mid-command can still

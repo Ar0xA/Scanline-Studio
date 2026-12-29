@@ -13,6 +13,127 @@ namespace ScanlineStudio.Application.Tests;
 
 public sealed class GuidedTransmissionTests
 {
+    private sealed class MeterClock : TimeProvider
+    {
+        private long _milliseconds;
+        public override long TimestampFrequency => 1000;
+        public override long GetTimestamp() => _milliseconds;
+        public override DateTimeOffset GetUtcNow() => DateTimeOffset.UnixEpoch.AddMilliseconds(_milliseconds);
+        public void Advance(int milliseconds = 250) => _milliseconds += milliseconds;
+    }
+
+    [Theory]
+    [InlineData("ready")]
+    [InlineData("same-time-busy")]
+    [InlineData("missing")]
+    [InlineData("stale")]
+    [InlineData("busy")]
+    [InlineData("cancel")]
+    [InlineData("during-stop")]
+    [InlineData("after-stop")]
+    [InlineData("reconnect")]
+    [InlineData("stopped")]
+    [InlineData("failed-stop")]
+    [InlineData("expired")]
+    [InlineData("tuned-away")]
+    [InlineData("rx-restart")]
+    [InlineData("stalled")]
+    public async Task AutomaticRequiresFreshContinuousQuietThroughPtt(string scenario)
+    {
+        var h = new Station(true, false, false);
+        await using var service = h.Session;
+        using var cts = new CancellationTokenSource();
+        using var states = new System.Reactive.Subjects.Subject<RadioState>();
+        using var connections = new System.Reactive.Subjects.Subject<RadioConnectionEvent>();
+        var clock = new MeterClock();
+        h.Radio.StateChanges = states;
+        h.Radio.ConnectionEvents = connections;
+        h.Radio.Capabilities = RadioCapabilities.PttControl | RadioCapabilities.SignalMeter;
+        h.Radio.IsGenuinelyConnected = true;
+        void Observe(int? strength = -50, long frequency = 14230000)
+        {
+            clock.Advance();
+            var state = new RadioState(frequency, RadioMode.Usb, false, strength, clock.GetUtcNow());
+            h.Radio.LastKnownState = state;
+            h.Audio.PushCapturedSamples(new float[64]);
+            states.OnNext(state);
+        }
+        Observe();
+        await service.StartReceivingAsync();
+        using var watch = new GuidedChannelWatch(h.Radio, service, clock, cts.Token);
+        watch.BeginTurn();
+        var mode = SstvModeRegistry.Rm12;
+        var tx = Assert.IsAssignableFrom<IGuidedTransmission>(await service.ReviewGuidedAsync(mode,
+            Image(mode.ImageWidth, mode.ImageHeight), "PA1ABC", GuidedIdentification.Fsk, automatic: watch));
+        Assert.True(tx.Identification.FskIdEnabled);
+        Assert.False(tx.Identification.CwEnabled);
+        Assert.Equal("595123", tx.Identification.NrRstText);
+        for (var i = 0; i < 20; i++) Observe();
+        Assert.Equal(GuidedChannelState.Listening, watch.Status);
+        Observe(-20);
+        Assert.Equal(GuidedChannelState.Busy, watch.Status);
+        Observe(null);
+        Assert.Equal(GuidedChannelState.Unknown, watch.Status);
+        for (var i = 0; i < 20; i++) Observe();
+        Assert.Equal(GuidedChannelState.Listening, watch.Status);
+        Observe();
+        Assert.Equal(GuidedChannelState.Ready, watch.Status);
+
+        switch (scenario)
+        {
+            case "same-time-busy":
+                h.Radio.LastKnownState = h.Radio.LastKnownState!.Value with { SignalStrengthDb = -10 };
+                Assert.Equal(GuidedChannelState.Busy, watch.Status);
+                Observe();
+                Assert.Equal(GuidedChannelState.Listening, watch.Status);
+                break;
+            case "missing": Observe(null); break;
+            case "busy": Observe(-10); Observe(); break;
+            case "stale": clock.Advance(1001); break;
+            case "cancel": cts.Cancel(); break;
+            case "during-stop": h.Audio.OnStopCaptureAsync = () => { cts.Cancel(); return Task.CompletedTask; }; break;
+            case "failed-stop": h.Audio.OnStopCaptureAsync = () => Task.FromException(new IOException("Failed stop")); break;
+            case "after-stop": h.Devices.OnRefreshAsync = () => { Observe(-20); Observe(); }; break;
+            case "expired": h.Devices.OnRefreshAsync = () => { for (var i = 0; i < 5; i++) Observe(); }; break;
+            case "reconnect": connections.OnCompleted(); break;
+            case "tuned-away": Observe(frequency: 14233000); Observe(); break;
+            case "stalled":
+                for (var i = 0; i < 6; i++)
+                {
+                    clock.Advance();
+                    h.Audio.PushCapturedSamples(ReadOnlyMemory<float>.Empty);
+                    var sample = h.Radio.LastKnownState!.Value with { ObservedAt = clock.GetUtcNow() };
+                    h.Radio.LastKnownState = sample;
+                    states.OnNext(sample);
+                }
+                Assert.Equal(GuidedChannelState.Unknown, watch.Status);
+                break;
+            case "stopped": await service.StopReceivingAsync(); break;
+            case "rx-restart": await service.StopReceivingAsync(); await service.StartReceivingAsync(); break;
+        }
+        if (scenario == "ready")
+        {
+            var previous = Assert.IsAssignableFrom<IGuidedTransmission>(await service.ReviewGuidedAsync(mode,
+                Image(mode.ImageWidth, mode.ImageHeight), "PA1ABC", GuidedIdentification.Fsk, automatic: watch));
+            await service.TransmitGuidedAsync(tx);
+            watch.BeginTurn();
+            for (var i = 0; i < 21; i++) Observe();
+            Assert.Equal(GuidedChannelState.Ready, watch.Status);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.TransmitGuidedAsync(previous));
+            Assert.Collection(h.Radio.PttCalls, value => Assert.True(value), value => Assert.False(value));
+        }
+        else
+        {
+            var error = await Record.ExceptionAsync(() => service.TransmitGuidedAsync(tx));
+            Assert.True(error is InvalidOperationException or OperationCanceledException, error?.ToString());
+            Assert.Empty(h.Radio.PttCalls);
+            Assert.Empty(h.Audio.PlaybackSamples);
+        }
+        Assert.Equal(scenario != "stopped", service.IsReceiving);
+        Assert.False(service.IsTransmitting);
+        await Assert.ThrowsAsync<ArgumentException>(() => service.TransmitGuidedAsync(tx));
+    }
+
     private sealed class Station
     {
         public FakeRadioSessionService Radio { get; } = new();

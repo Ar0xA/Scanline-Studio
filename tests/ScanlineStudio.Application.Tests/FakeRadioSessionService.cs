@@ -19,9 +19,9 @@ internal sealed class FakeRadioSessionService : IRadioSessionService
 
     public bool IsGenuinelyConnected { get; set; }
 
-    public IObservable<RadioState> StateChanges { get; } = System.Reactive.Linq.Observable.Never<RadioState>();
+    public IObservable<RadioState> StateChanges { get; set; } = System.Reactive.Linq.Observable.Never<RadioState>();
 
-    public IObservable<RadioConnectionEvent> ConnectionEvents { get; } = System.Reactive.Linq.Observable.Never<RadioConnectionEvent>();
+    public IObservable<RadioConnectionEvent> ConnectionEvents { get; set; } = System.Reactive.Linq.Observable.Never<RadioConnectionEvent>();
 
     public int ConnectUsingSettingsCallCount { get; private set; }
 
