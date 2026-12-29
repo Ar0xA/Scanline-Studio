@@ -1463,7 +1463,7 @@
   "Workflow.Keying": "PTT · {0}",
   "Workflow.Vox": "PTT · VOX",
   "Workflow.CheckKeying": "检查 PTT",
-  "Workflow.KeyingHelp": "配置了密钥方法。请检查date=中的日期值 (帮助) PTT状态实际电台。",
+  "Workflow.KeyingHelp": "此处显示配置的发射控制方式。请在电台上确认 PTT 的实际状态，并监听确认频率空闲。",
   "Workflow.PickerBusy": "TX, Tune 或 PTT 测试期间没有文件对话框。",
   "Workflow.EditSelected": "编辑选中的",
   "Workflow.DiscardDraft": "丢弃未保存的电台日志更改吗?",

@@ -1463,7 +1463,7 @@
   "Workflow.Keying": "PTT · {0}",
   "Workflow.Vox": "PTT · VOX",
   "Workflow.CheckKeying": "PTTを確認",
-  "Workflow.KeyingHelp": "キー処理方法の設定実際のPTT状態の無線機を確認してください。",
+  "Workflow.KeyingHelp": "設定した送信制御方式を表示します。無線機で実際の PTT の状態を確認し、受信して周波数が空いていることを確かめてください。",
   "Workflow.PickerBusy": "TX、TuneまたはPTTテスト中にファイルダイアログが利用できなくなります。",
   "Workflow.EditSelected": "選択した編集",
   "Workflow.DiscardDraft": "未保存のログの変更を捨てる?",

@@ -47,6 +47,12 @@ function checkGuideStructure(guide) {
 
   if (guide.code === "ja" || guide.code === "zh") {
     const ui = JSON.parse(fs.readFileSync(path.join(helpDirectory, "../locale", guide.code + ".json"), "utf8"));
+    if (guide.code === "zh") {
+      const check = "在电台上确认 PTT 的实际状态，并监听确认频率空闲";
+      const tooltip = ui["Workflow.KeyingHelp"];
+      if (!html.includes(check) || !tooltip.includes(check) || /date=|财务报告|手动密钥/.test(html + tooltip))
+        fail(`${label} Check the PTT instructions and translation artifacts.`);
+    }
     const tune = topics.find(t => t.id === "radio-tune-safety")?.html ?? "";
     const lowGain = guide.code === "ja" ? "低く設定" : "先调低";
     for (const phrase of [ui["Options.Radio.PwrLabel.Sstv"], ui["Options.Radio.Tune.Stop"], lowGain]) {
