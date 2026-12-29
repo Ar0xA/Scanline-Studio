@@ -59,6 +59,13 @@ public sealed class OperatorWorkflowTests
             var editor = Assert.IsType<TxImageEditorPaneViewModel>(vm.ActiveEditor);
             var capture = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ToggleRx");
             CheckVisible(capture, window);
+            var labels = window.GetVisualDescendants().OfType<TextBlock>().ToArray();
+            var favourites = labels.Single(t => t.Text == locale.GetString("RadioStatus.FavouritesHeader") && t.Classes.Contains("IndustryGbTitle"));
+            var transceiver = labels.Single(t => t.Text == locale.GetString("RadioStatus.TransceiverHeader") && t.Classes.Contains("IndustryGbTitle"));
+            var state = labels.Single(t => t.Name == "RxState");
+            double CenterY(TextBlock t) => t.TranslatePoint(new Point(0, t.Bounds.Height / 2), window)!.Value.Y;
+            Assert.InRange(Math.Abs(CenterY(favourites) - CenterY(transceiver)), 0, 1);
+            Assert.InRange(Math.Abs(CenterY(favourites) - CenterY(state)), 0, 1);
             Assert.Equal(locale.GetString("Workflow.StopRx"), capture.Content);
             vm.RadioStatus.ToggleCaptureCommand.Execute(null);
             Dispatcher.UIThread.RunJobs();
@@ -204,12 +211,21 @@ public sealed class OperatorWorkflowTests
             App.ApplyFontScale(scale);
             var session = new FakeSstvSessionService { AvailableModes = [RealWindowTestSupport.TestMode] };
             var arrivals = new FakeReceiveHistoryStore();
-            var vm = CreateMain(session, locale, services, new FakeTemplateStore(), realImages: true, arrivals);
+            var urls = new FakeUrlLauncher();
+            var vm = CreateMain(session, locale, services, new FakeTemplateStore(), realImages: true, arrivals, urls);
             window = new MainWindow { Width = 1280, Height = 720, DataContext = vm };
             window.Show();
             Dispatcher.UIThread.RunJobs();
             vm.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
             Dispatcher.UIThread.RunJobs();
+            var help = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "GuidedQsoHelp");
+            CheckVisible(help, window);
+            Assert.Equal(locale.GetString("MainWindow.Menu.Help.UserGuide"), help.Content);
+            Click(help, window);
+            var topic = new Uri(Assert.Single(urls.OpenedUrls));
+            Assert.True(topic.IsFile);
+            Assert.Equal("#guided-qso", topic.Fragment);
+            Assert.Equal("index.html", Path.GetFileName(topic.LocalPath));
             var pane = vm.TxControls.GuidedQso;
             Button Find(object command) => window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == command);
             CheckVisible(Find(pane.SetupCommand), window);
@@ -314,7 +330,7 @@ public sealed class OperatorWorkflowTests
         Assert.InRange(bottom.Y, 1, window.ClientSize.Height);
     }
 
-    private static MainViewModel CreateMain(FakeSstvSessionService session, ILocalizationService locale, IServiceProvider services, FakeTemplateStore templates, bool realImages = false, FakeReceiveHistoryStore? arrivals = null)
+    private static MainViewModel CreateMain(FakeSstvSessionService session, ILocalizationService locale, IServiceProvider services, FakeTemplateStore templates, bool realImages = false, FakeReceiveHistoryStore? arrivals = null, FakeUrlLauncher? urls = null)
     {
         var store = new FakeSettingsStore();
         var history = arrivals ?? new FakeReceiveHistoryStore();
@@ -324,7 +340,7 @@ public sealed class OperatorWorkflowTests
         var radio = new FakeRadioSessionService();
         var picker = new FakeFilePickerService();
         var log = new FakeLogbookSessionService();
-        var urls = new FakeUrlLauncher();
+        urls ??= new FakeUrlLauncher();
         return new MainViewModel(
             new WaterfallPaneViewModel(session, locale, store, NullLogger<WaterfallPaneViewModel>.Instance),
             new RxImagePaneViewModel(session, locale, log, picker, history, store, NullLogger<RxImagePaneViewModel>.Instance),

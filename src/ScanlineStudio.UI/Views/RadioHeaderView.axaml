@@ -394,7 +394,8 @@
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <TextBlock Classes="IndustryGbTitle" VerticalAlignment="Center" Text="{loc:Translate RadioStatus.TransceiverHeader}" />
                         <Border Classes="Industry IndustryStatus" Classes.healthyTint="{Binding IsReceivingIdle}" Classes.attentionTint="{Binding IsDecodingBlinkOn}"
-                                MaxWidth="132" Padding="4,0" ToolTip.Tip="{Binding ReceivingButtonLabel}">
+                                Height="NaN" MinHeight="0" Margin="0,-1" MaxWidth="132" Padding="4,0"
+                                ToolTip.Tip="{Binding ReceivingButtonLabel}">
                             <TextBlock x:Name="RxState" Text="{Binding ReceivingButtonLabel}" TextTrimming="CharacterEllipsis" />
                         </Border>
                     </StackPanel>

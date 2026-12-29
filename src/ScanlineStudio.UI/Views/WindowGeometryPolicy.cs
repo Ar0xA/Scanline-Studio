@@ -104,7 +104,7 @@ public static class WindowGeometryPolicy
     /// <summary>True when saved geometry can be applied: remembering is on, a size exists, and a position exists
     /// unless the backend cannot place windows (a Wayland-first install never saves Left/Top).</summary>
     public static bool HasRestorableGeometry(WindowGeometrySettings? geometry, bool canPlaceWindow) =>
-        geometry is { RememberWindowPosition: true, Width: not null, Height: not null }
+        geometry is { RememberWindowPosition: not false, Width: not null, Height: not null }
         && (!canPlaceWindow || (geometry.Left is not null && geometry.Top is not null));
 
     /// <summary>The geometry to persist when the window closes. Left/Top/Width/Height only update when closing

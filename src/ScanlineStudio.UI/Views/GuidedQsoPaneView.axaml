@@ -9,10 +9,13 @@
         <Style Selector="ComboBox.Industry"><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
     </UserControl.Styles>
     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" Margin="9,11,9,8" IsEnabled="{Binding !Busy}">
-        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
             <TextBlock Classes="IndustryRowValue" HorizontalAlignment="Left" FontSize="{DynamicResource IndustryDialogTitleFontSize}" LineHeight="NaN" FontWeight="SemiBold" Text="{Binding Title}" VerticalAlignment="Center"/>
             <TextBlock Grid.Column="1" Classes="IndustryRowLabel" Text="{Binding Status}" VerticalAlignment="Center"/>
-            <Button Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsVisible="{Binding !Idle}"
+            <Button Grid.Column="2" x:Name="GuidedQsoHelp" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                    Content="{loc:Translate MainWindow.Menu.Help.UserGuide}"
+                    Command="{Binding $parent[Window].DataContext.OpenGuidedQsoHelpCommand}"/>
+            <Button Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsVisible="{Binding !Idle}"
                     Command="{Binding ResetCommand}" Content="{loc:Translate GuidedQso.Back}"/>
         </Grid>
         <Grid Grid.Row="1" IsVisible="{Binding Idle}" RowDefinitions="Auto,Auto,Auto" RowSpacing="14" VerticalAlignment="Top">

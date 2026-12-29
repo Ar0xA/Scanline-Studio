@@ -326,7 +326,7 @@ public partial class MainWindow : Window
             // click would, not a second, separate code path to keep in sync). Gated on
             // RememberWindowPosition, same preference that gates everything else in this block --
             // "don't remember my window" should mean don't remember this either.
-            shouldStartMaximized = geometry is { RememberWindowPosition: true, WasMaximized: true };
+            shouldStartMaximized = geometry is { RememberWindowPosition: not false, WasMaximized: true };
         }
 
         // Independent proof of the backend Avalonia really started ("XID" = X11/XWayland), not what Host asked for.
@@ -437,7 +437,7 @@ public partial class MainWindow : Window
                 Task.Run(() => _settingsStore.UpdateAsync(settings =>
                 {
                     var current = settings.GetSection(WindowGeometrySettings.SectionKey, WindowGeometrySettingsJsonContext.Default.WindowGeometrySettings) ?? new WindowGeometrySettings();
-                    if (current.RememberWindowPosition != true)
+                    if (current.RememberWindowPosition == false)
                     {
                         // No-op: UpdateAsync skips the save/notify/log entirely when mutate returns
                         // its own input unchanged -- preserves this guard's original "don't touch

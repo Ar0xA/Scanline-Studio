@@ -378,6 +378,14 @@ public partial class MainViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void OpenGuidedQsoHelp()
+    {
+        Log.OpenGuidedQsoHelpInvoked(_logger);
+        var topic = new UriBuilder(new Uri(UserGuidePath)) { Fragment = "guided-qso" };
+        _urlLauncher.Open(topic.Uri.AbsoluteUri);
+    }
+
+    [RelayCommand]
     private void OpenOnGitHub()
     {
         Log.OpenOnGitHubInvoked(_logger);
@@ -636,6 +644,9 @@ public partial class MainViewModel : ViewModelBase
 
         [LoggerMessage(Level = LogLevel.Debug, Message = "Open user guide command invoked")]
         public static partial void OpenUserGuideInvoked(ILogger logger);
+
+        [LoggerMessage(Level = LogLevel.Debug, Message = "Open Guided QSO help command invoked")]
+        public static partial void OpenGuidedQsoHelpInvoked(ILogger logger);
 
         [LoggerMessage(Level = LogLevel.Debug, Message = "OpenOnGitHub command invoked")]
         public static partial void OpenOnGitHubInvoked(ILogger logger);

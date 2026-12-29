@@ -258,6 +258,7 @@ public sealed class WindowGeometryPolicyTests
         Assert.False(WindowGeometryPolicy.HasRestorableGeometry(new WindowGeometrySettings { Width = 1300 }, canPlaceWindow: false));
         Assert.False(WindowGeometryPolicy.HasRestorableGeometry(new WindowGeometrySettings { Height = 800 }, canPlaceWindow: false));
         Assert.False(WindowGeometryPolicy.HasRestorableGeometry(Saved with { RememberWindowPosition = false }, canPlaceWindow: true));
+        Assert.True(WindowGeometryPolicy.HasRestorableGeometry(Saved with { RememberWindowPosition = null }, canPlaceWindow: true));
         Assert.True(WindowGeometryPolicy.HasRestorableGeometry(Saved, canPlaceWindow: true));
     }
 }
