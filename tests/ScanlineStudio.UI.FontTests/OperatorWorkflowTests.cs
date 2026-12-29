@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -14,6 +15,7 @@ using ScanlineStudio.Abstractions.Imaging;
 using ScanlineStudio.Settings;
 using ScanlineStudio.Core.Localization;
 using ScanlineStudio.UI.Settings;
+using ScanlineStudio.UI.Services;
 using ScanlineStudio.UI.Tests;
 using ScanlineStudio.UI.ViewModels;
 using ScanlineStudio.UI.Views;
@@ -243,6 +245,47 @@ public sealed class OperatorWorkflowTests
             if (vm.SaveCommand.ExecutionTask is { } save) await save;
             Assert.Null(vm.SaveErrorMessage);
             Assert.Equal(MainViewModel.LogbookTabIndex, vm.LaunchTourOnClose);
+        }
+        finally
+        {
+            if (window?.IsVisible == true) window.Close();
+            Dispatcher.UIThread.RunJobs();
+            App.ApplyFontScale(AppFontScale.Normal);
+            App.Services = original;
+        }
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(LanguageScales))]
+    public async Task BuiltVersionNoticeFitsOnSmallDesktop(string language, AppFontScale scale)
+    {
+        var original = App.Services;
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        await locale.SetCultureAsync(CultureInfo.GetCultureInfo(language));
+        using var services = new ServiceCollection().AddSingleton<ILocalizationService>(locale).BuildServiceProvider();
+        using var store = new FakeSettingsStore();
+        var stamp = typeof(VersionNoticeDialogView).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!;
+        var notice = new VersionNoticeService(store, NullLogger<VersionNoticeService>.Instance, stamp.InformationalVersion);
+        var vm = new VersionNoticeDialogViewModel(locale, notice.CurrentVersion, notice.IsPrerelease);
+        Assert.NotEmpty(vm.ReleaseItems);
+        App.Services = services;
+        VersionNoticeDialogView? window = null;
+        try
+        {
+            App.ApplyFontScale(scale);
+            window = new VersionNoticeDialogView { DataContext = vm };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            Assert.InRange(window.ClientSize.Height, 1, 680);
+            var labels = window.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).ToArray();
+            foreach (var item in vm.ReleaseItems)
+            {
+                var label = Assert.Single(labels, t => t.Text == item);
+                Assert.True(label.TextLayout.Width <= label.Bounds.Width + 1, item);
+                Assert.True(label.TextLayout.Height <= label.Bounds.Height + 1, item);
+            }
+            CheckVisible(window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.CloseCommand), window);
         }
         finally
         {

@@ -968,6 +968,7 @@
   "VersionNotice.Title": "欢迎来到 Scanline Studio {0}",
   "VersionNotice.WhatsNewHeading": "{0}里面有什么新鲜事?",
   "VersionNotice.ListBullet": "•",
+  "VersionNotice.ReleaseSummary.0.9.6-beta": "在“引导式通联”中模拟呼叫 CQ 或应答 CQ。模拟时不会发射信号，也不会写入通联日志。\n实机发射尚未测试，目前请仅使用模拟功能。\n预览五张图片模板，查看呼号、信号报告和所选背景的显示效果。\n试试电台设置向导和 19 个操作向导。Scanline 和帮助文档现已支持 11 种语言。",
   "VersionNotice.ReleaseSummary.0.9.5-beta": "在 61 秒内尝试 PD120W 表示宽屏幕图片或 JB60 表示颜色。两个站台都需要相容的软件。\n与对方电台的照片一起准备回复。使用回覆+图片重用相同的布局。\n头部开始并停止 RX。选择活动模式保存图片。使用重新启动来重新开始。\n停止 TX 在对话框中保留可用。日志草稿活取行选。Undo 在一步中删除 Ctrl - drag 副本。\n在编辑旧模板前导出备份。旧版本不能导入 3 捆绑版本。\n此β无法打开 TIFF 文件。使用 PNG, JPEG 或 BMP 键。",
   "VersionNotice.ReleaseSummary.0.9.4-beta": "CQ的6个启动模板,回复和73,3个有业余无线电背景。\nScanline Studio 版本的新%v 宏。\n静噪级现已被命名为\"低,中,高和最高\".",
   "VersionNotice.ReleaseSummary.0.9.3-beta": "发送并接收HamDRM数字相片,兼容EasyPal和QSSTV.\nSSTV和HamDRM在标题中调用频率菜单。\n将SSTV和HamDRM的TX功率水平分开。\n设置失败后, 将不再删除您的设置, 而备份被保存。",
