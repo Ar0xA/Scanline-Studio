@@ -313,7 +313,7 @@ public sealed partial class RadioController : IRadioController, IAsyncDisposable
         {
             var cts = _pollLoopCts;
             var loopTask = _pollLoopTask;
-            _pollLoopCts = null;
+            Volatile.Write(ref _pollLoopCts, null);
             _pollLoopTask = null;
 
             try
@@ -391,6 +391,23 @@ public sealed partial class RadioController : IRadioController, IAsyncDisposable
 
     public Task SetModeAsync(RadioMode mode, CancellationToken ct) =>
         RequireProtocol().SetModeAsync(mode, ct);
+
+    public object? ConnectionIdentity =>
+        Volatile.Read(ref _pollLoopCts) == null ? null : Volatile.Read(ref _protocol);
+
+    public Task KeyGuardedAsync(Action<RadioState> authorize, CancellationToken ct)
+    {
+        var protocol = RequireProtocol();
+        var loop = Volatile.Read(ref _pollLoopCts);
+        return protocol.KeyGuardedAsync(state =>
+        {
+            ct.ThrowIfCancellationRequested();
+            if (loop == null || loop != Volatile.Read(ref _pollLoopCts) || !_connectionConfirmed ||
+                protocol != Volatile.Read(ref _protocol) || state != LastKnownState)
+                throw new InvalidOperationException("The monitored radio or its last poll changed.");
+            authorize(state);
+        }, ct);
+    }
 
     public Task SetPttAsync(bool tx, CancellationToken ct) =>
         RequireProtocol().SetPttAsync(tx, ct);

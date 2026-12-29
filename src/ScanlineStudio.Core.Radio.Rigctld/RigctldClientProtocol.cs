@@ -105,14 +105,20 @@ public sealed partial class RigctldClientProtocol : IRadioProtocol
 
     public RadioCapabilities Capabilities { get; private set; }
 
+    // Owned by the protocol semaphore. A failed poll or an intervening
+    // radio command must never leave the old reading eligible for ON.
+    private RadioState? _lastPoll;
+    private long _controlRevision;
+
     public async Task<RadioState> PollAsync(CancellationToken ct)
     {
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
             await EnsureConnectedAsync(ct).ConfigureAwait(false);
 
-            return await WithRequestTimeoutAsync(async requestCt =>
+            var result = await WithRequestTimeoutAsync(async requestCt =>
             {
                 // Frequency is core to RadioState -- always attempted regardless of the probed
                 // capability, unlike mode/PTT below (which have meaningful defaults when absent).
@@ -189,8 +195,11 @@ public sealed partial class RigctldClientProtocol : IRadioProtocol
                         : null;
                 }
 
-                return new RadioState(hz, mode, isTransmitting, signalStrengthDb, DateTimeOffset.UtcNow, swr, alc, powerPercent, bandwidthHz);
+                return new RadioState(hz, mode, isTransmitting, signalStrengthDb, DateTimeOffset.UtcNow, swr, alc, powerPercent, bandwidthHz)
+                { ControlRevision = _controlRevision };
             }, ct).ConfigureAwait(false);
+            _lastPoll = result;
+            return result;
         }
         finally
         {
@@ -203,6 +212,8 @@ public sealed partial class RigctldClientProtocol : IRadioProtocol
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
+            _controlRevision++;
             await EnsureConnectedAsync(ct).ConfigureAwait(false);
             await WithRequestTimeoutAsync(requestCt => SendSetCommandAsync($"F {hz}", requestCt), ct)
                 .ConfigureAwait(false);
@@ -225,6 +236,8 @@ public sealed partial class RigctldClientProtocol : IRadioProtocol
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
+            _controlRevision++;
             await EnsureConnectedAsync(ct).ConfigureAwait(false);
             // Passband 0 = Hamlib's RIG_PASSBAND_NORMAL sentinel ("use the rig's default passband
             // for this mode") -- verified against hamlib/include/hamlib/rig.h. A mode change always
@@ -241,14 +254,31 @@ public sealed partial class RigctldClientProtocol : IRadioProtocol
         }
     }
 
-    public async Task SetPttAsync(bool tx, CancellationToken ct)
+    public Task KeyGuardedAsync(Action<RadioState> authorize, CancellationToken ct) =>
+        SetPttCoreAsync(true, authorize ?? throw new ArgumentNullException(nameof(authorize)), ct);
+
+    public Task SetPttAsync(bool tx, CancellationToken ct) => SetPttCoreAsync(tx, null, ct);
+
+    private async Task SetPttCoreAsync(bool tx, Action<RadioState>? authorize, CancellationToken ct)
     {
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            var poll = _transport.IsOpen ? _lastPoll : null;
+            _lastPoll = null;
+            _controlRevision++;
             await EnsureConnectedAsync(ct).ConfigureAwait(false);
-            await WithRequestTimeoutAsync(requestCt => SendSetCommandAsync($"T {(tx ? 1 : 0)}", requestCt), ct)
-                .ConfigureAwait(false);
+            await WithRequestTimeoutAsync(requestCt =>
+            {
+                if (authorize != null)
+                {
+                    requestCt.ThrowIfCancellationRequested();
+                    if (!_transport.IsOpen || poll == null)
+                        throw new InvalidOperationException("No valid poll for PTT.");
+                    authorize(poll.Value);
+                }
+                return SendSetCommandAsync($"T {(tx ? 1 : 0)}", requestCt);
+            }, ct).ConfigureAwait(false);
         }
         finally
         {
@@ -271,6 +301,8 @@ public sealed partial class RigctldClientProtocol : IRadioProtocol
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
+            _controlRevision++;
             await EnsureConnectedAsync(ct).ConfigureAwait(false);
             await WithRequestTimeoutAsync(async requestCt =>
             {
@@ -308,6 +340,8 @@ public sealed partial class RigctldClientProtocol : IRadioProtocol
             return;
         }
 
+        _lastPoll = null;
+        _controlRevision++;
         using var connectCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         connectCts.CancelAfter(_connectTimeout);
         try

@@ -30,6 +30,12 @@ public interface IRadioProtocol : IAsyncDisposable
     Task<RadioState> PollAsync(CancellationToken ct);
     Task SetFrequencyAsync(long hz, CancellationToken ct);
     Task SetModeAsync(RadioMode mode, CancellationToken ct);
+    /// <summary>Call authorize synchronously under the backend command lock immediately before ON,
+    /// with the last completed poll. A throwing guard must not cause any wire command.
+    /// Unsupported backends fail closed. The callback must never issue radio commands.</summary>
+    Task KeyGuardedAsync(Action<RadioState> authorize, CancellationToken ct) =>
+        throw new NotSupportedException("Guarded PTT is unavailable.");
+
     Task SetPttAsync(bool tx, CancellationToken ct);
 
     /// <summary>Sets the rig's filter passband/bandwidth. <paramref name="bandwidthHz"/>

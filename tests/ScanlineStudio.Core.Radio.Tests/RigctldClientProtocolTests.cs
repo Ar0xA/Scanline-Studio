@@ -650,4 +650,22 @@ public class RigctldClientProtocolTests
 
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
+
+    [Fact]
+    public async Task GuardedKey_RequiresUnchangedPollAndSuccessfulAuthorization()
+    {
+        var script = Script(["14074000", "USB", "0", "0", .. MetersUnsupportedProbe],
+            ["14074000", "USB", "0", "0", "RPRT 0"]);
+        var transport = new FakeRadioTransport(script);
+        var sut = new RigctldClientProtocol(transport, ConnectTimeout);
+        var last = await sut.PollAsync(CancellationToken.None);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => sut.KeyGuardedAsync(state =>
+        {
+            Assert.Equal(last, state);
+            throw new InvalidOperationException("Busy");
+        }, CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            sut.KeyGuardedAsync(_ => Assert.Fail("Poll already consumed."), CancellationToken.None));
+        Assert.DoesNotContain("T 1", transport.WrittenText, StringComparison.Ordinal);
+    }
 }

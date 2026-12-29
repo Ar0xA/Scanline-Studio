@@ -53,4 +53,8 @@ public readonly record struct RadioState(
     float? SwrRatio = null,
     float? AlcLevel = null,
     float? PowerPercent = null,
-    int? BandwidthHz = null);
+    int? BandwidthHz = null)
+{
+    /// <summary>Local serial of control changes, including changes between two polls.</summary>
+    public long ControlRevision { get; init; }
+}

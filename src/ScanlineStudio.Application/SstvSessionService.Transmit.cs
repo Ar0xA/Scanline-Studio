@@ -331,6 +331,7 @@ public sealed partial class SstvSessionService
             // physically keyed transmitter as the benign "no radio, nothing to unkey" case and swallowed
             // it.
             var pttKeyedOnRealRig = false;
+            var automaticClaimed = false;
 
             // Declared out here, not alongside its own snapshot assignment inside the try below -- the
             // cleanup finally needs to read this. The 0 placeholder (and keyEpochAfterOwnKeyAttempt's,
@@ -434,16 +435,15 @@ public sealed partial class SstvSessionService
                     if (automatic != null)
                     {
                         if (pttKeyedOnRealRig) throw new InvalidOperationException("PTT is still active.");
-                        automatic.RequireClear(this, _radioSession, paused: true);
                         ct.ThrowIfCancellationRequested();
                     }
-                    _pttCoordinator.PublishKeyedSlot(attempt);
+                    else _pttCoordinator.PublishKeyedSlot(attempt);
 
                     // Set BEFORE the await deliberately: a SetPttAsync that throws mid-command can still
                     // have physically keyed the rig, so "keyed" is the only safe assumption for the
                     // cleanup un-key's own failure reporting. Erring true costs at most one spurious
                     // Warning; erring false is the blocker-2 silent swallow.
-                    pttKeyedOnRealRig = true;
+                    pttKeyedOnRealRig = automatic == null;
 
                     // Publish-then-recheck: either DisposeAsync's read of _keyedTransmitCompletion (its own
                     // very first line sets _disposed before that read) sees THIS call's just-published
@@ -486,10 +486,31 @@ public sealed partial class SstvSessionService
                     // recover -- a signal to disconnect/reconnect the CAT link, not evidence the rig is
                     // actually off. The underlying call is left running in the background either way --
                     // same trade-off EnqueueAllAsync's own stall fix accepts.
+                    // A queued request may outlive WaitAsync. The callback and abandonment
+                    // compete for the same short critical section. No I/O under this lock.
+                    bool abandoned = false;
+                    void CommitAutomaticKey(ScanlineStudio.Abstractions.Radio.RadioState poll)
+                    {
+                        automatic!.RequireClear(this, _radioSession, paused: true);
+                        lock (attempt)
+                        {
+                            ct.ThrowIfCancellationRequested();
+                            if (abandoned || poll != _radioSession.LastKnownState || _disposed)
+                                throw new InvalidOperationException("The monitored channel changed before PTT.");
+                            _pttCoordinator.PublishKeyedSlot(attempt);
+                            ct.ThrowIfCancellationRequested();
+                            ObjectDisposedException.ThrowIf(_disposed, this);
+                            if (automatic.Connection != _radioSession.ConnectionIdentity)
+                                throw new InvalidOperationException("The monitored radio disconnected.");
+                            automaticClaimed = pttKeyedOnRealRig = true;
+                        }
+                    }
+
                     Task? keyCommand = null;
                     try
                     {
-                        keyCommand = _radioSession.SetPttAsync(true, ct);
+                        keyCommand = automatic == null ? _radioSession.SetPttAsync(true, ct)
+                            : _radioSession.KeyGuardedAsync(CommitAutomaticKey, ct);
                         await keyCommand.WaitAsync(_cleanupTimeout, ct).ConfigureAwait(false);
                     }
                     catch (Exception)
@@ -504,7 +525,8 @@ public sealed partial class SstvSessionService
                         // rig transmit #2 may have keyed. It also stops a concurrent DisposeAsync backstop
                         // un-key that snapshotted the epoch BEFORE this command reached the wire from
                         // clearing _pttUnkeyFailedOnRealRig.
-                        _pttCoordinator.RecordKeyEpochAdvance();
+                        lock (attempt) abandoned = true;
+                        if (pttKeyedOnRealRig) _pttCoordinator.RecordKeyEpochAdvance();
 
                         // Fault-observer for the abandoned key command -- this is the one abandoned
                         // command that may have physically keyed the rig. Harm is diagnostic/attribution
@@ -634,7 +656,7 @@ public sealed partial class SstvSessionService
                     // DisposeAsync's own equivalent gap, since this is the PTT-off record itself, not
                     // just teardown. Each step now gets its own try/catch, matching DisposeAsync's
                     // already-established per-step shape (see its own comment).
-                    if (abnormalTermination && ShouldUnkey(guidedRig, attempt))
+                    if (abnormalTermination && (automatic == null ? ShouldUnkey(guidedRig, attempt) : automaticClaimed))
                     {
                         try
                         {
@@ -689,7 +711,7 @@ public sealed partial class SstvSessionService
                     // behind it and get their own turn once it clears), just not via the two
                     // "independent" attempts the removed wording implied.
                     if ((!unkeyAlreadyAttempted || (pttKeyedOnRealRig && !unkeyConfirmed))
-                        && ShouldUnkey(guidedRig, attempt))
+                        && (automatic == null ? ShouldUnkey(guidedRig, attempt) : automaticClaimed))
                     {
                         // Skip the attempt when a confirmed un-key already happened anywhere since this
                         // call's own key phase AND nobody re-keyed since (see the epoch snapshots' own

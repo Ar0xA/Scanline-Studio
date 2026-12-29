@@ -572,4 +572,20 @@ public class HamlibRadioProtocolTests
 
         Assert.False(native.Reentered);
     }
+
+    [Fact]
+    public async Task GuardedKey_RequiresUnchangedPollAndSuccessfulAuthorization()
+    {
+        var native = new FakeHamlibNative { Frequency = 14_074_000, Mode = 1UL << 2 };
+        var sut = new HamlibRadioProtocol(native, model: 1);
+        var last = await sut.PollAsync(CancellationToken.None);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => sut.KeyGuardedAsync(state =>
+        {
+            Assert.Equal(last, state);
+            throw new InvalidOperationException("Busy");
+        }, CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            sut.KeyGuardedAsync(_ => Assert.Fail("Poll already consumed."), CancellationToken.None));
+        Assert.Equal(0, native.Ptt);
+    }
 }

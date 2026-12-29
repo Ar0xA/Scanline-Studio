@@ -30,6 +30,8 @@ public sealed class GuidedChannelWatch : IDisposable
         (_inputAt is { } at && _clock.GetElapsedTime(at, now) <= Gap &&
          System.Diagnostics.Stopwatch.GetElapsedTime(_lastInput) <= Gap);
     private long _capture;
+    private long? _controlRevision;
+    private RadioState? _accepted;
     private long _receipt;
     private long? _quietSince;
     private DateTimeOffset _after;
@@ -41,6 +43,7 @@ public sealed class GuidedChannelWatch : IDisposable
     private bool _waiting;
     private bool _disposed;
 
+    internal object? Connection { get; }
     public GuidedRig Rig { get; }
     public CancellationToken Cancellation { get; }
 
@@ -54,6 +57,7 @@ public sealed class GuidedChannelWatch : IDisposable
         _clock = clock;
         _started = clock.GetTimestamp();
         Cancellation = cancellation;
+        Connection = radio.ConnectionIdentity;
         Rig = GuidedRig.Capture(radio);
         _epoch = session.ReceptionSourceEpoch;
         _connections = radio.ConnectionEvents.Subscribe(_ => Invalidate(), _ => Invalidate(), Invalidate);
@@ -71,7 +75,8 @@ public sealed class GuidedChannelWatch : IDisposable
     {
         get
         {
-            if (Cancellation.IsCancellationRequested || Rig is not { Connected: true, FrequencyHz: > 0, Mode: not null and not RadioMode.Unknown }
+            if (Cancellation.IsCancellationRequested || Connection == null || Connection != _radio.ConnectionIdentity ||
+                Rig is not { Connected: true, FrequencyHz: > 0, Mode: not null and not RadioMode.Unknown }
                 || Rig.Backend == "none" || Rig != GuidedRig.Capture(_radio) || _session.ReceptionSourceEpoch != _epoch ||
                 !_radio.Capabilities.HasFlag(RadioCapabilities.PttControl | RadioCapabilities.SignalMeter) ||
                 _clock.GetElapsedTime(_started) > TimeSpan.FromMinutes(30)) return false;
@@ -91,6 +96,8 @@ public sealed class GuidedChannelWatch : IDisposable
             _inputAt = null;
             _sequence = sequence;
             _capture = capture;
+            _controlRevision = _radio.LastKnownState?.ControlRevision;
+            _accepted = null;
             _after = _clock.GetUtcNow();
             _observed = default;
             _quietSince = _sealed = null;
@@ -105,6 +112,11 @@ public sealed class GuidedChannelWatch : IDisposable
         {
             if (state.FrequencyHz != Rig.FrequencyHz || state.Mode != Rig.Mode) _invalid = true;
             if (!_waiting || _invalid) return;
+            if (state.ControlRevision != _controlRevision)
+            {
+                _invalid = true;
+                return;
+            }
             var at = state.ObservedAt;
             var now = _clock.GetTimestamp();
             var age = _clock.GetUtcNow() - at;
@@ -122,6 +134,7 @@ public sealed class GuidedChannelWatch : IDisposable
                 _lastInput = input;
                 _inputAt = now;
             }
+            _accepted = state;
             _observed = at;
             _receipt = now;
             _busy = state.IsTransmitting || state.SignalStrengthDb > -42;
@@ -163,7 +176,7 @@ public sealed class GuidedChannelWatch : IDisposable
                 _quietSince = null;
                 return GuidedChannelState.Busy;
             }
-            if (latest.Value.SignalStrengthDb is null or < -60 ||
+            if (latest != _accepted || latest.Value.SignalStrengthDb is null or < -60 ||
                 (!paused && !FreshInput(_clock.GetTimestamp())))
             {
                 _quietSince = null;
@@ -193,6 +206,7 @@ public sealed class GuidedChannelWatch : IDisposable
     internal sealed class Permit(GuidedChannelWatch owner, long generation)
     {
         public CancellationToken Cancellation => owner.Cancellation;
+        public object? Connection => owner.Connection;
 
         public void RequireClear(SstvSessionService session, IRadioSessionService radio, bool paused)
         {

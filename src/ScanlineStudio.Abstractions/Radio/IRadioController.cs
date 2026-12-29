@@ -150,6 +150,15 @@ public interface IRadioController
     Task DisconnectAsync();
     Task SetFrequencyAsync(long hz, CancellationToken ct);
     Task SetModeAsync(RadioMode mode, CancellationToken ct);
+    /// <summary>Opaque identity of this live backend instance. Never used to issue commands.</summary>
+    object? ConnectionIdentity => this;
+
+    /// <summary>Call authorize synchronously under the backend command lock immediately before ON,
+    /// with the last completed poll. A throwing guard must not cause any wire command.
+    /// Unsupported backends fail closed. The callback must never issue radio commands.</summary>
+    Task KeyGuardedAsync(Action<RadioState> authorize, CancellationToken ct) =>
+        throw new NotSupportedException("Guarded PTT is unavailable.");
+
     Task SetPttAsync(bool tx, CancellationToken ct);
 
     /// <summary>Pass-through of the active protocol's <c>SetBandwidthAsync</c> -- see

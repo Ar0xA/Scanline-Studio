@@ -91,7 +91,14 @@ internal sealed class FakeRadioSessionService : IRadioSessionService
     /// <c>SstvSessionService.PlayWithPttAsync</c>'s cleanup path passing a fresh token from one that
     /// (incorrectly) reuses the possibly-cancelled transmit token -- see
     /// <c>SstvSessionServiceTests.TransmitAsync_TokenCancelledMidTransmit_StillUnkeysPttAndRestartsCapture</c>.</summary>
-    public async Task SetPttAsync(bool tx, CancellationToken ct = default)
+    public Task? GuardedKey { get; private set; }
+
+    public Task KeyGuardedAsync(Action<RadioState> authorize, CancellationToken ct) =>
+        GuardedKey = SetPttCoreAsync(true, authorize, ct);
+
+    public Task SetPttAsync(bool tx, CancellationToken ct = default) => SetPttCoreAsync(tx, null, ct);
+
+    private async Task SetPttCoreAsync(bool tx, Action<RadioState>? authorize, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         var callNumber = Interlocked.Increment(ref _callCount);
@@ -117,6 +124,7 @@ internal sealed class FakeRadioSessionService : IRadioSessionService
             await Gate.WaitAsync(ct).ConfigureAwait(false);
         }
 
+        authorize?.Invoke(LastKnownState!.Value);
         BeforeSetPtt?.Invoke(tx);
         // Mirrors NoneRadioProtocol.SetPttAsync's real always-throws behavior when RigId == "none"
         // (spec/18-path-to-1.0.md Critical item 1, round-1 plan-review's own explicit "add a

@@ -163,11 +163,17 @@ public sealed partial class HamlibRadioProtocol : IRadioProtocol
 
     public RadioCapabilities Capabilities { get; private set; }
 
+    // Owned by the protocol semaphore. A failed poll or an intervening
+    // radio command must never leave the old reading eligible for ON.
+    private RadioState? _lastPoll;
+    private long _controlRevision;
+
     public async Task<RadioState> PollAsync(CancellationToken ct)
     {
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
             await EnsureConnectedAsync().ConfigureAwait(false);
 
             var hz = 0L;
@@ -242,7 +248,10 @@ public sealed partial class HamlibRadioProtocol : IRadioProtocol
                 signalStrengthDb = await TryReadIntMeterAsync(LevelStrength).ConfigureAwait(false);
             }
 
-            return new RadioState(hz, mode, isTransmitting, signalStrengthDb, DateTimeOffset.UtcNow, swr, alc, powerPercent, bandwidthHz);
+            var result = new RadioState(hz, mode, isTransmitting, signalStrengthDb, DateTimeOffset.UtcNow, swr, alc, powerPercent, bandwidthHz)
+            { ControlRevision = _controlRevision };
+            _lastPoll = result;
+            return result;
         }
         finally
         {
@@ -255,6 +264,8 @@ public sealed partial class HamlibRadioProtocol : IRadioProtocol
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
+            _controlRevision++;
             await EnsureConnectedAsync().ConfigureAwait(false);
             await CallAsync(() => ThrowIfError(_native.RigSetFreq(_rig, VfoCurrent, hz))).ConfigureAwait(false);
         }
@@ -276,6 +287,8 @@ public sealed partial class HamlibRadioProtocol : IRadioProtocol
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
+            _controlRevision++;
             await EnsureConnectedAsync().ConfigureAwait(false);
             await CallAsync(() =>
                 ThrowIfError(_native.RigSetMode(_rig, VfoCurrent, hamlibMode, new CLong(PassbandNormal))))
@@ -287,13 +300,29 @@ public sealed partial class HamlibRadioProtocol : IRadioProtocol
         }
     }
 
-    public async Task SetPttAsync(bool tx, CancellationToken ct)
+    public Task KeyGuardedAsync(Action<RadioState> authorize, CancellationToken ct) =>
+        SetPttCoreAsync(true, authorize ?? throw new ArgumentNullException(nameof(authorize)), ct);
+
+    public Task SetPttAsync(bool tx, CancellationToken ct) => SetPttCoreAsync(tx, null, ct);
+
+    private async Task SetPttCoreAsync(bool tx, Action<RadioState>? authorize, CancellationToken ct)
     {
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            var poll = _lastPoll;
+            _lastPoll = null;
+            _controlRevision++;
             await EnsureConnectedAsync().ConfigureAwait(false);
-            await CallAsync(() => ThrowIfError(_native.RigSetPtt(_rig, VfoCurrent, tx ? PttOn : PttOff)))
+            await CallAsync(() =>
+            {
+                if (authorize != null)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    authorize(poll ?? throw new InvalidOperationException("No valid poll for PTT."));
+                }
+                ThrowIfError(_native.RigSetPtt(_rig, VfoCurrent, tx ? PttOn : PttOff));
+            })
                 .ConfigureAwait(false);
         }
         finally
@@ -321,6 +350,8 @@ public sealed partial class HamlibRadioProtocol : IRadioProtocol
         await AcquireAsync(ct).ConfigureAwait(false);
         try
         {
+            _lastPoll = null;
+            _controlRevision++;
             await EnsureConnectedAsync().ConfigureAwait(false);
             await CallAsync(() =>
             {

@@ -23,6 +23,11 @@ public sealed class GuidedTransmissionTests
     }
 
     [Theory]
+    [InlineData("queued-busy")]
+    [InlineData("queued-timeout")]
+    [InlineData("queued-stale")]
+    [InlineData("queued-retune")]
+    [InlineData("queued-cancel")]
     [InlineData("ready")]
     [InlineData("same-time-busy")]
     [InlineData("missing")]
@@ -40,7 +45,7 @@ public sealed class GuidedTransmissionTests
     [InlineData("stalled")]
     public async Task AutomaticRequiresFreshContinuousQuietThroughPtt(string scenario)
     {
-        var h = new Station(true, false, false);
+        var h = new Station(true, false, false, scenario == "queued-timeout" ? TimeSpan.FromMilliseconds(350) : null);
         await using var service = h.Session;
         using var cts = new CancellationTokenSource();
         using var states = new System.Reactive.Subjects.Subject<RadioState>();
@@ -78,6 +83,37 @@ public sealed class GuidedTransmissionTests
         Assert.Equal(GuidedChannelState.Listening, watch.Status);
         Observe();
         Assert.Equal(GuidedChannelState.Ready, watch.Status);
+
+        if (scenario.StartsWith("queued-", StringComparison.Ordinal))
+        {
+            var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var queued = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            h.Radio.Gate = gate.Task;
+            h.Radio.GateOnCallNumber = 1;
+            h.Radio.OnCallStarted = n => { if (n == 1) queued.TrySetResult(); };
+            var send = service.TransmitGuidedAsync(tx);
+            await queued.Task.WaitAsync(TimeSpan.FromSeconds(4));
+            switch (scenario)
+            {
+                case "queued-timeout":
+                    await Assert.ThrowsAsync<TimeoutException>(() => send);
+                    gate.SetResult();
+                    await Assert.ThrowsAsync<InvalidOperationException>(() => h.Radio.GuardedKey!);
+                    Assert.Empty(h.Radio.PttCalls);
+                    Assert.Empty(h.Audio.PlaybackSamples);
+                    return;
+                case "queued-busy": Observe(-10); break;
+                case "queued-stale": clock.Advance(1001); break;
+                case "queued-retune": Observe(frequency: 14233000); break;
+                case "queued-cancel": cts.Cancel(); break;
+            }
+            gate.SetResult();
+            var error = await Record.ExceptionAsync(() => send);
+            Assert.True(error is InvalidOperationException or OperationCanceledException);
+            Assert.Empty(h.Radio.PttCalls);
+            Assert.Empty(h.Audio.PlaybackSamples);
+            return;
+        }
 
         switch (scenario)
         {
@@ -145,7 +181,7 @@ public sealed class GuidedTransmissionTests
         };
         public SstvSessionService Session { get; }
 
-        public Station(bool fsk, bool cw, bool realEncoder)
+        public Station(bool fsk, bool cw, bool realEncoder, TimeSpan? timeout = null)
         {
             var settings = new FakeSettingsStore
             {
@@ -166,7 +202,7 @@ public sealed class GuidedTransmissionTests
                 new FakeSstvDecoder { SampleRate = 11025 },
                 realEncoder ? new AnalogFmSstvEncoder(11025) : new FakeSstvEncoder(),
                 new MacroTextResolver(), new FakeWaterfallSource(), new FakeReceivedImageBuffer(), Radio,
-                new FakeCwIdDecoder(), NullLogger<SstvSessionService>.Instance);
+                new FakeCwIdDecoder(), NullLogger<SstvSessionService>.Instance, timeout, null, null, null);
         }
     }
 

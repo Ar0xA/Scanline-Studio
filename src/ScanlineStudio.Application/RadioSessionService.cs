@@ -429,6 +429,11 @@ public sealed partial class RadioSessionService : IRadioSessionService, IPttTest
 
     public Task SetModeAsync(RadioMode mode, CancellationToken ct = default) => _controller.SetModeAsync(mode, ct);
 
+    public object? ConnectionIdentity => _controller.ConnectionIdentity;
+
+    public Task KeyGuardedAsync(Action<RadioState> authorize, CancellationToken ct) =>
+        _controller.KeyGuardedAsync(authorize, ct);
+
     public Task SetPttAsync(bool tx, CancellationToken ct = default) => _controller.SetPttAsync(tx, ct);
 
     public Task SetBandwidthAsync(int? bandwidthHz, CancellationToken ct = default) => _controller.SetBandwidthAsync(bandwidthHz, ct);
