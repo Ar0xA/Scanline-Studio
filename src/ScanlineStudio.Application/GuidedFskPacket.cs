@@ -1,12 +1,12 @@
-namespace ScanlineStudio.Application.Tests;
+using ScanlineStudio.Core.Sstv;
 
-// Offline candidate only. No audio, encoder or radio dependency. The trial pilot
-// contains shifted legacy sync and is explicitly NOT approved for transmission.
-internal sealed record GuidedFskExperiment(int Token, QsoCard Card)
+namespace ScanlineStudio.Application;
+
+/// <summary>Experimental Guided QSO companion packet for offline WAV interoperability.
+/// It is separate from the standard callsign and NR packets. No radio or station settings.</summary>
+public sealed record GuidedFskPacket(int Token, QsoCard Card)
 {
-    internal const int Pilot = 0xD53;
-    private const int Version = 1;
-    internal int Length => 78 + 6 * (Card.From.Length + (Card.To?.Length ?? 0));
+    public int Length => 78 + 6 * (Card.From.Length + (Card.To?.Length ?? 0));
 
     private static bool ValidCall(string value) =>
         value.Length <= 16 && GuidedQso.IsCall(value) && !value.Any(char.IsAsciiLetterLower);
@@ -47,7 +47,7 @@ internal sealed record GuidedFskExperiment(int Token, QsoCard Card)
         return crc;
     }
 
-    internal byte[] Pack()
+    public byte[] Pack()
     {
         if (!Valid()) throw new InvalidOperationException("Invalid offline exchange.");
         var bytes = new byte[(Length + 7) / 8];
@@ -57,8 +57,8 @@ internal sealed record GuidedFskExperiment(int Token, QsoCard Card)
             for (var j = width - 1; j >= 0; j--, position++)
                 bytes[position / 8] |= (byte)(((value >> j) & 1) << (7 - position % 8));
         }
-        Write(Pilot, 12);
-        Write(Version, 3);
+        Write(GuidedFskModem.Pilot, 12);
+        Write(GuidedFskModem.Version, 3);
         Write((int)Card.Turn, 3);
         Write(Token, 18);
         Write(Card.From.Length, 5);
@@ -70,7 +70,7 @@ internal sealed record GuidedFskExperiment(int Token, QsoCard Card)
         return bytes;
     }
 
-    internal static GuidedFskExperiment? Unpack(byte[] bytes, int length)
+    public static GuidedFskPacket? Unpack(byte[] bytes, int length)
     {
         if (length is < 78 or > 270 || bytes.Length != (length + 7) / 8) return null;
         var position = 0;
@@ -80,7 +80,7 @@ internal sealed record GuidedFskExperiment(int Token, QsoCard Card)
             for (var j = 0; j < width; j++) value = (value << 1) | Bit(bytes, position++);
             return value;
         }
-        if (Read(12) != Pilot || Read(3) != Version) return null;
+        if (Read(12) != GuidedFskModem.Pilot || Read(3) != GuidedFskModem.Version) return null;
         var turn = (QsoTurn)Read(3);
         var token = Read(18);
         var source = Read(5);
@@ -98,22 +98,33 @@ internal sealed record GuidedFskExperiment(int Token, QsoCard Card)
         var echo = Read(8);
         if (report > 225 || echo > 225 || Read(16) != Check(bytes, length - 16)) return null;
         if (Read(bytes.Length * 8 - length) != 0) return null;
-        var packet = new GuidedFskExperiment(token, new(turn, from, to, ReadReport(report), echo != 0, ReadReport(echo)));
+        var packet = new GuidedFskPacket(token, new(turn, from, to, ReadReport(report), echo != 0, ReadReport(echo)));
         return packet.Valid() ? packet : null;
     }
 
-    internal GuidedQso? Offer(GuidedQso current, int expectedToken) =>
-        Token == expectedToken && Valid() ? current.Accept(Card) : null;
+    /// <summary>A CQ introduces a new token. All later turns require the same token
+    /// and an independently decoded ordinary FSK sender on this picture. The returned
+    /// state is a proposal only. The operator decides whether to accept it.</summary>
+    public GuidedQso? Offer(GuidedQso current, string? ordinarySender, int? expectedToken) =>
+        (Card.Turn == QsoTurn.Cq ? expectedToken == null : Token == expectedToken) &&
+        Card.From == ordinarySender && Valid() ? current.Accept(Card) : null;
 
-    internal byte[] Manchester()
+    public float[] EncodeWave(int sampleRate) => GuidedFskModem.Encode(Pack(), Length, sampleRate);
+
+    /// <summary>Decode one bounded tail. Adjacent phase hypotheses can recover the same
+    /// burst. Fail closed on a second distinct packet or a second separate burst.</summary>
+    public static GuidedFskPacket? DecodeWave(ReadOnlySpan<float> samples, int sampleRate)
     {
-        var packet = Pack();
-        var symbols = new byte[2 * Length];
-        for (var i = 0; i < Length; i++)
+        GuidedFskPacket? found = null;
+        var start = 0;
+        foreach (var candidate in GuidedFskModem.FindFrames(samples, sampleRate))
         {
-            symbols[2 * i] = (byte)Bit(packet, i);
-            symbols[2 * i + 1] = (byte)(symbols[2 * i] ^ 1);
+            if (Unpack(candidate.Bytes, candidate.Bits) is not { } packet) continue;
+            if (found != null && (found != packet || Math.Abs(candidate.Start - start) > sampleRate / 100))
+                return null;
+            if (found == null) start = candidate.Start;
+            found = packet;
         }
-        return symbols;
+        return found;
     }
 }

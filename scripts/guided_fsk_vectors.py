@@ -1,4 +1,4 @@
-"""Reproduce the offline GuidedFskExperimentTests vectors. No on-air allocation.
+"""Reproduce the offline GuidedFskPacketTests vectors. No on-air allocation.
 
 Use an integer for the complete logical packet and polynomial long division
 for its error check, independently of the C# bit-reader and shift register.
@@ -7,8 +7,8 @@ for its error check, independently of the C# bit-reader and shift register.
 A, B = "PA1ABC", "DL2XYZ"
 
 
-def vector(step, sender, peer, report=0, echo=0, version=1):
-    header = 0xD53
+def vector(step, sender, peer, report=0, echo=0, version=2):
+    header = 0x977
     count = 12
     fields = [(version, 3), (step, 3), (0x23456, 18), (len(sender), 5), (len(peer), 5)]
     fields.extend((ord(char) - 32, 6) for char in sender + peer)
@@ -36,5 +36,5 @@ if __name__ == "__main__":
     vector(1, B, A, 226)
     vector(2, A, B, 220, 0)
     vector(0, A, B)
-    vector(0, A, "", version=2)
+    vector(0, A, "", version=1)
     vector(1, B, B, 214)
