@@ -10,19 +10,25 @@ Implementation plan · 29 December 2026 · base `0.9.5-beta` at `007a09b5`
 
 On the first visit without saved Guided QSO settings, a five-step tour highlights the two simulation buttons, templates, calling CQ, answering and automatic TX. **Skip tour** and **Finish tour** remember the choice independently of the card setup. **Take a tour** replays it from the start screen. The **[?]** buttons support hover, click and keyboard activation. A tour cannot start a real or simulated contact.
 
-### Tours on all five tabs
+### Tours on the main tabs and in setup
 
-Choose **Help → Tour this tab**. Each popup points to the actual controls. Use **Next**, **Back** or **Esc**. To restart any tour, choose **Options → General → Guided tours**, pick a tab and select **Save and run tour**. This saves the other changes in Options too. To see the tour later, tick **Show the tour next time I open this tab** and save. Skip or finish clears that tab’s reminder.
+Choose **Help → Tour this tab**. Each popup points to the actual controls. Use **Next**, **Back** or **Esc**. To restart any tour, choose **Options → General → Guided tours**, pick a tour and select **Save and run tour**. This saves the other changes in Options too. To see the tour later, tick **Show the tour next time I open this screen** and save. Skip or finish clears that tour’s reminder.
 
-| Tab | What the arrows show |
+| Screen | What the arrows show |
 | --- | --- |
 | Receive | Listening, incoming picture, sender’s callsign and preparing a reply |
 | Transmit | SSTV mode, reply layout, preview and the transmit button |
 | Gallery | Search, picture details, using a picture for a reply and adding an inset |
 | Guided QSO | Simulations, templates, calling, answering and automatic TX |
 | Logbook | Search, contact draft, sent and received reports and saving |
+| Audio | Capture device, playback device, sample rate and stereo channel |
+| Radio / CAT | Backend, connection tests, TX audio level and SWR cutoff |
+| Calibration → Tone generator | Frequency, duration, current level and Tune |
+| Template editor | New layout, text, inspector, QSO fields and saving |
 
-The radio header stays accessible. The other four tabs start with reminders off. Automatic tours wait for a later visit if an image is being decoded, the radio is tuning or transmitting, or automatic TX is armed. The preferences are stored per tab in `TabTours`. An existing `GuidedQsoTourSeen` preference is respected until a new choice is saved.
+Choose **Take a tour** on the Audio or Radio / CAT page in Options or in the Tone Generator dialog. **Help → Template editor tour** opens Transmit. If both Transmit and Template Editor reminders are enabled, complete or skip the Transmit overview first. The editor tour starts the next time you open Transmit.
+
+The radio header stays accessible on the main tabs. Only Guided QSO starts with a first-use reminder. Automatic tours wait for a later visit if an image is being decoded, the radio is tuning or transmitting, or automatic TX is armed. The preferences are stored per tour in `TabTours`. An existing `GuidedQsoTourSeen` preference is respected until a new choice is saved.
 
 ## Template setup and automatic TX
 
