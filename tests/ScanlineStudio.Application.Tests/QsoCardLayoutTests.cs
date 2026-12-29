@@ -31,6 +31,9 @@ public sealed class QsoCardLayoutTests
     [Theory]
     [InlineData("R {rsv} UR RSV {rsv_received}", false)]
     [InlineData("R 595 UR RSV {rsv}", false)]
+    [InlineData("R UR RSV={rsv_received} UR RSV {rsv}", false)]
+    [InlineData("R UR RSV（595） UR RSV {rsv}", false)]
+    [InlineData("R UR RSV595 UR RSV {rsv}", false)]
     [InlineData("R {rsv_received} UR RSV 595 {rsv}", false)]
     [InlineData("R UR RSV {rsv}", true)]
     [InlineData("R {rsv_received} UR RSV {rsv}", true)]
@@ -41,11 +44,14 @@ public sealed class QsoCardLayoutTests
         Assert.Equal(valid, QsoCardLayout.Fill(layout, card, new MacroTextResolver(), new()) != null);
     }
 
-    [Fact]
-    public void RejectsAnIncorrectLiteralEchoOnClosingCard()
+    [Theory]
+    [InlineData("R 595 TNX 73")]
+    [InlineData("R (595) TNX 73")]
+    [InlineData("R=595 TNX 73")]
+    public void RejectsAnIncorrectLiteralEchoOnClosingCard(string message)
     {
         var card = new QsoCard(QsoTurn.ConfirmAndClose, "PA1ABC", "DL2XYZ", null, true, "574");
-        Assert.Null(QsoCardLayout.Fill(ReplaceMessage(card.Turn, "R 595 TNX 73"), card, new MacroTextResolver(), new()));
+        Assert.Null(QsoCardLayout.Fill(ReplaceMessage(card.Turn, message), card, new MacroTextResolver(), new()));
     }
 
     [Theory]
@@ -65,5 +71,12 @@ public sealed class QsoCardLayoutTests
         var layout = QsoCardLayout.BuiltIn(turn);
         return layout with { Elements = layout.Elements.Select(e => e is TemplateTextElement { Z: 3 } t
             ? t with { Content = message } : e).ToArray() };
+    }
+
+    [Fact]
+    public void FirstReportCannotAcknowledgeAReportThatWasNeverSent()
+    {
+        var card = new QsoCard(QsoTurn.Report, "PA1ABC", "DL2XYZ", "574");
+        Assert.Null(QsoCardLayout.Fill(ReplaceMessage(card.Turn, "R UR RSV {rsv}"), card, new MacroTextResolver(), new()));
     }
 }

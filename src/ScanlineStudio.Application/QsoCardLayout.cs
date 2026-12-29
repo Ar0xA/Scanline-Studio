@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using ScanlineStudio.Abstractions.Imaging;
 using ScanlineStudio.Abstractions.Radio;
 
@@ -5,7 +6,7 @@ namespace ScanlineStudio.Application;
 
 /// <summary>Layouts are independent of the operator's open editor. Text inside a picture
 /// is on-air content, using the same abbreviations as the starter templates.</summary>
-public static class QsoCardLayout
+public static partial class QsoCardLayout
 {
     public static TemplateDocument BuiltIn(QsoTurn turn)
     {
@@ -89,6 +90,7 @@ public static class QsoCardLayout
             (card.To != null && (!raw.Contains("{his_call}") || !Has(card.To))) ||
             (card.Turn == QsoTurn.Cq && !Has("CQ")) ||
             (card.Report != null && (!raw.Contains("{rsv}") || !Has(card.Report))) ||
+            (card.Turn == QsoTurn.Report && (Has("R") || Has("RR73") || Has("RRR"))) ||
             (card.Acknowledges && !Has("R") && !Has("RR73")) ||
             (card.Turn is QsoTurn.ConfirmAndClose or QsoTurn.Final73 && !Has("73") && !Has("RR73")))
             return null;
@@ -99,15 +101,24 @@ public static class QsoCardLayout
     private static string[] Words(string line) =>
         line.Split([' ', '\n', '\r', '\t', ',', '.', '!', ':', '-'], StringSplitOptions.RemoveEmptyEntries);
 
+    // Keep placeholders intact. Parentheses, equals signs and non-ASCII punctuation
+    // must not disguise a literal report or change the role of a field.
+    [GeneratedRegex(@"\{[^{}]*\}|[\p{L}\p{N}_]+", RegexOptions.CultureInvariant)]
+    private static partial Regex ReportTokens();
+
+    [GeneratedRegex(@"^(?:R|RSV|RST|UR)[0-9]{3}$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex FixedReport();
+
     // Validate before expansion, even when both stations happened to give the same report.
     // Keep an explicit echo and its R together in one text element. A bare R is also valid.
     private static bool ValidReportFields(string line)
     {
-        var words = Words(line);
+        var words = ReportTokens().Matches(line).Select(match => match.Value).ToArray();
         for (var i = 0; i < words.Length; i++)
         {
             var previous = i == 0 ? "" : words[i - 1].ToUpperInvariant();
             var word = words[i];
+            if (FixedReport().IsMatch(word)) return false;
             if (word == "{rsv_received}" && previous != "R") return false;
             if (word == "{rsv}" && previous == "R") return false;
             if (previous is "R" or "RSV" or "RST" or "UR" && word.Length == 3 && word.All(char.IsAsciiDigit))
