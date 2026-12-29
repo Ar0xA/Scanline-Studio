@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Panduan pengguna offline untuk Scanline Studio, sebuah platform lintas SSTV menerima, menyunting, mengirimkan, galeri, dan aplikasi logbook.">
+  <meta name="help-version" content="2026.09">
+  <title>Scanline Studio · Panduan pengguna</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script>
+    window.ScanlineHelpStrings = {
+      noResultsTemplate: "Tidak ada topik bantuan yang ditemukan untuk £{query}. Coba lebih sedikit atau kata yang berbeda.",
+      unversioned: "tanpa versi"
+    };
+  </script>
+  <script src="../help-search.js" defer></script>
+  <script src="../help.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati untuk membantu isi</a>
+
+  <header class="app-header">
+    <div class="brand" aria-label="Panduan pengguna Scanline Studio">
+      <span class="brand-mark" aria-hidden="true">S▥</span>
+      <span>
+        <span class="brand-name">Scanline Studio</span>
+        <span class="brand-subtitle">Panduan pengguna Offline</span>
+      </span>
+    </div>
+
+    <div class="search-shell" role="search">
+      <label class="search-label" for="help-search">Cari panduan ini</label>
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="help-search" type="search" placeholder="Pencarian penerimaan, CAT, templat, galat lubfs…" autocomplete="off" spellcheck="false" role="combobox" aria-haspopup="listbox" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
+        <kbd class="search-shortcut" aria-hidden="true">Ctrl K</kbd>
+      </div>
+      <div id="search-results" class="search-results" role="listbox" aria-label="Hasil pencarian bantuan" hidden></div>
+    </div>
+
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-controls="help-sidebar" aria-expanded="false">
+      Isi
+    </button>
+  </header>
+
+  <noscript>
+    <p class="noscript-note">Cari dan menu isi yang dihasilkan perlu JavaScript. Semua topik bantuan tetap dapat dibaca di bawah ini tanpa itu.</p>
+  </noscript>
+
+  <div class="layout">
+    <aside id="help-sidebar" class="sidebar" aria-label="Isi bantuan">
+      <h2 class="toc-heading">Isi</h2>
+      <nav id="help-toc">
+        <p>Memuat isi:…</p>
+      </nav>
+    </aside>
+
+    <main id="main-content" class="content">
+      <section class="hero" aria-labelledby="guide-title">
+        <p class="kicker">Buku tangan operator SSTV</p>
+        <h1 id="guide-title">Scanline Studio · Panduan pengguna</h1>
+        <p class="hero-lede">
+          Atur stasiun Anda, menerima dan memeriksa gambar SSTV, siapkan transmisi yang tepat, mengelola gambar yang diterima, dan menjaga log QSO yang dapat dicari semua dari satu area kerja.
+        </p>
+        <div class="hero-meta">
+          <span>Revisi panduan: <span data-help-version>saat ini</span></span>
+          <span>Bekerja luring</span>
+          <span>Windows · Linux · macOS</span>
+        </div>
+      </section>
+
+      <nav class="quick-links" aria-label="Titik awal umum">
+        <a class="quick-link" href="#first-time-setup">
+          <span class="quick-link-label">Mulai dari sini.</span>
+          <span class="quick-link-title">Atur aplikasi</span>
+          <span class="quick-link-copy">Pilih perangkat audio, masukkan rincian stasiun, dan mungkin menyambung radio.</span>
+        </a>
+        <a class="quick-link" href="#receive-first-picture">
+          <span class="quick-link-label">Di udara</span>
+          <span class="quick-link-title">Menerima gambar</span>
+          <span class="quick-link-copy">Periksa tingkat, mulai mendengarkan, dan biarkan VIS mode deteksi melakukan sisanya.</span>
+        </a>
+        <a class="quick-link" href="#troubleshooting">
+          <span class="quick-link-label">Ada yang salah?</span>
+          <span class="quick-link-title">Masalah membawa masalah</span>
+          <span class="quick-link-copy">Bekerja dari gejala-gejala seperti tidak ada decode, gambar miring, atau PTT gagal.</span>
+        </a>
+      </nav>
+
+      <article id="welcome" class="help-topic" data-help-topic data-category="Memulai" data-keywords="about overview purpose sstv yoniq mmsstv cross platform user interface tabs Selamat datang di Scanline Studio">
+        <p class="topic-category">Memulai</p>
+        <h2>Selamat datang di Scanline Studio</h2>
+        <p>
+          Scanline Studio adalah aplikasi platform-compar- radio untuk menerima, mempersiapkan, mentransmisi, mengorganisir, dan mencatat gambar analog SSTV. Ini adalah awal dari YONIQ, garpu MMSSTV, dengan audio modern, CAT, gambar, dan logbook alur kerja.
+        </p>
+
+        <h3>Lima tab utama</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tab</th><th>Gunakan untuk</th></tr></thead>
+            <tbody>
+              <tr><td>Penerimaan</td><td>Monitor audio, decode gambar, pemeriksaan sync dan kualitas sinyal, dan bertindak pada frame saat ini.</td></tr>
+              <tr><td>Pemancaran</td><td>Pilih mode dan gambar SSTV, sunting bingkai keluar, set identifikasi, dan mengirimkannya.</td></tr>
+              <tr><td>Galeri</td><td>Ramban penerimaan secara otomatis disimpan, cari dan tandai, tambahkan catatan, ekspor, dan hubungkan ke QSOs.</td></tr>
+              <tr><td>Logbook</td><td>Membuat dan menyunting catatan QSO, cari log, dan impor atau ekspor ADIF.</td></tr>
+              <tr><td><a href="#guided-qso">QSO terpandu</a></td><td>Praktek kontak, memilih tata letak dan menyetujui setiap gambar hidup.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note"><strong>Ofline oleh desain.</strong> Penerimaan inti, penyuntingan, transmisi, galeri, dan kerja logbook tidak tergantung pada layanan awan. Pencarian QRZ.com tanda panggil adalah fitur online opsional.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="requirements" class="help-topic" data-help-topic data-category="Memulai" data-keywords="requirements hardware sound card interface radio transceiver cable audio operating system hamlib rigctld flrig Apa yang Anda butuhkan">
+        <p class="topic-category">Memulai</p>
+        <h2>Apa yang Anda butuhkan</h2>
+        <p>stasiun yang tepat bervariasi, tapi setup on- udara khas berisi bagian-bagian ini.</p>
+        <ul>
+          <li>Windows, Linux, atau macOS komputer dengan Scanline Studio terpasang.</li>
+          <li>Sebuah masukan suara membawa radio menerima audio.</li>
+          <li>Sebuah keluaran suara terhubung ke masukan audio transmisi radio.</li>
+          <li>Sebuah transceiver radio yang cocok untuk aktivitas SSTV yang akan kau gunakan.</li>
+          <li>Sebuah lisensi stasiun legal dan hak operasi untuk frekuensi, mode, dan lokasi Anda.</li>
+          <li>Opsional <a class="term" href="#glossary-cat">CAT</a>/<a class="term" href="#glossary-ptt">PTT</a> kontrol melalui Hamlib terkait, <code>rigctld</code>, atau <code>flrig</code>.</li>
+        </ul>
+        <div class="safety"><strong>Keselamatan RF.</strong> Uji dengan beban tiruan ketika praktis. Mulai dengan drive transmisi rendah, menonton ALC dan SWR di radio, dan mengikuti radio dan antarmuka produsen 'landasan, isolasi, dan duty-siklus bimbingan.</div>
+        <p>CAT adalah opsional. Dengan <strong>Tak ada (tanpa kendali radio)</strong> dipilih, Anda masih dapat menerima dan menghasilkan audio TX, tetapi Anda harus menyetel dan mengunci radio di luar Scanline Studio.</p>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="first-time-setup" class="help-topic" data-help-topic data-category="Memulai" data-keywords="initial first setup configure options audio capture playback callsign grid language storage cat save Pengaturan pertama-waktu">
+        <p class="topic-category">Memulai</p>
+        <h2>Pengaturan pertama-waktu</h2>
+        <p>Selesaikan audio dan stasiun langkah pertama. Tambahkan CAT kontrol hanya jika Anda ingin Scanline Studio untuk membaca dan mengontrol radio.</p>
+
+        <ol class="steps">
+          <li>Buka <strong>Opsi</strong> dari menu utama.</li>
+          <li>Aktif <strong>Audio</strong>, pilih divais penangkap yang tersambung ke audio RX dan perangkat pemutaran yang terhubung ke audio TX.</li>
+          <li>Tinggalkan contoh rate pada default kecuali jika Anda memiliki spesifik DSP -rate kebutuhan. A diukur mengirimkan suara-jam koreksi termasuk dalam <strong>Ofset jam TX</strong>, bukan sampel. Pilih sumber penangkapan stereo yang benar jika antarmuka Anda menampilkan dua saluran.</li>
+          <li>Aktif <strong>Stasiun</strong>, masukkan tanda panggil Anda, nama, dan Maidenhead grid persegi. Nilai-nilai ini makan template dan catatan log.</li>
+          <li>Aktif <strong>Umum</strong>, pilih bahasa Anda dan meninjau lokasi penyimpanan.</li>
+          <li>Jika Anda menggunakan CAT, konfigurasi dan mengujinya <strong>Radio / CAT</strong>. Lihat <a href="#radio-cat">Pengaturan Radio dan CAT</a>.</li>
+          <li>Pilih <strong>Simpan</strong>.</li>
+        </ol>
+
+        <div class="tip"><strong>Biarkan tes pertama sederhana.</strong> Verifikasi terima audio dan decode sebelum menambahkan otomatis PTT, QRZ.com, meneruskan, atau maju DSP perubahan. Hal ini membuat kesalahan jauh lebih mudah untuk mengisolasi.</div>
+
+        <h3>Opsi tab di sekilas</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pilihan tab</th><th>Dokumentasi pada</th></tr></thead>
+            <tbody>
+              <tr><td>Umum</td><td><a href="#general-storage-options">Opsi umum dan penyimpanan</a></td></tr>
+              <tr><td>Tampilan</td><td><a href="#appearance-options">Opsi tampilan</a></td></tr>
+              <tr><td>Audio</td><td><a href="#audio-options">Pengaturan audio</a></td></tr>
+              <tr><td>Radio / CAT</td><td><a href="#radio-cat">Pengaturan Radio dan CAT</a>, <a href="#radio-tune-safety">Keselamatan Tune dan TX</a></td></tr>
+              <tr><td>Stasiun</td><td><a href="#station-options">Opsi Stasiun</a></td></tr>
+              <tr><td>Dekode</td><td><a href="#decode-options">Opsi decode</a></td></tr>
+              <tr><td>Identifikasi</td><td><a href="#identification">Identifikasi Stasiun</a></td></tr>
+              <tr><td>Lanjutan</td><td><a href="#troubleshooting">Permasalahan menarik</a> referensi pengaturan paling mungkin menjadi masalah di sini.</td></tr>
+              <tr><td>QRZ.com</td><td><a href="#qrz-forwarding">Pencarian QRZ.com dan penerusan UDP</a></td></tr>
+              <tr><td>Meneruskan</td><td><a href="#qrz-forwarding">Pencarian QRZ.com dan penerusan UDP</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="workspace" class="help-topic" data-help-topic data-category="Memulai" data-keywords="main window layout menu header frequency favourites presets rx level power status tabs receive transmit gallery logbook file configurations calibration tools options help website github about application log menu bar calling frequencies easypal drm hamdrm Tour dari ruang kerja">
+        <p class="topic-category">Memulai</p>
+        <h2>Tour dari ruang kerja</h2>
+        <p>Jendela utama tetap menyimpan stasiun keadaan di atas dan menggunakan alat spesifik dalam lima tab di bawah ini.</p>
+
+        <h3>Bilah menu</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Menu</th><th>Berisi</th></tr></thead>
+            <tbody>
+              <tr><td>Berkas</td><td>Buka gambar sumber untuk mengirimkan, ekspor bingkai yang diterima saat ini, dan keluar.</td></tr>
+              <tr><td>Konfigurasi</td><td>Ganti, clone, ganti nama, atau hapus profil pengaturan yang disimpan. Lihat <a href="#configurations">Konfigurasi</a>.</td></tr>
+              <tr><td>Kalibrasi</td><td>Tes loopback sendiri dan generator nada. Lihat <a href="#calibration-tools">Kalibrasi dan menu alat</a>.</td></tr>
+              <tr><td>Alat</td><td>Decode sebuah berkas WAV, ekspor logbook sebagai ADIF, dan referensi makro. Lihat <a href="#calibration-tools">Kalibrasi dan menu alat</a>.</td></tr>
+              <tr><td>Opsi</td><td>Buka dialog pengaturan secara langsung. Lihat "Referensi Pilihan" di bawah ini.</td></tr>
+              <tr><td>Bantuan</td><td>Panduan pengguna ini, situs web proyek (<a href="https://scanlinestudio.app">scanlinestudio.app</a>), halaman GitHub proyek, folder log aplikasi, Laporkan bug, Kirim umpan balik, Periksa pemutakhiran, dan Tentang (versi dan lisensi).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Kontrol Header dan transceiver</h3>
+        <ul>
+          <li><strong>Frekuensi dan mode</strong> tampilkan keadaan radio yang terhubung saat ini. Anda dapat meminta frekuensi atau mode radio yang didukung ketika CAT disambung.</li>
+          <li><strong>Favorit</strong> ingat frekuensi yang tersimpan, mode dan filter lebar pita dalam satu aksi. Gunakan <strong>Simpan saat ini</strong> atau <strong>Sunting senarai berikut…</strong> untuk mengelola mereka. Lihat <a href="#radio-cat">Kontrol Radio dan CAT</a> untuk bagaimana bagian lebar pita berperilaku.</li>
+          <li><strong>Memanggil frekuensi</strong> (The <strong>▾</strong> tombol kanan dari frekuensi) daftar SSTV populer dan HamDRM memanggil frekuensi oleh band. Memilih satu lagu radio dan mengatur Modus dan lebar filter. Lihat <a href="#radio-cat">Kontrol Radio dan CAT</a>.</li>
+          <li><strong>Level RX</strong> Menunjukkan tingkat penangkapan hidup. Hindari membaca secara permanen dan menghindari kliping merah.</li>
+          <li><strong>Pwr</strong> adalah peningkatan pemutaran TX aplikasi. Ini bukan volume perangkat sistem operasi, dan bukan pengaturan daya RF radio. Ini menyimpan tingkat terpisah untuk SSTV dan untuk HamDRM: label (<strong>Pwr · SSTV</strong> atau <strong>Pwr · HamDRM</strong>) mengikuti mode yang dipilih pada tab Transmit dan menunjukkan level mana yang sedang Anda set.</li>
+          <li><strong>Mulai RX</strong> dan <strong>Hentikan RX</strong> kontrol audio penangkapan. Status selain Transceiver hanya dapat dibaca saja. Tajuk dan bilah status menunjukkan <strong>RX mati</strong>, <strong>Memantau</strong>(Dan dalam keadaan terus menerus) atau selalu berlangsung, yakni antara kaum Nabi Luth dan orang-orang kafir. <strong>SSTV diistirahatkan</strong> atau <strong>Mendekode</strong>. Selama TX lokal mereka menunjukkan <strong>Memancar</strong> atau <strong>Nada TX</strong>. Ubah kedipan dekoding dalam <a href="#appearance-options">Opsi tampilan</a>.</li>
+          <li><strong>Hentikan TX</strong> tersedia di setiap tab. Gunakan untuk menghentikan transmisi atau nada Tune. Blocking dialog juga menunjukkan Berhenti ketika mengirim. Dialog berkas tidak tersedia selama TX, Tune dan tes PTT.</li>
+        </ul>
+
+        <h3>Indikator status</h3>
+        <dl>
+          <dt>CAT terkait</dt><dd>Backend radio yang dikonfigurasi tersambung.</dd>
+          <dt>TX ERROR</dt><dd>Upaya pengiriman terakhir berakhir dalam kesalahan atau otomatis SWR cutoff. Ini melaporkan hasil terakhir. Ini tidak secara permanen mengunci keluar upaya berikutnya.</dd>
+          <dt>Baris, miring, penyangga, frame hari ini, entri log</dt><dd>Komplikasi telemetri operasi untuk sesi saat ini.</dd>
+        </dl>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="receive-first-picture" class="help-topic" data-help-topic data-category="Menerima" data-keywords="receive first image picture decode vis listen auto detect audio level save frame abort copy tx log qso prepare reply their call picture actions Menerima gambar pertama Anda">
+        <p class="topic-category">Menerima</p>
+        <h2>Menerima gambar pertama Anda</h2>
+        <p>Scanline Studio secara normal mengidentifikasi mode masuk dari yang <a class="term" href="#glossary-vis">VIS</a> tajuk dan isi gambar dari atas ke bawah sebagai baris tiba. Lihat <a href="#sstv-modes">Mode SSTV yang didukung</a> untuk daftar lengkap mode yang dia kenal.</p>
+
+        <ol class="workflow">
+          <li>Tune radio ke aktivitas SSTV dan pilih sideband dan filter yang benar.</li>
+          <li>Konfirmasikan RX meter merespon tanpa menghabiskan banyak waktu dalam jangkauan kliping merah.</li>
+          <li>Nyalakan audio RX di header. Jika penangkapan gagal, buka. <strong>Pengaturan audio…</strong> dalam status bar, pilih masukan dan coba lagi. Untuk SSTV, set <strong>Autodetect</strong> ke <strong>Memantau</strong> atau pilih <strong>Lanjutkan SSTV</strong>. air terjun spektrum dapat bergerak bahkan ketika pencarian SSTV diistirahatkan.</li>
+          <li>Tunggu header yang valid. Mode terdeteksi, kemajuan baris, dan pemutakhiran gambar masuk secara otomatis.</li>
+        </ol>
+
+        <p>Bila header pengirim hilang atau rusak, gunakan tombol mode cepat di dalam <strong>MODE</strong> kartu pada tab Terima untuk mulai decoding dalam mode yang segera. Memilih mode aktif lagi menyimpan gambar. Pilih <strong>Mulai lagi</strong> untuk membuang decode saat ini dan memulainya lagi. Klik slot untuk dua pilihan. <strong>Tahan mode ini</strong> mengunci setiap penerimaan berikut ke mode tersebut dan abaikan header VIS pengirim sampai anda memilih <strong>Lepas</strong>. <strong>Atur ulang slot ini</strong> menunjuk slot pada mode yang berbeda.</p>
+
+        <h3>Aksi pada frame masuk</h3>
+        <ul>
+          <li>Enter atau benar <strong>Tanda panggil</strong> dan pilih <strong>Siapkan balasan</strong>. Ini alamat kartu terbuka Anda dan terus gambar, tanaman dan tata letak. Konfirmasi sebelum mengganti panggilan yang berbeda. Gunakan Undo untuk mengembalikan jawaban sebelumnya.</li>
+          <li><strong>Batalkan RX</strong> Meninggalkan penerimaan saat ini dan kembali untuk mencari.</li>
+          <li>Buka <strong>Aksi gambar</strong> untuk <strong>Ekspor gambar…</strong> atau <strong>Decode WAV 1f…</strong>.</li>
+          <li>Dalam menu yang sama, pilih <strong>Gunakan sebagai latar belakang TX</strong> untuk memulai dengan gambar yang diterima atau <strong>Masukkan sebagai inset</strong> untuk menambahkannya ke kartumu.</li>
+          <li><strong>Catat QSO…</strong> membuka draft. Anda dapat menjawab tanpa penebangan.</li>
+          <li><strong>Rekam</strong> menyimpan audio masuk untuk diagnosis nanti atau decoding ulang.</li>
+        </ul>
+
+        <div class="note"><strong>Sejarah otomatis.</strong> Resepsinya selesai disimpan sebagai berkas PNG dalam folder gambar RX yang dikonfigurasi dan terindeks di Galeri. Kualitas ekspor manual JPEG tidak mengubah riwayat berkas PNG.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="receive-controls" class="help-topic" data-help-topic data-category="Menerima" data-keywords="sync slant ppm resync correct slant squelch bpf bandpass notch agc buffer clipping auto stop restart sync source input chain dsp afc automatic frequency control signal quality snr signal to noise ratio noise level stations heard worked before fsk cw id new station callsign Resepsionis kontrol dan telemetri">
+        <p class="topic-category">Menerima</p>
+        <h2>Resepsionis kontrol dan telemetri</h2>
+        <p>Tab Penerima menunjukkan apa yang decoder lakukan. Anda jarang perlu menyesuaikan apa pun di sini.</p>
+
+        <h3>Stasiun mendengar dan worked- sebelum</h3>
+        <ul>
+          <li><strong>Stasiun terdengar</strong> adalah daftar berjalan identifikasi aplikasi telah otomatis dibaca dari FSK atau CW dikirim sekitar stasiun lain 'gambar. Tidak ada tindakan yang diperlukan dari Anda. Setiap baris menunjukkan identifikasi dekode (a tanda panggil, atau teks CW penuh seperti "DE W1AW"), apakah itu berasal dari FSK atau CW, waktu di UTC, dan mode SSTV, yang terbaru pertama, sampai dengan 20 terbaru. Nyalakan atau dekode FSK atau CW mati di <a href="#identification">Identifikasi Stasiun</a>.</li>
+          <li><strong>Bekerja sebelum</strong> memeriksa penerimaan saat ini tanda panggil terhadap logbook Anda dan menunjukkan baik <strong>stasiun Baru</strong> atau band dan tanggal dari kontak Anda yang terbaru sebelumnya dengan itu. Setelah kau telah login bahwa tanda panggil lebih dari sekali, hitungan muncul di depan. Ini adalah heads-up cepat, bukan pengganti untuk memeriksa log Anda sebelum mengklaim yang baru.</li>
+        </ul>
+
+        <h3>Metadata bingkai</h3>
+        <p>The <strong>FRAME METADATA</strong> kartu sebelah gambar yang masuk menunjukkan penerimaan saat ini Tanda panggil, NR/RST, CW ID, Nama / QTH / Grid dari QRZ.com, Frekuensi, Mode / VIS, Waktu Dimulai, dan ukuran berkas, ditambah bingkai per- <strong>Catatan</strong> dan <strong>Flag</strong>.</p>
+        <p>FSK atau CW dapat mengisi <strong>Tanda panggil</strong>. Periksa dengan gambar. Jika FSK ID nanti tidak setuju dengan koreksi Anda, pilih <strong>Pakai hasil dekode</strong> hanya jika ID diterjemahkan benar. <strong>Cari QRZ</strong> dapat menambahkan nama, QTH dan kisi jika <a href="#qrz-forwarding">QRZ.com</a> dikonfigurasi. Pencarian stasiun sebelumnya tetap berlabel dan dikeluarkan dari jawaban baru.</p>
+
+        <h3>Sinkronisasi dan kemiringan</h3>
+        <ul>
+          <li><strong>Sumber</strong> laporan apakah decoder sedang mencari, terkunci, atau dalam <a class="term" href="#glossary-avt-training">Pelatihan AVT</a>.</li>
+          <li><strong>Slant <a class="term" href="#glossary-ppm">plum</a></strong> perkiraan suara-jam tidak cocok yang akan memiringkan gambar.</li>
+          <li><strong>Sejajarkan ulang</strong> Meminta decoder untuk reacquire baris waktu.</li>
+          <li><strong>Koreksi kemiringan</strong> menggambar ulang baris yang dibelokkan menggunakan koreksi saat ini ketika buffering diaktifkan.</li>
+          <li><strong>Tingkat squelch</strong> perubahan seberapa kuat sinyal harus sebelum diperlakukan sebagai SSTV. Pengaturan yang lebih tinggi mengurangi dekode palsu tapi bisa melewatkan sinyal lemah.</li>
+        </ul>
+
+        <h3>Rantai masukan</h3>
+        <ul>
+          <li><strong><a class="term" href="#glossary-bpf">BPF</a></strong> kontrol RX band- lewat sharperness. Lebar adalah titik awal yang disarankan. Filter lebih tajam menolak gangguan yang berdekatan tapi toleransi berkurang. Meskipun namanya, <strong>Normal</strong> Matikan saringan sepenuhnya. Pengaturan yang sama dalam Opsi Decode (lihat <a href="#decode-options">Opsi decode</a>). Sebuah pertengahan perubahan gambar menunggu sampai penerimaan itu berakhir.</li>
+          <li><strong>Filter takik</strong> menekan nada mengganggu yang sempit. Klik jejak spektrum untuk memilih frekuensinya, kemudian nyalakan. Ini adalah off secara default, dan tidak diingat antara sesi.</li>
+          <li>Biarkan takik off kecuali Anda benar-benar dapat melihat pembawa dalam spektrum. Ini adalah filter sempit ditempatkan di dalam sinyal band, sehingga menghapus gambar bersama dengan gangguan. Perdagangan yang layak dibuat terhadap pembawa nyata dan adalah kerugian murni tanpa satu. Matikan lagi setelah gangguan hilang.</li>
+          <li><strong><a class="term" href="#glossary-agc">AGC</a> gain</strong>, <strong>buffer</strong>, <strong><a class="term" href="#glossary-xrun">XRUN</a></strong>, dan <strong>kliping</strong> bantu mendiagnosa path audio.</li>
+        </ul>
+
+        <h3>DSP</h3>
+        <ul>
+          <li><strong><a class="term" href="#glossary-afc">AFC</a></strong> switching automatic frequency control on or off. Ini adalah pada secara default. AFC mengukur nada sinkronisasi dan mengubah kode kode kembali ke frekuensi nominal, yang mengoreksi stasiun yang disetel sedikit off. Matikan jika kau menduga AFC mengunci ke interferensi bukannya sinyal.</li>
+          <li>Perubahan berlaku selama gambar saat ini. Dari baris berikutnya dan seterusnya koreksi tidak lagi ditambahkan, dan detektor nada kembali ke frekuensi nominal mereka. Baris sudah diterjemahkan menjaga koreksi mereka diberikan.</li>
+          <li>Sementara AFC tidak aktif, <strong>Nada penyelarasan</strong> baris pada kartu kualitas sinyal menunjukkan dasbor, karena tidak ada koreksi sedang diukur.</li>
+          <li>Mode AVT tidak pernah menggunakan AFC, apapun ini diatur ke.</li>
+        </ul>
+
+        <h3>Kualitas sinyal: SNR</h3>
+        <p>The <strong>SNR</strong> baris pada kartu kualitas sinyal, dan <strong>SNR</strong> chip dalam status bar sementara gambar sedang diterima, menunjukkan <a class="term" href="#glossary-snr">tanda-ke-noise rasio</a> dari sinyal yang masuk dalam desibel. Lebih tinggi lebih baik. Sebagai panduan dari rekaman-off udara nyata: gambar dapat dibaca diukur sekitar 5–14 dB, dan gambar yang murni kebisingan diukur di bawah 0 dB. Gunakan untuk membandingkan gambar dan kondisi daripada tanda lulus tetap.</p>
+        <ul>
+          <li>Diukur pada pulsa sinkronisasi dari setiap baris (di sebagian besar mode pada awal baris; dalam mode Scottie di tengah). Pulsa itu adalah nada yang stabil, sehingga aplikasi dapat memisahkan nada dari kebisingan di sekitarnya. Suara ini dihitung lebih dari 400–2500 Hz tetap referensi band, yang berisi seluruh SSTV sinyal.</li>
+          <li>Figur langsung adalah median atas garis 16 terakhir. Ketika gambar berakhir, satu angka untuk seluruh gambar (median di atas semua baris) disimpan dengan gambar dan ditampilkan di <a href="#gallery">Galeri</a>.</li>
+          <li>Membaca di bawah Koredo10 dB tampilkan sebagai <strong>&lt; −10 dB</strong> dan di atas 50 dB sebagai <strong>&gt; 50 dB</strong>.</li>
+          <li>Ini menunjukkan dash sementara menganggur, ketika <strong>Measure penerimaan SNR</strong> mati dalam Opsi decode (lihat <a href="#decode-options">Opsi decode</a>), selama baris pertama dari setiap gambar sementara denyut sinkronisasi sedang ditemukan, dan dalam mode AVT, yang tidak memiliki pulsa sync.</li>
+          <li>Ini langkah-langkah saja. Foto-foto yang didekodasi identik dengan itu atau mati.</li>
+          <li>Dengan otomatis dimatikan, besar sound- kartu kesalahan jam dapat membuat gelombang sinkronisasi hanyut dari tempat yang diukur. Angka kemudian membaca rendah atau menghilang. Aktifkan kembali peluncur otomatis.</li>
+        </ul>
+
+        <div class="warning"><strong>Jangan dengarkan angka-angka saja.</strong> Jika sebuah gambar mendekode secara bersih, hindari perubahan squelch, BPF, atau pengaturan demodulator canggih hanya untuk membuat sebuah readout terlihat berbeda.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="spectrum-waterfall" class="help-topic" data-help-topic data-category="Menerima" data-keywords="waterfall spectrum fft signal display bins per pixel start span gain zero peak hold both spec wf notch click Spektrum dan air terjun spektrum">
+        <p class="topic-category">Menerima</p>
+        <h2>Spektrum dan air terjun spektrum</h2>
+        <p>Spektrum menunjukkan distribusi frekuensi audio saat ini. air terjun spektrum menambahkan sejarah waktu. Tampilan ini membantu Anda melihat sinyal SSTV, interferensi, hanyut, dan kliping gejala.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Kendali</th><th>Efek</th></tr></thead>
+            <tbody>
+              <tr><td>Keduanya / Spec / WF</td><td>Tampilkan kedua tampilan, hanya spektrum, atau hanya air terjun spektrum.</td></tr>
+              <tr><td>Bins / px</td><td>Perubahan horizontal spektral kumpulan dan detail visual.</td></tr>
+              <tr><td>Mulai / Span</td><td>Pilih jangkauan audio-frekuensi yang ditampilkan.</td></tr>
+              <tr><td>Gain / Zero</td><td>Atur scaling saja. Mereka tidak mengubah audio yang tertangkap.</td></tr>
+              <tr><td>Peak terus</td><td>Menyimpan puncak spektral baru-baru ini untuk membuat nada yang saling berhubungan lebih mudah untuk melihat.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Mengklik spektrum memilih frekuensi RX notch. Tingkatan ini mempengaruhi masukan decoder. Spektrum terencana dan air terjun spektrum tidak menunjukkan hasil disaring. Gunakan <strong>Peak terus</strong> untuk memberitahu pembawa dari isi gambar: sebuah operator memegang satu frekuensi, dan isi gambar tidak.</p>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="record-redecode" class="help-topic" data-help-topic data-category="Menerima" data-keywords="record wav re-decode decode wav replay audio file diagnose failed reception tools Rekam dan re-decode audio">
+        <p class="topic-category">Menerima</p>
+        <h2>Rekam dan re-decode audio</h2>
+        <p>Rekaman audio memungkinkan Anda mencoba kembali penerimaan marjinal dan melestarikan bukti untuk discohooting.</p>
+        <ol class="steps">
+          <li>Pilih <strong>Rekam</strong> pada tab Terima sebelum atau selama sinyal Anda ingin mempertahankan.</li>
+          <li>Pilih <strong>Stop rekaman</strong> ketika selesai.</li>
+          <li>Pilih <strong>Piranti Decode WAV file…</strong> atau frame <strong>Decode WAV 1f…</strong> Action.</li>
+          <li>Pilih berkas WAV dan monitor tab Terima sebagai decoder replays itu. Ketika HamDRM menerima aktif, replay yang sama juga mendekode transmisi HamDRM apapun dalam file.</li>
+        </ol>
+        <p>Coba mode cepat dipaksa hanya ketika Anda tahu mode tertransmisikan dan replay tidak memperolehnya secara otomatis. Bila rekaman aslinya dipotong atau menghilangkan sinyal, re- decoding tidak dapat mengembalikan audio yang hilang.</p>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="transmit-first-picture" class="help-topic" data-help-topic data-category="Memancar" data-keywords="tx transmit first image browse stock mode auto manual switch change resize reflow duration geometry vis output device ptt halt power alc swr drm hamdrm easypal Kirim gambar">
+        <p class="topic-category">Memancar</p>
+        <h2>Kirim gambar</h2>
+        <p>Siapkan gambar dan radio sebelum keying. Penyunting menghasilkan dimensi pixel yang tepat yang diperlukan oleh mode SSTV yang dipilih. Untuk mengirim digital dengan HamDRM (EasyPal) sebagai gantinya, lihat <a href="#transmit-drm">Kirim gambar dengan HamDRM (EasyPal)</a>.</p>
+
+        <ol class="workflow">
+          <li>Aktif <strong>Pemancaran</strong>, pilih sebuah mode (lihat <a href="#sstv-modes">Mode SSTV yang didukung</a> untuk daftar lengkap) atau tinggalkan mode berikut di Auto untuk membalas dalam mode terakhir yang diterima.</li>
+          <li>Gunakan <strong>Jelajahi…</strong>, gambar saham, gambar yang diterima, atau editor kosong sebagai sumber Anda.</li>
+          <li>Gunakan PNG, JPEG atau BMP. Beta ini tidak dapat membuka berkas TIFF. Ubah foto TIFF terpercaya ke PNG sebelum menggunakannya.</li>
+          <li>Gambar yang lebih panjang dari 4096 piksel pada kedua sisi beban skala menurun agar sesuai dengan 4096 × 4096, yang masih jauh lebih banyak daripada penggunaan bingkai SSTV atau DRM. Sebuah tanaman yang sangat ketat seperti foto dapat terlihat sedikit lebih lembut di udara. Gambar di atas 250 megapixel ditolak; mengecilkan mereka terlebih dahulu.</li>
+          <li>Potong dan atur gambarmu. <strong>CQ</strong>, <strong>Balasan</strong> dan <strong>73</strong> Muter beban templat tanpa transmisi. Jika kartu anda kurang sebuah ruas tanda panggil, pilih Balas atau tambahkan ruas. Periksa <strong>Tanda panggil</strong> dan <strong>RSV dikirim</strong> di QSO FILL. <strong>Lihat RX</strong> kembali ke gambar yang masuk.</li>
+          <li>Periksa perangkat keluaran, mode TX dan durasi, identifikasi dan Pwr (tingkat audio TX). Label PTT menunjukkan metode yang dikonfigurasi. Verifikasi kelingking di rig dan memeriksa bahwa frekuensi jelas. Pilih <strong>PEMANCARAN</strong> untuk menerapkan kartu dan mengirim. Untuk melihat kelingking manual <a href="#requirements">Apa yang Anda butuhkan</a>.</li>
+        </ol>
+        <p>Selama transmisi, kemajuan menunjukkan persentase dan sisa waktu. Gunakan <strong>Hentikan TX</strong> di <a href="#workspace">tajuk</a> untuk membatalkan. Setelah berhasil menjawab, pilih <strong>73</strong> untuk mempersiapkan sebuah kartu penutup atau <strong>Catat QSO…</strong> untuk meninjau kontak.</p>
+
+        <div class="note"><strong>Ubah mode mid- edit.</strong> Anda dapat mengubah mode sementara gambar masih sedang diedit tanaman, elemen templat, dan latar belakang semua ubah ukuran untuk menyesuaikan dimensi mode baru dan rasio aspek secara otomatis. Beralih kembali ke mode sebelumnya menyimpan ulang tata letak yang sama persis, sehingga perubahan mode selalu dapat dikembalikan dengan cara ini. Modus pemilih hanya dinonaktifkan selama transmisi aktif.</div>
+
+        <div class="safety"><strong>Sebelum transmisi RF pertama.</strong> Gunakan <a href="#radio-tune-safety">Keselamatan Tune dan TX</a> untuk membangun tingkat drive bersih. Audio excection dapat menyebabkan ALC aksi, splatter, kualitas SSTV yang buruk, atau otomatis SWR cutoff.</div>
+        <div class="note"><strong>Mode otomatis berikut.</strong> Otomatis cocok dengan mode terakhir yang diterima untuk jawaban. Ini tidak akan membuat mid--send perubahan yang tidak aman, dan dapat menolak perubahan ketika lebar gambar sudah dimuat tidak kompatibel.</div>
+
+        <h3>Sementara transmisi</h3>
+        <p>Kekuatan /<a class="term" href="#glossary-alc">ALC</a> meter menunjukkan hidup PWR, ALC, dan <a class="term" href="#glossary-swr">SWR</a> pembacaan dari radio yang terhubung, ketika melaporkan mereka. Ini juga menunjukkan peta nada dari jangkauan frekuensi audio- jangkauan yang digunakan mode saat ini, dan pembacaan jam TX. Bersama-sama ini mengkonfirmasi transmisi yang berlangsung, tidak hanya waktu itu lewat.</p>
+
+        <h3>Terkirim frame</h3>
+        <p>Daftar "Terkirim frame" pada tab Transmit menyimpan sejarah singkat transmisi sesi ini. Setiap entri menunjukkan hasilnya (Dikirim, Dihentikan, atau Gagal). Kanan-klik sebuah bingkai untuk <strong>Kirim lagi sekarang</strong> (Segera mengirim kerangka sejarah, bahkan jika kartu saat ini berbeda) atau <strong>Simpan…</strong> (export salinan itu). Sejarah ini hanya bersifat sementara. Ini tidak bertahan antara aplikasi memulai kembali cara Galeri menerima sejarah tidak.</p>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="transmit-drm" class="help-topic" data-help-topic data-category="Memancar" data-keywords="drm easypal digital sstv hamdrm receive receiving rx segments sync lost qsstv jpeg 2000 jp2 profile robust normal fast custom file size kb estimate mode a b e qam bandwidth protection interleave reed solomon rs vox tone pwr drive level alc papr callsign Kirim gambar dengan HamDRM (EasyPal)">
+        <p class="topic-category">Memancar</p>
+        <h2>Kirim gambar dengan HamDRM (EasyPal)</h2>
+        <p><a class="term" href="#glossary-drm">HamDRM</a> mengirim gambar sebagai terkompresi JPEG 2000 file bukan sebagai analog SSTV nada. Hal ini kompatibel dengan EasyPal dan QSSTV. Sebuah gambar HamDRM tiba tanpa kebisingan atau kemiringan, atau tidak sama sekali, sehingga sesuai jalan yang baik dan resolusi yang lebih tinggi. Scanline Studio mengirimkan dan menerima HamDRM; lihat <a href="#receive-drm">Menerima gambar HamDRM</a> Di bawah.</p>
+
+        <ol class="workflow">
+          <li>Aktif <strong>Pemancaran</strong>, pilih <strong>HamDRM (EasyPal)</strong> pada akhir daftar mode.</li>
+          <li>Pilih <strong>Profil</strong>: <strong>Robust</strong> (Untuk) maksudnya, supaya Kami (memberi peringatan) berkaitan dengan lafal Waafilun ini merupakan jumlah Isti 'naf atau kalimat baru (dengan orang-orang yang lemah). <strong>Normal</strong> untuk tipikal jalur HF, atau <strong>Cepat</strong> untuk saluran yang kuat dan bersih.</li>
+          <li>Pilih <strong>Ukuran</strong> (320 × 240, 640 × 480 atau 800 × 600) dan <strong>Ukuran berkas</strong> (4–100 KB). Editor komposes pada ukuran yang dipilih, persis seperti yang dilakukannya untuk mode SSTV.</li>
+          <li>Siapkan gambar di penyunting, periksa <strong>Perkiraan</strong> baris, dan pilih <strong>PEMANCARAN</strong>.</li>
+        </ol>
+
+        <h3>Ukuran berkas dan waktu udara</h3>
+        <p>Gambar ini dikompresi kira-kira ukuran berkas yang dipilih. Sebuah file yang lebih besar terlihat lebih baik tetapi membutuhkan waktu lebih lama untuk mengirim. The <strong>Perkiraan</strong> baris menunjukkan ukuran terkompresi nyata dan waktu udara untuk gambar saat ini dan pengaturan; itu update sesaat setelah Anda mengubah sesuatu. Setiap transmisi mendapat nama berkas baru yang dicap, jadi penerima tidak pernah salah kesalahan mengulang untuk gambar yang sudah mereka miliki. Nama diambil dari berkas gambar latar belakang, atau "image" untuk kanvas kosong.</p>
+
+        <h3>Pengaturan transmisi</h3>
+        <p>Buka <strong>Pengaturan transmisi</strong> untuk melihat apa yang dikirimkan profil. Mengubah field apapun switch profil ke <strong>Gubahan</strong>, yang membuat nilai-nilai Anda.</p>
+        <dl>
+          <dt>Mode</dt><dd>A adalah yang paling stabil, B adalah pilihan standar, E adalah tercepat.</dd>
+          <dt>Lebar pita</dt><dd>2.2 kHz atau 2.5 kHz menduduki lebar pita. Gunakan 2.2 kHz jika filter pemancar Anda sempit.</dd>
+          <dt>Modulasi</dt><dd>4-QAM adalah yang paling kuat, 64 -QAM tercepat.</dd>
+          <dt>Perlindungan</dt><dd>Tinggi menambahkan perlindungan kesalahan lebih dari Normal.</dd>
+          <dt>Interleave</dt><dd>Kesalahan menyebar jauh lebih banyak waktu dan disarankan. Label ini menjelaskan apa yang sebenarnya dikirim.</dd>
+          <dt>Koreksi galat</dt><dd>Data Ekstra-Solomon (RS 1 ke RS 4) memungkinkan penerima membangun kembali berkas ketika beberapa segmen hilang. Nilai yang lebih tinggi mengirim data lebih banyak.</dd>
+        </dl>
+
+        <h3>Nada Tanda panggil dan VOX</h3>
+        <p>HamDRM mengirimkan tanda panggil dari <a href="#station-options">Opsi Stasiun</a> dalam label karakter 9 pendek menggunakan huruf Latin polos. The <strong>Tanda panggil</strong> baris menunjukkan apa yang terjadi di udara, ternyata merah, dengan petunjuk, ketika itu berbeda dari apa yang Anda masukkan. The <strong>Nada VOX</strong> (a 1 s nada sebelum sinyal, untuk VOX keying) diset dalam <a href="#station-options">Opsi Stasiun</a>.</p>
+
+        <h3>Menata level HamDRM</h3>
+        <p>SSTV adalah nada konstan, sementara HamDRM memiliki tinggi <a class="term" href="#glossary-papr">PAPR</a>: puncak adalah sekitar 12-14 dB di atas rata-rata. Jadi Scanline Studio membuat tingkat Pwr terpisah untuk HamDRM. Dengan HamDRM dipilih, header dan Transmit- tab Slider Pwr dibaca <strong>Pwr · HamDRM</strong> dan set hanya tingkat HamDRM; tingkat SSTV Anda tetap seperti itu. Tab Radio / CAT dalam Opsi menunjukkan kedua tingkatan.</p>
+        <ol class="steps">
+          <li>Pilih HamDRM pada tab Transmit, idealnya ke dalam beban tiruan.</li>
+          <li>Pilih <strong>Nada TX</strong> pada tab Transmit atau di generator Tone. Dengan HamDRM yang dipilih, nada memainkan di tingkat HamDRM.</li>
+          <li>Angkat Pwr sampai radio <a class="term" href="#glossary-alc">ALC</a> hanya mulai bergerak, kemudian mundur sedikit. Nada duduk sedikit di atas HamDRM 's puncak nyata, jadi ini adalah langit-langit yang aman.</li>
+          <li>Mengharapkan keluaran rata-rata hanya sekitar 20-30% dari radio rated power pada HamDRM. Itu normal; puncak masih mencapai output penuh.</li>
+        </ol>
+        <div class="safety"><strong>Tingkat kemudi.</strong> Overdriving sinyal HamDRM reruntuhan untuk setiap penerima. Jaga ALC aksi rendah di HamDRM bahkan jika daya meter terlihat lemah.</div>
+        <h3 id="receive-drm">Menerima gambar HamDRM</h3>
+        <p>HamDRM menerima secara baku. Ini mendengarkan audio yang sama seperti SSTV menerima, sehingga Anda tidak memilih sebuah mode. Sebuah transmisi HamDRM dari EasyPal atau QSSTV diterima sementara SSTV menerima berjalan.</p>
+        <ul>
+          <li>Sementara sebuah berkas tiba, toggle audio RX ternyata amber dan membaca <strong>Mendekode</strong>, untuk SSTV. Sebuah chip status-bar menunjukkan <strong>HamDRM</strong>, mode robustness, pengirim tanda panggil dan kemajuan dalam segmen, misalnya <strong>HamDRM B · PA0ABC · 12/40</strong>. Hover atas chip untuk nama file.</li>
+          <li><strong>HamDRM</strong> Tampilkan untuk 5 detik ketika sinyal turun sebelum berkas selesai. Jika sinyal datang kembali pada waktu itu, penerimaan berlanjut.</li>
+          <li><strong>HamDRM</strong> dan nama berkas menunjukkan untuk 8 detik ketika sebuah berkas selesai.</li>
+        </ul>
+        <p>Setiap berkas yang diterima disimpan tidak berubah dalam <code>drm</code> subfolder dari folder RX image. Sebuah gambar juga muncul di Galeri dan dalam sejarah penerimaan dengan tanda panggil pengirim.</p>
+        <p>Untuk menukar HamDRM menerima off, jelas <strong>Menerima HamDRM bersama SSTV</strong> in <a href="#decode-options">Opsi Decode None</a>. Belum tersedia: permintaan untuk segmen yang hilang (BSR) dan teks air terjun spektrum.</p>
+
+        <div class="note"><strong>Apa HamDRM tidak menggunakan.</strong> Mode otomatis berikut hanya memilih mode SSTV, sehingga tidak pernah switch jauh dari HamDRM. Tes loopback diri, VIS header, nada pemimpin dan peta nada berlaku untuk SSTV saja. Berhenti TX, SWR cutoff, Dikirim frame dan Transmit lagi sekarang bekerja untuk SSTV.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="image-editor" class="help-topic" data-help-topic data-category="Memancar" data-keywords="image editor crop move scale rotate preview aspect letterbox safe area snap grid brightness contrast saturation gamma sharpen denoise new template cancel undo redo zoom multi select shift click lock duplicate copy paste style flatten fit stretch contain cover fit width fit height Sunting gambar keluar">
+        <p class="topic-category">Memancar</p>
+        <h2>Sunting gambar keluar</h2>
+        <p>Penyunting gambar TX adalah panel utama tab Transmit. Tidak ada jendela penyunting yang terpisah untuk dibuka. Ini menggabungkan framing tidak-destruktif, penyesuaian gambar, dan komposisi overlay: teks, kotak, baris, dan gambar ekstra di atas foto dasar Anda, juga disebut <strong>latar belakang</strong> (lihat <a href="#background-vs-backdrop">Latar Belakang vs latar belakang</a>). Pratinjau mode- tepat menunjukkan piksel siap untuk transmisi.</p>
+
+        <h3>Bingkai gambar dasar</h3>
+        <ul>
+          <li>Gunakan <strong>Pindah</strong>, <strong>Pangkas</strong>, <strong>Skala</strong>, dan <strong>Putar</strong> alat di kanvas.</li>
+          <li><strong>Pertahankan aspek (kotak-surat)</strong> menjaga proporsi dan mengisi ruang bingkai yang tidak digunakan daripada merentangkan gambar.</li>
+          <li><strong>Kunci tanaman untuk mode</strong> batasan persegi panjang tanaman ke rasio aspek mode yang dipilih.</li>
+          <li><strong>Area aman</strong> menampilkan panduan komposisi. Ini tidak menanam frame yang ditransmisikan.</li>
+          <li><strong>Lekatkan ke kisi</strong> mengunci sebuah elemen ke grid 5% setelah seret atau ubah ukuran.</li>
+          <li>Gunakan <strong>Pas</strong>, <strong>100%</strong>, dan zoom control untuk mengubah hanya pandangan Anda tentang editor.</li>
+        </ul>
+
+        <h3>Tambah dan atur elemen</h3>
+        <p>The <strong>+ Teks</strong>, <strong>+ Box</strong>, dan <strong>+ Baris</strong> alat menempatkan elemen overlay baru di kanvas. Elemen gambar berasal dari kontrol Sisipkan Gambar tercakup dalam <a href="#templates-overlays">Templat, teks, kotak, dan gambar</a>, yang juga menggambarkan opsi styling untuk setiap tipe elemen.</p>
+        <ul>
+          <li>Klik suatu elemen untuk memilihnya. <strong>Shift -click</strong> elemen tambahan di kanvas untuk memilih beberapa sekaligus. Sebuah seleksi multi- dapat diseret, nudged, duplikasi, atau dihapus bersama-sama. Ini tidak dapat diubah ubah ukurannya, selaras, atau direalisasikan sebagai sebuah kelompok. Gaya dan geometri perubahan berlaku ke satu elemen pada suatu waktu.</li>
+          <li><strong>Kunci</strong> elemen untuk menghentikannya dari diseret oleh kecelakaan. <strong>Duplikat</strong> membuat salinan, yang merupakan cara cepat untuk membangun elemen terkait.</li>
+          <li><strong>Salin</strong>, <strong>Potong</strong>, dan <strong>Tempel</strong> pindahkan atau duplikasi elemen melalui clipboard. <strong>Gaya Salin</strong> dan <strong>Gaya Tempel</strong> membawa tampilan teks, kotak, atau elemen baris (warna, garis luar, fonta, dan serupa) ke elemen lain dari <em>tipe yang sama</em>tanpa mengubah posisi atau isinya. Mereka hijau keluar untuk elemen gambar dan ketika salinan dan jenis target tidak cocok.</li>
+          <li>Menu kanan-klik <strong>Atur</strong> layer reorder submenu: <strong>Bawa ke depan</strong>, <strong>Bawa ke depan</strong>, <strong>Kirim mundur</strong>, <strong>Kirim ke belakang</strong>. Sebuah item terpisah pada menu yang sama right- klik, <strong>Ratakan ke gambar</strong>, secara permanen menggabungkan satu elemen ke dalam foto latar belakang. Setelah itu kau tidak bisa bergerak atau membentuknya kembali.</li>
+          <li>Menu kanan-klik <strong>Putar</strong> submenu ternyata sebuah teks, kotak, baris, atau elemen gambar. <strong>Putar searah jarum jam 90 °</strong>, <strong>Putar arah jarum jam 90 °</strong>, dan <strong>Putar 180 °</strong> putar segera. <strong>Putar 1f…</strong> membuka lapangan kecil untuk sudut yang tepat dalam derajat. Putar hijau keluar ketika elemen terkunci, dan untuk sebuah kotak atau elemen gambar sementara <strong>Perspektif</strong> aktif pada saat ini matikan perspektif dulu.</li>
+          <li>Sebuah elemen gambar right- klik <strong>Pas</strong> submenu memiliki dua kelompok. <strong>Stretch</strong>, <strong>Berisi</strong>, dan <strong>Kover</strong> ubah pixel gambar mengisinya <em>saat ini</em> Kotak. <strong>Area aman.</strong>, <strong>Pas lebar</strong>, dan <strong>Pas tinggi</strong> ubah ukuran kotak yang cocok dengan <strong>Area aman</strong> Guide (ukuran penuh, hanya lebar, atau hanya tinggi), fokus Kedua kelompok yang hijau keluar sementara elemen terkunci.</li>
+          <li><strong>Urungkan</strong>/<strong>Ulangi</strong> tutup sesi penyuntingan.</li>
+        </ul>
+
+        <h3 id="background-vs-backdrop">Latar Belakang vs latar belakang</h3>
+        <p>Suara ini mirip tetapi tidak disimpan dengan cara yang sama:</p>
+        <ul>
+          <li>The <strong>latar belakang</strong> adalah salah satu foto seluruh bingkai dibangun di atas. Muat dengan <strong>Ramban</strong> atau gambar gambar mini saham, baik di <strong>Latar Belakang</strong> bagian dari bilah sisi tab Transmit. Selalu ada satu. Memuat yang baru menggantikan itu. Anda dapat memuat latar belakang pertama pada setiap titik dalam sesi ini, bahkan dengan teks, kotak, atau elemen gambar sudah di kanvas. Unsur-unsur itu disimpan. Setelah latar belakang dimuat, <strong>Ramban</strong> dan thumbnail saham tetap dinonaktifkan. Untuk berpindah ke foto lain, pilih <strong>Templat baru</strong> pertama, yang mulai kartu segar. <strong>Urungkan</strong> dan <strong>Hapus latar belakang</strong> keduanya masih bekerja. <strong>Latar belakang tidak pernah disimpan dengan template.</strong> Templat hanya menyimpan elemen overlay, sehingga Anda dapat menggunakan template yang sama dengan foto yang berbeda untuk setiap kontak.</li>
+          <li>A <strong>backdrop</strong> adalah elemen gambar yang dimasukkan (<strong>+ Gambar</strong>) yang telah dikirim ke bagian paling belakang lapisan tumpukan dan membentang untuk mengisi bingkai. Menu kanan-klik <strong>Atur sebagai backdrop</strong> item melakukan hal ini. Tidak seperti latar belakang, <strong>suatu backdrop disimpan dengan template</strong>. Gunakan itu untuk membuat template dengan foto yang dapat dipakai ulang dan dapat dibuat sesuai desain (kartu logo, latar belakang QSL yang tetap, dan serupa).</li>
+          <li>Klik kanvas kosong dan pilih <strong>Ubah ke backdrop</strong> untuk mengubah latar belakang yang kini menjadi elemen backdrop. Hal ini berguna sebelum menyimpan suatu template yang seharusnya selalu menyertakan foto tertentu. Ini bakes di tanaman saat ini dan penyesuaian, kemudian meninggalkan latar belakang kosong.</li>
+          <li>Klik elemen latar belakang dan pilih <strong>Ubah ke latar belakang</strong> untuk mengubahnya kembali. Ini menggantikan apa pun yang saat ini dimuat sebagai latar belakang dan menghapus elemen, segera, pada satu klik. <strong>Urungkan</strong> menyimpan kembali latar belakang sebelumnya dan elemen yang dihapus bersama. Elemen latar belakang terkunci, yang dapat memblokir menu kanvas dengan benar. Jika right- mengklik kanvas tidak menunjukkan menu, gunakan <strong>Ubah ke latar belakang</strong> tombol pada baris elemen di <strong>ELEMENTS</strong> daftar di sisi berlabuh.</li>
+          <li>Klik kanvas kosong dan pilih <strong>Hapus latar belakang</strong> untuk menghapus foto latar belakang saat ini tanpa menyimpannya sebagai elemen latar belakang. Tidak seperti mengubah ke latar belakang, foto dibuang, segera, pada satu klik. Gunakan <strong>Urungkan</strong> untuk membawanya kembali.</li>
+          <li>Hanya satu latar belakang yang bisa eksis pada suatu waktu. Menata atau mempromosikan yang baru menggantikan latar belakang sebelumnya secara otomatis.</li>
+        </ul>
+
+        <h3>Sesuaikan gambar</h3>
+        <p>Kecerahan, kontras, saturasi, gamma, tajam, dan denoise disimpan dengan template kerja dan diterapkan sebelum overlay digambar. Mereka tidak menimpa berkas sumber asli.</p>
+
+        <h3>Selesai atau membuang</h3>
+        <ul>
+          <li><strong>PEMANCARAN</strong> (besar, jelas berwarna tombol) menerapkan kondisi penyunting ke frame TX yang disiapkan dan mulai transmisi segera. Kartu yang sama tetap terbuka dan tidak berubah sesudahnya, sehingga Anda dapat mengirim lagi, tetap mengedit, atau meletakkannya di samping sementara Anda mengirim kembali frame lama dari <strong>Terkirim frame</strong>. Gunakan <strong>Kirim lagi sekarang</strong> hanya ketika Anda siap untuk mengirim frame tua.</li>
+          <li><strong>Urungkan semua</strong> undoes setiap sunting dalam satu klik, kembali ke langkah awal yang disimpan (riwayat undo menyimpan 50 langkah). <strong>Ulangi semua</strong> adalah inverse: ia mengulang setiap edit yang dibatalkan dalam satu klik.</li>
+          <li><strong>Templat baru</strong> (di bar di atas kanvas, sebelah Undo, Redo, Batalkan semua dan Lakukan ulang semua) adalah satu-satunya aksi yang menutup kartu saat ini. Ini membuang kartu dan mulai editor kosong segar, setiap kali. Dialog konfirmasi muncul ketika edits yang belum disimpan akan hilang.</li>
+        </ul>
+
+        <div class="warning"><strong>Batas pratilik.</strong> Preview ini akurat untuk tanaman, skala, penyesuaian, dan penempatan overlay. Ini tidak mensimulasikan kerugian kroma atau efek warna lainnya yang diperkenalkan oleh transmit- dan - menerima jalur untuk setiap mode SSTV.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="templates-overlays" class="help-topic" data-help-topic data-category="Memancar" data-keywords="template templates overlay overlays text box image line layer element inspector geometry font bold italic color fill outline shadow stack gradient picture fill rotation corner radius perspective macros qso fields insert ready rack library grid list view save load pin unpin rename delete import export Templat, teks, kotak, gambar, dan baris">
+        <p class="topic-category">Memancar</p>
+        <h2>Templat, teks, kotak, gambar, dan baris</h2>
+        <p>Elemen template memungkinkan Anda membangun ulang tata letak QSL -style di atas foto latar belakang, kemudian menyimpan dan langsung ingat mereka untuk kontak masa depan. Lihat <a href="#background-vs-backdrop">Latar Belakang vs latar belakang</a> untuk apa yang dilakukan dan tidak bisa diselamatkan.</p>
+
+        <h3>Bangun tata letak</h3>
+        <ul>
+          <li>Tambah <strong>Teks</strong>, <strong>Kotak</strong>, <strong>Garis</strong>, atau <strong>Gambar</strong> elemen dari bilah alat, atau kanan-klik kanvas kosong dan pilih satu dari sana. Teks, kotak, dan Baris ditempatkan dari kanan-klik menu menggunakan titik klik sebagai bagian atas kiri elemen baru. Sumber gambar termasuk berkas, papan klip, gambar terakhir yang diterima, dan menerima sejarah.</li>
+          <li>Pilih suatu elemen dalam daftar Elemen atau pada kanvas, lalu gunakan tab Geometri / Teks / Gambar untuk posisi yang tepat, ukuran, dan penampilan.</li>
+          <li>Shift - klik elemen tambahan di kanvas untuk memilih dan memindahkan beberapa sekaligus (lihat <a href="#image-editor">Sunting gambar keluar</a> untuk seleksi penuh dan pelapisan kontrol)</li>
+        </ul>
+
+        <h3>Gaya teks</h3>
+        <p>Elemen teks dapat menggunakan fonta bundled, pada ukuran yang dipilih, tebal dan / atau miring. Di luar sebuah warna isi yang jelas, Anda dapat menambahkan garis luar (stroke) dengan warna dan ketebalan, bayangan drop dengan ofset adjustable, atau "3D stack" berulang-ulang efek salinan dengan step-offset kontrol. Anda juga dapat menggunakan gradien fill, atau gambar sebagai isi bukan warna datar (dari berkas atau papan klip). Pilih kombinasi mana yang membuat teks bisa dibaca melalui foto latar belakang Anda. Untuk menghapus isi gambar dan kembali ke warna datar, pilih <strong>Hapus isi gambar</strong> dari menu right- klik, atau gunakan <strong>Bersihkan</strong> tombol di samping pengontrol mengisi gambar.</p>
+        <p>Secara baku, mengubah ukuran kotak elemen membuat fonta tetap sesuai. Mencakup kembali kotak tidak menumbuhkan fonta melewati ukuran yang ditetapkan. Klik kanan-klik suatu elemen teks dan nyalakan <strong>Besarkan untuk mengisi kotak</strong> untuk membiarkan fonta juga tumbuh lebih besar ketika ada ruang. Ini mati secara baku dan berlaku setiap elemen. Menghidupkan untuk satu elemen teks tidak mempengaruhi yang lain. Pengaturan ulang ke saat suatu templat memuat ulang. Ukuran fonta yang tumbuh disimpan dengan templat, sehingga template dimuat ulang masih menunjukkan teks pada ukuran terakhir yang tumbuh, bukan yang asli set ukuran.</p>
+
+        <h3>Gaya kotak dan garis</h3>
+        <p>Kotak mendukung warna mengisi atau gradien, batas opsional dengan ketebalan, sudut bulat, dan opasitas. Garis mendukung warna stroke dan ketebalan. Keduanya adalah geometri biasa, bukan foto, jadi mereka komposit rapi atas latar belakang apapun.</p>
+
+        <h3>Perspektif transformasi</h3>
+        <p>Gambar dan elemen kotak dapat diumpat ke bentuk empat sudut bukannya persegi panjang polos. Hal ini berguna untuk membuat gambar datar terlihat seperti berbaring di sudut, misalnya foto "ditempel" ke latar belakang pada kemiringan sedikit. Nyalakan <strong>Perspektif</strong> dalam inspektur elemen, kemudian tarik empat ujung sudut menangani pada kanvas.</p>
+
+        <h3>Sisipkan ruas hidup</h3>
+        <p>Menu Sisipkan Field menempatkan token seperti panggilan, jaringannya, panggilan Anda, kisi Anda, frekuensi, mode, waktu UTC, tanggal, jarak, dan bantalan ke dalam elemen teks. Mengetik nilai setelah memperbarui setiap tempat yang token muncul. Fields dikelompokkan dari mana nilai mereka berasal:</p>
+        <ul>
+          <li><strong>Sisiku</strong> tanda panggil Anda, nama, dan grid dari <a href="#station-options">Opsi Stasiun</a>, ditambah tanggal dan waktu saat ini. Selalu tersedia.</li>
+          <li><strong>Radio</strong> Frekuensi aktif dan modus dari rig terhubung. Tampilkan kosong pada kartu pengiriman jika tidak ada radio yang terhubung.</li>
+          <li><strong>Per- QSO</strong> bidang termasuk stasiun lawan: panggilan, kisi dan laporan. Periksa ruas yang disorot di <strong>QSO FILL</strong> di bawah preview. Nilai hilang dapat muncul secara harfiah di udara, misalnya <code>{his_grid}</code>. Laporan dimulai dengan RST baku dari <a href="#station-options">Opsi Stasiun</a>. Sesuaikan untuk kontak ini.</li>
+        </ul>
+        <p>Lihat <a href="#macros">Ruas makro dan template</a> untuk referensi token penuh dan bagaimana jarak / bantalan dihitung.</p>
+
+        <h3>Gunakan kembali posisi gambar stasiun lawan:</h3>
+        <p>Pilih <strong>Balasan + gambar</strong> dan gunakan <strong>Siapkan balasan</strong> pada Menerima, dalam urutan baik. Frame menunggu penerimaan untuk menyelesaikan. stasiun nanti tidak dapat menggantinya. Sebuah bingkai kosong hanya muncul di penyunting dan tidak ada piksel pada gambar keluar.</p>
+        <p>Untuk merancang tata letak Anda sendiri, pilih <strong>+ Image ----Tambah bingkai jawaban</strong> atau pilih sebuah inset tidak terkunci dan pilih <strong>Gunakan sebagai bingkai jawaban</strong>. Posisi dan ukuran frame, kemudian simpan template. Tata letak menyimpan bingkai tanpa gambar yang diterima.</p>
+        <p>Untuk mengubah gambar, pilih <strong>Foto mereka</strong>, pilih bingkai yang komplit di Galeri dan pilih <strong>Gunakan untuk menjawab</strong>. Periksa waktu tanda panggil dan UTC. Update semua frame balasan ini atau tambahkan satu bila diperlukan. Penerima dan sambungan logbook tetap tidak berubah. Batalkan membalikkan pilihan. <strong>Masukkan sebagai inset</strong> Tambahkan salinan tetap terpisah.</p>
+
+        <p>Sebelum mengirim, periksa nama-nama lapangan di samping <strong>Pemancaran</strong>. Bidang kosong dapat muncul secara harfiah dalam gambar. <strong>Atur panggilan saya</strong> buka pengaturan stasiun. Sampai kau mengaturnya, <code>%m</code> tampilkan <code>N0CALL</code>. Anda masih dapat mengirim gambar tanpa teks.</p>
+        <h3>Simpan dan ingat template</h3>
+        <p>Kau masih bisa membuka contoh yang lebih tua. Sebelum mengedit satu, ekspor backup jika Anda berencana untuk kembali ke beta sebelumnya. Menyimpan atau mengimpor suatu template menulis versi 3. Rilis lama tidak dapat mengimpor bundel versi 3. Gunakan <strong>Ekspor</strong> di Pustaka Template untuk berbagi tata letak jawaban tanpa berkas inset lama yang mungkin tetap dalam folder lokal.</p>
+        <p><strong>Simpan templat</strong> menyelamatkan lapisan. Untuk menjaga foto latar belakang di tata letak, pilih <strong>Sertakan foto</strong> pertama. Ini mengubah foto yang disesuaikan ke latar belakang terkunci. <strong>Ekspor gambar…</strong> menulis gambar selesai sebagai PNG tanpa mengubah tata letak yang disimpan.</p>
+        <ol class="steps">
+          <li>Enter suatu nama template dan pilih <strong>Simpan templat</strong>. The <strong>Simpan templat</strong> tombol di bar di atas kanvas (sebelah Undo, Redo, Batalkan semua dan Lakukan semua) melakukan sama tanpa nama yang diketik, dan hanya tersedia, dan biru, sementara <strong>EDITS TIDAK TERSAMA</strong> tag show. Klik kanan, atau gambar latar / latar belakang, juga menawarkan <strong>Simpan Templat</strong>. Jika Anda sudah mengetik nama, itu menyimpan segera dengan nama itu. Jika tidak mengisi bebas berikutnya "tmp0", "tmp1", nama ang dan menyimpan segera.</li>
+          <li>Gunakan filter Template Library untuk menemukan tata letak yang disimpan. Berpindah antar <strong>LIST</strong> dan <strong>GRID</strong> lihat dengan toggle di bagian atas panel. Pilihanmu dikenang. Klik baris atau tile sekali untuk memilihnya dan tampilkan Muat, Pin, Ekspor, dan Hapus tombol. Klik dua kali untuk memuat, atau klik kanan untuk aksi yang sama seperti menu. Klik kanan dan pilih <strong>Ubah nama</strong> untuk mengedit nama di tempat (Enter melakukan, Esc membalikkan). Templat yang disematkan menunjukkan <strong>PINNED</strong> Lencana. Pilih <strong>Pin</strong> di sebuah template untuk meletakkannya di <strong>Templat</strong> rak, strip dari sembilan slot di tempat lain di editor TX.</li>
+          <li>Dalam rak Templat, klik slot sekali untuk memilihnya dan tampilkan Muat, Buka Pin, Ekspor, dan Hapus tombol. Klik dua kali untuk memuat, atau klik kanan untuk aksi yang sama dengan menu. Klik kanan dan pilih <strong>Ubah nama</strong> untuk mengedit nama di tempat (Enter melakukan, Esc membalikkan). Nomor kunci 1–9 recall sebuah slot langsung ketika penyunting memiliki fokus keyboard. Ini adalah cara tercepat untuk membalas tengah-QSO tanpa menyentuh mouse.</li>
+          <li>Memuat tugas yang tidak disimpan terlebih dahulu: <strong>Buang perubahan yang belum disimpan?</strong>, menamai template yang akan menggantikan mereka. Sebuah slot yang ditampilkan <strong>Dimuat</strong> adalah salah satu kanvas saat ini datang dari. Ini dibaca <strong>Dimuat ----diedit</strong> setelah Anda telah berubah apa-apa sejak.</li>
+          <li>Menghapus dari rak Templat meminta konfirmasi, menyebutkan template dan nomor slot. Menghapus dari daftar Pustaka Template meminta konfirmasi juga, menyebutkan templat.</li>
+          <li>Gunakan <strong>EKSPOR</strong> untuk menyimpan sebuah berkas tunggal bundle anda dapat berbagi dengan operator lain, dan <strong>Impor</strong> untuk memuat satu orang yang berbagi dengan Anda.</li>
+          <li>Pertama kali versi ini dimulai, Perpustakaan Template mendapat tujuh contoh starter. Dua untuk memanggil CQ, tiga untuk membalas dengan laporan sinyal dan dua untuk 73. Tiga dari mereka datang dengan gambar ham- radio sebagai latar belakang. Mereka adalah contoh biasa yang dibuatkan ulang, mengganti nama, pin atau hapus dengan bebas. Mereka hanya ditambahkan sekali, jangan pernah mengganti templat yang telah Anda miliki, dan starter yang dihapus tidak akan kembali.</li>
+          <li>Pilih <strong>IMPORT LEGAKY</strong> untuk memuat <code>.mtm</code> atau <code>.mti</code> berkas template dari sebuah instal YONIQ / MMSSTV. Kebanyakan isi (teks, posisi, warna, gambar, kotak) membawa lebih dari; beberapa legacy-hanya efek (multi- stop gradients, dash / dekoratif gaya baris, garis bawah / strikethrough, sebagian besar token makro selain tanda panggil sendiri) memiliki tidak setara di sini dan didekati atau dijatuhkan. Pesan status memberitahu Anda jika ada yang perlu penyesuaian. Rincian lengkap ada di log.</li>
+        </ol>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="guided-qso" class="help-topic" data-help-topic data-category="Memancar" data-keywords="guided qso cq responder report rsv 73 template contact practice fsk-id cw-id QSO terpandu">
+        <p class="topic-category">Memancar</p>
+        <h2>QSO terpandu</h2>
+        <p>Mulai kontak di udara atau berlatih luring. Anda harus menyetujui setiap gambar sebelum memancarkannya. <strong>Latihan menjawab</strong> · Latihan · Tanpa memancar atau mencatat di log</p>
+        <ol>
+          <li><strong>Templat dan ID balasan</strong> · Pilih templat tersimpan atau kartu bawaan. Saat memanggil CQ, Anda mengirim kartu 1, 3 dan 5. Saat menjawab, Anda mengirim kartu 2 dan 4. Edit templat di tab Pemancaran. Pancarkan CQ, berikan laporan sinyal, lalu kirim 73 sebagai penutup jika diinginkan. Periksa CQ yang diterima, beri laporan sinyal dan konfirmasikan dengan 73.</li>
+          <li><a href="#identification">ID balasan</a> · Balasan memakai FSK-ID secara bawaan. Pilih CW-ID atau keduanya jika diaktifkan. Pemanggil CQ memakai pengaturan stasiun. ID dari berkas audio harus dipancarkan secara manual.</li>
+          <li>Atur tanda panggil Anda di Opsi sebelum mengudara. Pilih mode SSTV yang didukung. <strong>Siapkan CQ</strong> / <strong>Pilih CQ yang diterima</strong>. Pilih gambar yang diterima lengkap lewat radio. Rekaman audio dan langkah terdahulu tidak dihitung. Pastikan tanda panggil pengirim pada gambar sesuai dengan stasiun lawan saat ini.</li>
+          <li>Baca laporan pada gambar. Pesan CW lengkap yang ditujukan kepada Anda dapat menyarankan laporan. SNR sinkronisasi saja tidak cukup untuk menentukan RSV. Pastikan stasiun lawan telah mengonfirmasi penerimaan laporan Anda. Jika laporan itu diulang, angkanya harus sama. Masukkan laporan RSV yang ingin Anda berikan. Masukkan tiga angka RSV (1–5, 1–9 dan 1–5).</li>
+          <li><strong>Ganti gambar</strong> → <strong>Periksa transmisi</strong> · Periksa tanda panggil, laporan sinyal dan gambar. Tinjauan menampilkan durasi dan ID. Pantau frekuensi sebelum memancar. Setujui setiap pengiriman. Setelah berhenti, periksa kembali. → <strong>Periksa entri log</strong></li>
+        </ol>
+        <p>Gunakan <code>%m</code> untuk tanda panggil Anda dan <code>{his_call}</code> untuk tanda panggil stasiun lawan. Dalam latihan, <code>{his_grid}</code> bernilai JO62. Berikan laporan dengan <code>UR RSV {rsv}</code>. Konfirmasikan penerimaan laporan stasiun lawan dengan <code>R</code> atau <code>R {rsv_received}</code>. Cantumkan <code>73</code> pada kartu penutup.</p>
+        <p>FSK-ID · <a href="#guided-fsk">FSK v2 (WAV)</a></p>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="identification" class="help-topic" data-help-topic data-category="Memancar" data-keywords="identification id fsk cw morse sound file mmv callsign nr rst tail frequency wpm transmit decode rx hear stations heard window seconds Identifikasi Stasiun">
+        <p class="topic-category">Memancar</p>
+        <h2>Identifikasi Stasiun</h2>
+        <p>Untuk pertukaran langkah demi langkah, terbuka <a href="#guided-qso">QSO terpandu</a>. Lihat <a href="#guided-fsk">referensi eksperimental FSK v2</a> untuk tes berbasis file-. Nada eksperimental tidak pernah ditambahkan untuk hidup transmisi.</p>
+        <p>Pengaturan identifikasi dikonfigurasi dalam <strong>Opsi Identifikasi</strong>. Bagian atas (Off / CW / Sound file) dan checkbox di bawah ini mengontrol apa <em>Anda</em> Kirim. Pasangan yang terpisah dari checkbox mengontrol aplikasi secara otomatis <em>dengar</em> dari stasiun lain.</p>
+
+        <h3>Apa yang Anda kirim</h3>
+        <ul>
+          <li><strong>Enkode FSK ID pada pengiriman</strong> enkode tanda panggil stasiun yang dikonfigurasi setelah gambar ketika diaktifkan.</li>
+          <li><strong>CW (Morse)</strong> mengirim konfigurasi <strong>Teks CW ID</strong> di pilihan <strong>Nada CW ID (Hz)</strong> dan <strong>Kecepatan CW ID (WPM)</strong>.</li>
+          <li><strong>Berkas suara</strong> memainkan warisan yang didukung <code>.mmv</code> berkas audio daripada identifikasi CW.</li>
+          <li><strong><a class="term" href="#glossary-nr">NR</a>/RST</strong> dapat menambahkan sebuah paket sub-statis terkonfigurasi ke <a class="term" href="#glossary-fsk-id">FSK ID</a>. Hal ini tidak secara otomatis diisi dari pertukaran logbook saat ini.</li>
+        </ul>
+        <p>Ringkasan tab Transmit 's Tail menunjukkan apakah kombinasi saat ini adalah FSK + CW, berkas suara FSK +, hanya satu metode, atau tidak.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ruas</th><th>Jangkauan</th><th>Baku</th></tr></thead>
+            <tbody>
+              <tr><td>Teks CW ID</td><td>Teks bebas</td><td><code>DE %m</code> (Mengirimkan "DE" diikuti oleh tanda panggil Anda)</td></tr>
+              <tr><td>Nada CW ID (Hz)</td><td>100–3000 Hz</td><td>1000 Hz</td></tr>
+              <tr><td>Kecepatan CW ID (WPM)</td><td>10–50 <a class="term" href="#glossary-wpm">WPM</a></td><td>28 WPM</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Apa yang secara otomatis didengar aplikasi</h3>
+        <p>Dua kotak cek terpisah biarkan Scanline Studio mendengarkan untuk <em>lain</em> identifikasi stasiun 'dan log untuk Anda, independen dari apa yang Anda sendiri kirim:</p>
+        <ul>
+          <li><strong>Decode FSK ID pada penerimaan</strong> baca FSK identifikasi dikirim oleh stasiun lain.</li>
+          <li><strong>Decode CW ID pada penerimaan</strong> membaca identifikasi Morse dikirim oleh stasiun lain, membuka jendela mendengarkan (<strong>CW ID menangkap jendela (detik)</strong>, 5–20 detik, baku 12) di sekitar setiap penerimaan.</li>
+        </ul>
+        <p>Apa pun yang diterjemahkan cara ini muncul <a href="#receive-controls">Stasiun terdengar</a> pada tab Menerima. Kau tidak perlu melakukan hal lain untuk melihatnya.</p>
+
+        <div class="warning"><strong>Identifikasi hukum tetap menjadi tanggung jawabmu.</strong> Konfirmasikan bahwa teks yang dipilih, tanda panggil, metode, dan waktu memenuhi aturan yang berlaku untuk stasiun Anda.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="gallery" class="help-topic" data-help-topic data-category="Gambar dan log" data-keywords="gallery receive history images thumbnails filter today unlogged flagged search note export selected frame storage disk free image viewer copy show older snr signal to noise Ramban gambar yang diterima">
+        <p class="topic-category">Gambar dan log</p>
+        <h2>Ramban gambar yang diterima</h2>
+        <p>Galeri adalah sejarah yang dapat dicari dari penerimaan selesai. Pilih thumbnail untuk memeriksa dan mengelola bingkai itu.</p>
+
+        <h3>Cari bingkai</h3>
+        <ul>
+          <li>Filter oleh <strong>Semua</strong>, <strong>Hari ini</strong>, <strong>Belum dicatat</strong>, atau <strong>Ditandai</strong>.</li>
+          <li>Cari oleh tanda panggil, mode atau catatan. Pilihan terbaru yang cocok dengan gambar terbaru.</li>
+          <li>Pilih <strong>Segarkan</strong> untuk memuat ulang riwayat dan <strong>Terbaru</strong> untuk kembali ke bingkai terbaru.</li>
+          <li>Jaringan menunjukkan 300 terbaru yang cocok frame. Pilih <strong>Tampilkan lebih tua</strong> di bawah kisi-kisi untuk menambahkan 300 selanjutnya. Cari dan <strong>Belum dicatat</strong>/<strong>Ditandai</strong> Filter menutupi seluruh sejarah Anda ketika <strong>Semua</strong> dipilih (<strong>Hari ini</strong> masih menyempit ke frame hari ini), sehingga frame yang lebih tua masih ditemukan bahkan ketika tidak pada layar belum.</li>
+        </ul>
+
+        <h3>Bekerja dengan pilihan</h3>
+        <ul>
+          <li>Tambahkan catatan atau bendera frame penting.</li>
+          <li>The <strong>SNR</strong> baris menunjukkan gambar tanda-to- kebisingan rasio seperti diukur ketika diterima (lihat <a href="#receive-controls">Kualitas sinyal: SNR</a>). Ini menunjukkan dasbor untuk gambar yang diterima sebelum fitur ini ada, dengan pengukuran mati, atau dalam mode AVT.</li>
+          <li>Pilih <strong>Ekspor</strong> untuk menulis salinan dalam format gambar yang dipilih. Kualitas JPEG tab umum berlaku ketika Anda memilih JPEG.</li>
+          <li>Pilih <strong>Taut ke QSO 1f…</strong> untuk menghubungkan frame ke QSO yang ada atau membuat dan menghubungkan QSO baru.</li>
+          <li>Buka penampil gambar untuk Fit / 100% zoom, navigasi sebelumnya / selanjutnya, salinan papan klip, dan buka lokasi berkas.</li>
+        </ul>
+
+        <h3>Kanan-klik thumbnail sebuah</h3>
+        <p>Kanan-klik sebuah thumbnail untuk <strong>Taut ke QSO 1f…</strong>, <strong>Ekspor</strong>, <strong>Gunakan sebagai latar belakang TX</strong>, <strong>Ditandai</strong>, <strong>Tambahkan catatan berikut…</strong> atau <strong>Hapus</strong>. Untuk menjaga latar belakang Anda yang ada, pilih bingkai dan pilih <strong>Masukkan sebagai inset</strong> di panel samping.</p>
+
+        <p>Kartu Penyimpanan menunjukkan folder gambar aktif, konvensi penamaan, dan ruang disk yang tersedia. Secara baku, nama berkas sejarah berisi sebuah timestamp, mode, dan pengidentifikasi pendek.</p>
+        <div class="warning"><strong>Memindahkan berkas di luar aplikasi.</strong> Bila suatu gambar riwayat dipindah atau dihapus dalam suatu manajer berkas, entri Galeri mungkin tidak akan lagi membukanya. Gunakan Refresh untuk mendamaikan pandangan.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="logbook" class="help-topic" data-help-topic data-category="Gambar dan log" data-keywords="logbook qso record callsign utc frequency mode sstv rst grid name qth country notes search edit save adif import export Log dan temukan QSOs">
+        <p class="topic-category">Gambar dan log</p>
+        <h2>Log dan temukan QSOs</h2>
+        <p>Toko tab Logbook stasiun kontak sekaligus menerima riwayat dalam basis data aplikasi.</p>
+
+        <h3>Log a QSO</h3>
+        <ol class="steps">
+          <li>Pilih <strong>Baru</strong> atau terbuka <strong>Catat QSO…</strong> Dari "Menerima" atau "Jawaban-mu yang sudah siap". Jika stasiun lain sekarang di Receive, buka draft dari jawaban untuk menjaga kontak aslinya.</li>
+          <li>Periksa panggilan, UTC kali, frekuensi, rig dan mode SSTV. <strong>Sekarang</strong> mengatur akhir waktu. Periksa sumber frekuensinya jika kau menyetel ulang. Laporan dikirim berasal dari jawaban yang sukses, laporan yang diterima dari NR/RST diterjemahkan. Tinjau nilai apapun yang ditandai <strong>Baku</strong> dan mengedit seperti yang dibutuhkan.</li>
+          <li>Dengan <strong>Gambar tertunda</strong>, tunggu gambar yang cocok atau konfirmasi menabung tanpa link. Pilih <strong>Simpan QSO</strong> untuk menulis catatan. Penerusan opsional UDP mengikuti penyimpanan lokal.</li>
+        </ol>
+
+        <h3>Cari dan sunting</h3>
+        <p>Filter dengan jangkauan tanggal tanda panggil dan UTC yang tepat. Memilih satu baris membukanya jika bentuknya bersih. Bila Anda memiliki perubahan yang belum disimpan, pilih <strong>Sunting yang dipilih</strong> untuk menukar catatan. Beralih, memulai entri baru atau menutup aplikasi meminta sebelum membuang perubahan. Pilih <strong>Simpan perubahan</strong> untuk memperbarui catatan.</p>
+
+        <h3><a class="term" href="#glossary-adif">ADIF</a> pertukaran</h3>
+        <p>Gunakan <strong>Impor…</strong> untuk menambahkan catatan dari sebuah berkas ADIF dan <strong>Ekspor…</strong> menulis catatan yang cocok. Suatu impor menambahkan semua catatan dari berkas atau tidak sama sekali: jika gagal, tidak ada QSOs yang ditambahkan, dan Anda dapat memperbaiki berkas dan mengimpornya lagi.</p>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="qrz-forwarding" class="help-topic" data-help-topic data-category="Gambar dan log" data-keywords="qrz.com lookup callsign credentials username password keyring keychain credential manager forwarding udp wsjt-x loggedadif gridtracker n1mm log4om port privacy Pencarian QRZ.com dan penerusan UDP">
+        <p class="topic-category">Gambar dan log</p>
+        <h2>Pencarian QRZ.com dan penerusan UDP</h2>
+        <p>Kedua integrasinya adalah opsional. Mengkonfigurasi mereka dalam Opsi hanya jika mereka adalah bagian dari aliran kerja log Anda.</p>
+
+        <h3>QRZ.com</h3>
+        <ul>
+          <li>Aktifkan pencarian tanda panggil dan masukkan kredensial QRZ.com Anda di bawah <strong>Pilihan QRZ.com</strong>.</li>
+          <li>Gunakan <strong>Uji</strong> untuk memeriksa mandat.</li>
+          <li>Pada kartu metadata Frame Receive tab, pilih <strong>Cari QRZ</strong> di samping tanda panggil yang diterima untuk menarik nama, QTH, dan grid. Lihat <a href="#receive-controls">Resepsionis kontrol dan telemetri</a>.</li>
+        </ul>
+        <p>Layar ini hanya mengatur penelusuran tanda panggil. Aplikasi saat ini tidak menyediakan suatu Opsi kontrol untuk uploads QRZ Logbook.</p>
+        <div class="warning"><strong>Penyimpanan kredensial.</strong> Pada Windows sandi QRZ.com disimpan di Windows Credential Manager, dan pada Linux dalam ring kunci sistem (Secret Service, misalnya GNOME Keyring atau Kwallet). Sandi yang disimpan oleh versi sebelumnya dipindahkan secara otomatis saat startup. Jika tidak ada keyring sistem yang tersedia, sandi tetap dalam berkas pengaturan tanpa enkripsi dan tab QRZ.com menampilkan peringatan. Ini selalu terjadi pada macOS, karena Scanline Studio saat ini tidak menggunakan gantungan kunci macOS. Gunakan sandi unik daripada yang digunakan ulang untuk akun lain.</div>
+        <p>Bila ring kunci dikunci, ruas sandi menampilkan <strong>Keyring terkunci</strong> dan <strong>Buka kunci ring</strong> Tombol. Pilih untuk membuka ring kunci dan menampilkan kata sandi. Meninggalkan bagian yang tak tersentuh dan menyimpan tidak mengubah atau menghapus sandi yang tersimpan. Jika keyring tidak dapat menyimpan password, <strong>Simpan</strong> menampilkan kesalahan dan pengaturan lain tidak disimpan baik. Jika sandi disimpan dalam ring kunci yang tidak tersedia pada sesi ini, ruas menunjukkan <strong>Ring kunci sistem tak tersedia</strong>; sandi yang diketik ada disimpan tidak terenkripsi dalam berkas pengaturan.</p>
+
+        <h3>ADIF dibagi UDP</h3>
+        <p>Bawah <strong>Opsi Penerusan (Forwarding)</strong>, tambahkan setiap tujuan apos; s nama, host, dan port. Setiap QSO yang baru saja log masuk dikirim ke tujuan aktif sebagai protokol WSJT-X <code>LoggedADIF</code> pesan. Port lokal umum termasuk 2237 untuk GridTracker dan 2333 untuk beberapa N1MM Logger + atau Log4OM pengaturan. Periksa dokumentasi aplikasi yang diterima untuk port-nya.</p>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="radio-cat" class="help-topic" data-help-topic data-category="Radio dan audio" data-keywords="radio cat backend none rigctld hamlib linked flrig host port serial model baud ptt vox cat rts dtr connect test connection bandwidth filter passband preset 1800 2400 2800 favourite favourites per-favourite 9000 12000 15000 usb lsb fm data-u data-l data-fm pktusb pktlsb pktfm store current calling frequency frequencies call easypal drm hamdrm digital sstv band plan 14.230 14.233 iss ariss 145.800 region eu us au Pengaturan Radio dan CAT">
+        <p class="topic-category">Radio dan audio</p>
+        <h2>Pengaturan Radio dan CAT</h2>
+        <p>Buka <strong>Opsi Radio £CAT</strong>, pilih satu backend, masukkan rincian koneksinya, uji, simpan, dan hubungkan sesi radio yang sebenarnya. <strong>Uji sambungan</strong>, <strong>Hubungkan</strong>, dan <strong>Putuskan</strong> semua pada tab yang sama ini, di bawah pengaturan backend, tidak dalam header transceiver jendela utama.</p>
+        <p>Setelah terhubung, mengirimkan daya, nada tes Tune, dan otomatis tinggi -<a class="term" href="#glossary-swr">SWR</a> cutoff live in a separate topic: see <a href="#radio-tune-safety">Keselamatan Tune dan TX</a>.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Backend</th><th>Kapan harus memilihnya</th><th>Pengaturan utama</th></tr></thead>
+            <tbody>
+              <tr><td>Nihil</td><td>Anda mengendalikan tuning dan PTT di luar aplikasi.</td><td>Tidak ada pengaturan koneksi.</td></tr>
+              <tr><td>rigctld</td><td>A Hamlib <code>rigctld</code> server proses atau kompatibel telah berjalan.</td><td>Pelabuhan Host dan TCP.</td></tr>
+              <tr><td>Hamlib Terkait</td><td>Anda ingin Scanline Studio memuat pustaka Hamlib yang terpasang secara langsung.</td><td>Pustaka, nomor model Hamlib rig, port serial CAT, tingkat baud, dan metoda PTT.</td></tr>
+              <tr><td>flrig</td><td>An <code>flrig</code> instance telah mengendalikan radio.</td><td>Pelabuhan Host dan XML- RPC.</td></tr>
+              <tr><td>OmniRig (Windows, mode klien)</td><td>Anda sudah menjalankan OmniRig dan ingin Scanline Studio berbagi rig dengan aplikasi OmniRig-aware, seperti logger. Hanya Windows.</td><td>Tidak ada pengaturan koneksi di sini. Pemilihan Rig ada di dialog konfigurasi OmniRig 's.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Urutan Hamlib terkait</h3>
+        <ol class="steps">
+          <li>Tinggalkan jalur pustaka Hamlib kosong untuk deteksi otomatis normal, atau peramban ke pustaka terbagi tertentu. Pilih <strong>Uji</strong>.</li>
+          <li>Pilih model dari daftar yang terdeteksi, atau masukkan model numerik Hamlib 'ID.</li>
+          <li>Pilih port serial CAT dan tingkat baud.</li>
+          <li>Pilih PTT. CAT menggunakan sambungan CAT. RTS/DTR memakai port PTT yang dipilih. VOX tidak mengirimkan perintah keying dan mengandalkan pada radio audio- dipicu VOX.</li>
+          <li>Lari <strong>Uji CAT</strong> dan, ketika diterapkan, <strong>Uji PTT</strong>.</li>
+          <li>Pilih <strong>Simpan</strong>, maka <strong>Hubungkan</strong>. Hubungkan memakai pengaturan yang disimpan, jadi simpan nilai yang baru disunting terlebih dahulu.</li>
+        </ol>
+
+        <div class="warning"><strong>Satu controller pada satu waktu.</strong> Akses serial langsung biasanya gagal ketika program lain sudah memiliki port. Gunakan backend berbagi seperti rigctld atau flrig ketika beberapa aplikasi harus bekerja dengan radio yang sama.</div>
+
+        <h3>Filter lebar pita (header Transceiver)</h3>
+        <p>Ketika backend yang terhubung mendukungnya, kontrol lebar pita kecil muncul pada kartu header Transceiver di bagian atas jendela utama. Hal ini terpisah dari dialog Pilihan di atas. Ini menawarkan tiga pilihan cepat umum, 1800, 2400, dan 2800 Hz, tetapi Anda dapat mengetikkan nilai lain dan pilih <strong>Set</strong> untuk memintanya. Tidak semua backend mendukung ini. flrig tidak: readback lebar pita nya tidak dapat dikonversi dengan mudah ke nilai polos Hz di radio yang berbeda.</p>
+        <div class="warning"><strong>Terlalu sempit dapat memecahkan gambar.</strong> Filter yang terlalu sempit dapat memecahkan kode SSTV atau audio pengiriman klip. Radio mungkin juga secara diam-diam menjentikkan permintaan Anda ke penyaring yang terdekat daripada mencocokkannya dengan tepat.</div>
+
+        <h3>Filter lebar pita disimpan per Favorit</h3>
+        <p>Setiap Favorit menyimpan filter lebar pita bersama frekuensi dan modusnya, dan menerapkan ketiganya ketika Anda memilihnya. Menata mode membuat radio jatuh kembali ke saringan default untuk mode tersebut, yang pada beberapa radio terlalu sempit untuk SSTV. lebar pita selalu dikirim setelah mode.</p>
+        <p>Pilihan cepat di <strong>Sunting senarai berikut…</strong> dialog mengikuti mode yang Anda pilih untuk Favorit itu. SSB dan mode data menawarkan 1800, 2400 dan 2800 Hz. Mode FM menawarkan 9000, 12000 dan 15000 Hz. Mengubah mode Favorit antara kedua kelompok itu bergerak lebar pita dengan itu. Bidang tetap dapat diedit secara bebas, sehingga Anda dapat mengetikkan nilai apapun antara 50 dan 20000 Hz, dan nilai yang Anda ketik dikirim persis sama diketik.</p>
+        <p>Favorit yang disimpan sebelum fitur ini ada tidak memiliki lebar pita yang tersimpan. Menggunakan 2400 Hz pada SSB dan modus data, dan 15000 Hz pada mode FM.</p>
+        <div class="warning"><strong>Memilih suatu overwrites Favorit filter yang Anda atur dengan tangan.</strong> Backend yang tidak dapat menset lebar pita, seperti flrig dan OmniRig, lewati langkah itu dan tinggalkan filter radio saja.</div>
+
+        <h3>Memanggil frekuensi</h3>
+        <p>The <strong>▾</strong> tombol di sebelah kanan dari pembacaan frekuensi membuka daftar SSTV populer dan HamDRM (EasyPal) memanggil frekuensi, dikelompokkan oleh band dari 160 m sampai 70 cm. Setiap entri menunjukkan frekuensinya, pita samping sumbernya memberikan (USB, LSB atau FM) dan apakah ia membawa analog SSTV, HamDRM atau keduanya. <strong>EU</strong>, <strong>US</strong> atau <strong>AU</strong> menandai frekuensi panggilan regional.</p>
+        <p>Memilih entri seperti memilih Favorit: ia mengirim frekuensi, lalu mode, lalu lebar filter melalui CAT. HamDRM masukan permintaan 2800 Hz, karena sebuah sinyal 2.5 kHz HamDRM lebih lebar dari tanda 2400 Hz SSB. Masukan lain menggunakan 2400 Hz pada USB dan LSB, dan 15000 Hz pada FM. Kapan <strong>SSB sebagai PKT</strong> dicentang, entri USB dan LSB dikirim sebagai varian data mereka (PKTUSB, PKTLSB), sama seperti tombol USB dan LSB. Entri FM tidak berubah.</p>
+        <p>Daftar ini berasal dari pd2tx.com, vk6ysf.com dan artikel Wikipedia di televisi slow-scan. Periksa lisensi dan rencana bandmu sendiri sebelum kau mengirimkannya.</p>
+        <div class="warning"><strong>145.800 MHz adalah downlink ISS.</strong> Hal ini ditandai <strong>ISS downlink</strong>. Gunakan untuk menerima gambar SSTV dari ruang Stasiun internasional saja. Jangan mengirimkan ke sana.</div>
+
+        <h3>Yang mana mode Favorit dapat digunakan</h3>
+        <p>The <strong>Sunting senarai berikut…</strong> Dialog menawarkan enam mode: USB, LSB, FM, DATA-U, DATA- L dan DATA- FM. Mode DATA menggunakan konektor data radio daripada jalur mikrofonnya, yang biasanya Anda inginkan untuk soundcard SSTV. Tidak setiap radio memiliki DATA- FM.</p>
+        <p>Mode tidak digunakan untuk SSTV (AM, CW dan RTTY) tidak ditawarkan. <strong>Simpan saat ini</strong> tidak tersedia ketika radio duduk pada mode di luar enam tersebut, sehingga tidak dapat membuat Favorit yang dialog tidak dapat ditampilkan.</p>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="radio-tune-safety" class="help-topic" data-help-topic data-category="Radio dan audio" data-keywords="tune tx power pwr audio gain meter alc swr safety cutoff threshold ptt test dummy load Keselamatan Tune dan TX">
+        <p class="topic-category">Radio dan audio</p>
+        <h2>Keselamatan Tune dan TX</h2>
+        <p>Tab Radio / CAT memuat nada yang terkontrol untuk pengaturan pemutaran aplikasi terhadap meter radio.</p>
+
+        <ol class="steps">
+          <li>Gunakan beban tiruan atau frekuensi tes jelas dimana praktisnya, dan mulai dengan rendah <strong>Pwr</strong>.</li>
+          <li>Pilih <strong>Nada TX</strong>. Scanline Studio tombol PTT dan menghasilkan nada stabil untuk hingga 30 detik.</li>
+          <li>Perlahan meningkatkan <strong>Pwr</strong> sambil menonton radio RF kekuatan dan <a class="term" href="#glossary-alc">ALC</a> indikasi.</li>
+          <li>Berhenti sebelum ALC menjadi berlebihan. Pilih <strong>Stop nada</strong> atau biarkan batas waktu menghentikannya.</li>
+        </ol>
+        <p>Tab Radio / CAT memiliki dua slider Pwr, <strong>Pwr · SSTV</strong> dan <strong>Pwr · HamDRM</strong>, dan Tune nya selalu bermain di tingkat SSTV. Untuk menyetel HamDRM, pilih HamDRM pada tab Transmit dan gunakan Tune di sana; lihat <a href="#transmit-drm">Menata level HamDRM</a>.</p>
+
+        <p><strong>Hentikan TX jika <a class="term" href="#glossary-swr">SWR</a> terlalu tinggi</strong> membatalkan transmisi aktif setelah laporan radio terhubung nilai atas ambang batas yang dipilih untuk dua jajak pendapat berturut-turut. Opsi tidak dapat bekerja jika radio atau backend tidak melaporkan SWR.</p>
+        <div class="safety"><strong>Bukan perlindungan utama.</strong> Perangkat lunak polling dan CAT dapat gagal atau lag. Pemotongan SWR adalah tempat yang nyaman, bukan pengganti perlindungan perangkat keras transceiver, sistem antena yang cocok, atau pemantauan operator.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="audio-options" class="help-topic" data-help-topic data-category="Radio dan audio" data-keywords="audio options capture playback device sample rate tx clock offset stereo mono left right channel performance recording restart Pengaturan audio">
+        <p class="topic-category">Radio dan audio</p>
+        <h2>Pengaturan audio</h2>
+        <p>Pengaturan audio menentukan di mana SSTV masuk dan meninggalkan aplikasi.</p>
+        <dl>
+          <dt>Perangkat penangkap (RX)</dt><dd>Input yang memuat audio radio yang diterima.</dd>
+          <dt>Perangkat putar (TX)</dt><dd>Keluaran memberi makan jalur audio radio.</dd>
+          <dt>Laju sampel</dt><dd>Tingkat DSP di seluruh hertz, dari 5000 ke 48500 (11025 Hz adalah default warisan). Menyimpan perubahan berlaku secara langsung dengan membuka kembali penangkapan dan mengakhiri penerimaan saat ini. Bila suatu rekaman sedang berjalan, perubahan mungkin akan menunggu sampai Anda memulai kembali.</dd>
+          <dt>Ofset jam TX</dt><dd>Sebuah koreksi manual, - 1500 ke 1500 Hz, untuk ukuran mengirimkan kesalahan suara-jam, misalnya ketika lain stasiun melaporkan bahwa sinyal Anda terdengar sedikit cepat atau lambat. Ini mengubah waktu nada yang dihasilkan, bukan tingkat sampel perangkat. Tinggalkan di nol tanpa pengukuran yang nyata.</dd>
+          <dt>Sumber penangkapan Stereo</dt><dd>Mono mencampur kedua saluran masukan; Pilihan kiri atau kanan hanya pada kanal itu.</dd>
+          <dt>Kirim audio TX ke kedua saluran stereo secara terpisah</dt><dd>Duplikasi mengirimkan keluaran untuk antarmuka yang membutuhkan kedua saluran.</dd>
+        </dl>
+        <div class="tip"><strong>Nama perangkat dapat berubah.</strong> Perangkat audio USB mungkin dapat menghitung secara berbeda setelah memindahkan port atau memperbarui OS. Jika tingkat menghilang setelah perubahan perangkat keras, periksa ulang kedua pemilih perangkat.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="decode-options" class="help-topic" data-help-topic data-category="Referensi opsi" data-keywords="decode options sense squelch bpf demodulator hilbert pll zero crossing buffer off on extended auto stop restart sync slant snr signal to noise measure Opsi decode">
+        <p class="topic-category">Referensi opsi</p>
+        <h2>Opsi decode</h2>
+        <p>Tab Decode mengubah perilaku penerima. Mulailah dengan default dan ubah satu item pada suatu waktu ketika memecahkan masalah penerimaan tertentu. Sebagian besar dari ini adalah pengaturan yang sama yang ditampilkan pada tab Terima <a href="#receive-controls">rantai masukan</a>. Mengubah satu di kedua tempat perubahan baik. HamDRM menerima hanya diatur di sini.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tatanan</th><th>Artinya</th></tr></thead>
+            <tbody>
+              <tr><td>Tingkat squelch</td><td>Empat langkah: rendah, medium (standar), tinggi, tertinggi. Nilai yang lebih tinggi menolak suara lebih tapi membutuhkan sinyal yang lebih kuat.</td></tr>
+              <tr><td>Filter RX-pass</td><td>Normal mematikan penyaring; Wide adalah standar yang disarankan; Tajam dan sangat tajam menolak lebih banyak energi berdekatan tetapi kurang toleran terhadap drift.</td></tr>
+              <tr><td>Demodulator</td><td><a class="term" href="#glossary-hilbert">Hilbert berubah</a> adalah standar legacy-aligned. <a class="term" href="#glossary-pll">PLL</a> dan tidak ada penyeberangan adalah alternatif pilihan. Pelatihan AVT menggunakan PLL secara internal terlepas.</td></tr>
+              <tr><td>Penyangga RX</td><td>Off mencegah pengulangan baris past; Pada memegang baris dalam memori; Extended menggunakan disk- didukung pementasan untuk penerimaan panjang atau sulit.</td></tr>
+              <tr><td>Auto- stop</td><td>Bisa meninggalkan penerimaan yang tidak menentu atau lemah.</td></tr>
+              <tr><td>Otomatis-restart</td><td>Dapat menyalakan ulang pada sinkronisasi yang lebih kuat terdeteksi selama penerimaan.</td></tr>
+              <tr><td>Auto- sync</td><td>Mencoba untuk mensinkronisasi ulang selama decode.</td></tr>
+              <tr><td>HamDRM diterima</td><td>Dekorasi <a class="term" href="#glossary-drm">HamDRM</a> gambar dari audio yang sama sementara SSTV menerima berjalan. Pada dasarnya. Terapan ketika Anda menyimpan. Lihat <a href="#receive-drm">Menerima gambar HamDRM</a>.</td></tr>
+              <tr><td>Slant Otomatis</td><td>Correts sound- jam miring saat menerima. Butuh dukungan RX.</td></tr>
+              <tr><td>Measure penerimaan SNR</td><td>Mengukur rasio sinyal-to-noise pada pulsa sinkronisasi setiap baris dan menunjukkan itu hidup dan per gambar (lihat <a href="#receive-controls">Kualitas sinyal: SNR</a>). Pada dasarnya. Pengukuran saja. Ini berlaku dari baris berikutnya yang diterima.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Perubahan langsung yang dapat mengganggu gambar saat ini tunggu sampai penerimaan berakhir daripada beralih gambar pertengahan algoritma.</p>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="general-storage-options" class="help-topic" data-help-topic data-category="Referensi opsi" data-keywords="general storage folders locations images config settings json database history db log jpeg quality language restart move files Opsi umum dan penyimpanan">
+        <p class="topic-category">Referensi opsi</p>
+        <h2>Opsi umum dan penyimpanan</h2>
+        <p>Tab umum mengontrol bahasa, perilaku jendela, kualitas ekspor JPEG manual, dan lokasi data aplikasi.</p>
+
+        <dl>
+          <dt>Ingat posisi jendela dan ukuran</dt><dd>Mengembalikan tempat terakhir Anda meninggalkan jendela utama (termasuk keadaan yang dimaksimalkan) waktu berikutnya Anda memulai Scanline Studio, bukan selalu membuka pada ukuran baku dan posisi.</dd>
+          <dt>Ekspor kualitas (JPEG)</dt><dd>Kualitas kompresi 1–100, hanya digunakan ketika Anda mengekspor secara manual bingkai yang diterima sebagai JPEG dari tombol Ekspor Gallery. Foto yang diterima selalu disimpan otomatis sebagai PNG terlepas dari pengaturan ini.</dd>
+        </dl>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Lokasi</th><th>Apa yang berubah</th><th>Data yang telah ada</th></tr></thead>
+            <tbody>
+              <tr><td>Folder gambar RX</td><td>Resep baru disimpan di sana segera.</td><td>Gambar yang ada tidak dipindahkan.</td></tr>
+              <tr><td>Audio Auto- save RX</td><td>Audio mentah resepsinya yang baru disimpan di samping gambar dengan segera.</td><td>Berkas audio yang ada tidak dipindahkan.</td></tr>
+              <tr><td>Folder berkas konfig</td><td>The <code>settings.json</code> lokasi berubah segera.</td><td>Aplikasi memindah pengaturan sebagai bagian dari menerapkan lokasi.</td></tr>
+              <tr><td>Folder berkas basis data</td><td>Berbagi <code>history.db</code> lokasi berubah pada awal berikutnya.</td><td>Langkah dipentaskan dan memerlukan start ulang.</td></tr>
+              <tr><td>Folder log aplikasi</td><td>Switch keluaran log baru ke folder yang dipilih segera.</td><td>Catatan lama tetap di tempat mereka ditulis.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Kotak folder Config and Database menunjukkan lokasi yang aktif. Suatu pratilik restart muncul ketika suatu perpindahan basis data stage perlu diselesaikan.</p>
+        <div class="warning"><strong>Mundur sebelum edits manual.</strong> Tutup Scanline Studio sebelum menyalin atau menyunting secara manual <code>settings.json</code> atau <code>history.db</code>. Menutup aplikasi adalah apa yang membuat salinan <code>history.db</code> lengkap pada krysee sendiri <a href="#files-backup-privacy">Berkas, backup, dan privasi</a> untuk mengapa. Jangan gabungkan berkas basis data SQLite sebagai teks.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="advanced-options" class="help-topic" data-help-topic data-category="Referensi opsi" data-keywords="advanced dsp pll vco loop filter cutoff order zero crossing iir fir smoothing tx bpf lpf filter taps diagnostics defaults Opsi DSP tingkat lanjut">
+        <p class="topic-category">Referensi opsi</p>
+        <h2>Opsi DSP tingkat lanjut</h2>
+        <p>Kontrol ini mengekspos demodulator tingkat rendah dan parameter transmit- filter yang diportir dari aplikasi warisan. Hampir tidak ada yang perlu menyentuh tab ini. Default sudah cocok dengan yang diperkirakan aplikasi lainnya. Itu ada untuk mengukur percobaan dan diagnosis, bukan tuning rutin.</p>
+
+        <h3>Menala demodulator PLL</h3>
+        <p>Demodulator PLL (phase- locked loop) melacak frekuensi gambar yang masuk untuk memulihkan kecerahan. Nilai-nilai ini berlaku kapanpun "PLL" adalah demodulator yang dipilih pada tab Decode, dan selalu selama pelatihan AVT terlepas dari pilihan itu.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ruas</th><th>Apa yang berubah</th><th>Jangkauan</th><th>Baku</th></tr></thead>
+            <tbody>
+              <tr><td><a class="term" href="#glossary-vco">VCO</a> gain</td><td>Seberapa kuat loop bereaksi terhadap kesalahan frekuensi. Lebih tinggi trek lebih cepat tapi bisa overshoot pada kebisingan.</td><td>0.35–10</td><td>1.0</td></tr>
+              <tr><td>Urutan filter loop</td><td>Berapa banyak tahap halus koreksi pelacakan sebelum diterapkan.</td><td>1–32</td><td>1</td></tr>
+              <tr><td>Pemotongan filter loop</td><td>Frekuensi di atas yang loop pelacakan berhenti menanggapi.</td><td>1–3900 Hz</td><td>1500 Hz</td></tr>
+              <tr><td>Urutan filter keluaran</td><td>Berapa banyak tahap halus sinyal kecerahan pulih.</td><td>1–32</td><td>3</td></tr>
+              <tr><td>Pemotongan filter keluaran</td><td>Frekuensi di atas yang kembali cahaya sinyal adalah halus pergi.</td><td>1–3900 Hz</td><td>900 Hz</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="warning"><strong>Nilai cutoff tinggi menurun gambar.</strong> Dua bidang cutoff menerima nilai jauh di atas apa pun yang berguna. Demodulator PLL pecah menjadi pola tulang herringnya yang terlihat di bawah maksimal 3900 Hz, dimana demodulator Hilbert dan zero- persimpangan hanya mendapatkan grainy pada pengaturan yang sama. Jangkauan aman tidak sama untuk ketiganya, sehingga lapangan tidak dapat menegakkan satu. Biarkan keduanya pada default mereka kecuali jika Anda sengaja menjalankan percobaan yang diukur.</div>
+
+        <h3>Pembobolan zero- penyambungan tuning demodulator</h3>
+        <p>Zero- crossing diskriminator pemulihan dengan cara yang berbeda, dengan waktu seberapa sering gelombang nada melintasi nol. Hal ini digunakan kapanpun "Zero crossing" adalah demodulator yang dipilih pada tab Decode.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ruas</th><th>Apa yang berubah</th><th>Jangkauan</th><th>Baku</th></tr></thead>
+            <tbody>
+              <tr><td>Modus permosi</td><td><a class="term" href="#glossary-iir">IIR</a> dan <a class="term" href="#glossary-fir">FIR</a> adalah dua pendekatan matematika yang berbeda untuk memperlancar sinyal pulih; Off tidak berlaku.</td><td>IIR, FIR, Off</td><td>IIR</td></tr>
+              <tr><td>Urutan filter keluaran</td><td>Ide yang sama dengan urutan filter PLL di atas.</td><td>1–32</td><td>3</td></tr>
+              <tr><td>Pemotongan filter keluaran</td><td>Ide yang sama seperti filter PLL di atas.</td><td>1–3900 Hz</td><td>900 Hz</td></tr>
+              <tr><td>Smoothing</td><td>Filter lembut ini frekuensi cutoff.</td><td>500–8000 Hz</td><td>2200 Hz</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Penyaringan audio TX</h3>
+        <p>Bentuk Scanline Studio audio ini menghasilkan ketika mentransmisikan, bebas dari pengaturan demodulator di atas (yang hanya mempengaruhi penerimaan).</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ruas</th><th>Apa yang berubah</th><th>Jangkauan</th><th>Baku</th></tr></thead>
+            <tbody>
+              <tr><td>Aktifkan filter TX band-pass</td><td>Membatasi pengiriman audio ke kisaran nada SSTV, mengurangi keluar dari suara band.</td><td>On / Off</td><td>Aktif</td></tr>
+              <tr><td>Filter taps</td><td>Bagaimana tajam bahwa band - lulus filter adalah. Lebih banyak keran memotong lebih tajam tapi biaya CPU lebih.</td><td>2–512, hanya angka saja</td><td>24</td></tr>
+              <tr><td>Aktifkan penyaring TX low-pass</td><td>Hapus isi audio yang ditularkan di atas frekuensi yang dipilih.</td><td>On / Off</td><td>Nonaktif</td></tr>
+              <tr><td>Loft-pass cutoff</td><td>Frekuensi di atas yang ditularkan audio dihapus, ketika filter low-pass di atas menyala.</td><td>100–3000 Hz</td><td>2000 Hz</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="warning"><strong>Rekam baseline.</strong> Pengaturan ini dapat membuat decode atau audio TX lebih buruk tanpa pesan galat yang jelas. Ubah satu nilai pada suatu waktu, simpan sebuah representasi WAV test recording, dan gunakan <strong>Reset bagian ke bawaan</strong> jika hasilnya memburuk.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="appearance-options" class="help-topic" data-help-topic data-category="Referensi opsi" data-keywords="appearance theme dark mode light system font size large normal display eye strain screen brightness night decoding indicator blink Opsi tampilan">
+        <p class="topic-category">Referensi opsi</p>
+        <h2>Opsi tampilan</h2>
+        <p>Tab Penampilan berubah bagaimana aplikasi terlihat. Tidak ada efek pada menerima, mentransmisikan, atau data yang tersimpan Anda, sehingga aman untuk mencoba dan beralih kembali setiap saat.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tatanan</th><th>Pilihan</th><th>Apa yang dilakukannya</th></tr></thead>
+            <tbody>
+              <tr><td>Tema</td><td>Cahaya, Kegelapan, Sistem</td><td>Light dan Dark switch seluruh warna aplikasi segera setelah Anda memilih Simpan. Tidak perlu restart. Sistem mengikuti pengaturan cahaya / gelap sistem operasi Anda dan beralih secara otomatis jika Anda mengubahnya nanti.</td></tr>
+              <tr><td>Ukuran huruf</td><td>Normal, Besar</td><td>Besar meningkatkan ukuran teks dan kontrol seluruh aplikasi. Hal ini berguna pada layar kecil, tampilan resolusi tinggi, atau hanya untuk membaca lebih mudah. Ini adalah satu ukuran tetap, bukan slider. Tidak ada in- antara pengaturan.</td></tr>
+              <tr><td>Decoding indikator berkedip</td><td>On, Off</td><td>Pada dasarnya. Indikator Transceiver header RX dan indikator status bar RX keduanya ubah amber dan baca <strong>Mendekode</strong> ketika sebuah gambar secara aktif decoding, terlihat dari tab apapun. Mematikan ini membuat warna "decoding" berwarna dan teks tapi menghentikan kedipan, menunjukkan warna yang stabil sebagai gantinya.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Ketiga pengaturan berlaku segera setelah Anda memilih <strong>Simpan</strong>, sama dengan segala sesuatu yang lain dalam dialog Opsi. <strong>Reset bagian ke bawaan</strong> mengembalikan ketiganya ke Light, Normal, dan On, tapi hanya berlaku setelah kau menyelamatkan.</p>
+        <div class="tip"><strong>Beroperasi di ruang redup di malam hari?</strong> Gelap membuat interface dari menerangi ruangan dan lebih mudah pada mata Anda setelah gelap.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="station-options" class="help-topic" data-help-topic data-category="Referensi opsi" data-keywords="station options callsign operator name grid square default rst signal report macros overlay cw fsk log drm hamdrm profile robust normal fast vox tone Opsi Stasiun">
+        <p class="topic-category">Referensi opsi</p>
+        <h2>Opsi Stasiun</h2>
+        <p>Tab Stasiun memiliki nilai identitas yang lain secara diam-diam bergantung pada: template makros, identifikasi, dan logbook semua dibaca dari sini daripada meminta Anda untuk mengetiknya kembali.</p>
+
+        <dl>
+          <dt>Tanda panggil Anda</dt><dd>Memberikan TX overlay editor "MY CALL" memasukkan-field, teks CW-ID, FSK stasiun identifikasi, HamDRM stasiun label, dan setiap QSO yang Anda log. Meninggalkan ini istirahat kosong semua lima sekaligus, sehingga layak pengaturan sebelum hal lain. Sebuah lapangan kosong menunjukkan <strong>N0CALL</strong> sebagai placeholder abu-abu teks Schula, "MY CALL" field atau CW-ID jatuh kembali ke placeholding itu juga jika Anda mengirimkan tanpa menetapkan tanda panggil yang sebenarnya, tetapi FSK identifikasi, HamDRM transmisi dan Anda log QSOs masih mengirim atau merekam sebagai kosong.</dd>
+          <dt>Nama Anda</dt><dd>Hanya untuk kolom nama pada templat. Jika kosong, teks abu-abu yang muncul adalah <strong>NONAME</strong> dan templat memakai nilai yang sama.</dd>
+          <dt>Lokator Anda</dt><dd>Anda <a class="term" href="#glossary-maidenhead-grid">Grid Maidenhead</a> locator. Bidang ini tidak divalidasi, sehingga lokasi bebas-teks yang Anda suka juga bekerja. Digunakan untuk "MY GRID" overlay field dan, bersama-sama dengan grid kontak, untuk menghitung jarak dan bantalan untuk bidang template. Sebuah lapangan kosong menunjukkan <strong>XX00</strong> sebagai teks placeholder abu-abu, dan template "MY GRID" bidang jatuh kembali ke sana Aipbut <strong>XX00</strong> bukan sebuah garis kisi yang nyata, sehingga perhitungan jarak / bantalan masih membutuhkan satu set nyata di sini.</dd>
+          <dt>RST Baku</dt><dd>Sebelum mengisi ruas Terkirim dan Diterima ketika Anda mulai mencatat QSO baru. Baku ke <strong>595</strong>, ditampilkan sebagai placeholder abu-abu teks sampai Anda mengetik Anda sendiri. SSTV operator pertukaran Readbility / Kekuatan /<em>Video</em>, bukan klasik Readbility / Kekuatan /<em>Tone</em> laporan yang digunakan di tempat lain di radio amatir, jadi 599 akan menjadi laporan yang salah untuk prefill. Bersihkan bidang jika Anda lebih suka prefill apa-apa dan masukkan dengan tangan setiap kali.</dd>
+          <dt>Profil transmisi HamDRM</dt><dd>Tiga profil yang ditawarkan oleh tab Transmit <a href="#transmit-drm">HamDRM (EasyPal)</a>Nama dan enam bidang transmisi masing-masing. Tinggalkan nama kosong untuk menggunakan baku (Robust, Normal, Cepat). Profil Ubahan Transfer tab sendiri disimpan secara terpisah.</dd>
+          <dt>Kirim nada VOX sebelum HamDRM</dt><dd>Mengirim sebuah 1 s, 1700 Hz nada sebelum setiap transmisi HamDRM sehingga <a class="term" href="#glossary-vox">VOX</a>-keyed pemancar sudah aktif ketika sinyal dimulai. Off secara default.</dd>
+        </dl>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="configurations" class="help-topic" data-help-topic data-category="Alat dan referensi" data-keywords="configurations presets profile switch reset clone rename delete default saved settings operator station quick switch Konfigurasi">
+        <p class="topic-category">Alat dan referensi</p>
+        <h2>Konfigurasi</h2>
+        <p>Konfigurasi dinamakan snapshot untuk mengubah grup dari pengaturan aplikasi, sebagai contoh antara radio, antarmuka, atau setup operasi.</p>
+        <dl>
+          <dt>Ganti Ke</dt><dd>Aplikasikan konfigurasi yang disimpan terpilih. Switching ditolak saat transmisi atau rekaman.</dd>
+          <dt>Reset</dt><dd>Tukar kembali ke konfigurasi bawaan.</dd>
+          <dt>Salin ke…</dt><dd>Membuat konfigurasi baru dari yang sekarang.</dd>
+          <dt>Ubah nama…</dt><dd>Mengubah nama tampilan konfigurasi.</dd>
+          <dt>Hapus…</dt><dd>Secara permanen menghapus yang dipilih bernama konfigurasi setelah konfirmasi.</dd>
+        </dl>
+        <p>Sebuah switch ditolak langsung ketika transmisi atau rekaman audio sudah aktif. Dalam keadaan lain, pengaturan yang tidak dapat diterapkan langsung dapat menghasilkan peringatan aplikasi partial. Baca dialog hasil dan jalankan ulang ketika diinstruksikan.</p>
+        <div class="note"><strong>Pilihan Edits yang belum disimpan.</strong> Konfigurasi switching beroperasi pada pengaturan disimpan. Selesai atau batalkan perubahan Opsi terbuka sebelum mengobati konfigurasi baru sebagai dasar yang Anda ketahui.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="calibration-tools" class="help-topic" data-help-topic data-category="Alat dan referensi" data-keywords="calibration loopback self test tone generator wav decode export session log adif tools diagnostics Kalibrasi dan menu alat">
+        <p class="topic-category">Alat dan referensi</p>
+        <h2>Kalibrasi dan menu alat</h2>
+        <p>Kelompok menu sendiri-tes dan utilitas yang berguna selama setup atau diagnosis.</p>
+
+        <h3>Kalibrasi</h3>
+        <ul>
+          <li><strong>Uji loopback</strong> encodes dan decode secara internal untuk memverifikasi path aplikasi. Sebuah lulus menunjukkan path perangkat lunak bekerja. Ini tidak menguji antarmuka suara fisik Anda, kabel, radio, atau jalur RF.</li>
+          <li><strong>Generator nada…</strong> menghasilkan nada audio terpilih untuk durasi yang dipilih. Gunakan dengan hati-hati. Tergantung pada setup radio, audio mungkin mencapai sebuah pemancar hidup.</li>
+        </ul>
+
+        <h3>Alat</h3>
+        <ul>
+          <li><strong>Dekode berkas WAV…</strong> memutar ulang rekaman audio yang kompatibel melalui decoder SSTV dan, ketika HamDRM menerima adalah, HamDRM decoder.</li>
+          <li><strong>Ekspor logbook ke ADIF…</strong> ekspor data log QSO dalam format ADIF.</li>
+          <li><strong>Makro</strong> membuka referensi token dan resolver pratinjau.</li>
+        </ul>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="guided-fsk" class="help-topic" data-help-topic data-category="Alat dan referensi" data-keywords="guided qso fsk-id v2 wire format packet interoperability developers manchester crc test vectors QSO terpandu format kawat FSK v2">
+        <p class="topic-category">Alat dan referensi</p>
+        <h2>QSO terpandu format kawat FSK v2</h2>
+        <div class="note">Eksperimen luring saja. Saat mengudara, aplikasi tetap memancarkan <a href="#identification">FSK-ID</a> biasa. Alat referensi hanya membuat berkas WAV. Belum ada pengenal resmi dan kompatibilitas dengan penerima lain belum teruji. Jangan hubungkan audio uji ke pemancar.</div>
+        <h3>Pertahankan ID biasa</h3>
+        <p>Mulailah dengan gambar analog SSTV yang biasa termasuk FSK tanda panggil normal, NR opsional dan penjaga penutupan. Menjaga setiap sampel utuh. Jangan pernah memasukkan laporan dalam NR atau memperpanjang tanda panggil. Dalam percobaan ini menggunakan FSK saja, tanpa CW atau berkas suara. Tambahkan 200 ms keheningan, paket berikut, kemudian 200 ms diam. Jarak yang menyediakan jarak pemancar. Sebuah decoder mungkin hanya menerima paket.</p>
+        <p>Kirim bidang di bawah urutan. Semua bilangan bulat yang unsigned, yang paling signifikan bit pertama. Untuk setiap bagian logis kirim dua 10 ms nada dalam rangka. Nol mengirimkan 1500 kemudian 1700 Hz. Satu mengirimkan 1700 kemudian 1500 Hz. Gunakan fase kontinyu, nada 100 per detik dan bit logical 50 per detik. Tidak ada kata mulai tambahan. Kumpulkan setiap batas kumulatif ke sampel terdekat, ikat. Untuk nada indeks dimulai dari nol, yang dimulai dalam audio ditambahkan adalah <code>floor((20+k) × sampleRate / 100 + 0.5)</code>. Referensi 11,025 Hz C# dimulai pada fase nol. Generator 48 kHz Python dimulai dari 0.53 radians. Keduanya menggunakan amplitudo sinus dari 0.65 skala penuh. Penerima harus mentolerir fase awal sewenang-wenang.</p>
+        <h3>Tata letak paket</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mulai bit</th><th>Bit</th><th>Nilai</th></tr></thead>
+            <tbody>
+              <tr><td>0</td><td>12</td><td>Sync <code>0x977</code>. Tolak pilot v1 yang pensiun <code>0xD53</code>.</td></tr>
+              <tr><td>12</td><td>3</td><td>Versi 2, biner 010.</td></tr>
+              <tr><td>15</td><td>3</td><td>Langkah 0–4 yang terdaftar di bawah ini.</td></tr>
+              <tr><td>18</td><td>18</td><td>Pertukaran token 0–262143. Pilih nilai acak yang baru pada CQ. Gunakan kembali untuk membalas dan mengulangi.</td></tr>
+              <tr><td>36</td><td>5 + 5</td><td>Panjang pengirim A, panjang penerima B. Masing-masing adalah karakter 1–16 kecuali B harus nol untuk CQ.</td></tr>
+              <tr><td>46</td><td>6 × (A+B)</td><td>Pengirim kemudian penerima, tidak ada pemisah. Setiap karakter adalah kode ASCII minus 32.</td></tr>
+              <tr><td>46 + 6 × (A+B)</td><td>8 + 8</td><td>Laporan baru, lalu gema dari laporan sebelumnya. Nol berarti absen.</td></tr>
+              <tr><td>62 + 6 × (A+B)</td><td>16</td><td>CRC atas semua bit sebelumnya, termasuk sync.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Gunakan huruf besar A menjadi A, digit dan garis miring. Setiap panggilan membutuhkan baik surat dan digit. Tolak awalan, trailing atau berturut-turut slashes, panggilan identik dan placeholder <code>N0CALL</code>. Jangan pernah dipotong. Untuk RSV gunakan R 1–5, S 1–9 dan V 1–5. Enkode sebagai <code>1 + ((R−1) × 9 + S−1) × 5 + V−1</code>. Tolak 226–255. Misalnya, 574 encodes sebagai 214 dan 585 sebagai 220.</p>
+        <p>CRC dimulai dari <code>0xFFFF</code>. Untuk setiap bit masukan, XOR dengan bit 15 dari register saat ini. Shift register kiri oleh satu, menjaga 16 bit. Jika hasil XOR adalah 1, XOR register dengan <code>0x1021</code>. Tidak ada refleksi, akhir XOR atau ekstra nol bit. Tambahkan hasil 16 bit. Panjang total adalah <code>78 + 6 × (A+B)</code> bit logis. Pad byte yang disimpan terakhir dengan nol rendah hanya untuk berkas atau representasi hex. Jangan pernah menyertakan padding dalam CRC atau audio.</p>
+        <h3>Lima vektor tes yang valid</h3>
+        <p>Pemanggil PA1ABC dan responder DL2XYZ menggunakan token <code>0x23456</code>. Sebuah dasbor berarti absen. Setiap baris menentukan dengan tepat bidang mana yang harus ada. Gema itu sendiri menegaskan tanda terima. CQ mengambil 2.68 s termasuk kesenjangan. Setiap dua contoh panggilan mengambil 3.40 s.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Langkah</th><th>Dari Istanbul ke</th><th>Baru</th><th>Echo</th><th>Bit</th></tr></thead>
+            <tbody>
+              <tr><td>0 · CQ</td><td>PA1ABC → —</td><td>—</td><td>—</td><td>114</td></tr>
+              <tr><td colspan="5">Hex <code>97742345630308518628C0003FAD80</code></td></tr>
+              <tr><td>1</td><td>DL2XYZ → PA1ABC</td><td>574</td><td>—</td><td>150</td></tr>
+              <tr><td colspan="5">Hex <code>97746345631A4B12E39EB08518628F5800FE4C</code></td></tr>
+              <tr><td>2</td><td>PA1ABC → DL2XYZ</td><td>585</td><td>574</td><td>150</td></tr>
+              <tr><td colspan="5">Hex <code>9774A345631B08518628E4B12E39EB735A069C</code></td></tr>
+              <tr><td>3 Konfirmasi + 73</td><td>DL2XYZ → PA1ABC</td><td>—</td><td>585</td><td>150</td></tr>
+              <tr><td colspan="5">Hex <code>9774E345631A4B12E39EB08518628C03705FDC</code></td></tr>
+              <tr><td>4! Final 73</td><td>PA1ABC → DL2XYZ</td><td>—</td><td>—</td><td>150</td></tr>
+              <tr><td colspan="5">Hex <code>97752345631B08518628E4B12E39E80003352C</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Cek Penerima</h3>
+        <p>Cari kedua kata-pair alignments untuk sinkronisasi dan versi. Tolak penghapusan dan pasangan nada yang sama. Baca panjang sebelum mengekstrak bidang. Periksa panjang, CRC, langkah dan semua aturan lapangan. Penghitungan waktu sama dengan satu ledakan, tapi menolak dua semburan valid terpisah atau decodes konflik dalam satu ekor. Durasi maksimum dengan kesenjangan adalah 5.80 s.</p>
+        <p>Perlu pengirim yang sama seperti FSK-ID biasa pada gambar itu. Mengikat token hanya ketika menerima CQ. Perlu langkah yang diharapkan, baik panggilan, token dan echo apapun untuk mencocokkan kontak aktif. Sebuah pengulangan tidak bisa maju dua kali. Token membantu mencocokkan kontak dan tidak memberikan otentikasi. Jika ada sesuatu yang hilang atau tidak setuju, simpan ID biasa dan biarkan operator memeriksa gambar. Jangan pernah mengirimkan atau log dari decode saja.</p>
+        <h3>Menghasilkan kembali berkas</h3>
+        <p>Jalankan perintah ini dari checkout sumber dengan.NET 10 SDK,.NET 8 runtime dan Python 3. Gunakan direktori baru untuk keluaran Python.</p>
+        <ol>
+          <li><code>dotnet run --project tools/ScanlineStudio.GuidedFsk -- samples ./lab</code></li>
+          <li><code>python3 scripts/guided_fsk_vectors.py --wav ./vectors</code></li>
+          <li><code>dotnet run --project tools/ScanlineStudio.GuidedFsk -- read ./vectors/2-tail.wav</code></li>
+        </ol>
+        <p><code>samples</code> menulis lima Robot 36 set dengan standar, tail- hanya dan dikombinasikan WAVs. Ini memeriksa ID biasa, penyelesaian gambar, sampel kesetaraan dan order pertukaran. Generator Python secara independen menghasilkan ekor 48 kHz. <code>read</code> memeriksa 30 terakhir dari 16 -bit mono PCM WAV sampai 64 MiB di 8–96 kHz. Ini mencetak paket tanpa memvalidasi stasiun atau kontak. Keluar 0 berarti sukses, 1 berarti tidak ada paket valid yang unik, dan 2 berarti sebuah masukan atau alat error.</p>
+        <p>Untuk tes kompatibilitas membandingkan setiap standar dan berkas gabungan pada penerima yang sama. Rekam versi, gambar, tanda panggil, NR, duplikat peristiwa dan kunci pada gambar berikutnya. Sebuah baseline tidak didukung adalah meyakinkan. Hanya memeriksa referensi sampul Scanline.</p>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="sstv-modes" class="help-topic" data-help-topic data-category="Alat dan referensi" data-keywords="sstv modes list martin scottie robot avt pasokon pd mr ml mn mc mp sc2 vis code supported which modes Mode SSTV yang didukung">
+        <p class="topic-category">Alat dan referensi</p>
+        <h2>Mode SSTV yang didukung</h2>
+        <p>Scanline Studio mendukung mode SSTV dari pendahulunya dan dua mode eksperimental, PD120W dan JB60. Kedua stasiun memerlukan perangkat lunak yang mendukung mode yang dipilih. Untuk impor WAV, gunakan 16 -bit mono PCM. Setiap mode di bawah tersedia dari pemilih moda pada tab Transmit, dan setiap orang otomatis terdeteksi pada penerimaan dari header VIS nya.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Family</th><th>Mode</th></tr></thead>
+            <tbody>
+              <tr><td>Martin</td><td>M1, M2</td></tr>
+              <tr><td>Scottie</td><td>S1, S2, DX</td></tr>
+              <tr><td>Robot</td><td>36, 72, 24</td></tr>
+              <tr><td>PD</td><td>50, 90, 120, 160, 180, 240, 290</td></tr>
+              <tr><td>Percobaan</td><td>PD120W (widescreen, 768 × 432, 131 s, QSSTV -Eksperimental 10.3)</td></tr>
+              <tr><td>Percobaan</td><td>JB60 (warna, 640 × 496, 61, QSSTV - Eksperimental 10.3)</td></tr>
+              <tr><td>Pasokon</td><td>P3, P5, P7</td></tr>
+              <tr><td>MR / ML</td><td>MR73, MR90, MR115, MR140, MR175, ML180, ML240, ML280, ML320</td></tr>
+              <tr><td>MN</td><td>MN73, MN110, MN140</td></tr>
+              <tr><td>MC</td><td>MC110, MC140, MC180</td></tr>
+              <tr><td>MP</td><td>MP73, MP115, MP140, MP175</td></tr>
+              <tr><td>SC2</td><td>SC2-60, SC2-120, SC2-180</td></tr>
+              <tr><td>AVT</td><td>AVT</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Tombol mode cepat kartu MODE pada tab Terima (lihat <a href="#receive-first-picture">Menerima gambar pertama Anda</a>) memegang subset kerja ini. Klik slot untuk atur ulang ke mode apapun dari daftar penuh di atas.</p>
+        <p>Pemilihan tab Transmit juga menawarkan <strong>HamDRM (EasyPal)</strong>, sebuah mode digital yang bukan SSTV dan tidak pada tombol modu- cepat. Foto HamDRM diterima secara otomatis di samping SSTV (lihat <a href="#receive-drm">Menerima gambar HamDRM</a>). Lihat <a href="#transmit-drm">Kirim gambar dengan HamDRM (EasyPal)</a>.</p>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="macros" class="help-topic" data-help-topic data-category="Alat dan referensi" data-keywords="macros tokens template variables percent m date time callsign name grid frequency mode distance bearing his_grid preview custom field persist txt Ruas makro dan template">
+        <p class="topic-category">Alat dan referensi</p>
+        <h2>Ruas makro dan template</h2>
+        <p>Macros mengganti token dalam TX elemen teks dengan stasiun saat ini, radio, waktu, atau nilai QSO -fill.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nilai</th><th>Sumber</th></tr></thead>
+            <tbody>
+              <tr><td>tanda panggil Anda, nama, kisi</td><td>Option £Stasiun.</td></tr>
+              <tr><td><a class="term" href="#glossary-utc">UTC</a> tanggal dan waktu</td><td>Jam komputer.</td></tr>
+              <tr><td>Versi Scanline Studio (<code>%v</code>)</td><td>Program yang berjalan. Templat starter menggunakannya di garis atas mereka.</td></tr>
+              <tr><td>Frekuensi dan mode radio</td><td>Koneksi langsung CAT. Kosong ketika tidak ada keadaan radio tersedia.</td></tr>
+              <tr><td>Nya panggilan, grid, laporan sinyal, dan bidang QSO lainnya</td><td>Nilai Isi QSO penyunting.</td></tr>
+              <tr><td>Jarak dan bantalan</td><td>Dikalkulasi dari kisi-kisi konfigurasi Anda dan <code>his_grid</code> template variabel.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Buka <strong>Piranti Makro</strong> untuk melihat ejaan token yang tepat tersedia dalam nilai versi yang berjalan dan pratinjau stasiun / time. Apapun <code>{word}</code> Anda ketik yang bukan salah satu token built- di atas menjadi ruas gubahan: secara otomatis menambahkan baris yang cocok ke batang QSO FILL, diselesaikan segarkan setiap kali kartu dikirim. Token yang salah eja muncul sebagai tambahan tak terduga di baris QSO daripada menghilang.</p>
+        <p>Nilai ruas gubahan tetap diisi ketika Anda mengganti templat yang berbeda dalam sesi penyunting yang sama, sehingga kolom seperti <code>{txt}</code> dapat menyimpan catatan atau pesan digunakan kembali di beberapa template tanpa mengetik ulang setiap kali. Mengklik QSO FILL bar <strong>Bersihkan</strong> tombol, atau memulai sesi penyunting baru, mengaturnya kembali.</p>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="keyboard-shortcuts" class="help-topic" data-help-topic data-category="Alat dan referensi" data-keywords="keyboard shortcuts keys ctrl open image save frame export clipboard paste arrows nudge shift ready rack 1 9 search Tombol pintas papan tik">
+        <p class="topic-category">Alat dan referensi</p>
+        <h2>Tombol pintas papan tik</h2>
+        <p>Ketersediaan dapat bergantung pada tab mana atau kendali penyunting yang saat ini memiliki fokus.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Pintas</th><th>Aksi</th></tr></thead>
+            <tbody>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>Buka gambar sumber untuk mengirimkan.</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Simpan template pada Transmit, ekspor frame kini pada Terima, ekspor gambar yang dipilih di Galeri atau simpan bentuk Logbook.</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd></td><td>Simpan / ekspor bingkai yang diterima saat ini.</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>V</kbd></td><td>Tambahkan gambar papan klip di penyunting TX ketika konteks penyunting menerimanya.</td></tr>
+              <tr><td>Tombol panah</td><td>Nudge aktif crop atau dipilih geometri penyunting dengan jumlah kecil.</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + panah</td><td>Gunakan langkah dorongan yang lebih besar editor dimana didukung.</td></tr>
+              <tr><td><kbd>Shift</kbd> + panah</td><td>Ubah ukuran geometri tanaman yang aktif dimana didukung.</td></tr>
+              <tr><td><kbd>1</kbd>–<kbd>9</kbd></td><td>Ingat Teplat Ready Rack ketika penyunting TX memiliki shortcut.</td></tr>
+              <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd> atau <kbd>/</kbd></td><td>Fokus pencarian dalam panduan bantuan ini.</td></tr>
+              <tr><td><kbd>Esc</kbd></td><td>Tutup hasil pencarian bantuan atau panel isi seluler.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="files-backup-privacy" class="help-topic" data-help-topic data-category="Dukungan" data-keywords="files folders paths settings json bak backup corrupt unreadable recovery restore defaults history db sqlite wal shm write ahead logging journal images logs backup restore privacy telemetry password qrz windows linux macos appdata config Berkas, backup, dan privasi">
+        <p class="topic-category">Dukungan</p>
+        <h2>Berkas, backup, dan privasi</h2>
+        <p>Lokasi aktif Anda ditampilkan di bawah <strong>Opsi Penyimpanan Umum Publik</strong>. Default mengikuti prosedur sistem operasi-data konvensi.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Data</th><th>Tipe berkas</th><th>Back up?</th></tr></thead>
+            <tbody>
+              <tr><td>Pengaturan aplikasi</td><td><code>settings.json</code></td><td>Ya, terutama setelah menyelesaikan stasiun setup.</td></tr>
+              <tr><td>Menerima sejarah dan QSO logbook</td><td><code>history.db</code>, plus <code>history.db-wal</code> dan <code>history.db-shm</code> (Apabila mereka hadir) artinya orang-orang yang beriman.</td><td>Ya. Ini adalah basis data SQLite yang dibagikan oleh kedua fitur tersebut. Salin tiga berkas bersama-sama, atau tutup aplikasi terlebih dahulu.</td></tr>
+              <tr><td>Foto diterima</td><td>Berkas PNG dalam folder RX yang dikonfigurasi</td><td>Ya, jika gambar itu penting secara independen dari indeks basis data.</td></tr>
+              <tr><td>Diagnostik</td><td>Berkas log aplikasi</td><td>Biasanya hanya ketika menyelidiki kesalahan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Tutup Scanline Studio sebelum membuat backup manual yang konsisten dari basis data dan pengaturan. Back up database dan RX gambar bersama-sama jika Anda ingin referensi Galeri tetap berguna.</p>
+        <p><strong>Cadangan pengaturan otomatis.</strong> Setiap kali Scanline Studio menyimpan pengaturan, itu membuat versi sebelumnya di sampingnya sebagai <code>settings.json.bak</code>. Jika <code>settings.json</code> ditemukan rusak (misalnya setelah mati listrik) atau hilang, Scanline Studio memindahkan file yang rusak ke samping <code>settings.json.corrupt-&lt;date&gt;</code>, restore cadangan, dan memberitahu Anda di startup. Salinan dipulihkan berasal dari sebelum perubahan pengaturan terakhir Anda, jadi periksa perubahan itu, terutama TX daya (Pwr), pemotongan SWR mati dan log masuk QRZ.com Anda. Jika tidak ada backup yang dapat dipakai, itu dimulai dengan pengaturan baku dan memberitahu Anda begitu. Bila sebuah berkas pengaturan tidak dapat dibaca atau diperbaiki sama sekali (sebagai contoh karena hak akses dari berkas atau folder), Scanline Studio menggunakan konfigurasi baku atau bakked-up, tidak menyimpan perubahan pengaturan apapun, dan memberitahu Anda saat awal mula; perbaiki perizinan dan restart. Untuk menata ulang semua pengaturan dengan tujuan, tutup Scanline Studio dan hapus keduanya <code>settings.json</code> dan <code>settings.json.bak</code>.</p>
+        <p><strong>Berkas pengaturan tidak dapat dibaca.</strong> Jika seluruh <code>settings.json</code> tidak dapat dibaca ketika Opsi terbuka, dialog menunjukkan nilai baku atau lebih tua, mengatakan demikian di bagian bawah, dan Simpan dan Terapkan tinggal off. Tutup Pilihan dan membukanya lagi nanti.</p>
+        <p><strong>Pengaturan tidak dapat dibaca dalam dialog Opsi.</strong> Jika hanya satu bagian dari <code>settings.json</code> rusak (misalnya nilai yang diedit dengan tangan dari tipe yang salah), Opsi masih terbuka, menampilkan default untuk bagian tersebut, dan nama-nama itu di bagian bawah dialog. Menyimpan menulis nilai Anda untuk bagian itu dan menyimpan teks lama <code>settings.json</code> di bawah <code>&lt;name&gt;.unreadable</code>; pengaturan presets tidak pernah termasuk itu. Menerapkan pengaturan yang telah diatur melalui daerah QRZ.com yang rusak membuat teks lamanya tetap sama. Jika bagian QRZ.com di dalam preset itu sendiri rusak, itu dilewati, yang saat ini disimpan, dan preset dilaporkan sebagai hanya sebagian diterapkan. Dengan bagian QRZ.com yang rusak, Pilihan masih menampilkan sandi yang sudah ada dalam ring kunci sistem; pencarian tanda panggil tetap mati sampai Anda menyimpan pengaturan QRZ.com lagi. Aplikasi ini tidak mengembalikan sandi dari salinan tersebut. Saat Anda menata atau menghapus sandi QRZ.com pada Opsi, sandi lama dihapus dari salinan; salinan yang tersisa tetap sampai Anda menghapusnya <code>.unreadable</code> Masuk.</p>
+        <div class="warning"><strong>Sementara aplikasi berjalan, <code>history.db</code> bukan seluruh database.</strong> Scanline Studio menggunakan SQLite write- depan logging, sehingga baru-baru ini kontak dan menerima sejarah masih dapat duduk di <code>history.db-wal</code> file di sebelahnya. Menyalin <code>history.db</code> pada saat itu mereka kehilangan. Pilih tutup aplikasi pertama, yang melipat perubahan tersebut kembali ke <code>history.db</code> dan menghapus dua berkas tambahan, atau salin <code>history.db</code>, <code>history.db-wal</code> dan <code>history.db-shm</code> (Dan demi angin yang bertiup dengan kencang) yang bertiup sangat kencang. Hal ini berlaku untuk perangkat cadangan dan berkas-sync folder sebanyak ke salinan manual.</div>
+        <ul>
+          <li>Scanline Studio tidak memerlukan telemetri produk atau akun awan untuk penggunaan inti.</li>
+          <li>QRZ.com dan konfigurasi penerusan UDP hanya kirim data ketika Anda mengaktifkan dan gunakan integrasinya.</li>
+          <li>Sandi QRZ.com disimpan dalam ring kunci sistem (Windows Credential Manager atau Linux Secret Service) ketika ada, jadi salinan <code>settings.json</code> tidak termasuk itu dan backup yang dipulihkan membutuhkan sandi dimasukkan lagi. Tanpa keyring sistem itu disimpan tanpa enkripsi dalam <code>settings.json</code>. Pada macOS ini selalu terjadi, karena Scanline Studio saat ini tidak menggunakan gantungan kunci macOS. Mana password adalah dalam <code>settings.json</code>, itu juga di <code>settings.json.bak</code> dan apapun <code>settings.json.corrupt-…</code> file. Setelah kata sandi berpindah ke ring kunci atau dihapus, <code>settings.json.bak</code> masih memegangnya sampai pengaturan berikutnya disimpan; a <code>settings.json.corrupt-…</code> berkas menyimpannya sampai Anda menghapus berkas itu.</li>
+          <li>Pembangunan Scanline Studio yang lebih tua dimulai setelah kata sandi dipindahkan ke ring kunci menunjukkan sandi QRZ.com kosong. Enter lagi di sana, atau tetap menggunakan bentuk baru.</li>
+          <li><strong>Bantu log aplikasi £450</strong> membuka lokasi log diagnostik saat ini. Tinjau sebuah log sebelum berbagi karena path, tanda panggil, host, atau rincian operasi mungkin ada.</li>
+          <li><strong>Bantu Kami Laporkan Penyadap…</strong> dan <strong>Bantuan qanda Kirim umpan balik:…</strong> membuka bentuk pendek dalam peramban web Anda. Tidak ada yang dikirim sampai Anda menekan tombol kirim formulir. Formulir ini dikirim ke pengembang melalui email melalui layanan web3forms.com, jadi diperlukan koneksi internet. Ini juga termasuk versi aplikasi, sistem operasi dan versi waktu-jalan.NET, yang tampak sebelum Anda kirim. Alamat surel Anda hanya akan dikirim jika Anda centang <em>Bisakah kami menghubungimu lewat email?</em>.</li>
+          <li>Setiap versi baru menunjukkan pemberitahuan singkat pada startup dengan apa yang baru dan permintaan untuk laporan bug dan umpan balik; versi beta juga menampilkan peringatan beta. Ini menunjukkan di setiap awal sampai Anda tik <em>Jangan tampilkan ini lagi untuk versi NY…</em>, dan kemudian lagi hanya ketika versi baru diinstal.</li>
+          <li><strong>Bantuan untuk pemeriksaan pemutakhiran:…</strong> meminta GitHub untuk rilis Scanline Studio baru dan menampilkan sebuah link ke halaman unduh, atau memberitahu Anda bahwa Anda telah memiliki versi terbaru. Sebuah versi beta juga diberitahu tentang betas baru. Cek yang sama berjalan sekali di setiap awal, dari peluncuran pertama pada, dan menunjukkan pesan hanya ketika versi baru ada. Ini kontak <code>api.github.com</code>, yang melihat alamat IP Anda dan versi aplikasi; tidak ada lagi yang dikirim. Tik <em>Jangan pernah tampilkan pemberitahuan pemutakhiran</em> dalam pesan update untuk menghentikan pemeriksaan startup sepenuhnya; <em>Jangan tampilkan lagi untuk versi berikut…</em> Hanya menyembunyikan satu versi. Keduanya dapat diubah lagi dalam setiap <strong>Periksa pemutakhiran berikut…</strong> hasilnya.</li>
+        </ul>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="troubleshooting" class="help-topic" data-help-topic data-category="Dukungan" data-keywords="troubleshoot wayland x11 xwayland problems no decode no audio slanted image clipping ptt failed cat disconnected transmit error missing file gallery crash logs Permasalahan menarik">
+        <p class="topic-category">Dukungan</p>
+        <h2>Permasalahan menarik</h2>
+        <p>Mulailah dengan gejala yang terlihat, ubah satu hal sekaligus, dan jaga rekaman WAV atau log aplikasi ketika kegagalan ini intermittent.</p>
+
+        <h3>RX meter tidak bergerak</h3>
+        <ol class="steps">
+          <li>Periksa apakah header menunjukkan <strong>Hentikan RX</strong> dan <strong>Autodetect</strong> pada tab Terima diset ke <strong>Memantau</strong>. Sementara Autodetect adalah <strong>Ditahan</strong>, air terjun spektrum terus menggulung tetapi tingkat meter dan stasiun - ID decode berhenti.</li>
+          <li>Konfirmasikan radio memproduksi audio dan kabel fisik terhubung.</li>
+          <li>Pilih kembali perangkat penangkap dalam Opsi Audio Abdullah.</li>
+          <li>Jika perangkat ini stereo, uji Mono, Kiri, dan Sumber penangkapan Kanan.</li>
+          <li>Periksa izin masukan OS, keadaan bisu, dan routing perangkat.</li>
+        </ol>
+
+        <h3>Audio terlihat, tapi tidak ada gambar dimulai</h3>
+        <ul>
+          <li>Konfirmasi hasil pemeriksaan otomatis mengatakan <strong>Memantau</strong>, tidak berhenti.</li>
+          <li>Kurangi tingkat squelch terlalu tinggi.</li>
+          <li>Gunakan radio yang lebih luas menerima filter dan sisi yang benar.</li>
+          <li>Jika Anda tahu moda dan header VIS hilang, pilih tombol mode cepat untuk mulai decoding sekarang.</li>
+          <li>Rekam sinyal dan coba lagi dengan berkas Decode WAV.</li>
+        </ul>
+
+        <h3>Gambar difitnah</h3>
+        <ul>
+          <li>Aktifkan buffering RX dan Auto-slant dalam Opsi Decode.</li>
+          <li>Selama penerimaan, memeriksa Slant ppp dan gunakan kemiringan yang tepat setelah estimasi stabil tersedia.</li>
+          <li>Laporan TX tentang kemiringan keluar Anda dapat menunjukkan ofset jam TX diukur diperlukan. Jangan menebak nilainya.</li>
+        </ul>
+
+        <h3>Resepsionis pecah atau XRUN meningkat</h3>
+        <ul>
+          <li>Tutup aplikasi lain yang sangat menggunakan divais audio atau CPU.</li>
+          <li>Konfirmasi antarmuka audio USB memiliki koneksi stabil.</li>
+          <li>Hindari perubahan DSP lanjutan sampai transport audio stabil.</li>
+        </ul>
+
+        <h3>CAT atau PTT gagal</h3>
+        <ul>
+          <li>Simpan pengaturan Radio / CAT yang disunting sebelum memilih Sambung.</li>
+          <li>Putuskan sesi aktif sebelum menjalankan tes backend.</li>
+          <li>Periksa host / port untuk rigctld atau flrig, dan akses firewall jika tidak lokal.</li>
+          <li>Untuk Hamlib terkait, uji pustaka, nomor model, perangkat serial, tingkat baud, dan metode PTT.</li>
+          <li>Pastikan program lain tidak secara eksklusif membuka port serial.</li>
+          <li>VOX tidak dapat menjadi command- teruji: Ini bergantung pada radio mendeteksi audio TX yang sebenarnya.</li>
+        </ul>
+
+        <h3>Transmit gagal atau berhenti</h3>
+        <ul>
+          <li>Konfirmasi perangkat pemutaran dan gambar yang siap dipilih.</li>
+          <li>Periksa PTT dan keadaan radio dengan tes kontrol pendek.</li>
+          <li>Jika pesan itu melaporkan SWR tinggi, berhenti dan memeriksa sistem antena. Jangan hanya menaikkan cutoff tersebut.</li>
+          <li>Buka log aplikasi untuk kesalahan tertentu.</li>
+        </ul>
+
+        <h3>Gambar Galeri tidak akan terbuka</h3>
+        <p>Berkas mungkin telah dipindahkan atau dihapus di luar aplikasi. Pilih Segarkan, periksa konfigurasi folder RX gambar, dan kembalikan berkas dari backup jika diperlukan.</p>
+
+        <h3>Mode gelap atau teks Besar tidak apa yang Anda harapkan</h3>
+        <ul>
+          <li>Konfirmasikan Anda dipilih <strong>Simpan</strong> pada tab Penampilan. Kedua pengaturan berlaku segera setelah disimpan, tetapi perubahan yang tersisa tidak memiliki efek.</li>
+          <li><strong>Sistem</strong> tema berikut pengaturan cahaya / gelap sistem operasi Anda. Pilih Cahaya atau Gelap secara langsung jika Anda ingin tetap menempatkan terlepas dari pengaturan OS.</li>
+          <li>Besar adalah ukuran tetap tunggal, bukan slider. Tidak ada nilai in- antara, hanya Normal atau Besar.</li>
+        </ul>
+
+        <h3>Stasiun mendengar tetap kosong</h3>
+        <ul>
+          <li>Konfirmasi <strong>FSK decode</strong> dan / atau <strong>CW decode</strong> yang diaktifkan dalam Opsi Identifikasi. Keduanya secara default, tapi keduanya bisa dimatikan di sana.</li>
+          <li>Tidak setiap stasiun mengirimkan identifikasi aplikasi mengakui: a stasiun mungkin menggunakan FSK / CW dengan kecepatan, nada, atau format Scanline Studio tidak decode, atau mungkin tidak mengidentifikasi dengan nada sama sekali.</li>
+          <li>Daftar hanya mengisi dari stasiun yang Anda terima. Ini bukan direktori siapa yang aktif di band.</li>
+        </ul>
+
+        <h3>Pesan "Kesalahan tak terduga" muncul</h3>
+        <ul>
+          <li>Scanline Studio mengalami kesalahan dalam antar muka pengguna dan terus berjalan. Aksi terakhir mungkin belum selesai: periksa hasilnya, dan coba lagi.</li>
+          <li>Pesan tidak memblokir jendela utama, jadi <strong>Hentikan TX</strong> dan kontrol lainnya tetap berguna. Itu muncul paling sekali per menit.</li>
+          <li>Jika masalah melanjutkan, jalankan ulang aplikasi. Galat di luar antar muka pengguna (audio, radio, pekerjaan latar belakang) masih dapat menutup aplikasi.</li>
+          <li>Detail dalam log aplikasi (Bantuan leva) <strong>Buka log aplikasi</strong>). Sertakan kutipan itu saat Anda melaporkan masalah.</li>
+        </ul>
+
+        <h3>Linux: asli Wayland (eksperimental)</h3>
+        <ul>
+          <li>Secara baku Scanline Studio berjalan melalui X11 (XWayland pada desktop Wayland). Ini tidak perlu diatur.</li>
+          <li>Untuk memulai backend Wayland asli, luncurkan aplikasi dari sesi Wayland dengan variabel lingkungan <code>SCANLINE_WAYLAND=1</code>, misalnya <code>SCANLINE_WAYLAND=1 ./ScanlineStudio.Host</code>. Hapus variabel untuk kembali ke X11.</li>
+          <li>Komposer harus menawarkan xdg-shell versi 3 atau nanti. Ini diuji pada sway 1.11 dan Weston 14. Dua penggubah yang terlalu tua: bergoyang 1.9 dan labwc 0.7 hanya menawarkan versi 2.</li>
+          <li>Bila backend asli tak dapat dimulai, Scanline Studio mencetak suatu pesan yang dinamai <code>SCANLINE_WAYLAND</code> dan keluar. Ini tidak jatuh kembali ke X11 diam-diam.</li>
+          <li>Di Wayland, kompositor menempatkan jendela, bukan aplikasi. <strong>Ingat posisi jendela dan ukuran</strong> lalu menyimpan dan mengembalikan ukuran dan keadaan yang maksimal. Posisi disimpan dari sesi X11 tetap tidak berubah.</li>
+          <li>Kiosk shell Weston, yang memaksa ukuran layar penuh lebih kecil dari jendela, menutup Scanline Studio dengan kesalahan protokol.</li>
+        </ul>
+
+        <div class="tip"><strong>Dana dukungan yang berguna.</strong> Perhatikan versi aplikasi dari Help About, sistem operasi, backend audio dan CAT, teks kesalahan yang tepat, langkah reproduksi, dan ekscerpt perangkat terkait-log. Termasuk WAV pendek hanya ketika diperlukan untuk mereproduksi isu decode.</div>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <article id="glossary" class="help-topic" data-help-topic data-category="Dukungan" data-keywords="glossary terms afc agc cat drm hamdrm papr dsp fsk id hamlib ppm ptt qso qsl rst sstv swr vis vox xrun adif alc avt training bpf lpf iir fir vco maidenhead grid nr utc wpm Glossary">
+        <p class="topic-category">Dukungan</p>
+        <h2>Glossary</h2>
+        <p>Hover atau fokus doted- digaris bawah istilah mana saja dalam panduan ini untuk melihat definisi tanpa meninggalkan halaman. Setiap istilah link ke definisi tunggal di sini.</p>
+        <dl>
+          <dt id="glossary-adif">ADIF</dt><dd>Format Interchange Data Amatir; format berkas standar pengcatatan perangkat lunak digunakan untuk menukar catatan QSO.</dd>
+          <dt id="glossary-afc">AFC</dt><dd>Otomatis kontrol frekuensi; mengukur nada sinkronisasi yang diterima dan menggeser kode kembali ke arah frekuensi nominal, mengoreksi sebuah stasiun yang disetel sedikit off. Ini mengoreksi kesalahan saja. Ini tidak melakukan apa-apa tentang kebisingan atau gangguan.</dd>
+          <dt id="glossary-agc">AGC</dt><dd>Kontrol gain otomatis; normalisasi tingkat sinyal yang diterima untuk diproses.</dd>
+          <dt id="glossary-alc">ALC</dt><dd>Kontrol tingkat otomatis; sirkuit radio yang mengurangi drive ketika mengirimkan audio sebaliknya akan overdrive amplifier akhir.</dd>
+          <dt id="glossary-avt-training">Pelatihan AVT</dt><dd>Sebuah keadaan decoder untuk keluarga mode AVT SSTV, yang perlu mengukur sinyal masuk sebelum dapat mengunci dan memecahkan kode gambar. Hal ini berbeda dari normal pencarian / negara-negara terkunci mode lain digunakan.</dd>
+          <dt id="glossary-bpf">BPF</dt><dd>Filter Band- lulus; melewati jangkauan frekuensi yang dipilih dan menolak segala sesuatu di luar itu.</dd>
+          <dt id="glossary-cat">CAT</dt><dd>Komputer Aided Transceiver control: frekuensi, mode, PTT, dan komunikasi telemetri dengan radio.</dd>
+          <dt id="glossary-drm">HamDRM</dt><dd>Varian amatir DRM (Digital Radio Mondile) yang digunakan EasyPal dan QSSTV untuk mengirim gambar sebagai berkas terkompresi melalui saluran suara. Sebuah gambar baik tiba lengkap dan bersih, atau tidak sama sekali.</dd>
+          <dt id="glossary-dsp">DSP</dt><dd>Pemrosesan sinyal digital.</dd>
+          <dt id="glossary-fir">FIR</dt><dd>Finite respon impuls; salah satu dari dua desain filter digital yang sama (lihat juga IIR). Selalu stabil, dengan biaya membutuhkan lebih banyak komputasi untuk ketajaman yang sama.</dd>
+          <dt id="glossary-fsk-id">FSK ID</dt><dd>Frekuensi-shift data identifikasi stasiun yang difungsikan dalam transmisi SSTV.</dd>
+          <dt id="glossary-hamlib">Hamlib</dt><dd>Perpustakaan kendali radio dan toolset mendukung banyak transceiver.</dd>
+          <dt id="glossary-hilbert">Hilbert berubah</dt><dd>Sebuah teknik matematika untuk memulihkan frekuensi instan sinyal; metode demodulator baku Scanline Studio menggunakan untuk mengubah nada SSTV yang masuk kembali ke nilai kecerahan.</dd>
+          <dt id="glossary-iir">IIR</dt><dd>Respon impuls yang tak terbatas; desain penyaring digital lainnya (lihat juga FIR). Lebih murah untuk dihitung, tapi dapat berperilaku kurang bisa diprediksi jika didorong ke pengaturan ekstrim.</dd>
+          <dt id="glossary-lpf">LPF</dt><dd>Kehilangan filter; melewati frekuensi di bawah cutoff yang dipilih dan menghapus segala sesuatu di atasnya.</dd>
+          <dt id="glossary-maidenhead-grid">Grid Maidenhead</dt><dd>Sebuah kode singkat -dan -nomor (mis. JO22) yang mengidentifikasi lokasi di Bumi, digunakan di seluruh radio amatir untuk "di mana saya" bukan alamat lengkap.</dd>
+          <dt id="glossary-nr">NR</dt><dd>Sebuah nomor seri / referensi, di sini sub- numerik opsional FSK identifikasi dapat membawa bersama tanda panggil Anda.</dd>
+          <dt id="glossary-pll">PLL</dt><dd>Phase- loop terkunci; salah satu metode demodulator Scanline Studio dapat digunakan untuk melacak nada gambar yang masuk dan memulihkan kecerahan dari itu.</dd>
+          <dt id="glossary-ppm">PPM</dt><dd>Bagian per juta; di sini, kesalahan audio- jam kecil yang dapat menghasilkan gambar miring.</dd>
+          <dt id="glossary-papr">PAPR</dt><dd>Peak-to-rata-rata rasio daya; seberapa jauh puncak sinyal meningkat di atas kekuatan rata-rata. HamDRM 's tinggi, jadi puncaknya mencapai keluaran penuh jauh sebelum rata-rata tidak.</dd>
+          <dt id="glossary-ptt">PTT</dt><dd>Tekan untuk bicara; kontrol yang mengunci pemancar.</dd>
+          <dt id="glossary-qso">QSO</dt><dd>Sebuah kontak radio antara stasiun.</dd>
+          <dt id="glossary-qsl">QSL</dt><dd>Konfirmasi dari kontak radio; sering diwakili oleh kartu dirancang atau gambar SSTV.</dd>
+          <dt id="glossary-rst">RST</dt><dd>Kemampuan, kekuatan, dan nada laporan sinyal. SSTV pertukaran dapat menggunakan konvensi pelaporan terkait.</dd>
+          <dt id="glossary-snr">SNR</dt><dd>Sinyal-to- kebisingan rasio, dalam desibel: seberapa kuat sinyal adalah dari suara di sekitarnya. Scanline Studio mengukur itu pada setiap baris apos; s denyut sinkronisasi, terhadap kebisingan di 400–2500 Hz.</dd>
+          <dt id="glossary-sstv">SSTV</dt><dd>Slow-scan televisi: gambar masih dibawa sebagai nada audio-frekuensi melalui saluran radio.</dd>
+          <dt id="glossary-swr">SWR</dt><dd>Rasio gelombang yang berdiri; sebuah indikasi dari impedance tidak cocok dalam jalur RF.</dd>
+          <dt id="glossary-utc">UTC</dt><dd>Koordinat Universal Time; operator radio zona tunggal digunakan untuk mencatat kontak sehingga catatan dari zona waktu yang berbeda tetap sebanding.</dd>
+          <dt id="glossary-vco">VCO</dt><dd>Voltage- dikendalikan osilator; tunable internal osilator yang Demdulator PLL gunakan untuk melacak nada gambar masuk.</dd>
+          <dt id="glossary-vis">VIS</dt><dd>Interval vertikal menandakan: kode header SSTV yang digunakan untuk mengidentifikasi mode gambar.</dd>
+          <dt id="glossary-vox">VOX</dt><dd>Suara-dioperasikan mengirimkan; kunci radio itu sendiri ketika mendeteksi audio masukan.</dd>
+          <dt id="glossary-wpm">WPM</dt><dd>Kata-kata per menit; unit kecepatan yang digunakan untuk identifikasi CW (Morse kode).</dd>
+          <dt id="glossary-xrun">XRUN</dt><dd>Buffer audio mengalami atau diserbu, biasanya mengindikasikan bahwa data audio tidak ditangani tepat waktu.</dd>
+        </dl>
+        <footer class="article-footer"><a href="#guide-title">Kembali ke atas</a></footer>
+      </article>
+
+      <footer class="page-footer">
+        <p>Scanline Studio · GPL-3.0-or-later · <span data-help-version>saat ini</span>.</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
