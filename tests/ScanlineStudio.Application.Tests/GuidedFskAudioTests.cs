@@ -1,0 +1,111 @@
+using ScanlineStudio.Abstractions.Imaging;
+using ScanlineStudio.Abstractions.Sstv;
+using ScanlineStudio.Core.Imaging;
+using ScanlineStudio.Core.Sstv;
+
+namespace ScanlineStudio.Application.Tests;
+
+/// <summary>Isolated compatibility probe, never used for radio output. Checks the current
+/// Scanline analogue decoder only. CW tones here are input, not a CW decode test.</summary>
+public sealed class GuidedFskAudioTests
+{
+    private const int Rate = 11025;
+    private const int Block = 1024;
+    private static SstvModeDefinition Mode => SstvModeRegistry.Mn73;
+
+    private static async Task<float[]> Picture(string station, bool extra)
+    {
+        var image = new ArrayImageSource(Mode.ImageWidth, Mode.ImageHeight,
+            Enumerable.Repeat(new Rgb24(128, 64, 200), Mode.ImageWidth * Mode.ImageHeight).ToArray());
+        var settings = new StationIdTransmitOptions
+        {
+            FskIdEnabled = true, Callsign = station, NrRstText = extra ? "595123" : null,
+            CwEnabled = extra, CwResolvedText = extra ? "DE " + station : "",
+        };
+        var samples = new List<float>();
+        await foreach (var chunk in new AnalogFmSstvEncoder(Rate).EncodeBatchedAsync(Mode, image, settings))
+            samples.AddRange(chunk.ToArray());
+        return samples.ToArray();
+    }
+
+    private static float[] Burst()
+    {
+        var trial = new GuidedFskExperiment(0x23456, new(QsoTurn.Report, "W1AW", "DL2XYZ", "574"));
+        var result = new List<float>();
+        var phase = 0d;
+        var milliseconds = 0;
+        void Tone(int hz, int ms)
+        {
+            milliseconds += ms;
+            // Round cumulative endpoints to nearest sample, midpoint away from zero.
+            var end = (milliseconds * Rate + 500) / 1000;
+            while (result.Count < end)
+            {
+                result.Add((float)(0.65 * Math.Sin(phase)));
+                phase = (phase + Math.Tau * hz / Rate) % Math.Tau;
+            }
+        }
+        Tone(2100, 100);
+        Tone(1900, 22);
+        foreach (var bit in trial.Manchester()) Tone(bit == 1 ? 1900 : 2100, 22);
+        Tone(2100, 100);
+        return result.ToArray();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OrdinaryIdAndNextPictureSurviveAnOfflineTrial(bool extra)
+    {
+        var first = await Picture("W1AW", extra);
+        var second = await Picture("DL2XYZ", false);
+        var burst = Burst();
+        var baseline = Receive(first, [], second, extra);
+        var control = Receive(first, new float[burst.Length], second, extra);
+        var experiment = Receive(first, burst, second, extra);
+        Assert.InRange(Math.Abs(control - baseline), 0, 1);
+        Assert.InRange(Math.Abs(experiment - control), 0, 1);
+    }
+
+    private static int Receive(float[] first, float[] between, float[] second, bool extra)
+    {
+        using var decoder = new AnalogFmSstvDecoder(Rate) { StationIdDecodeEnabled = true };
+        var starts = new List<(long Sequence, string Id, int Anchor)>();
+        var complete = new HashSet<long>();
+        var ids = new List<FskStationIdDecodedInfo>();
+        var cursor = 0;
+        var restarts = 0;
+        decoder.ModeDetected += mode => starts.Add((decoder.ReceptionSequence, mode.Id, cursor - decoder.AnchorLagSamples));
+        decoder.DecodeRestarted += _ => restarts++;
+        decoder.LineDecoded += line =>
+        {
+            if (line.Line >= Mode.ImageHeight - 2) complete.Add(decoder.ReceptionSequence);
+        };
+        decoder.StationIdDecoded += ids.Add;
+        void Feed(float[] audio)
+        {
+            for (var i = 0; i < audio.Length; i += Block)
+            {
+                var chunk = audio.AsMemory(i, Math.Min(Block, audio.Length - i));
+                cursor += chunk.Length;
+                decoder.PushSamples(chunk);
+            }
+        }
+        Feed(first);
+        Feed(between);
+        Assert.Single(starts);
+        Assert.Contains(1L, complete);
+        var boundary = cursor;
+        Feed(second);
+        Feed(new float[Rate * 2]);
+        Assert.Equal(0, restarts);
+        Assert.Equal([(1L, Mode.Id), (2L, Mode.Id)], starts.Select(s => (s.Sequence, s.Id)));
+        Assert.Contains(2L, complete);
+        Assert.Equal(2, complete.Count);
+        var expected = new List<FskStationIdDecodedInfo> { new("W1AW", ReceptionSequence: 1) };
+        if (extra) expected.Add(new(CompactNr: 123, ReceptionSequence: 1));
+        expected.Add(new("DL2XYZ", ReceptionSequence: 2));
+        Assert.Equal(expected, ids);
+        return starts[1].Anchor - boundary;
+    }
+}
