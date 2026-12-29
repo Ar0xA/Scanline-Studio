@@ -168,6 +168,7 @@
             <!-- Help moved behind Options (user request, 2026-08-26) — Options no longer dangles
                  as the sole trailing item. -->
             <MenuItem Header="{loc:Translate MainWindow.Menu.Help}">
+                <MenuItem Header="{loc:Translate Tours.ThisTab}" Command="{Binding Tour.ShowCommand}" />
                 <MenuItem Header="{loc:Translate MainWindow.Menu.Help.UserGuide}" Command="{Binding OpenUserGuideCommand}" />
                 <Separator />
                 <MenuItem Header="{loc:Translate MainWindow.Menu.Help.OpenWebsite}" Command="{Binding OpenWebsiteCommand}" />
@@ -214,7 +215,7 @@
              Always visible regardless of which tab is active. -->
         <views:RadioHeaderView Grid.Row="1" DataContext="{Binding RadioStatus}" />
 
-        <!-- Fixed Receive/Transmit/Gallery/Logbook/Guided QSO tabs (spec/09-ui.md), replacing the former
+        <!-- Fixed Receive/Transmit/Gallery/Guided QSO/Logbook tabs (spec/09-ui.md), replacing the former
              Dock.Avalonia DockControl. Each pane view-model is a plain DI singleton, rendered via
              ContentControl plus the app-wide ViewLocator (same auto-resolution Dock relied on before;
              see ViewLocator.cs's own doc comment).
@@ -371,7 +372,7 @@
                                         <TextBlock Classes="IndustryHelpGlyph" Text="{loc:Translate Options.HelpGlyph}" ToolTip.Tip="{loc:Translate Panes.RxImage.AutoDetect.Help}" />
                                     </StackPanel>
                                     <Grid ColumnDefinitions="*,*" Margin="0,0,0,2">
-                                        <RadioButton Classes="Industry IndustrySeg stretched" Theme="{StaticResource IndustrySegTheme}" GroupName="RxAutoDetectPause" Content="{loc:Translate Panes.RxImage.AutoDetectListening}" IsChecked="{Binding !IsAutoDetectPaused}" />
+                                        <RadioButton x:Name="RxListening" Classes="Industry IndustrySeg stretched" Theme="{StaticResource IndustrySegTheme}" GroupName="RxAutoDetectPause" Content="{loc:Translate Panes.RxImage.AutoDetectListening}" IsChecked="{Binding !IsAutoDetectPaused}" />
                                         <RadioButton Grid.Column="1" Classes="Industry IndustrySeg stretched" Theme="{StaticResource IndustrySegTheme}" GroupName="RxAutoDetectPause" Content="{loc:Translate Panes.RxImage.AutoDetectPaused}" IsChecked="{Binding IsAutoDetectPaused}" />
                                     </Grid>
                                     <StackPanel Classes="Industry IndustryRows">
@@ -1083,7 +1084,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="3">
                                 <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Workflow.Cq}" Command="{Binding ActiveEditor.RecallStarterCommand}" CommandParameter="CQ" />
                                 <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Workflow.Reply}" Command="{Binding ActiveEditor.RecallStarterCommand}" CommandParameter="Reply" />
-                                <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Templates.Default.ReplyPicture}" Command="{Binding ActiveEditor.RecallStarterCommand}" CommandParameter="Picture" />
+                                <Button x:Name="TxReplyPicture" Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Templates.Default.ReplyPicture}" Command="{Binding ActiveEditor.RecallStarterCommand}" CommandParameter="Picture" />
                                 <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Workflow.73}" Command="{Binding ActiveEditor.RecallStarterCommand}" CommandParameter="73" />
                             </StackPanel>
                             <TextBlock Grid.Column="1" Classes="IndustryRowValue" VerticalAlignment="Center" Text="{Binding ReplyStatus}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ReplyStatus}" />
@@ -1139,7 +1140,7 @@
                                  padding + 1px border, this WrapPanel needs no additional top
                                  offset of its own. -->
                             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-                                <TextBox Classes="Industry IndustryInput" Width="230" Margin="0,0,4,4" Text="{Binding SearchText}" PlaceholderText="{loc:Translate Panes.RxHistory.SearchWatermark}" />
+                                <TextBox x:Name="GallerySearch" Classes="Industry IndustryInput" Width="230" Margin="0,0,4,4" Text="{Binding SearchText}" PlaceholderText="{loc:Translate Panes.RxHistory.SearchWatermark}" />
                                 <RadioButton Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniRadioTheme}" GroupName="GalleryFilter" Margin="0,0,4,4" IsChecked="{Binding !ShowTodayOnly}" Content="{loc:Translate Panes.RxHistory.FilterAll}" />
                                 <RadioButton Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniRadioTheme}" GroupName="GalleryFilter" Margin="0,0,4,4" IsChecked="{Binding ShowTodayOnly}" Content="{loc:Translate Panes.RxHistory.FilterToday}" />
                                 <!-- "14 MHz" frequency filter removed 2026-08-26 (user decision, "maybe
@@ -1285,7 +1286,7 @@
                     <Grid Height="834" Margin="0,6,0,0" RowDefinitions="*,Auto" RowSpacing="{StaticResource IndustrySpacingGroup}">
                         <HeaderedContentControl Grid.Row="0" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" ClipToBounds="False">
                             <HeaderedContentControl.Header>
-                                <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.RxHistory.SelectedFrameHeader}" />
+                                <TextBlock x:Name="GalleryDetails" Classes="IndustryGbTitle" Text="{loc:Translate Panes.RxHistory.SelectedFrameHeader}" />
                             </HeaderedContentControl.Header>
                             <StackPanel Spacing="{StaticResource IndustrySpacingTight}">
                                 <!-- §7.4 fixed exception: received-frame pane is content, not
@@ -1419,12 +1420,12 @@
                                          ErrorMessage below instead (SendToTxRequested's own doc
                                          comment). -->
                                     <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Panes.RxHistory.SendToTx}" Command="{Binding SendSelectedEntryToTxCommand}" />
-                                    <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Workflow.Inset}" Command="{Binding $parent[Window].DataContext.InsertGalleryImageCommand}" />
+                                    <Button x:Name="GalleryInset" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Workflow.Inset}" Command="{Binding $parent[Window].DataContext.InsertGalleryImageCommand}" />
                                     <!-- ui_transition_plan.md step 12 (Auto-save RX audio), Step 4:
                                          both hidden (not just disabled) when this entry has no linked
                                          audio file — unlike Export/Delete above, which always apply
                                          to every entry, these two only ever apply to a subset. -->
-                                    <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Workflow.UsePicture}" Command="{Binding $parent[Window].DataContext.UseGalleryPictureCommand}" />
+                                    <Button x:Name="GalleryReply" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Workflow.UsePicture}" Command="{Binding $parent[Window].DataContext.UseGalleryPictureCommand}" />
                                     <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Panes.RxHistory.OpenAudioFileLocation}"
                                             Command="{Binding OpenAudioFileLocationCommand}" IsVisible="{Binding SelectedEntry.Entry.AudioFilePath, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
                                     <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Panes.RxHistory.RedecodeFrame}"
@@ -1514,7 +1515,7 @@
                         </HeaderedContentControl.Header>
                         <DockPanel LastChildFill="True">
                             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-                                <TextBox Classes="Industry IndustryInput" Width="180" Margin="0,0,4,4" Text="{Binding CallsignFilter}" PlaceholderText="{loc:Translate Panes.Logbook.CallsignFilterWatermark}" />
+                                <TextBox x:Name="LogSearch" Classes="Industry IndustryInput" Width="180" Margin="0,0,4,4" Text="{Binding CallsignFilter}" PlaceholderText="{loc:Translate Panes.Logbook.CallsignFilterWatermark}" />
                                 <!-- TextBox, not DatePicker (containment fix): the default
                                      FluentTheme DatePicker template is a month/day/year spinner
                                      triplet whose own internal MinWidth ignores an explicit Width
@@ -1628,7 +1629,7 @@
                                         <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding PictureStatus}" />
                                     </DockPanel>
 
-                                    <TextBox Classes="Industry IndustryInput" Text="{Binding FormCallsign}" PlaceholderText="{loc:Translate Panes.Logbook.Form.CallsignWatermark}" />
+                                    <TextBox x:Name="LogCall" Classes="Industry IndustryInput" Text="{Binding FormCallsign}" PlaceholderText="{loc:Translate Panes.Logbook.Form.CallsignWatermark}" />
 
                                     <Grid ColumnDefinitions="Auto,*">
                                         <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.StartLabel}" />
@@ -1673,12 +1674,12 @@
                                     </Grid>
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
                                         <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.RstSentLabel}" />
-                                        <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormRstSent}" />
+                                        <TextBox x:Name="LogSent" Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormRstSent}" />
                                         <TextBlock Grid.Column="2" Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Workflow.Default}" IsVisible="{Binding SentSuggested}" />
                                     </Grid>
                                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
                                         <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.RstReceivedLabel}" />
-                                        <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormRstReceived}" />
+                                        <TextBox x:Name="LogReceived" Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormRstReceived}" />
                                         <TextBlock Grid.Column="2" Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Workflow.Default}" IsVisible="{Binding ReceivedSuggested}" />
                                     </Grid>
                                     <TextBox Classes="Industry IndustryInput" Text="{Binding FormName}" PlaceholderText="{loc:Translate Panes.Logbook.Form.NameWatermark}" />
@@ -1695,7 +1696,7 @@
                                         <CheckBox Grid.Column="1" Classes="Industry" Theme="{StaticResource IndustryCheckBoxTheme}" Content="{loc:Translate Panes.Logbook.Form.QslReceivedLabel}" IsChecked="{Binding FormQslReceived}" />
                                     </Grid>
 
-                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                                    <Grid x:Name="LogActions" ColumnDefinitions="*,*" ColumnSpacing="4">
                                         <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnPrimary" Padding="7,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Translate Panes.Logbook.Log}" Command="{Binding LogCommand}" IsVisible="{Binding !IsEditing}" />
                                         <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnPrimary" Padding="7,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Translate Panes.Logbook.Update}" Command="{Binding UpdateCommand}" IsVisible="{Binding IsEditing}" />
                                     </Grid>
@@ -1726,6 +1727,10 @@
                 </Grid>
             </TabItem>
         </TabControl>
+        <Grid ZIndex="10" RowDefinitions="Auto,*" IsVisible="{Binding Tour.Active}">
+            <Border Height="{DynamicResource IndustryTabItemHeight}" IsHitTestVisible="False"/>
+            <controls:TourOverlay Grid.Row="1" DataContext="{Binding Tour}"/>
+        </Grid>
         <!-- Right-aligned status-chip row: new UI surface (design doc §3), none of this existed
              anywhere in the live app's tab-strip area before. Reuses real bindings where they
              exist rather than inventing parallel ones: DetectedModeDisplay/AutoCorrectDisplay/

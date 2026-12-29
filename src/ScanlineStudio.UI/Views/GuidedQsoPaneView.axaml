@@ -8,15 +8,6 @@
     <UserControl.Styles>
         <Style Selector="Button.Industry"><Setter Property="Padding" Value="10,0" /></Style>
         <Style Selector="ComboBox.Industry"><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
-        <Style Selector="Border.tourTarget">
-            <Setter Property="Margin" Value="-4"/>
-            <Setter Property="Padding" Value="2"/>
-            <Setter Property="BorderThickness" Value="2"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-        </Style>
-        <Style Selector="Border.tourTarget.highlight">
-            <Setter Property="BorderBrush" Value="{DynamicResource IndustryAccent}"/>
-        </Style>
     </UserControl.Styles>
     <DockPanel Margin="9,11,9,8">
         <!-- Keep the queued-send warning and cancellation action outside the busy editor. -->
@@ -34,7 +25,7 @@
             <TextBlock Grid.Column="1" Classes="IndustryRowLabel" Text="{Binding Status}" VerticalAlignment="Center"/>
             <Button Grid.Column="2" x:Name="GuidedQsoTour" IsVisible="{Binding CanShowTour}"
                     Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
-                    Click="OnTourNavigation" Command="{Binding ShowTourCommand}" Content="{loc:Translate GuidedQso.TourReplay}"/>
+                    Command="{Binding $parent[Window].DataContext.Tour.ShowCommand}" Content="{loc:Translate GuidedQso.TourReplay}"/>
             <Button Grid.Column="3" x:Name="GuidedQsoHelp" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                     Content="{loc:Translate MainWindow.Menu.Help.UserGuide}"
                     Command="{Binding $parent[Window].DataContext.OpenGuidedQsoHelpCommand}"/>
@@ -42,34 +33,14 @@
                     Command="{Binding ResetCommand}" Content="{loc:Translate GuidedQso.Back}"/>
         </Grid>
         <ScrollViewer Grid.Row="1" IsVisible="{Binding Idle}" HorizontalScrollBarVisibility="Disabled">
-          <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="14" VerticalAlignment="Top" Margin="4">
-            <TextBlock Classes="IndustryRowLabel" IsVisible="{Binding CanShowTour}" Text="{loc:Translate GuidedQso.Intro}" TextWrapping="Wrap"/>
-            <Border IsVisible="{Binding Touring}" Background="{DynamicResource IndustryAccent100}"
-                    BorderBrush="{DynamicResource IndustryAccent}" BorderThickness="3,0,0,0" Padding="10,7">
-                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
-                    <StackPanel Spacing="4" VerticalAlignment="Center">
-                        <TextBlock x:Name="TourHeading" Classes="IndustryGbTitle" Text="{Binding TourTitle}" TextWrapping="Wrap"/>
-                        <TextBlock x:Name="TourExplanation" Classes="IndustryRowValue" Text="{Binding TourText}" TextWrapping="Wrap"
-                                   AutomationProperties.LiveSetting="Polite"/>
-                    </StackPanel>
-                    <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
-                            IsVisible="{Binding !TourAutomatic}" Click="OnTourNavigation" Command="{Binding EndTourCommand}" Content="{loc:Translate GuidedQso.TourSkip}"/>
-                    <Button Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
-                            IsEnabled="{Binding !TourPractice}" Click="OnTourNavigation" Command="{Binding PreviousTourStepCommand}" Content="{loc:Translate GuidedQso.TourPrevious}"/>
-                    <Button Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
-                            x:Name="TourNext" Click="OnTourNavigation" Command="{Binding NextTourStepCommand}" Content="{Binding TourNextLabel}"/>
-                </Grid>
-            </Border>
+          <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="14" VerticalAlignment="Top" Margin="4" IsEnabled="{Binding !Touring}">
+            <TextBlock Classes="IndustryRowLabel" IsVisible="{Binding !PreviewAutomatic}" Text="{loc:Translate GuidedQso.Intro}" TextWrapping="Wrap"/>
             <Grid Grid.Row="1" ColumnDefinitions="*,Auto,*,Auto" ColumnSpacing="10" IsVisible="{Binding !PreviewAutomatic}">
-                <Border Classes="tourTarget" Classes.highlight="{Binding TourTemplates}">
-                    <Button x:Name="SetTemplates" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary" IsEnabled="{Binding !Touring}"
+                <Button x:Name="SetTemplates" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
                             HorizontalAlignment="Stretch" Content="{loc:Translate GuidedQso.Setup}" Command="{Binding SetupCommand}"/>
-                </Border>
                 <controls:InlineHelp Grid.Column="1" Topic="{loc:Translate GuidedQso.Setup}" Explanation="{loc:Translate GuidedQso.TourTemplates}"/>
-                <Border Grid.Column="2" Classes="tourTarget" Classes.highlight="{Binding TourAutomatic}">
-                    <Button x:Name="AutomaticOptions" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsEnabled="{Binding !Touring}"
+                <Button Grid.Column="2" x:Name="AutomaticOptions" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                             HorizontalAlignment="Stretch" Content="{loc:Translate GuidedQso.AutoOptions}" Command="{Binding PreviewAutoCommand}"/>
-                </Border>
                 <controls:InlineHelp Grid.Column="3" Topic="{loc:Translate GuidedQso.AutoOptions}" Explanation="{loc:Translate GuidedQso.TourAutomatic}"/>
             </Grid>
             <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10">
@@ -80,20 +51,16 @@
                             <controls:InlineHelp Topic="{loc:Translate GuidedQso.Call}" Explanation="{loc:Translate GuidedQso.TourCall}"/>
                         </StackPanel>
                     </HeaderedContentControl.Header>
-                    <StackPanel Spacing="12" Margin="6" IsEnabled="{Binding !Touring}">
+                    <StackPanel Spacing="12" Margin="6">
                         <TextBlock Classes="IndustryRowValue" Text="{loc:Translate GuidedQso.CallerSteps}" TextWrapping="Wrap"/>
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Mode}" VerticalAlignment="Center"/>
                             <ComboBox Classes="Industry IndustryInput" ItemsSource="{Binding Modes}" SelectedItem="{Binding CallingMode, Mode=TwoWay}" DisplayMemberBinding="{Binding DisplayName}"/>
                         </StackPanel>
-                        <Border Classes="tourTarget" Classes.highlight="{Binding TourCall}">
-                            <Button HorizontalAlignment="Stretch" x:Name="LiveCaller" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
+                        <Button HorizontalAlignment="Stretch" x:Name="LiveCaller" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
                                 Command="{Binding StartLiveCommand}" CommandParameter="Caller" Content="{Binding StartCallerLabel}"/>
-                        </Border>
-                        <Border Classes="tourTarget" Classes.highlight="{Binding TourPractice}" IsVisible="{Binding !PreviewAutomatic}">
-                            <Button HorizontalAlignment="Stretch" x:Name="PracticeCaller" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                        <Button IsVisible="{Binding !PreviewAutomatic}" HorizontalAlignment="Stretch" x:Name="PracticeCaller" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                                 Command="{Binding RehearseCommand}" CommandParameter="Caller" Content="{loc:Translate GuidedQso.TryCaller}"/>
-                        </Border>
                     </StackPanel>
                 </HeaderedContentControl>
                 <HeaderedContentControl Grid.Column="1" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}">
@@ -103,17 +70,13 @@
                             <controls:InlineHelp Topic="{loc:Translate GuidedQso.Answer}" Explanation="{loc:Translate GuidedQso.TourAnswer}"/>
                         </StackPanel>
                     </HeaderedContentControl.Header>
-                    <StackPanel Spacing="12" Margin="6" IsEnabled="{Binding !Touring}">
+                    <StackPanel Spacing="12" Margin="6">
                         <TextBlock Classes="IndustryRowValue" Text="{loc:Translate GuidedQso.ResponderSteps}" TextWrapping="Wrap"/>
                         <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.ChoosePicture}" TextWrapping="Wrap"/>
-                        <Border Classes="tourTarget" Classes.highlight="{Binding TourAnswer}">
-                            <Button HorizontalAlignment="Stretch" x:Name="LiveResponder" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
+                        <Button HorizontalAlignment="Stretch" x:Name="LiveResponder" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
                                 Command="{Binding StartLiveCommand}" CommandParameter="Responder" Content="{Binding StartResponderLabel}"/>
-                        </Border>
-                        <Border Classes="tourTarget" Classes.highlight="{Binding TourPractice}" IsVisible="{Binding !PreviewAutomatic}">
-                            <Button HorizontalAlignment="Stretch" x:Name="PracticeResponder" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                        <Button IsVisible="{Binding !PreviewAutomatic}" HorizontalAlignment="Stretch" x:Name="PracticeResponder" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                                 Command="{Binding RehearseCommand}" CommandParameter="Responder" Content="{loc:Translate GuidedQso.TryResponder}"/>
-                        </Border>
                     </StackPanel>
                 </HeaderedContentControl>
             </Grid>

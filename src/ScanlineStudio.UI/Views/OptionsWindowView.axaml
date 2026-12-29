@@ -69,6 +69,26 @@
                                 </StackPanel>
                             </ContentControl>
 
+                            <HeaderedContentControl Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}">
+                                <HeaderedContentControl.Header>
+                                    <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Tours.Title}"/>
+                                </HeaderedContentControl.Header>
+                                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="6">
+                                    <ComboBox x:Name="TourTab" Classes="Industry IndustryInput" HorizontalAlignment="Stretch"
+                                              SelectedIndex="{Binding SelectedTourTab, Mode=TwoWay}">
+                                        <ComboBoxItem Content="{loc:Translate MainWindow.Tabs.Receive}"/>
+                                        <ComboBoxItem Content="{loc:Translate MainWindow.Tabs.Transmit}"/>
+                                        <ComboBoxItem Content="{loc:Translate MainWindow.Tabs.Gallery}"/>
+                                        <ComboBoxItem Content="{loc:Translate MainWindow.Tabs.GuidedQso}"/>
+                                        <ComboBoxItem Content="{loc:Translate MainWindow.Tabs.Logbook}"/>
+                                    </ComboBox>
+                                    <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary" Padding="8,0"
+                                            Content="{loc:Translate Tours.Run}" IsEnabled="{Binding CanLaunchTour}" Command="{Binding SaveCommand}" CommandParameter="Tour"/>
+                                    <CheckBox Grid.Row="1" Grid.ColumnSpan="2" Classes="Industry" Theme="{StaticResource IndustryCheckBoxTheme}"
+                                              HorizontalAlignment="Left" Content="{loc:Translate Tours.NextVisit}" IsChecked="{Binding ShowTourNextVisit}"/>
+                                </Grid>
+                            </HeaderedContentControl>
+
                             <!-- Storage section: 4 rows, moved in from the former standalone
                                  "Configurations > Storage" dialog (Images) plus 3 new rows
                                  (Config/Database/Log). Each row commits (Images/Config/Log,

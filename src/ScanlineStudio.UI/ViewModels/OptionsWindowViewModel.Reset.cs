@@ -32,6 +32,9 @@ public sealed partial class OptionsWindowViewModel
         // Language ComboBox on every Reset -- ApplyFromSnapshot already has this exact fallback for
         // the same reason (see its own line), applied here too.
         SelectedCulture = AvailableCultures.FirstOrDefault(c => c.Name == OptionsSettingsService.Defaults.CultureCode) ?? _localization.CurrentCulture;
+        _tourSettings = _tourDefaults;
+        _tourSettingsChanged = true;
+        OnPropertyChanged(nameof(ShowTourNextVisit));
         RememberWindowPosition = true;
         JpegQuality = 85;
     }

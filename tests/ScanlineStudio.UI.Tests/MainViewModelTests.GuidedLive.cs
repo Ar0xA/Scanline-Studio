@@ -52,7 +52,7 @@ public sealed partial class MainViewModelTests
         var pane = main.TxControls.GuidedQso;
         var editor = main.ActiveEditor;
         main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
-        await main.TxControls.GuidedQso.EndTourCommand.ExecuteAsync(null);
+        await main.Tour.EndCommand.ExecuteAsync(null);
         await pane.StartLiveCommand.ExecuteAsync(caller ? "Caller" : "Responder");
         Assert.True(pane.Live);
         await pane.AdvanceCommand.ExecuteAsync(null);

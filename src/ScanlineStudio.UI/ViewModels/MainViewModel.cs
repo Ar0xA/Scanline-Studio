@@ -36,6 +36,7 @@ public partial class MainViewModel : ViewModelBase
 
     private readonly IServiceProvider _services;
     private readonly OptionsSettingsService _optionsSettingsService;
+    public GuidedTourViewModel Tour { get; }
     private readonly ISettingsStore _settingsStore;
     private readonly ILocalizationService _localization;
     private readonly IUrlLauncher _urlLauncher;
@@ -94,8 +95,8 @@ public partial class MainViewModel : ViewModelBase
     /// such guard.</summary>
     partial void OnSelectedTabIndexChanged(int value)
     {
-        if (value == GuidedQsoTabIndex) _ = TxControls.GuidedQso.VisitAsync();
-        else TxControls.GuidedQso.Disarm();
+        if (value != GuidedQsoTabIndex) TxControls.GuidedQso.Disarm();
+        _ = Tour.VisitAsync(value);
         if (value == GalleryTabIndex)
         {
             _ = RxHistory.ReconcileDiskThenRefreshAsync();
@@ -176,6 +177,7 @@ public partial class MainViewModel : ViewModelBase
         RxImage = rxImage;
         RxHistory = rxHistory;
         TxControls = txControls;
+        Tour = new(this, settingsStore, localization, logger);
         Logbook = logbook;
         DecoderTrace = decoderTrace;
 
@@ -227,7 +229,11 @@ public partial class MainViewModel : ViewModelBase
         localization.CultureChanged += OnCultureChanged;
     }
 
-    private void OnCultureChanged() => OnPropertyChanged(string.Empty);
+    private void OnCultureChanged()
+    {
+        OnPropertyChanged(string.Empty);
+        Tour.RefreshLanguage();
+    }
 
     // Tier B audit finding: OpenBlankEditorCommand.ExecuteAsync's own try/catch (inside
     // TxControlsPaneViewModel.OpenEditorWithLoadedSourceAsync) does not cover every statement this
@@ -292,8 +298,13 @@ public partial class MainViewModel : ViewModelBase
 
     /// <summary>Creates the Options view-model through its registered factory, outside the root
     /// provider's disposal tracking; the dialog's own <c>Closed</c> handler disposes it.</summary>
-    private OptionsWindowViewModel CreateOptionsViewModel() =>
-        _services.GetRequiredService<Func<OptionsWindowViewModel>>()();
+    private OptionsWindowViewModel CreateOptionsViewModel()
+    {
+        var options = _services.GetRequiredService<Func<OptionsWindowViewModel>>()();
+        options.CanRunTour = Tour.Available;
+        options.SelectedTourTab = SelectedTabIndex;
+        return options;
+    }
 
     [RelayCommand]
     private void OpenOptions()
@@ -554,6 +565,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private async Task SaveOrApplyAsync()
     {
+        if (Tour.Active) return;
         if (SelectedTabIndex == TransmitTabIndex && ActiveEditor is { } editor)
         {
             if (!editor.IsDirtySinceLastCheckpoint) return;

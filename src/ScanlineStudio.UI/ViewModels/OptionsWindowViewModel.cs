@@ -121,6 +121,30 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private CultureInfo? _selectedCulture;
 
+    private TourSettings _tourSettings = new();
+    private TourSettings _tourDefaults = new();
+    private bool _tourSettingsChanged;
+    internal Func<int, bool>? CanRunTour { get; set; }
+    public bool CanLaunchTour => SelectedTourTab is >= 0 and <= MainViewModel.LogbookTabIndex &&
+        !IsKeyingTestActive && (CanRunTour?.Invoke(SelectedTourTab) ?? true);
+    public int? LaunchTourOnClose { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowTourNextVisit), nameof(CanLaunchTour))]
+    private int _selectedTourTab;
+
+    public bool ShowTourNextVisit
+    {
+        get => SelectedTourTab is >= 0 and <= MainViewModel.LogbookTabIndex && _tourSettings.NextVisit.GetValueOrDefault(GuidedTourViewModel.TabKey(SelectedTourTab));
+        set
+        {
+            if (SelectedTourTab is < 0 or > MainViewModel.LogbookTabIndex || ShowTourNextVisit == value) return;
+            _tourSettingsChanged = true;
+            _tourSettings = _tourSettings.With(GuidedTourViewModel.TabKey(SelectedTourTab), value);
+            OnPropertyChanged();
+        }
+    }
+
     /// <summary>Backs the General tab's "Remember window position and size" checkbox -- unlike
     /// every other Options field, this one is deliberately NOT part of <see cref="OptionsSnapshot"/>/
     /// <see cref="OptionsSettingsService"/>: it gates <see cref="WindowGeometrySettings"/>, a
@@ -975,7 +999,7 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
     /// own Tune button, which is a toggle, not a fire-and-forget action).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TuneButtonLabel))]
-    [NotifyPropertyChangedFor(nameof(IsKeyingTestActive))]
+    [NotifyPropertyChangedFor(nameof(IsKeyingTestActive), nameof(CanLaunchTour))]
     [NotifyCanExecuteChangedFor(nameof(TestPttCommand), nameof(TestFlrigPttCommand))]
     private bool _isTuning;
 
@@ -991,7 +1015,7 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TestPttButtonLabel))]
     [NotifyPropertyChangedFor(nameof(TestFlrigPttButtonLabel))]
-    [NotifyPropertyChangedFor(nameof(IsKeyingTestActive))]
+    [NotifyPropertyChangedFor(nameof(IsKeyingTestActive), nameof(CanLaunchTour))]
     [NotifyCanExecuteChangedFor(nameof(TuneCommand))]
     private bool _isTestingPtt;
 

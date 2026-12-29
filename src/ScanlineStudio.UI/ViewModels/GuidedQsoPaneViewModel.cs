@@ -79,6 +79,10 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
 
     public QsoTurn? Turn => _exchange?.Turn;
     public bool Active => _exchange != null;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanShowTour))]
+    private bool _touring;
+    public bool CanShowTour => Idle && !ShowAutoNotice && !Touring;
     public bool Idle => !Active && !InSetup;
     public bool ShowReplyId => InSetup || !Automatic && _exchange is { IsCaller: false, OurTurn: true };
     public bool NeedsReport => _exchange is { OurTurn: true, Turn: QsoTurn.Report or QsoTurn.ConfirmAndReport };

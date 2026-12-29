@@ -332,6 +332,11 @@ public partial class MainWindow : Window
             shouldStartMaximized = geometry is { RememberWindowPosition: not false, WasMaximized: true };
         }
 
+        Opened += (_, _) =>
+        {
+            if (DataContext is MainViewModel { SelectedTabIndex: 0 } vm) _ = vm.Tour.VisitAsync(0);
+        };
+
         // Independent proof of the backend Avalonia really started ("XID" = X11/XWayland), not what Host asked for.
         Opened += (_, _) =>
         {
@@ -689,6 +694,8 @@ public partial class MainWindow : Window
                             // is now ALSO live (2026-08-27, restart-required-settings backlog item 1),
                             // same reasoning as RefreshSenseLevelFromSession immediately above.
                             vm.RxImage.RefreshAutoSlantEnabledFromSession();
+                            if (optionsViewModel.LaunchTourOnClose is { } tab)
+                                Avalonia.Threading.Dispatcher.UIThread.Post(() => vm.Tour.Start(tab));
                         };
                         // Options > General's Config/Database "Restart Now" -- closes THIS dialog
                         // first, then (from that window's own Closed event, not inline right after

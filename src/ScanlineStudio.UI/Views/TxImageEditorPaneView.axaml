@@ -2128,7 +2128,7 @@
                          and silently eats clicks on the right-edge Save button (Phase 5). Margin
                          top=6 (Phase A design-fidelity fix): same first-card title-notch clip fix as
                          the rail column above. -->
-                    <HeaderedContentControl Grid.Row="0" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" Padding="{StaticResource IndustryGbPaddingNested}" ClipToBounds="False">
+                    <HeaderedContentControl x:Name="TxCardPreview" Grid.Row="0" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" Padding="{StaticResource IndustryGbPaddingNested}" ClipToBounds="False">
                         <HeaderedContentControl.Header>
                             <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.TxImageEditor.PreviewLabel}" />
                         </HeaderedContentControl.Header>

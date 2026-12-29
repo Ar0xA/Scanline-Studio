@@ -1,0 +1,30 @@
+<Decorator xmlns="https://github.com/avaloniaui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+       xmlns:vm="using:ScanlineStudio.UI.ViewModels"
+       xmlns:loc="using:ScanlineStudio.UI.Localization"
+       x:Class="ScanlineStudio.UI.Controls.TourOverlay"
+       x:DataType="vm:GuidedTourViewModel"
+       ClipToBounds="True"
+       KeyboardNavigation.TabNavigation="Cycle">
+    <Border x:Name="PopupCard" MaxWidth="440" Background="{DynamicResource IndustryBg}"
+            BorderThickness="2" BorderBrush="{DynamicResource IndustryAccent}" BoxShadow="0 6 22 0 #55000000">
+        <Grid RowDefinitions="Auto,*,Auto">
+            <Border Background="{DynamicResource IndustryAccent100}" Padding="14,10">
+                <TextBlock Foreground="{DynamicResource IndustryText}" FontSize="{DynamicResource IndustryDialogTitleFontSize}"
+                           LineHeight="NaN" FontWeight="SemiBold" Text="{Binding Heading}" TextWrapping="Wrap" />
+            </Border>
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" Padding="14,12">
+                <TextBlock FontSize="{DynamicResource IndustryBtn36FontSize}" Foreground="{DynamicResource IndustryText}" Text="{Binding Explanation}" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" />
+            </ScrollViewer>
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="14,2,14,12">
+                <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" HorizontalAlignment="Left"
+                        IsVisible="{Binding !Last}" Command="{Binding EndCommand}" Content="{loc:Translate GuidedQso.TourSkip}"/>
+                <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                        IsEnabled="{Binding !First}" Command="{Binding PreviousCommand}" Content="{loc:Translate GuidedQso.TourPrevious}"/>
+                <Button Grid.Column="2" x:Name="TourNext" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
+                        Command="{Binding NextCommand}" Content="{Binding NextLabel}"/>
+            </Grid>
+        </Grid>
+    </Border>
+</Decorator>

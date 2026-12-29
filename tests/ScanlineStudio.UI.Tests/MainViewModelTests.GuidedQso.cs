@@ -16,26 +16,28 @@ public sealed partial class MainViewModelTests
         var pane = main.TxControls.GuidedQso;
         Assert.False(pane.Touring);
         main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
-        Assert.True(pane.TourPractice);
+        Assert.True(main.Tour.Active);
+        Assert.True(main.Tour.First);
         await pane.StartLiveCommand.ExecuteAsync("Caller");
         await pane.PreviewAutoCommand.ExecuteAsync(null);
         await pane.RehearseCommand.ExecuteAsync("Responder");
         await pane.SetupCommand.ExecuteAsync(null);
         Assert.True(pane.Idle);
         Assert.False(pane.ShowAutoNotice);
-        await pane.NextTourStepCommand.ExecuteAsync(null);
-        Assert.True(pane.TourTemplates);
+        await main.Tour.NextCommand.ExecuteAsync(null);
+        Assert.Equal("SetTemplates", main.Tour.Target);
         main.SelectedTabIndex = 0;
         main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
-        Assert.True(pane.TourTemplates);
-        pane.PreviousTourStepCommand.Execute(null);
-        Assert.True(pane.TourPractice);
-        if (skip) await pane.EndTourCommand.ExecuteAsync(null);
+        Assert.Equal("SetTemplates", main.Tour.Target);
+        main.Tour.PreviousCommand.Execute(null);
+        Assert.True(main.Tour.Active);
+        Assert.True(main.Tour.First);
+        if (skip) await main.Tour.EndCommand.ExecuteAsync(null);
         else
         {
-            for (var i = 0; i < 4; i++) await pane.NextTourStepCommand.ExecuteAsync(null);
-            Assert.True(pane.TourAutomatic);
-            await pane.NextTourStepCommand.ExecuteAsync(null);
+            for (var i = 0; i < 4; i++) await main.Tour.NextCommand.ExecuteAsync(null);
+            Assert.True(main.Tour.Last);
+            await main.Tour.NextCommand.ExecuteAsync(null);
         }
         Assert.False(pane.Touring);
         Assert.Empty(session.GuidedReviews);
@@ -44,8 +46,9 @@ public sealed partial class MainViewModelTests
         var next = CreateMainViewModel(store: store).ViewModel;
         next.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
         Assert.False(next.TxControls.GuidedQso.Touring);
-        next.TxControls.GuidedQso.ShowTourCommand.Execute(null);
-        Assert.True(next.TxControls.GuidedQso.TourPractice);
+        next.Tour.ShowCommand.Execute(null);
+        Assert.True(next.Tour.Active);
+        Assert.True(next.Tour.First);
     }
 
     [AvaloniaFact]
@@ -59,12 +62,12 @@ public sealed partial class MainViewModelTests
         main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
         var configured = main.TxControls.GuidedQso;
         Assert.True(configured.CanShowTour);
-        configured.ShowTourCommand.Execute(null);
+        main.Tour.ShowCommand.Execute(null);
         Assert.True(configured.Touring);
-        await configured.EndTourCommand.ExecuteAsync(null);
+        await main.Tour.EndCommand.ExecuteAsync(null);
         Assert.DoesNotContain("GuidedQsoTourSeen", store.Settings.Sections.Keys);
         await configured.RehearseCommand.ExecuteAsync("Caller");
-        configured.ShowTourCommand.Execute(null);
+        main.Tour.ShowCommand.Execute(null);
         Assert.False(configured.Touring);
         Assert.Empty(session.TransmitCalls);
     }
@@ -80,7 +83,7 @@ public sealed partial class MainViewModelTests
         var before = text.Text;
         var pane = main.TxControls.GuidedQso;
         main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
-        await main.TxControls.GuidedQso.EndTourCommand.ExecuteAsync(null);
+        await main.Tour.EndCommand.ExecuteAsync(null);
         await pane.RehearseCommand.ExecuteAsync(caller ? "Caller" : "Responder");
         Assert.Equal(caller ? QsoTurn.Cq : QsoTurn.Report, pane.Turn);
         if (caller)

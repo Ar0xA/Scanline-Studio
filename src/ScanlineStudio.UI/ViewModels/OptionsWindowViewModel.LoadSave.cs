@@ -46,6 +46,10 @@ public sealed partial class OptionsWindowViewModel
 
             var unreadable = new List<string>(snapshot.UnreadableSections ?? []);
             var appSettings = await _settingsStore.LoadAsync();
+            _tourDefaults = new TourSettings().WithFirstVisitDefault(appSettings);
+            _tourSettings = (ReadSectionOrNull(appSettings, TourSettings.SectionKey, TourSettingsJsonContext.Default.TourSettings, unreadable)
+                ?? new TourSettings()).WithFirstVisitDefault(appSettings);
+            OnPropertyChanged(nameof(ShowTourNextVisit));
             RememberWindowPosition = ReadSectionOrNull(appSettings, WindowGeometrySettings.SectionKey, WindowGeometrySettingsJsonContext.Default.WindowGeometrySettings, unreadable)?.RememberWindowPosition ?? true;
             JpegQuality = Math.Clamp(ReadSectionOrNull(appSettings, ImageExportSettings.SectionKey, ImageExportSettingsJsonContext.Default.ImageExportSettings, unreadable)?.JpegQuality ?? 85, 1, 100);
             // One shared GetSection call for both fields (code-review fix: was two independent
@@ -302,11 +306,14 @@ public sealed partial class OptionsWindowViewModel
     }
 
     [RelayCommand(CanExecute = nameof(CanSave))]
-    private async Task SaveAsync()
+    private async Task SaveAsync(string? action)
     {
+        if (action == "Tour" && !CanLaunchTour) return;
+        int? launch = action == "Tour" ? SelectedTourTab : null;
         if (await SaveCoreAsync())
         {
             await ShowPostSaveWarningsAsync();
+            LaunchTourOnClose = launch;
             RequestClose?.Invoke();
         }
         else if (_onlyDrmReceiveApplyFailed)
@@ -769,6 +776,7 @@ public sealed partial class OptionsWindowViewModel
             // must not be read from inside it. One atomic UpdateAsync call, not two independent
             // LoadAsync/SaveAsync round trips (that's what let this whole-document save race a
             // concurrent writer of e.g. AudioDeviceSettings.TxVolumePercent in the first place).
+            var tours = _tourSettingsChanged ? _tourSettings : null;
             var rememberWindowPosition = RememberWindowPosition;
             var jpegQuality = JpegQuality;
             var appTheme = AppTheme;
@@ -777,6 +785,11 @@ public sealed partial class OptionsWindowViewModel
             var drmUpdate = CaptureDrmOptionsUpdate();
             await _settingsStore.UpdateAsync(appSettings =>
             {
+                if (tours != null)
+                {
+                    appSettings = SetAsideIfUnreadable(appSettings, TourSettings.SectionKey, TourSettingsJsonContext.Default.TourSettings)
+                        .WithSection(TourSettings.SectionKey, tours, TourSettingsJsonContext.Default.TourSettings);
+                }
                 appSettings = SetAsideIfUnreadable(appSettings, DrmSettings.SectionKey, DrmSettingsJsonContext.Default.DrmSettings);
                 appSettings = SetAsideIfUnreadable(appSettings, WindowGeometrySettings.SectionKey, WindowGeometrySettingsJsonContext.Default.WindowGeometrySettings);
                 appSettings = SetAsideIfUnreadable(appSettings, ImageExportSettings.SectionKey, ImageExportSettingsJsonContext.Default.ImageExportSettings);

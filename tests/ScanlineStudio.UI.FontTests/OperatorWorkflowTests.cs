@@ -197,6 +197,117 @@ public sealed class OperatorWorkflowTests
 
     [AvaloniaTheory]
     [MemberData(nameof(LanguageScales))]
+    public async Task TourOptionsRunSelectedTab(string language, AppFontScale scale)
+    {
+        var original = App.Services;
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        await locale.SetCultureAsync(CultureInfo.GetCultureInfo(language));
+        using var services = new ServiceCollection().AddSingleton<ILocalizationService>(locale).BuildServiceProvider();
+        App.Services = services;
+        OptionsWindowView? window = null;
+        try
+        {
+            App.ApplyFontScale(scale);
+            using var store = new FakeSettingsStore();
+            using var vm = new OptionsWindowViewModel(TestOptionsSettings.Create(store),
+                locale, new FakeAudioDeviceEnumerator(), new FakeLogbookSessionService(), store,
+                new FakeRadioSessionService(), new FakeHamlibDiscoveryService(), new FakeFilePickerService(),
+                new FakeSstvSessionService(), new FakeSerialPortEnumerator(), new FakeReceiveHistoryStore(),
+                new FakeAppLocationsService(), new FakeApplicationRestarter(), new FakeAppearanceSettingsService(),
+                NullLogger<OptionsWindowViewModel>.Instance);
+            window = new OptionsWindowView { DataContext = vm, Width = 660 };
+            window.Show();
+            RealWindowTestSupport.PumpDispatcher();
+            vm.Callsign = "N0CALL";
+            var picker = window.GetVisualDescendants().OfType<ComboBox>().Single(b => b.Name == "TourTab");
+            Assert.Equal(5, picker.ItemCount);
+            var reminder = window.GetVisualDescendants().OfType<CheckBox>().Single(b => Equals(b.Content, locale.GetString("Tours.NextVisit")));
+            picker.SelectedIndex = MainViewModel.GuidedQsoTabIndex;
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.True(reminder.IsChecked);
+            picker.SelectedIndex = MainViewModel.LogbookTabIndex;
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.False(reminder.IsChecked);
+            var run = window.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.CommandParameter, "Tour"));
+            CheckVisible(run, window);
+            CheckVisible(reminder, window);
+            reminder.BringIntoView();
+            RealWindowTestSupport.PumpDispatcher();
+            Click(reminder, window);
+            Assert.True(vm.ShowTourNextVisit);
+            run.BringIntoView();
+            RealWindowTestSupport.PumpDispatcher();
+            Click(run, window);
+            if (vm.SaveCommand.ExecutionTask is { } save) await save;
+            Assert.Null(vm.SaveErrorMessage);
+            Assert.Equal(MainViewModel.LogbookTabIndex, vm.LaunchTourOnClose);
+        }
+        finally
+        {
+            if (window?.IsVisible == true) window.Close();
+            Dispatcher.UIThread.RunJobs();
+            App.ApplyFontScale(AppFontScale.Normal);
+            App.Services = original;
+        }
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(LanguageScales))]
+    public async Task TabTourPointsToRealControls(string language, AppFontScale scale)
+    {
+        var original = App.Services;
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        await locale.SetCultureAsync(CultureInfo.GetCultureInfo(language));
+        using var services = new ServiceCollection().AddSingleton<ILocalizationService>(locale).BuildServiceProvider();
+        App.Services = services;
+        MainWindow? window = null;
+        try
+        {
+            App.ApplyFontScale(scale);
+            var session = new FakeSstvSessionService { AvailableModes = [RealWindowTestSupport.TestMode] };
+            var vm = CreateMain(session, locale, services, new FakeTemplateStore(), realImages: true);
+            window = new MainWindow { Width = 1280, Height = 640, DataContext = vm };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            var overlay = window.GetVisualDescendants().OfType<ScanlineStudio.UI.Controls.TourOverlay>().Single();
+            foreach (var tab in new[] { 0, 1, 2, 4 })
+            {
+                vm.SelectedTabIndex = tab;
+                RealWindowTestSupport.PumpDispatcher();
+                Assert.False(vm.Tour.Active);
+                vm.Tour.ShowCommand.Execute(null);
+                // Let the first window layout and scroll animation settle before hit testing.
+                if (tab == 0) await Task.Delay(350);
+                RealWindowTestSupport.PumpDispatcher();
+                for (var i = 0; i < 4; i++)
+                {
+                    Assert.True(vm.Tour.Active);
+                    Assert.Contains($"{i+1} / 4", vm.Tour.Heading, StringComparison.Ordinal);
+                    CheckPopup(window, vm.Tour, tab == 4 && i == 2 ? 2 : 1);
+                    var next = overlay.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.Tour.NextCommand);
+                    CheckVisible(next, window);
+                    var last = vm.Tour.Target;
+                    Click(next, window);
+                    RealWindowTestSupport.PumpDispatcher();
+                    Assert.NotEqual(last, vm.Tour.Target);
+                }
+                Assert.False(vm.Tour.Active);
+            }
+            Assert.Empty(session.TransmitCalls);
+        }
+        finally
+        {
+            if (window?.IsVisible == true) window.Close();
+            Dispatcher.UIThread.RunJobs();
+            App.ApplyFontScale(AppFontScale.Normal);
+            App.Services = original;
+        }
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(LanguageScales))]
     public async Task GuidedQsoTabRehearsesAReplyInTheMainWindow(string language, AppFontScale scale)
     {
         var original = App.Services;
@@ -221,53 +332,51 @@ public sealed class OperatorWorkflowTests
             var help = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "GuidedQsoHelp");
             CheckVisible(help, window);
             Assert.Equal(locale.GetString("MainWindow.Menu.Help.UserGuide"), help.Content);
-            Click(help, window);
-            var topic = new Uri(Assert.Single(urls.OpenedUrls));
-            Assert.True(topic.IsFile);
-            Assert.Equal("#guided-qso", topic.Fragment);
-            Assert.Equal("index.html", Path.GetFileName(topic.LocalPath));
             var pane = vm.TxControls.GuidedQso;
             Button Find(object command) => window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == command);
-            Assert.True(pane.TourPractice);
-            var next = Find(pane.NextTourStepCommand);
+            Assert.True(vm.Tour.First);
+            var next = Find(vm.Tour.NextCommand);
             var roleButtons = window.GetVisualDescendants().OfType<Button>().Where(b => b.Command == pane.RehearseCommand).ToArray();
             Assert.Equal(2, roleButtons.Length);
             for (var step = 1; step <= 5; step++)
             {
-                Assert.Contains($"{step} / 5", pane.TourTitle, StringComparison.Ordinal);
+                Assert.Contains($"{step} / 5", vm.Tour.Heading, StringComparison.Ordinal);
                 CheckVisible(next, window);
                 foreach (var target in roleButtons)
                 {
                     Assert.False(target.IsEffectivelyEnabled);
                     CheckVisible(target, window);
                 }
-                var outlines = window.GetVisualDescendants().OfType<Border>().Where(b => b.Classes.Contains("highlight")).ToArray();
-                Assert.Equal(step == 1 ? 2 : 1, outlines.Length);
-                foreach (var outline in outlines) CheckVisible(Assert.IsType<Button>(outline.Child), window);
+                CheckPopup(window, vm.Tour, step == 1 ? 2 : 1);
                 Click(next, window);
             }
             Assert.False(pane.Touring);
             Assert.Empty(session.TransmitCalls);
-            CheckVisible(Find(pane.ShowTourCommand), window);
+            CheckVisible(Find(vm.Tour.ShowCommand), window);
             void Enter()
             {
                 window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
                 window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
                 Dispatcher.UIThread.RunJobs();
             }
-            Assert.True(Find(pane.ShowTourCommand).IsFocused);
+            Assert.True(Find(vm.Tour.ShowCommand).IsFocused);
             Enter();
             Assert.True(next.IsFocused);
             Enter();
-            Assert.True(pane.TourTemplates);
-            Assert.True(Find(pane.PreviousTourStepCommand).Focus());
+            Assert.Equal("SetTemplates", vm.Tour.Target);
+            Assert.True(Find(vm.Tour.PreviousCommand).Focus());
             Enter();
-            Assert.True(pane.TourPractice);
+            Assert.True(vm.Tour.First);
             Assert.True(next.IsFocused);
-            Assert.True(Find(pane.EndTourCommand).Focus());
+            Assert.True(Find(vm.Tour.EndCommand).Focus());
             Enter();
             Assert.False(pane.Touring);
-            Assert.True(Find(pane.ShowTourCommand).IsFocused);
+            Assert.True(Find(vm.Tour.ShowCommand).IsFocused);
+            Click(help, window);
+            var topic = new Uri(Assert.Single(urls.OpenedUrls));
+            Assert.True(topic.IsFile);
+            Assert.Equal("#guided-qso", topic.Fragment);
+            Assert.Equal("index.html", Path.GetFileName(topic.LocalPath));
             var hints = window.GetVisualDescendants().OfType<ScanlineStudio.UI.Controls.InlineHelp>()
                 .Where(h => h.IsEffectivelyVisible).ToArray();
             Assert.Equal(4, hints.Length);
@@ -382,8 +491,24 @@ public sealed class OperatorWorkflowTests
         }
     }
 
+    private static void CheckPopup(Window window, GuidedTourViewModel tour, int expected)
+    {
+        var overlay = window.GetVisualDescendants().OfType<ScanlineStudio.UI.Controls.TourOverlay>().Single();
+        Assert.True(overlay.IsEffectivelyVisible);
+        Assert.True(overlay.Highlights.Count == expected, $"{tour.Target} has {overlay.Highlights.Count} targets.");
+        var card = Assert.IsType<Border>(overlay.Child);
+        Assert.True(card.Bounds.Height > 60 && card.Bounds.Width > 200, card.Bounds.ToString());
+        Assert.True(new Rect(overlay.Bounds.Size).Contains(card.Bounds));
+        foreach (var rect in overlay.Highlights)
+        {
+            Assert.True(rect.Width > 10 && rect.Height > 10, $"{tour.Target} is clipped at {rect}.");
+            Assert.False(rect.Intersects(card.Bounds), $"{tour.Target} at {rect} overlaps popup {card.Bounds}.");
+        }
+    }
+
     private static void Click(Button button, Window window)
     {
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         var point = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
         window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
         window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);

@@ -49,7 +49,7 @@
                     <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.TxControls.AutoFollowRxMode}" />
                     <TextBlock Classes="IndustryHelpGlyph" Text="{loc:Translate Options.HelpGlyph}" ToolTip.Tip="{loc:Translate Panes.TxControls.AutoFollowRxMode.Help}" />
                 </StackPanel>
-                <Grid ColumnDefinitions="*,*" Margin="0,0,0,2">
+                <Grid x:Name="TxModeChoice" ColumnDefinitions="*,*" Margin="0,0,0,2">
                     <RadioButton Classes="Industry IndustrySeg stretched" Theme="{StaticResource IndustrySegTheme}" GroupName="TxModeAutoManual" IsChecked="{Binding AutoFollowRxMode}" Content="{loc:Translate Panes.TxControls.AutoManualAuto}" />
                     <RadioButton Grid.Column="1" Classes="Industry IndustrySeg stretched" Theme="{StaticResource IndustrySegTheme}" GroupName="TxModeAutoManual" IsChecked="{Binding !AutoFollowRxMode}" Content="{loc:Translate Panes.TxControls.AutoManualManual}" />
                 </Grid>

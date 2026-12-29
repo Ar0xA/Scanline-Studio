@@ -26,7 +26,7 @@ public sealed partial class MainViewModelTests
         var radio = AutoRadio();
         var (main, session, _, _, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC", guidedRadio: radio);
         main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
-        await main.TxControls.GuidedQso.EndTourCommand.ExecuteAsync(null);
+        await main.Tour.EndCommand.ExecuteAsync(null);
         session.IsReceiving = true;
         session.GuidedRigToReturn = GuidedRig.Capture(radio);
         var pane = main.TxControls.GuidedQso;
@@ -64,7 +64,7 @@ public sealed partial class MainViewModelTests
         var (main, session, _, history, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC",
             guidedRadio: radio);
         main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
-        await main.TxControls.GuidedQso.EndTourCommand.ExecuteAsync(null);
+        await main.Tour.EndCommand.ExecuteAsync(null);
         session.IsReceiving = true;
         session.GuidedRigToReturn = GuidedRig.Capture(radio);
         var pane = main.TxControls.GuidedQso;
@@ -85,7 +85,7 @@ public sealed partial class MainViewModelTests
         var (main, session, _, history, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC",
             guidedRadio: radio, guidedDefault: "574");
         main.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
-        await main.TxControls.GuidedQso.EndTourCommand.ExecuteAsync(null);
+        await main.Tour.EndCommand.ExecuteAsync(null);
         session.IsReceiving = true;
         session.GuidedRigToReturn = GuidedRig.Capture(radio);
         var pane = main.TxControls.GuidedQso;
