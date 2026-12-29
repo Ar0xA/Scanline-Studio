@@ -545,6 +545,8 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         (false, false, false) => _localization.GetString("Panes.TxId.Off"),
     };
 
+    public GuidedQsoPaneViewModel GuidedQso { get; }
+
     public TxControlsPaneViewModel(
         ISstvSessionService sstvSession,
         IImageFileLoader imageFileLoader,
@@ -579,6 +581,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         _templateStore = templateStore;
         _imageSourceWriter = imageSourceWriter;
         _readyRackLogger = readyRackLogger;
+        GuidedQso = new(settingsStore, templateStore, preparer, macroTextResolver, localization, logger);
 
         AvailableModes = sstvSession.AvailableModes;
         AvailableTargets = [.. AvailableModes.Select(m => (TxTarget)new SstvTarget(m)), new DrmTarget()];
@@ -2594,6 +2597,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     /// Evicted entries are disposed by <see cref="RecordSentFrame"/> when they are trimmed.</summary>
     public void Dispose()
     {
+        GuidedQso.Dispose();
         _localization.CultureChanged -= OnCultureChanged;
         if (_radioStatus is not null) _radioStatus.PropertyChanged -= OnRadioStatusPropertyChanged;
         _drmEstimateTimer?.Stop();

@@ -23,6 +23,7 @@ public partial class MainViewModel : ViewModelBase
     /// `MainWindow.Tabs.Logbook` (a silent reorder would otherwise switch to the wrong tab with no
     /// compile-time or obvious runtime signal).</summary>
     public const int LogbookTabIndex = 3;
+    public const int GuidedQsoTabIndex = 4;
 
     /// <summary>Same reasoning/guard-test convention as <see cref="LogbookTabIndex"/> (source order
     /// above) -- drives <see cref="OnSelectedTabIndexChanged"/>'s disk/DB reconcile trigger.</summary>

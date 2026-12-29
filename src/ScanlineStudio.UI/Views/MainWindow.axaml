@@ -214,7 +214,7 @@
              Always visible regardless of which tab is active. -->
         <views:RadioHeaderView Grid.Row="1" DataContext="{Binding RadioStatus}" />
 
-        <!-- Fixed Receive/Transmit/Gallery/Logbook tabs (spec/09-ui.md), replacing the former
+        <!-- Fixed Receive/Transmit/Gallery/Logbook/Guided QSO tabs (spec/09-ui.md), replacing the former
              Dock.Avalonia DockControl. Each pane view-model is a plain DI singleton, rendered via
              ContentControl plus the app-wide ViewLocator (same auto-resolution Dock relied on before;
              see ViewLocator.cs's own doc comment).
@@ -1721,6 +1721,9 @@
                         </HeaderedContentControl>
                     </Grid>
                 </Grid>
+            </TabItem>
+            <TabItem Classes="Industry" Header="{loc:Translate MainWindow.Tabs.GuidedQso}">
+                <views:GuidedQsoPaneView DataContext="{Binding TxControls.GuidedQso}" />
             </TabItem>
         </TabControl>
         <!-- Right-aligned status-chip row: new UI surface (design doc §3), none of this existed

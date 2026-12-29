@@ -1,10 +1,10 @@
 # A guided SSTV QSO in Scanline Studio
 
-Design proposal · 29 December 2026 · base `0.9.5-beta` at `007a09b5`
+Implementation plan · 29 December 2026 · base `0.9.5-beta` at `007a09b5`
 
 **Give the operator one next picture to review.** Start with **Call CQ** or **Answer CQ**. Scanline chooses the template, fills it, keeps the contact together across pictures and prepares the next reply. The operator checks the picture, listens for the end of the other station's transmission and presses **Send** each time. Either station can use ordinary SSTV throughout.
 
-[Open the interactive walkthrough](sstv-qso-walkthrough.html) locally to try the five pictures, change a report and compare an ordinary reception with matching or conflicting IDs. It uses fictional exchanges and has no radio connection.
+[Open the interactive walkthrough](sstv-qso-walkthrough.html) locally to try the five pictures, change a report and compare an ordinary reception with matching or conflicting IDs. This early concept alternates between stations. In the app, open **Guided QSO** after Logbook and practice from one station throughout. Practice uses simulated pictures and never transmits or logs.
 
 Build the guided exchange first. Default to **FSK-ID** when answering a CQ. Offer **CW-ID** and **Both** as alternatives. Qualify FSK first, then test CW and the combined transmission separately. Keep normal identification unchanged by default. Offer enhanced transmission only after testing it against existing receivers. A station that receives just the image must be able to finish the entire QSO.
 
@@ -28,40 +28,37 @@ A is PA1ABC. B is DL2XYZ. The reports deliberately differ. Each station reports 
 
 A's log is sent 585, received 574. B's is sent 574, received 585. No report is invented if one is unreadable. Offer **Ask for repeat** via the ordinary editor, or **Keep listening**. A repeat never counts as the next turn.
 
-### Fit the existing four tabs
+### Give Guided QSO its own tab
 
-Follow the [operator review](operator-ui-review.md) and [current window](src/ScanlineStudio.UI/Views/MainWindow.axaml). Keep normal manual operation intact.
+Add **Guided QSO** after **Logbook** in the [fixed window](src/ScanlineStudio.UI/Views/MainWindow.axaml). Keep all existing tab positions and shortcuts. The operator stays at one station for the entire contact. Show a clearly marked practice path alongside the eventual live path.
 
-- **Receive** — add **Answer CQ** to the existing Prepare reply actions. During a contact, show the locked call, expected picture and one action above the current frame metadata. A small list of replies to our CQ uses the existing recent pictures with time, call, source and thumbnail. Never pick the first or strongest caller for the operator. New frames never steal focus or change tabs.
-- **Transmit** — add **Call CQ** and **Set up exchange…** beside the starter shortcuts. While active, use that row for progress, **View RX**, **Change step** and **End QSO**. Reuse QSO Fill for reports and the large canvas for a preview. Use the existing transmit button with a specific label such as **Send report to PA1ABC**. Keep mode, duration including IDs, keying method and global Stop TX visible. On success offer **View RX** and show the expected reply.
+- **Guided QSO** — choose **Call CQ**, **Answer a CQ** or **Templates and reply ID**. Compare the last received picture on the left with the next outgoing picture on the right. Show the contact, step, reports and one primary action. While waiting, keep the last sent picture labelled as such. Show mode, duration including IDs, keying method and global Stop TX before a live send. The operator approves each transmission.
+- **Receive** — offer **Answer CQ** for a selected live picture. For replies to our CQ, list recent candidates in Guided QSO with time, call, source and thumbnail. The operator chooses the station. New frames never steal focus or change tabs.
+- **Transmit** — create and edit layouts in the existing editor. The guided preview loads its own copy and leaves manual work alone.
 - **Gallery** — preserve **Use for reply** as an explicit inset override. A historical picture can supply artwork or start an ordinary manual reply. It cannot satisfy a live turn.
 - **Logbook** — **Review log** opens one editable draft. Keep the existing dirty-draft prompt, explicit Save and single picture link. Offer the primary received frame by default and let the operator change it. Never overwrite manual corrections, save twice on a late 73 or auto-forward a draft.
 
 Example at A after choosing B, with enhanced data available
 
 ```text
-RECEIVE  ·  Waiting for a report               PA1ABC
-DL2XYZ   14:06 UTC   Martin M1   FSK-ID
-To PA1ABC   ·   They gave me 574        [Review reply]
-
-TRANSMIT  ·  3 of 5   Confirm + report   [View RX] [End QSO]
-To DL2XYZ     They gave me [574]          I give them [585]
-              From FSK-ID                Suggested · Edit
-┌─────────────────────────────────────────────────────────┐
-│ DL2XYZ DE PA1ABC              [Their received picture]  │
-│ R 574                    UR RSV 585                     │
-└─────────────────────────────────────────────────────────┘
-Martin M1   ·   Full duration incl. IDs   ·   CAT
-[Change template]   [Change step]   [Send reply to DL2XYZ]
+GUIDED QSO   ·   3 of 5   Confirm + report             [End QSO]
+PA1ABC working DL2XYZ                         14:06 UTC
+Last received picture         Your next picture
+┌──────────────────────────┐  ┌─────────────────────────────┐
+│ PA1ABC DE DL2XYZ         │  │ DL2XYZ DE PA1ABC            │
+│ UR RSV 574               │  │ R 574        UR RSV 585     │
+└──────────────────────────┘  └─────────────────────────────┘
+Received 574 · FSK-ID         I give them [585] · Suggested
+Martin M1   ·   Duration incl. IDs   ·   CAT    [Send to DL2XYZ]
 ```
 
 **Ordinary ID only** shows “DL2XYZ sent this picture. Is it for PA1ABC?” with **For me**, **Another station** and a blank received report. While an ID is pending the operator can already read the picture and type a call. A matching enhanced frame can fill and prepare in the background. A disagreement shows the two readings alongside the picture and requires **Use picture / correct fields**. Never silently replace a typed value.
 
-Use compact rows, text alongside colour, keyboard focus in reading order and no default Enter-to-transmit. Collapse details before shrinking the pictures. Check both locales at 1280 × 720, normal and Large. Keep identification switches in Options → Identification. No new permanent pane or fifth tab.
+Use compact rows, text alongside colour, keyboard focus in reading order and no default Enter-to-transmit. Collapse details before shrinking the pictures. Check both locales at 1280 × 720, normal and Large. Keep station-wide identification switches in Options → Identification. The reply preference belongs to Guided QSO.
 
 ### Choose how to answer
 
-In **Set up exchange**, show **Reply ID** with three choices. Start on **FSK-ID** for a new responder profile. Remember the choice for both responder pictures, the report and the closing 73. Show it beside the outgoing preview so the operator can change it for this contact. Receiving CW or both IDs never changes that preference. The caller’s own CQ settings remain independent.
+In **Templates and reply ID**, show **Reply ID** with three choices. Start on **FSK-ID** for a new responder profile. Remember the choice for both responder pictures, the report and the closing 73. Show it beside the outgoing preview so the operator can change it for this contact. Receiving CW or both IDs never changes that preference. The caller’s own CQ settings remain independent.
 
 | Reply ID | What the responder sends | When to choose it |
 |---|---|---|
@@ -73,7 +70,7 @@ Show the effective outgoing ID, whether extra exchange data will be sent, and to
 
 ### Set up once
 
-Show five thumbnail rows in **Set up exchange** in on-air order. Each has a role, saved template, **Choose**, **Edit a copy** and a preview with sample data. Show which rows I send as caller (1, 3, 5) or responder (2, 4). Allow one saved layout for multiple rows. Include a switch to offer the last 73 and a report preference. A dry run previews both sides without keying.
+Show five thumbnail rows in **Templates and reply ID** in on-air order. Each has a role, saved template, **Choose**, **Edit a copy** and a preview with sample data. Show which rows I send as caller (1, 3, 5) or responder (2, 4). Allow one saved layout for multiple rows. Include a switch to offer the last 73 and a report preference. A dry run previews both sides without keying.
 
 | Slot | Required visible information | Initial layout |
 |---|---|---|
@@ -191,7 +188,7 @@ The September project review ruled out bundling the old AGPL version and dropped
 
 | Slice | Work | Evidence to move on |
 |---|---|---|
-| 1 · Guided cards | In Application, add a pure exchange state machine with caller and responder paths. In UI, add a dispatcher-owned view model, setup and dry run using [MainViewModel.Workflow](src/ScanlineStudio.UI/ViewModels/MainViewModel.Workflow.cs), [starter designs](src/ScanlineStudio.Application/DefaultTemplateSeeder.cs) and [PrepareReply](src/ScanlineStudio.UI/ViewModels/TxImageEditorPaneViewModel.Reply.cs). | Both roles finish with ID decoding off. Changing templates preserves fields. Normal manual TX, dirty work and default settings survive. |
+| 1 · Guided cards | In Application, add a pure exchange state machine with caller and responder paths. In UI, add a dispatcher-owned view model, setup and dry run in [GuidedQsoPaneView](src/ScanlineStudio.UI/Views/GuidedQsoPaneView.axaml). Use [built-in cards](src/ScanlineStudio.Application/QsoCardLayout.cs) or saved layouts. | Both roles finish with ID decoding off. Changing templates preserves fields. Normal manual TX, dirty work and default settings survive. |
 | 2 · Live exchange | Connect live candidates, report provenance, approved sends, recovery and [one log draft](src/ScanlineStudio.UI/ViewModels/LogbookPaneViewModel.Contact.cs). Add measured suggestions separately as evidence permits. | Wrong station, stopped TX, late IDs, conflicting values, old files, resends and unsaved log edits cannot change the confirmed exchange. |
 | 3 · Interoperability lab | Specify both formats, exact timing budget and test vectors. Test RX-only parsing and WAV-only TX before enabling any new RF path. Run the decoder trial. | Independent captures and implementations agree. Publish the experimental specification, compatibility matrix and failures. |
 | 4 · Opt-in enhanced operation | Pass immutable per-send options through Application to the existing encoder. Reuse playback, cancellation and PTT safety. Add EN/DE settings, help and recovery messages. | Two-station tests in both roles, with mixed software, each channel separately and both together. Leave any failing combination unavailable. |

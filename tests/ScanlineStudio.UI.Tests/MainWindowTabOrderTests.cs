@@ -104,6 +104,15 @@ public sealed partial class MainWindowTabOrderTests
     }
 
     [Fact]
+    public void GuidedQsoFollowsTheExistingFourTabs()
+    {
+        var path = Path.Combine(FindUiSourceDirectory(), "Views", "MainWindow.axaml");
+        var headers = TabItemHeaderRegex().Matches(File.ReadAllText(path)).Select(m => m.Groups[1].Value).ToArray();
+        Assert.Equal(4, ViewModels.MainViewModel.GuidedQsoTabIndex);
+        Assert.Equal("MainWindow.Tabs.GuidedQso", headers[ViewModels.MainViewModel.GuidedQsoTabIndex]);
+    }
+
+    [Fact]
     public void HelpMenu_UserGuide_IsLocalizedAndBoundToItsCommand()
     {
         var uiSourceDirectory = FindUiSourceDirectory();

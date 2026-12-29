@@ -1,0 +1,19 @@
+using System.Text.Json.Serialization;
+
+namespace ScanlineStudio.UI.Settings;
+
+public enum ReplyIdentification { Fsk, Cw, Both }
+
+public sealed record GuidedQsoSettings
+{
+    public const string SectionKey = "GuidedQso";
+    public ReplyIdentification ReplyId { get; init; }
+    public string? Cq { get; init; }
+    public string? Report { get; init; }
+    public string? ConfirmAndReport { get; init; }
+    public string? ConfirmAndClose { get; init; }
+    public string? Final73 { get; init; }
+}
+
+[JsonSerializable(typeof(GuidedQsoSettings))]
+public sealed partial class GuidedQsoSettingsJsonContext : JsonSerializerContext;

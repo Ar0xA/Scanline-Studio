@@ -177,6 +177,57 @@ public sealed class OperatorWorkflowTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData("en")]
+    [InlineData("de")]
+    public async Task GuidedQsoTabRehearsesAReplyInTheMainWindow(string language)
+    {
+        var original = App.Services;
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        await locale.SetCultureAsync(CultureInfo.GetCultureInfo(language));
+        using var services = new ServiceCollection().AddSingleton<ILocalizationService>(locale).BuildServiceProvider();
+        App.Services = services;
+        MainWindow? window = null;
+        try
+        {
+            App.ApplyFontScale(AppFontScale.Large);
+            var session = new FakeSstvSessionService { AvailableModes = [RealWindowTestSupport.TestMode] };
+            var vm = CreateMain(session, locale, services, new FakeTemplateStore(), realImages: true);
+            window = new MainWindow { Width = 1280, Height = 720, DataContext = vm };
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            vm.SelectedTabIndex = MainViewModel.GuidedQsoTabIndex;
+            Dispatcher.UIThread.RunJobs();
+            var pane = vm.TxControls.GuidedQso;
+            Button Find(object command) => window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == command);
+            CheckVisible(Find(pane.SetupCommand), window);
+            Click(Find(pane.SetupCommand), window);
+            Assert.True(pane.InSetup);
+            CheckVisible(Find(pane.SaveSetupCommand), window);
+            Click(Find(pane.SaveSetupCommand), window);
+            Assert.True(pane.Idle);
+            var start = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "PracticeResponder");
+            CheckVisible(start, window);
+            Click(start, window);
+            Assert.Equal(QsoTurn.Report, pane.Turn);
+            Assert.NotNull(pane.Incoming);
+            Assert.NotNull(pane.Outgoing);
+            Assert.Null(pane.Problem);
+            CheckVisible(Find(pane.AdvanceCommand), window);
+            Click(Find(pane.AdvanceCommand), window);
+            Assert.Equal(QsoTurn.ConfirmAndReport, pane.Turn);
+            Assert.Empty(session.TransmitCalls);
+        }
+        finally
+        {
+            if (window?.IsVisible == true) window.Close();
+            Dispatcher.UIThread.RunJobs();
+            App.ApplyFontScale(AppFontScale.Normal);
+            App.Services = original;
+        }
+    }
+
     private static void Click(Button button, Window window)
     {
         var point = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
@@ -193,7 +244,7 @@ public sealed class OperatorWorkflowTests
         Assert.InRange(bottom.Y, 1, window.ClientSize.Height);
     }
 
-    private static MainViewModel CreateMain(FakeSstvSessionService session, ILocalizationService locale, IServiceProvider services, FakeTemplateStore templates)
+    private static MainViewModel CreateMain(FakeSstvSessionService session, ILocalizationService locale, IServiceProvider services, FakeTemplateStore templates, bool realImages = false)
     {
         var store = new FakeSettingsStore();
         var history = new FakeReceiveHistoryStore();
@@ -209,7 +260,8 @@ public sealed class OperatorWorkflowTests
                 new FakeClipboardImageService(), NullLogger<ImageViewerWindowViewModel>.Instance,
                 new FakeRxAudioAutoSaver(), new FakeRxStationIdAttacher()),
             new TxControlsPaneViewModel(session, new FakeImageFileLoader(), new FakeStockImageLibrary(),
-                new FakeTransmitImagePreparer(), picker, locale, store, radio, new MacroTextResolver(),
+                realImages ? new Core.Imaging.TransmitImagePreparer(RealWindowTestSupport.FontPath) : new FakeTransmitImagePreparer(),
+                picker, locale, store, radio, new MacroTextResolver(),
                 NullLogger<TxControlsPaneViewModel>.Instance, NullLogger<TxImageEditorPaneViewModel>.Instance,
                 session.ReceivedImage, history, templates, new FakeImageSourceWriter(), NullLogger<ReadyRackViewModel>.Instance),
             new LogbookPaneViewModel(log, picker, session, locale, history, NullLogger<LogbookPaneViewModel>.Instance),
