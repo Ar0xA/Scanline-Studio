@@ -10,18 +10,19 @@ Implementation plan · 29 December 2026 · base `0.9.5-beta` at `007a09b5`
 
 On the first visit without saved Guided QSO settings, a five-step tour highlights the two simulation buttons, templates, calling CQ, answering and automatic TX. **Skip tour** and **Finish tour** remember the choice independently of the card setup. **Take a tour** replays it from the start screen. The **[?]** buttons support hover, click and keyboard activation. A tour cannot start a real or simulated contact.
 
-### Suggested tours for the other screens
+### Tours on all five tabs
 
-Three simulated reviews covered a first-time operator, a returning MMSSTV operator and keyboard or large-text use. These are design proposals pending operator testing. Only the Guided QSO tour is implemented.
+Choose **Help → Tour this tab**. Each popup points to the actual controls. Use **Next**, **Back** or **Esc**. To restart any tour, choose **Options → General → Guided tours**, pick a tab and select **Save and run tour**. This saves the other changes in Options too. To see the tour later, tick **Show the tour next time I open this tab** and save. Skip or finish clears that tab’s reminder.
 
-| Priority | Task | How the operator knows it worked |
-| --- | --- | --- |
-| 1 | Receive a first picture | Choose an audio input, check levels, and verify **Listening**. A moving waterfall can coexist with paused decoding. Show **Resume SSTV** and offer a WAV example. |
-| 2 | Prepare a reply | Check **Their call**, choose **Prepare reply**, then **Reply + picture**. Verify the callsign, picture and report on Transmit. End at preview with **Stop TX** identified. |
-| 3 | Reuse a Gallery picture | Explain how **Use for reply** changes the picture while keeping the recipient and how **Insert as inset** adds a copy. Verify the call and UTC. |
-| 4 | Log a contact | Review the draft, sent and received reports, station and linked picture. Leave Save to the operator. |
+| Tab | What the arrows show |
+| --- | --- |
+| Receive | Listening, incoming picture, sender’s callsign and preparing a reply |
+| Transmit | SSTV mode, reply layout, preview and the transmit button |
+| Gallery | Search, picture details, using a picture for a reply and adding an inset |
+| Guided QSO | Simulations, templates, calling, answering and automatic TX |
+| Logbook | Search, contact draft, sent and received reports and saving |
 
-Offer these by task in Help and from the relevant tab. Keep the controls available for stopping radio activity. Do not start a tour automatically during reception of a picture, tuning, transmission or an armed contact.
+The radio header stays accessible. The other four tabs start with reminders off. Automatic tours wait for a later visit if an image is being decoded, the radio is tuning or transmitting, or automatic TX is armed. The preferences are stored per tab in `TabTours`. An existing `GuidedQsoTourSeen` preference is respected until a new choice is saved.
 
 ## Template setup and automatic TX
 

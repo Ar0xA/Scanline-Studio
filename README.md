@@ -13,6 +13,9 @@ OmniRig (Windows-only) for frequency and PTT. Also built: RX history + logbook (
 ADIF UDP forwarding to GridTracker2/N1MM/Log4OM), QRZ lookup, a waterfall/spectrum display, and an
 Options dialog covering audio devices, CAT backends, and station identification (CW-ID/FSK, NR/RST).
 
+Choose **Help → Tour this tab** on any of the five main tabs for a walkthrough with arrows.
+In **Options → General → Guided tours**, select a tab to run its tour now or show it on the next visit.
+
 ## Guided SSTV contacts
 
 Open **Guided QSO** between Gallery and Logbook. Select **Take a tour** or open any **[?]**
