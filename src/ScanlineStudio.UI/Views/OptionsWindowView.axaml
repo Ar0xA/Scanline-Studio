@@ -53,7 +53,7 @@
                                               HorizontalAlignment="Stretch">
                                         <ComboBox.ItemTemplate>
                                             <DataTemplate x:DataType="sys:CultureInfo">
-                                                <TextBlock Text="{Binding DisplayName}" />
+                                                <TextBlock Text="{Binding NativeName}" />
                                             </DataTemplate>
                                         </ComboBox.ItemTemplate>
                                     </ComboBox>

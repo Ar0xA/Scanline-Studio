@@ -49,13 +49,14 @@
   }
 
   function performSearch(searchIndex, query, limit = 12) {
-    const terms = normalized(query).split(/\s+/).filter(Boolean);
+    const phrase = normalized(query);
+    const terms = phrase.split(/\s+/).filter(Boolean);
     if (terms.length === 0) {
       return { terms, matches: [] };
     }
 
     const matches = searchIndex
-      .map((entry) => ({ entry, score: scoreEntry(entry, terms) }))
+      .map((entry) => ({ entry, score: entry.titleNormalized === phrase ? Infinity : scoreEntry(entry, terms) }))
       .filter((match) => match.score > 0)
       .sort((left, right) => right.score - left.score || left.entry.documentOrder - right.entry.documentOrder)
       .slice(0, limit)

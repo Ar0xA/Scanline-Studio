@@ -109,3 +109,14 @@ Check the two feedback templates as well as Help. Keep form field names, values,
 and script placeholders intact. Test the form without submitting it. Keep the website's English help
 body and shared search script in sync with the packaged originals. Preserve the website's canonical
 URL and icons. Test search in the language's own script and check large text at 1280 × 720.
+
+Run `node assets/check-locales.mjs` to check the shipped language files, format items,
+form fields and runtime placeholders. Run `node assets/help/check-help.mjs` to check guide
+structure, links and search. The host packaging tests verify the five FSK vectors in every
+shipped guide. The UI font tests exercise the operator workflow at both text sizes.
+
+Translations added for French, Brazilian Portuguese, Japanese, Simplified Chinese, Russian,
+Italian, Polish, Spanish and Indonesian are machine-assisted drafts with targeted terminology
+and layout review. Before a release, ask operators fluent in each language to check the guide,
+technical settings and radio controls. Keep the English protocol reference available when
+implementing or testing the experimental packet format.

@@ -22,10 +22,19 @@ namespace ScanlineStudio.UI.FontTests;
 
 public sealed class OperatorWorkflowTests
 {
+    public static IEnumerable<object[]> LanguageScales()
+    {
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        foreach (var culture in locale.AvailableCultures)
+        {
+            yield return [culture.Name, AppFontScale.Normal];
+            yield return [culture.Name, AppFontScale.Large];
+        }
+    }
+
     [AvaloniaTheory]
-    [InlineData("en", AppFontScale.Normal)]
-    [InlineData("en", AppFontScale.Large)]
-    [InlineData("de", AppFontScale.Large)]
+    [MemberData(nameof(LanguageScales))]
     public async Task ReplyFromReceiveKeepsSendControlsVisible(string language, AppFontScale scale)
     {
         var original = App.Services;
@@ -180,10 +189,7 @@ public sealed class OperatorWorkflowTests
     }
 
     [AvaloniaTheory]
-    [InlineData("en", AppFontScale.Normal)]
-    [InlineData("de", AppFontScale.Normal)]
-    [InlineData("en", AppFontScale.Large)]
-    [InlineData("de", AppFontScale.Large)]
+    [MemberData(nameof(LanguageScales))]
     public async Task GuidedQsoTabRehearsesAReplyInTheMainWindow(string language, AppFontScale scale)
     {
         var original = App.Services;
@@ -299,6 +305,11 @@ public sealed class OperatorWorkflowTests
     {
         var bottom = button.TranslatePoint(new Point(button.Bounds.Width, button.Bounds.Height), window)!.Value;
         Assert.True(button.IsEffectivelyVisible && button.Bounds.Height > 0);
+        foreach (var label in button.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible))
+        {
+            Assert.True(label.TextLayout.Width <= label.Bounds.Width + 1,
+                $"Clipped button '{label.Text}' needs {label.TextLayout.Width} but has {label.Bounds.Width}.");
+        }
         Assert.InRange(bottom.X, 1, window.ClientSize.Width);
         Assert.InRange(bottom.Y, 1, window.ClientSize.Height);
     }

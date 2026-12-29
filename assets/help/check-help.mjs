@@ -140,7 +140,7 @@ if (searchEngine) {
   for (const word of ["Fréquence", "受信", "慢扫描", "Приём", "Łączność"]) {
     if (!searchEngine.normalized(word)) fail(`Search discarded "${word}".`);
   }
-  const searchIndex = englishGuide.topics.map((topic, documentOrder) => {
+  const buildIndex = (guide) => guide.topics.map((topic, documentOrder) => {
     const body = topic.html.replace(/<[^>]+>/g, " ");
     return {
       ...topic,
@@ -152,6 +152,15 @@ if (searchEngine) {
     };
   });
 
+  for (const guide of checked) {
+    const index = buildIndex(guide);
+    const guided = index.find((topic) => topic.id === "guided-qso");
+    if (!guided || searchEngine.performSearch(index, guided.title).matches[0]?.id !== guided.id) {
+      fail(`[${guide.code}] Searching for the Guided QSO title should open the operator guide first.`);
+    }
+  }
+
+  const searchIndex = buildIndex(englishGuide);
   const searchExpectations = new Map([
     ["cat ptt", "radio-cat"],
     ["slanted image", "troubleshooting"],
