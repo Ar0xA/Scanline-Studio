@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Segnala un errore — Scanline Studio</title>
+  <style>
+{{FORM_STYLE}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Segnala un errore</h1>
+  <p class="lead">Dicci cosa è andato storto in Scanline Studio. I campi contrassegnati con * sono obbligatori.</p>
+
+  <form id="form">
+    <input type="hidden" name="subject" value="Scanline Studio bug report">
+    <input type="hidden" name="from_name" value="Scanline Studio bug form">
+    <input type="hidden" name="form_type" value="bug">
+    <input type="hidden" name="app_version" value="{{APP_VERSION}}">
+    <input type="hidden" name="operating_system" value="{{OS}}">
+    <input type="hidden" name="runtime" value="{{RUNTIME}}">
+    <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off">
+
+    <label for="summary" class="req">Riepilogo breve</label>
+    <input type="text" id="summary" name="summary" maxlength="150" required placeholder="Ad esempio: l'immagine Robot 36 viene spostata a destra">
+
+    <label for="area" class="req">Quale parte della domanda?</label>
+    <select id="area" name="area" required>
+      <option value="">Seleziona…</option>
+      <option value="Receive / decode">Ricevi / decodifica</option>
+      <option value="Transmit">Trasmissione</option>
+      <option value="Template editor">Editor modelli</option>
+      <option value="Radio / CAT control">Radio / controllo CAT</option>
+      <option value="Audio devices / levels">Dispositivi audio / livelli</option>
+      <option value="Logbook">Log</option>
+      <option value="Options">Opzioni</option>
+      <option value="Installation / startup">Installazione / avvio</option>
+      <option value="Other">Altro</option>
+    </select>
+
+    <label for="mode">Modalità SSTV <span class="hint">(se è importante)</span></label>
+    <input type="text" id="mode" name="sstv_mode" maxlength="60" placeholder="Ad esempio: Scottie 1, PD120">
+
+    <label for="steps" class="req">Che cosa hai fatto? <span class="hint">Passi per farlo accadere di nuovo</span></label>
+    <textarea id="steps" name="steps" maxlength="4000" required placeholder="1. …
+2. …
+3. …"></textarea>
+
+    <label for="expected">Cosa ti aspettavi di succedere?</label>
+    <textarea id="expected" name="expected" maxlength="2000"></textarea>
+
+    <label for="actual" class="req">Cos'e' successo invece?</label>
+    <textarea id="actual" name="actual" maxlength="4000" required></textarea>
+
+    <fieldset>
+      <legend>Quante volte succede?</legend>
+      <label><input type="radio" name="frequency" value="Every time"> Ogni volta</label>
+      <label><input type="radio" name="frequency" value="Sometimes"> A volte.</label>
+      <label><input type="radio" name="frequency" value="Once"> Una volta</label>
+    </fieldset>
+
+    <label for="log">Estratto di registro <span class="hint">(opzionale — Aiuto → Aprire il registro delle applicazioni. Rivedere prima: può contenere percorsi, nominativi e nomi host.)</span></label>
+    <textarea id="log" name="log_excerpt" class="log" maxlength="8000"></textarea>
+
+    <label for="other">Qualcos'altro?</label>
+    <textarea id="other" name="anything_else" maxlength="2000"></textarea>
+
+    <label for="name">Nome o nominativo <span class="hint">(facoltativo)</span></label>
+    <input type="text" id="name" name="name" maxlength="80">
+
+    <label class="check"><input type="checkbox" id="contact" name="contact_ok" value="Yes"> Possiamo contattarti via e-mail su questo rapporto?</label>
+    <div id="emailBlock" hidden>
+      <label for="email" class="req">Indirizzo email</label>
+      <input type="email" id="email" name="email" maxlength="120" disabled>
+    </div>
+
+    <dl class="details">
+      <dt>Inviato a</dt><dd>web3forms.com, che inoltra il tuo rapporto allo sviluppatore Scanline Studio via e-mail. È richiesta una connessione internet.</dd>
+      <dt>Inviato anche</dt><dd>Versione app {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
+    </dl>
+
+    <button type="submit" id="submit">Invia rapporto</button><span id="result" role="status" data-sending="Invio…" data-ok="Grazie — la sua relazione è stata inviata." data-error="Invio fallito:" data-offline="Non poteva raggiungere web3forms.com. Controlla la tua connessione internet e riprova."></span>
+  </form>
+</main>
+<script>
+  window.ScanlineFeedback = { subjectPrefix: "Scanline Studio bug: ", subjectField: "summary" };
+</script>
+<script>
+{{FORM_SCRIPT}}
+</script>
+</body>
+</html>
