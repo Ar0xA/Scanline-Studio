@@ -10,7 +10,7 @@ public enum GuidedChannelState { Unknown, Busy, Listening, Ready, Invalid }
 /// The UI samples the latest status. A missed busy indication still resets the quiet interval.</summary>
 public sealed class GuidedChannelWatch : IDisposable
 {
-    private static readonly TimeSpan Gap = TimeSpan.FromSeconds(1);
+    internal static readonly TimeSpan Gap = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan Quiet = TimeSpan.FromSeconds(5);
     private readonly object _gate = new();
     private readonly IRadioSessionService _radio;
@@ -23,12 +23,14 @@ public sealed class GuidedChannelWatch : IDisposable
     private long _sequence;
     private long _turn;
     private long _lastInput;
+    private long _interruptions;
+    private long Interruptions => (_session as SstvSessionService)?.InputInterruptions ?? 0;
     private long? _inputAt;
     private long Input => (_session as SstvSessionService)?.LiveInputTimestamp ?? 0;
     // A delayed CAT callback must not make old decoder input appear fresh.
-    private bool FreshInput(long now) => _session is not SstvSessionService ||
+    private bool FreshInput(long now) => _session is not SstvSessionService service ||
         (_inputAt is { } at && _clock.GetElapsedTime(at, now) <= Gap &&
-         System.Diagnostics.Stopwatch.GetElapsedTime(_lastInput) <= Gap);
+         service.InputClock.GetElapsedTime(_lastInput) <= Gap);
     private long _capture;
     private long? _controlRevision;
     private RadioState? _accepted;
@@ -93,6 +95,7 @@ public sealed class GuidedChannelWatch : IDisposable
             if (_waiting || _invalid) throw new InvalidOperationException("Automatic transmission is unavailable.");
             _turn++;
             _lastInput = Input;
+            _interruptions = Interruptions;
             _inputAt = null;
             _sequence = sequence;
             _capture = capture;
@@ -129,6 +132,13 @@ public sealed class GuidedChannelWatch : IDisposable
                 if (at <= _after || gap <= TimeSpan.Zero || age < TimeSpan.Zero || age > Gap) return;
             }
             var input = Input;
+            var interruptions = Interruptions;
+            if (_interruptions != interruptions)
+            {
+                _quietSince = null;
+                if (_sealed != null) _invalid = true;
+                _interruptions = interruptions;
+            }
             if (input != _lastInput)
             {
                 _lastInput = input;
@@ -163,6 +173,11 @@ public sealed class GuidedChannelWatch : IDisposable
         lock (_gate)
         {
             if (_invalid || !_waiting || (generation != null && generation != _turn)) return GuidedChannelState.Invalid;
+            if (_interruptions != Interruptions)
+            {
+                _quietSince = null;
+                return paused ? GuidedChannelState.Invalid : GuidedChannelState.Unknown;
+            }
             if (decoding)
             {
                 _quietSince = null;

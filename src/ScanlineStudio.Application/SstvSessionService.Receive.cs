@@ -236,6 +236,9 @@ public sealed partial class SstvSessionService
         }
     }
 
+    internal TimeProvider InputClock { get; init; } = TimeProvider.System;
+    private long _inputInterruptions;
+    internal long InputInterruptions => Interlocked.Read(ref _inputInterruptions);
     private long _liveInputTimestamp;
     internal long LiveInputTimestamp => Interlocked.Read(ref _liveInputTimestamp);
     private long _captureGeneration;

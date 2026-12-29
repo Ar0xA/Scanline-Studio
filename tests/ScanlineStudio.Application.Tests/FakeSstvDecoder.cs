@@ -203,6 +203,8 @@ internal sealed class FakeSstvDecoder : ISstvDecoder, ISstvDecoderMaintenance, I
     /// <see cref="ThrowOnPush"/>, just a callback instead of an exception.</summary>
     public Action<ReadOnlyMemory<float>>? OnPushSamples { get; set; }
 
+    public SstvModeDefinition? ActiveReceiveMode { get; set; }
+
     public void PushSamples(ReadOnlyMemory<float> samples)
     {
         PushedSamples.Add(samples);

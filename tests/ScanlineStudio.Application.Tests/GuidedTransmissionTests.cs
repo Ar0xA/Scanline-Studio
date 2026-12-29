@@ -45,15 +45,18 @@ public sealed class GuidedTransmissionTests
     [InlineData("expired")]
     [InlineData("tuned-away")]
     [InlineData("rx-restart")]
+    [InlineData("input-gap")]
+    [InlineData("decoder-active")]
+    [InlineData("paused-between-polls")]
     [InlineData("stalled")]
     public async Task AutomaticRequiresFreshContinuousQuietThroughPtt(string scenario)
     {
-        var h = new Station(true, false, false, scenario is "queued-timeout" or "off-timeout" ? TimeSpan.FromMilliseconds(350) : null);
+        var clock = new MeterClock();
+        var h = new Station(true, false, false, scenario is "queued-timeout" or "off-timeout" ? TimeSpan.FromMilliseconds(350) : null, clock);
         await using var service = h.Session;
         using var cts = new CancellationTokenSource();
         using var states = new System.Reactive.Subjects.Subject<RadioState>();
         using var connections = new System.Reactive.Subjects.Subject<RadioConnectionEvent>();
-        var clock = new MeterClock();
         h.Radio.StateChanges = states;
         h.Radio.ConnectionEvents = connections;
         h.Radio.Capabilities = RadioCapabilities.PttControl | RadioCapabilities.SignalMeter;
@@ -152,6 +155,30 @@ public sealed class GuidedTransmissionTests
             case "expired": h.Devices.OnRefreshAsync = () => { for (var i = 0; i < 5; i++) Observe(); }; break;
             case "reconnect": connections.OnCompleted(); break;
             case "tuned-away": Observe(frequency: 14233000); Observe(); break;
+            case "input-gap":
+                for (var i = 0; i < 3; i++)
+                {
+                    clock.Advance(300);
+                    var state = h.Radio.LastKnownState!.Value with { ObservedAt = clock.GetUtcNow() };
+                    h.Radio.LastKnownState = state;
+                    states.OnNext(state);
+                }
+                Observe();
+                Assert.Equal(GuidedChannelState.Listening, watch.Status);
+                break;
+            case "decoder-active":
+                h.Decoder.ActiveReceiveMode = mode;
+                Observe();
+                h.Decoder.ActiveReceiveMode = null;
+                Observe();
+                Assert.Equal(GuidedChannelState.Listening, watch.Status);
+                break;
+            case "paused-between-polls":
+                service.SetAutoDetectPaused(true);
+                service.SetAutoDetectPaused(false);
+                Observe();
+                Assert.Equal(GuidedChannelState.Listening, watch.Status);
+                break;
             case "stalled":
                 for (var i = 0; i < 6; i++)
                 {
@@ -198,9 +225,10 @@ public sealed class GuidedTransmissionTests
             InputDevices = [new AudioDeviceInfo("in", "Capture", 1, 0, [11025])],
             OutputDevices = [new AudioDeviceInfo("out", "Playback", 0, 1, [11025])],
         };
+        public FakeSstvDecoder Decoder { get; } = new() { SampleRate = 11025 };
         public SstvSessionService Session { get; }
 
-        public Station(bool fsk, bool cw, bool realEncoder, TimeSpan? timeout = null)
+        public Station(bool fsk, bool cw, bool realEncoder, TimeSpan? timeout = null, TimeProvider? clock = null)
         {
             var settings = new FakeSettingsStore
             {
@@ -218,10 +246,11 @@ public sealed class GuidedTransmissionTests
                     }, StationIdSettingsJsonContext.Default.StationIdSettings),
             };
             Session = new SstvSessionService(Audio, Devices, new FakeAudioDeviceMuteQuery(), settings,
-                new FakeSstvDecoder { SampleRate = 11025 },
+                Decoder,
                 realEncoder ? new AnalogFmSstvEncoder(11025) : new FakeSstvEncoder(),
                 new MacroTextResolver(), new FakeWaterfallSource(), new FakeReceivedImageBuffer(), Radio,
-                new FakeCwIdDecoder(), NullLogger<SstvSessionService>.Instance, timeout, null, null, null);
+                new FakeCwIdDecoder(), NullLogger<SstvSessionService>.Instance, timeout, null, null, null)
+                { InputClock = clock ?? TimeProvider.System };
         }
     }
 

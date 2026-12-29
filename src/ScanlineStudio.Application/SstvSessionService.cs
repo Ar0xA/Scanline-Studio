@@ -320,12 +320,22 @@ public sealed partial class SstvSessionService : ISstvSessionService
                     return;
                 }
 
+                // Remember an interruption even if audio resumes between CAT observations.
+                // Publish the discontinuity before the next heartbeat, with no UI dispatch.
+                var wasDecoding = _decoder.ActiveReceiveMode != null;
                 PushSamplesToDecoder(samples, fromFile: false);
-                // One atomic heartbeat for automatic Guided QSO. Never wait for CAT or UI here.
-                if (!samples.IsEmpty) Interlocked.Exchange(ref _liveInputTimestamp, System.Diagnostics.Stopwatch.GetTimestamp());
+                if (!samples.IsEmpty)
+                {
+                    var now = InputClock.GetTimestamp();
+                    if (wasDecoding || _decoder.ActiveReceiveMode != null ||
+                        InputClock.GetElapsedTime(LiveInputTimestamp, now) > GuidedChannelWatch.Gap)
+                        Interlocked.Increment(ref _inputInterruptions);
+                    Interlocked.Exchange(ref _liveInputTimestamp, now);
+                }
             }
             catch (Exception ex)
             {
+                Interlocked.Increment(ref _inputInterruptions);
                 // Deliberately swallowed here, not rethrown into the audio engine's own forwarder
                 // (which has no exception isolation of its own -- see IWaterfallSource's doc
                 // comment) -- silently continuing beats corrupting the other fan-out target or
@@ -512,6 +522,7 @@ public sealed partial class SstvSessionService : ISstvSessionService
     /// untouched either way.</summary>
     public void SetAutoDetectPaused(bool paused)
     {
+        if (paused != _autoDetectPaused) Interlocked.Increment(ref _inputInterruptions);
         if (paused)
         {
             _decoder.RequestAbandonReception();
