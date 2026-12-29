@@ -18,16 +18,31 @@ public sealed class GuidedPicture : ObservableObject
     internal ReceiveHistoryEntry? Entry { get; set; }
     internal string? Fsk { get; private set; }
     internal string? Cw { get; private set; }
-    public bool Conflict => Fsk != null && Cw != null && Fsk != Cw;
+    internal QsoCard? CwCard { get; private set; }
+    private bool _inconsistent;
+    public bool Conflict => _inconsistent || (Fsk != null && Cw != null && Fsk != Cw);
     public string? Suggested => Conflict ? null : Fsk ?? Cw;
     public string Label => _strings.GetString("GuidedQso.Picture", Entry?.ReceivedAt.UtcDateTime.ToString("HH:mm:ss",
         System.Globalization.CultureInfo.InvariantCulture) ?? "", Mode, Fsk ?? "—", Cw ?? "—");
 
-    internal void Identify(string call, bool cw)
+    internal void Identify(string? call, string? cwText)
     {
-        if (!GuidedQso.IsCall(call)) return;
-        if (cw) Cw = call.ToUpperInvariant();
-        else Fsk = call.ToUpperInvariant();
+        var normalized = call?.ToUpperInvariant();
+        if (cwText != null)
+        {
+            var parsed = GuidedCw.Parse(cwText);
+            if (parsed != null && normalized != null && parsed.From != normalized) _inconsistent = true;
+            if (CwCard != null && parsed != null && CwCard != parsed) _inconsistent = true;
+            CwCard = parsed;
+            normalized ??= parsed?.From;
+            if (Cw != null && normalized != null && Cw != normalized) _inconsistent = true;
+            if (GuidedQso.IsCall(normalized)) Cw = normalized;
+        }
+        else if (GuidedQso.IsCall(normalized))
+        {
+            if (Fsk != null && Fsk != normalized) _inconsistent = true;
+            Fsk = normalized;
+        }
         OnPropertyChanged(nameof(Label));
     }
 }
@@ -59,9 +74,9 @@ public sealed class GuidedInbox
         _starts.Add(new(sequence, epoch, mode, _strings));
     }
 
-    internal void Identify(long sequence, string? call, bool cw)
+    internal void Identify(long sequence, string? call, string? cwText = null)
     {
-        if (call != null) Find(sequence)?.Identify(call, cw);
+        if (call != null || cwText != null) Find(sequence)?.Identify(call, cwText);
     }
 
     internal void Recorded(ReceiveHistoryEntry entry)

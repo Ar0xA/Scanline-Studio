@@ -120,6 +120,8 @@
                     <Button Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                             Content="{loc:Translate GuidedQso.Open}" Command="{Binding LoadPictureCommand}"/>
                 </Grid>
+                <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsVisible="{Binding CanUseCw}"
+                        Content="{Binding CwOfferLabel}" Command="{Binding UseCwCommand}"/>
                 <Grid IsVisible="{Binding Reading}" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
                     <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.From}" VerticalAlignment="Center"/>
                     <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding SenderCall, Mode=TwoWay}"/>

@@ -1887,7 +1887,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     {
         // fsk_cwid.md A4: logged first, unconditionally -- see AddStationHeard's own doc comment for
         // why this runs before the stale-guard/self-filter checks below.
-        GuidedInbox?.Identify(info.ReceptionSequence, info.Callsign, cw: false);
+        GuidedInbox?.Identify(info.ReceptionSequence, info.Callsign);
         AddStationHeard(
             info switch
             {
@@ -2043,7 +2043,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         // (not split into a separate row for info.Callsign) -- unlike FSK's callsign packet and
         // NR/RST sub-packet (two genuinely separate wire transmissions), CW-ID's Text and Callsign
         // both come from the SAME single decode event.
-        GuidedInbox?.Identify(info.ReceptionSequence, info.Callsign, cw: true);
+        GuidedInbox?.Identify(info.ReceptionSequence, info.Callsign, info.Text);
         AddStationHeard(info.Text, "CW", info.ReceptionSequence);
 
         if (info.ReceptionSequence != _currentReceptionSequence)

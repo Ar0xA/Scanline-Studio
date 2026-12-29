@@ -29,6 +29,7 @@ public sealed partial class GuidedQsoPaneViewModel
     private bool _sending;
     private long _revision;
     private bool _senderEdited;
+    private QsoCard? _appliedCw;
     private ReceiveHistoryEntry? _shown;
 
 
@@ -123,11 +124,47 @@ public sealed partial class GuidedQsoPaneViewModel
         Refresh();
     }
 
-    partial void OnSenderCallChanged(string value) => _senderEdited = true;
+    private QsoCard? CwOffer =>
+        ReadReport && _loaded is { Conflict: false, CwCard: { Report: not null } card } picture &&
+        Inbox.Eligible(picture) && _exchange?.Accept(card) != null &&
+        card.From.Equals(SenderCall.Trim(), StringComparison.OrdinalIgnoreCase) ? card : null;
+
+    public bool CanUseCw => string.IsNullOrWhiteSpace(TheirReport) && CwOffer != null;
+    public string CwOfferLabel => T("UseCw", CwOffer?.Report ?? "—");
+
+    partial void OnSenderCallChanged(string value)
+    {
+        _senderEdited = true;
+        CheckCwOffer();
+    }
+
+    partial void OnTheirReportChanged(string value)
+    {
+        _appliedCw = null;
+        OnPropertyChanged(nameof(CanUseCw));
+    }
+
+    private void CheckCwOffer()
+    {
+        if (_appliedCw != null && _appliedCw != CwOffer) TheirReport = "";
+        OnPropertyChanged(nameof(CwOfferLabel));
+        OnPropertyChanged(nameof(CanUseCw));
+    }
+
+    [RelayCommand]
+    private void UseCw()
+    {
+        if (_disposed || Busy || !CanUseCw || CwOffer is not { Report: { } report } card) return;
+        Action(_log, "UseCw");
+        TheirReport = report;
+        _appliedCw = card;
+    }
 
     private void UpdateSuggestion(object? sender, PropertyChangedEventArgs args)
     {
-        if (_loaded == null || sender != _loaded || _senderEdited) return;
+        if (_loaded == null || sender != _loaded) return;
+        CheckCwOffer();
+        if (_senderEdited) return;
         var suggested = _loaded.Suggested ?? "";
         var changed = SenderCall.Length != 0 && SenderCall != suggested;
         SenderCall = changed ? "" : suggested;
@@ -188,6 +225,12 @@ public sealed partial class GuidedQsoPaneViewModel
             ClearReading();
             Inbox.Prune();
             _problem = "ChoosePicture";
+            return;
+        }
+        if (_appliedCw != null && _appliedCw != CwOffer)
+        {
+            TheirReport = "";
+            _problem = "Conflict";
             return;
         }
         var sender = SenderCall.Trim().ToUpperInvariant();
