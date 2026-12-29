@@ -718,6 +718,17 @@ public sealed class OperatorWorkflowTests
             RealWindowTestSupport.PumpDispatcher();
             Assert.False(toggle.IsChecked);
             Assert.False(plot.IsEffectivelyVisible);
+            owner.Tour.ShowReceiveToolCommand.Execute("Spectrum");
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.True(plot.IsEffectivelyVisible);
+            var header = main.GetVisualDescendants().OfType<RadioHeaderView>().Single();
+            var power = header.GetVisualDescendants().OfType<Slider>().Single();
+            Assert.True(power.Focus());
+            main.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            main.KeyRelease(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.False(owner.Tour.Active);
+            Assert.False(plot.IsEffectivelyVisible);
             owner.Tour.ShowReceiveToolCommand.Execute("Wav");
             Walk(main, owner.Tour, 3);
             Assert.Empty(session.TuneCalls);

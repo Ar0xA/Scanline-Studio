@@ -26,12 +26,27 @@ public partial class TourOverlay : Decorator
     {
         InitializeComponent();
         LayoutUpdated += UpdateTargets;
-        KeyDown += (_, args) =>
+        // The radio header remains interactive outside the overlay. Listen on the
+        // owning window during bubbling so focused editors can consume Escape first.
+        TopLevel? owner = null;
+        AttachedToVisualTree += (_, _) =>
         {
-            if (args.Key != Key.Escape || DataContext is not GuidedTourViewModel tour) return;
-            args.Handled = true;
-            tour.EndCommand.Execute(null);
+            owner = TopLevel.GetTopLevel(this);
+            if (owner != null) owner.KeyDown += OnOwnerKeyDown;
         };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            if (owner != null) owner.KeyDown -= OnOwnerKeyDown;
+            owner = null;
+        };
+    }
+
+    private void OnOwnerKeyDown(object? sender, KeyEventArgs args)
+    {
+        if (args.Handled || args.Key != Key.Escape || !IsEffectivelyVisible ||
+            DataContext is not GuidedTourViewModel { Active: true } tour) return;
+        args.Handled = true;
+        tour.EndCommand.Execute(null);
     }
 
     public void AttachDialog(Window dialog, Button replay, GuidedTourViewModel tour, int route, Func<bool> receiving)
