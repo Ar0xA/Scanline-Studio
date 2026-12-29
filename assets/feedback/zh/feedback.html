@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>发送反馈 — Scanline Studio</title>
+  <style>
+{{FORM_STYLE}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>发送反馈</h1>
+  <p class="lead">告诉我们你对Scanline Studio的看法需要标有 * 的字段。</p>
+
+  <form id="form">
+    <input type="hidden" name="subject" value="Scanline Studio feedback">
+    <input type="hidden" name="from_name" value="Scanline Studio feedback form">
+    <input type="hidden" name="form_type" value="feedback">
+    <input type="hidden" name="app_version" value="{{APP_VERSION}}">
+    <input type="hidden" name="operating_system" value="{{OS}}">
+    <input type="hidden" name="runtime" value="{{RUNTIME}}">
+    <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off">
+
+    <fieldset>
+      <legend>您以前用过哪款 SSTV 软件？</legend>
+      <label><input type="radio" name="previous_software" value="MMSSTV"> MMSSTV</label>
+      <label><input type="radio" name="previous_software" value="YONIQ"> YONIQ</label>
+      <label><input type="radio" name="previous_software" value="QSSTV"> QSSTV</label>
+      <label><input type="radio" name="previous_software" value="Other"> 其他</label>
+      <label><input type="radio" name="previous_software" value="None"> 无</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>您的主要用途是什么？</legend>
+      <label><input type="radio" name="main_use" value="Receive only"> 仅接收</label>
+      <label><input type="radio" name="main_use" value="Transmit only"> 仅发射</label>
+      <label><input type="radio" name="main_use" value="Both"> 两者</label>
+    </fieldset>
+
+    <fieldset class="scale">
+      <legend class="req">您喜欢 Scanline Studio 吗？ <span class="hint">1=完全没有,5=非常多</span></legend>
+      <label><input type="radio" name="like_application" value="1" required> 1</label>
+      <label><input type="radio" name="like_application" value="2"> 2</label>
+      <label><input type="radio" name="like_application" value="3"> 3</label>
+      <label><input type="radio" name="like_application" value="4"> 4</label>
+      <label><input type="radio" name="like_application" value="5"> 5</label>
+    </fieldset>
+
+    <fieldset>
+      <legend class="req">您会继续使用 Scanline Studio 吗？</legend>
+      <label><input type="radio" name="keep_using" value="Yes" required> 是</label>
+      <label><input type="radio" name="keep_using" value="Maybe"> 也许</label>
+      <label><input type="radio" name="keep_using" value="No"> 否</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>您愿意向其他业余无线电爱好者推荐本软件吗？</legend>
+      <label><input type="radio" name="recommend" value="Yes"> 是</label>
+      <label><input type="radio" name="recommend" value="Maybe"> 也许</label>
+      <label><input type="radio" name="recommend" value="No"> 否</label>
+    </fieldset>
+
+    <fieldset class="scale">
+      <legend>设置音频、电台和CAT有多容易? <span class="hint">1 = 非常硬, 5 = 非常简单</span></legend>
+      <label><input type="radio" name="setup_ease" value="1"> 1</label>
+      <label><input type="radio" name="setup_ease" value="2"> 2</label>
+      <label><input type="radio" name="setup_ease" value="3"> 3</label>
+      <label><input type="radio" name="setup_ease" value="4"> 4</label>
+      <label><input type="radio" name="setup_ease" value="5"> 5</label>
+    </fieldset>
+
+    <fieldset class="scale">
+      <legend>你喜欢工作流程吗? <span class="hint">1=完全没有,5=非常多</span></legend>
+      <label><input type="radio" name="like_workflow" value="1"> 1</label>
+      <label><input type="radio" name="like_workflow" value="2"> 2</label>
+      <label><input type="radio" name="like_workflow" value="3"> 3</label>
+      <label><input type="radio" name="like_workflow" value="4"> 4</label>
+      <label><input type="radio" name="like_workflow" value="5"> 5</label>
+    </fieldset>
+
+    <fieldset class="scale">
+      <legend>你喜欢外观和布局吗? <span class="hint">1=完全没有,5=非常多</span></legend>
+      <label><input type="radio" name="like_ui" value="1"> 1</label>
+      <label><input type="radio" name="like_ui" value="2"> 2</label>
+      <label><input type="radio" name="like_ui" value="3"> 3</label>
+      <label><input type="radio" name="like_ui" value="4"> 4</label>
+      <label><input type="radio" name="like_ui" value="5"> 5</label>
+    </fieldset>
+
+    <label for="change">如果你能改变一件事你会改变什么?</label>
+    <textarea id="change" name="change_one_thing" maxlength="2000"></textarea>
+
+    <label for="add">如果你能加一点,你会加点什么?</label>
+    <textarea id="add" name="add_one_thing" maxlength="2000"></textarea>
+
+    <label for="other">还有别的吗?</label>
+    <textarea id="other" name="anything_else" maxlength="2000"></textarea>
+
+    <label for="name">姓名或呼号 <span class="hint">（可选）</span></label>
+    <input type="text" id="name" name="name" maxlength="80">
+
+    <label class="check"><input type="checkbox" id="contact" name="contact_ok" value="Yes"> 我们能通过电子邮件联系你吗?</label>
+    <div id="emailBlock" hidden>
+      <label for="email" class="req">电子邮件地址</label>
+      <input type="email" id="email" name="email" maxlength="120" disabled>
+    </div>
+
+    <dl class="details">
+      <dt>发送到</dt><dd>web3forms.com,通过电子邮件将您的反馈转发给 Scanline Studio 开发者。需要互联网连接。</dd>
+      <dt>也送来了</dt><dd>应用版本 {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
+    </dl>
+
+    <button type="submit" id="submit">发送反馈</button><span id="result" role="status" data-sending="正在发送…" data-ok="谢谢,你的反馈已经发出。" data-error="发送失败 :" data-offline="无法到达 web3forms.com。检查一下你的网络连接再试一次"></span>
+  </form>
+</main>
+<script>
+  window.ScanlineFeedback = { subjectPrefix: "", subjectField: "" };
+</script>
+<script>
+{{FORM_SCRIPT}}
+</script>
+</body>
+</html>

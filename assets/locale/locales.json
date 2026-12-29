@@ -3,5 +3,6 @@
   { "code": "de", "displayName": "Deutsch" },
   { "code": "fr", "displayName": "Français" },
   { "code": "pt-BR", "displayName": "Português (Brasil)" },
-  { "code": "ja", "displayName": "日本語" }
+  { "code": "ja", "displayName": "日本語" },
+  { "code": "zh-Hans", "displayName": "简体中文" }
 ]
