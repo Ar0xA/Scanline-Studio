@@ -79,4 +79,20 @@ public sealed class QsoCardLayoutTests
         var card = new QsoCard(QsoTurn.Report, "PA1ABC", "DL2XYZ", "574");
         Assert.Null(QsoCardLayout.Fill(ReplaceMessage(card.Turn, "R UR RSV {rsv}"), card, new MacroTextResolver(), new()));
     }
+
+    [Theory]
+    [InlineData(0, 0, 0, .2)]
+    [InlineData(0, 0, .3, 0)]
+    [InlineData(1, 0, .3, .2)]
+    [InlineData(0, -.3, .3, .2)]
+    [InlineData(double.NaN, 0, .3, .2)]
+    public void InvisibleStationCallCannotSatisfyCq(double x, double y, double width, double height)
+    {
+        var card = new QsoCard(QsoTurn.Cq, "PA1ABC", null);
+        var layout = QsoCardLayout.BuiltIn(card.Turn);
+        var header = layout.Elements.OfType<TemplateTextElement>().First();
+        var hidden = header with { Bounds = new(x, y, width, height) };
+        layout = layout with { Elements = layout.Elements.Select(t => t == header ? hidden : t).ToArray() };
+        Assert.Null(QsoCardLayout.Fill(layout, card, new MacroTextResolver(), new()));
+    }
 }

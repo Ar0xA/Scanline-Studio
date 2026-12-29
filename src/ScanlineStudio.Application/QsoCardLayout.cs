@@ -72,6 +72,12 @@ public static partial class QsoCardLayout
         {
             if (element is TemplateTextElement text)
             {
+                // Never count a label the renderer skips, or one wholly off-canvas.
+                var b = text.Bounds;
+                if (!double.IsFinite(b.X) || !double.IsFinite(b.Y) ||
+                    !double.IsFinite(b.Width) || !double.IsFinite(b.Height) ||
+                    b.Width <= 0 || b.Height <= 0 || b.X >= 1 || b.Y >= 1 ||
+                    b.X + b.Width <= 0 || b.Y + b.Height <= 0) return null;
                 if (!ValidReportFields(text.Content)) return null;
                 var content = resolver.Resolve(text.Content, identity, radio, fields);
                 if (content.Contains('{') || content.Contains('}')) return null;
