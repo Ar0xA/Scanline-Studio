@@ -753,6 +753,7 @@ public sealed partial class SstvSessionService
                     if (guided != null && keyedConnection != null && !unkeyConfirmed)
                         guided.ReleaseFailed = true;
 
+                    if (guided != null) guided.ReceptionCutoff = CurrentReceptionSequence;
                     if (wasReceiving)
                     {
                         // Created only HERE, after every potentially-slow step above, so the RX-resume

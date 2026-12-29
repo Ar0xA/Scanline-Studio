@@ -434,9 +434,8 @@ public sealed partial class GuidedQsoPaneViewModel
         }
         if (_disposed || _exchange != q) return;
         if (card.Report != null) _reportSentAt = DateTimeOffset.UtcNow;
-        // This read is a cutoff for all older starts, including pending dispatcher posts.
-        // It is never used to assign an ID or a saved image to a reception.
-        ConsumePicture(_session.CurrentReceptionSequence);
+        // RX may have acquired the reply before this dispatcher continuation ran.
+        ConsumePicture(approved.ReceptionCutoff);
         Sent(q, card);
         await PrepareAsync();
     }

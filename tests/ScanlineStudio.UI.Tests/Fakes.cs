@@ -1003,7 +1003,10 @@ internal sealed class FakeSstvSessionService : ISstvSessionService
     }
 
     private sealed record Review(SstvModeDefinition Mode, IImageSource Image,
-        StationIdTransmitOptions Identification, TimeSpan Duration, GuidedRig Rig) : IGuidedTransmission;
+        StationIdTransmitOptions Identification, TimeSpan Duration, GuidedRig Rig) : IGuidedTransmission
+    {
+        public long ReceptionCutoff { get; set; }
+    }
     public GuidedRig GuidedRigToReturn { get; set; } = new("fake-radio", false, null, null);
     public List<GuidedIdentification> GuidedReviews { get; } = [];
     public bool GuidedUnavailable { get; set; }
@@ -1015,8 +1018,11 @@ internal sealed class FakeSstvSessionService : ISstvSessionService
             : new Review(mode, image, StationIdTransmitOptionsToReturn, TimeSpan.FromSeconds(110), GuidedRigToReturn));
     }
 
-    public Task TransmitGuidedAsync(IGuidedTransmission reviewed, CancellationToken ct = default) =>
-        TransmitAsync(reviewed.Mode, reviewed.Image, ct);
+    public Task TransmitGuidedAsync(IGuidedTransmission reviewed, CancellationToken ct = default)
+    {
+        ((Review)reviewed).ReceptionCutoff = CurrentReceptionSequence;
+        return TransmitAsync(reviewed.Mode, reviewed.Image, ct);
+    }
 
     public Task TransmitAsync(SstvModeDefinition mode, IImageSource image, CancellationToken ct = default)
     {

@@ -406,4 +406,27 @@ public sealed partial class MainViewModelTests
         pane.ResetCommand.Execute(null);
         Assert.False(pane.ReleaseUnconfirmed);
     }
+
+    [AvaloniaFact]
+    public async Task GuidedLive_PromptReplyBeforeDispatcherCleanupSurvives()
+    {
+        var (main, session, _, history, _, _) = CreateMainViewModel(loader: GuidedLoader(), guidedCall: "PA1ABC");
+        var pane = main.TxControls.GuidedQso;
+        await pane.StartLiveCommand.ExecuteAsync("Caller");
+        await pane.ReviewCommand.ExecuteAsync(null);
+        session.CurrentReceptionSequence = 1;
+        session.TransmitGate = new();
+        var attempt = pane.SendCommand.ExecuteAsync(null);
+        Assert.Single(session.TransmitCalls);
+        session.CurrentReceptionSequence = 2;
+        session.IsLiveReceptionStart = true;
+        session.RaiseModeDetected(TestMode);
+        session.TransmitGate.SetResult();
+        await attempt;
+        Assert.True(pane.Listening);
+        session.RaiseStationIdDecoded(new("DL2XYZ", ReceptionSequence: 2));
+        history.RaiseRecorded(LiveEntry(2));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(2, Assert.Single(pane.Inbox.Pictures).Sequence);
+    }
 }

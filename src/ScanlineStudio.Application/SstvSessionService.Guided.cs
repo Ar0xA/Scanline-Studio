@@ -39,6 +39,9 @@ public interface IGuidedTransmission
     StationIdTransmitOptions Identification { get; }
     TimeSpan Duration { get; }
     GuidedRig Rig { get; }
+    /// <summary>Last reception already started before RX resumed after this attempt.
+    /// Read only after a successful TransmitGuidedAsync.</summary>
+    long ReceptionCutoff { get; }
 }
 
 public sealed partial class SstvSessionService
@@ -49,6 +52,7 @@ public sealed partial class SstvSessionService
     private sealed record ReviewedPicture(SstvSessionService Owner, SstvModeDefinition Mode, IImageSource Image, string Station,
         GuidedIdentification Choice, GuidedAudio Audio, long Samples, GuidedRig Rig, GuidedChannelWatch.Permit? Automatic) : IGuidedTransmission
     {
+        public long ReceptionCutoff { get; set; }
         public bool ReleaseFailed { get; set; }
         private int _claimed;
         public bool Claim(SstvSessionService session) =>
