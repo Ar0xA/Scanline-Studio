@@ -22,6 +22,8 @@ public sealed class GuidedChannelWatch : IDisposable
     private readonly long _started;
     private long _sequence;
     private long _turn;
+    private long _turnStarted;
+    private static readonly TimeSpan TurnLimit = TimeSpan.FromMinutes(2);
     private long _lastInput;
     private long _interruptions;
     private long Interruptions => (_session as SstvSessionService)?.InputInterruptions ?? 0;
@@ -94,6 +96,7 @@ public sealed class GuidedChannelWatch : IDisposable
         {
             if (_waiting || _invalid) throw new InvalidOperationException("Automatic transmission is unavailable.");
             _turn++;
+            _turnStarted = _clock.GetTimestamp();
             _lastInput = Input;
             _interruptions = Interruptions;
             _inputAt = null;
@@ -136,6 +139,7 @@ public sealed class GuidedChannelWatch : IDisposable
             if (_interruptions != interruptions)
             {
                 _quietSince = null;
+                _inputAt = null;
                 if (_sealed != null) _invalid = true;
                 _interruptions = interruptions;
             }
@@ -172,7 +176,8 @@ public sealed class GuidedChannelWatch : IDisposable
         var latest = _radio.LastKnownState;
         lock (_gate)
         {
-            if (_invalid || !_waiting || (generation != null && generation != _turn)) return GuidedChannelState.Invalid;
+            if (_invalid || !_waiting || (generation != null && generation != _turn) ||
+                _clock.GetElapsedTime(_turnStarted) >= TurnLimit) return GuidedChannelState.Invalid;
             if (_interruptions != Interruptions)
             {
                 _quietSince = null;

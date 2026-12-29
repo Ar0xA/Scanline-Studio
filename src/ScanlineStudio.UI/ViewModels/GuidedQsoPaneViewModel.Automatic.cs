@@ -128,12 +128,10 @@ public sealed partial class GuidedQsoPaneViewModel
                 _problem ??= "AutoUnavailable";
                 return;
             }
-            var start = TimeProvider.System.GetTimestamp();
             while (_watch == watch)
             {
                 var status = watch.Status;
-                if (status == GuidedChannelState.Invalid || !CanSend || !ValidIncoming() ||
-                    TimeProvider.System.GetElapsedTime(start) > TimeSpan.FromMinutes(2))
+                if (status == GuidedChannelState.Invalid || !CanSend || !ValidIncoming())
                 {
                     Disarm();
                     _problem = "AutoUnavailable";

@@ -27,6 +27,8 @@ public sealed class GuidedTransmissionTests
     [InlineData("off-failed")]
     [InlineData("off-replaced")]
     [InlineData("off-timeout")]
+    [InlineData("turn-expired")]
+    [InlineData("queued-deadline")]
     [InlineData("queued-timeout")]
     [InlineData("queued-stale")]
     [InlineData("queued-retune")]
@@ -106,6 +108,13 @@ public sealed class GuidedTransmissionTests
             await Assert.ThrowsAsync<ArgumentException>(() => service.TransmitGuidedAsync(tx));
             return;
         }
+        if (scenario == "queued-deadline")
+        {
+            // The lead-in above is 43 quarter seconds. Hold the authorisation
+            // until the final quarter second, then expire it in the radio queue.
+            for (var i = 43; i < 479; i++) Observe();
+            Assert.Equal(GuidedChannelState.Ready, watch.Status);
+        }
         if (scenario.StartsWith("queued-", StringComparison.Ordinal))
         {
             var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -125,6 +134,7 @@ public sealed class GuidedTransmissionTests
                     Assert.Empty(h.Audio.PlaybackSamples);
                     return;
                 case "queued-busy": Observe(-10); break;
+                case "queued-deadline": Observe(); break;
                 case "queued-stale": clock.Advance(1001); break;
                 case "queued-retune": Observe(frequency: 14233000); break;
                 case "queued-cancel": cts.Cancel(); break;
@@ -176,8 +186,17 @@ public sealed class GuidedTransmissionTests
             case "paused-between-polls":
                 service.SetAutoDetectPaused(true);
                 service.SetAutoDetectPaused(false);
+                clock.Advance();
+                var silent = h.Radio.LastKnownState!.Value with { ObservedAt = clock.GetUtcNow() };
+                h.Radio.LastKnownState = silent;
+                states.OnNext(silent);
+                Assert.Equal(GuidedChannelState.Unknown, watch.Status);
                 Observe();
                 Assert.Equal(GuidedChannelState.Listening, watch.Status);
+                break;
+            case "turn-expired":
+                for (var i = 0; i < 490; i++) Observe();
+                Assert.Equal(GuidedChannelState.Invalid, watch.Status);
                 break;
             case "stalled":
                 for (var i = 0; i < 6; i++)
