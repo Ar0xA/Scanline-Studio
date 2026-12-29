@@ -290,6 +290,7 @@ public sealed partial class SstvSessionService : ISstvSessionService
         Waterfall = waterfall;
         ReceivedImage = receivedImage;
         _radioSession = radioSession;
+        _keyInterlock = radioSession.KeyInterlock ?? new PttInterlock();
         _cwIdDecoder = cwIdDecoder;
         _logger = logger;
         _drmTransmitter = drmTransmitter;
@@ -998,7 +999,7 @@ public sealed partial class SstvSessionService : ISstvSessionService
             // host's own teardown bound expires.
             try
             {
-                await UnkeyForCleanupAsync(pttKeyedOnRealRig: true).ConfigureAwait(false);
+                await UnkeyForCleanupAsync(pttKeyedOnRealRig: true, _keyInterlock.UnconfirmedOwner).ConfigureAwait(false);
             }
             catch (Exception ex)
             {

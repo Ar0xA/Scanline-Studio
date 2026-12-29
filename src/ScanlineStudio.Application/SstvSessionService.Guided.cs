@@ -94,6 +94,7 @@ public sealed partial class SstvSessionService
         string station, GuidedIdentification choice, GuidedChannelWatch? automatic = null, CancellationToken ct = default)
     {
         ReviewingGuided(_logger, mode.Id, choice);
+        if (PttReleaseUnconfirmed) throw new PttReleaseUnconfirmedException();
         ct.ThrowIfCancellationRequested();
         // Keep the registry instance. AVT and RM12 have identity-sensitive encoder paths.
         if (!AvailableModes.Any(m => ReferenceEquals(m, mode)))
@@ -181,4 +182,34 @@ public sealed partial class SstvSessionService
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Reviewing guided picture for mode {ModeId}, ID selection {Choice}")]
     private static partial void ReviewingGuided(ILogger logger, string modeId, GuidedIdentification choice);
+
+    private readonly PttInterlock _keyInterlock;
+    public bool PttReleaseUnconfirmed => _keyInterlock.UnconfirmedOwner != null;
+    public event Action? PttReleaseChanged;
+
+    private void NotifyPttReleaseChanged()
+    {
+        if (PttReleaseChanged is not { } handlers) return;
+        foreach (Action handler in handlers.GetInvocationList())
+        {
+            try { handler(); }
+            catch (Exception ex) { SafeLog(() => Log.CleanupStepFailed(_logger, "PTT warning", ex)); }
+        }
+    }
+
+    public async Task<bool> RetryPttReleaseAsync()
+    {
+        SafeLog(() => RetryingRelease(_logger));
+        using var cycle = _keyInterlock.TryEnter();
+        if (cycle == null || _disposed || _keyInterlock.UnconfirmedOwner is not { } owner ||
+            owner != _radioSession.ConnectionIdentity || !_radioSession.IsGenuinelyConnected) return false;
+
+        if (!await UnkeyForCleanupAsync(true, owner).ConfigureAwait(false) ||
+            owner != _radioSession.ConnectionIdentity || !_keyInterlock.Confirm(owner)) return false;
+        NotifyPttReleaseChanged();
+        return true;
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Operator requested PTT OFF recovery")]
+    private static partial void RetryingRelease(ILogger logger);
 }

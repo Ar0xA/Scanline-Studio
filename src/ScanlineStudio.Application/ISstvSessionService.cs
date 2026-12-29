@@ -61,6 +61,16 @@ public interface ISstvSessionService : IAsyncDisposable
     /// any thread.</summary>
     bool IsTransmitting { get; }
 
+    /// <summary>A Guided OFF has not been confirmed by the connection that keyed.</summary>
+    bool PttReleaseUnconfirmed => false;
+
+    /// <summary>Synchronous on the cleanup worker before RX restart. Subscribers
+    /// must post to their dispatcher without waiting. Read PttReleaseUnconfirmed for current state.</summary>
+    event Action? PttReleaseChanged { add { } remove { } }
+
+    /// <summary>Retry only OFF, without repeating a picture. False if busy, disconnected or unconfirmed.</summary>
+    Task<bool> RetryPttReleaseAsync() => Task.FromResult(false);
+
     /// <summary>Configurations-preset backlog, Phase 3 (2026-08-28) -- whether a WAV recording is
     /// currently armed (between <see cref="StartRecordingAsync"/> and <see cref="StopRecordingAsync"/>).
     /// Same underlying state

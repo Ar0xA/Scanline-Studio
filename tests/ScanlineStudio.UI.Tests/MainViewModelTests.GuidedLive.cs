@@ -411,6 +411,11 @@ public sealed partial class MainViewModelTests
         await pane.ReviewCommand.ExecuteAsync(null);
         session.TransmitGate = new();
         var attempt = pane.SendCommand.ExecuteAsync(null);
+        session.RaiseTransmitProgress(new(0.9, TimeSpan.FromSeconds(9), TimeSpan.FromSeconds(10)));
+        session.RaisePttFailure();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(pane.ReleaseUnconfirmed);
+        Assert.False(pane.RetryPttReleaseCommand.CanExecute(null));
         session.TransmitGate.SetException(new PttReleaseUnconfirmedException());
         await attempt;
         Assert.True(pane.ReleaseUnconfirmed);
@@ -419,8 +424,28 @@ public sealed partial class MainViewModelTests
         await pane.ReviewCommand.ExecuteAsync(null);
         await pane.SendCommand.ExecuteAsync(null);
         Assert.Single(session.TransmitCalls);
+        session.TransmitGate = null;
+        var entry = Assert.Single(main.TxControls.SentFrames);
+        main.SelectedTabIndex = MainViewModel.TransmitTabIndex;
+        Assert.False(main.TxControls.ResendSentFrameCommand.CanExecute(entry));
+        await main.TxControls.ResendSentFrameCommand.ExecuteAsync(entry);
+        Assert.Single(session.TransmitCalls);
         pane.ResetCommand.Execute(null);
+        Assert.True(pane.ReleaseUnconfirmed);
+        Assert.True(main.TxControls.StopTransmitCommand.CanExecute(null));
+        main.TxControls.StopTransmitCommand.Execute(null);
+        Assert.Equal(1, session.RecoveryRequests);
+        Assert.True(pane.RecoveryFailed);
+        Assert.True(pane.ReleaseUnconfirmed);
+        session.CanRecoverPtt = true;
+        await pane.RetryPttReleaseCommand.ExecuteAsync(null);
+        Assert.Equal(2, session.RecoveryRequests);
         Assert.False(pane.ReleaseUnconfirmed);
+        Assert.False(pane.RecoveryFailed);
+        Assert.Null(main.TxControls.ErrorMessage);
+        Assert.False(pane.Active);
+        Assert.True(main.TxControls.ResendSentFrameCommand.CanExecute(entry));
+        Assert.Single(session.TransmitCalls);
     }
 
     [AvaloniaFact]

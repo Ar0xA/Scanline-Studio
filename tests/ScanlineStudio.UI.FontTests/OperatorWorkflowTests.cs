@@ -542,6 +542,21 @@ public sealed class OperatorWorkflowTests
             Assert.Contains("R 585", pane.OutgoingText);
             Assert.Single(session.TransmitCalls);
 
+            session.RaisePttFailure();
+            Dispatcher.UIThread.RunJobs();
+            var retry = Find(pane.RetryPttReleaseCommand);
+            CheckVisible(retry, window);
+            Assert.Equal(locale.GetString("GuidedQso.RetryOff"), retry.Content);
+            Click(retry, window);
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(pane.RecoveryFailed);
+            CheckVisible(retry, window);
+            session.CanRecoverPtt = true;
+            Click(retry, window);
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(pane.ReleaseUnconfirmed);
+            Assert.Single(session.TransmitCalls);
+
         }
         finally
         {

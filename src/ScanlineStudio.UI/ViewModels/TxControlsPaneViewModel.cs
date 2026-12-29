@@ -586,6 +586,10 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
             logger, imageFileLoader, filePickerService, SendGuidedAsync, clock);
         GuidedQso.PropertyChanged += (_, e) =>
         {
+            if (e.PropertyName == nameof(GuidedQso.ReleaseUnconfirmed))
+            {
+                OnTargetLockChanged();
+            }
             if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(GuidedQso.Automatic))
                 StopTransmitCommand.NotifyCanExecuteChanged();
         };
@@ -2041,7 +2045,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     private bool CanTransmit() => _loadedImage is not null && CanTransmitNowForEditor();
 
     /// <summary>The editor's own TRANSMIT gate: not busy, and DRM only once its codec is known to load.</summary>
-    private bool CanTransmitNowForEditor() => !IsTargetLocked && !IsRunningLoopbackSelfTest && (!IsDrmSelected || IsDrmTransmitAvailable);
+    private bool CanTransmitNowForEditor() => !GuidedQso.ReleaseUnconfirmed && !IsTargetLocked && !IsRunningLoopbackSelfTest && (!IsDrmSelected || IsDrmTransmitAvailable);
 
     [RelayCommand(CanExecute = nameof(CanTransmit))]
     private async Task TransmitAsync()
@@ -2088,7 +2092,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     private async Task<bool> TransmitCoreAsync(IImageSource image, TxTarget target, TargetGeometry geometry, string? sourceFileName, bool refreshMacros, DrmSend? drm,
         IGuidedTransmission? guided = null)
     {
-        if (IsTargetLocked || IsRunningLoopbackSelfTest)
+        if (GuidedQso.ReleaseUnconfirmed || IsTargetLocked || IsRunningLoopbackSelfTest)
         {
             return false;
         }
@@ -2180,7 +2184,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         catch (PttReleaseUnconfirmedException ex) when (guided != null)
         {
             Log.TransmitFailed(_logger, geometry.Id, ex);
-            ErrorMessage = _localization.GetString("GuidedQso.CheckPtt");
+            // The cross-tab release banner owns this warning, including language changes and recovery.
             sentFrameOutcome = TxHistoryOutcome.Failed;
             throw;
         }
@@ -2302,7 +2306,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
     /// decorative -- see <see cref="TransmitCoreAsync"/>'s own doc comment on why its OWN busy
     /// backstop is the real gate for this path, since the Resend button bypasses
     /// <c>CanExecute</c>).</summary>
-    private bool CanResendSentFrame() => !IsTargetLocked && !IsRunningLoopbackSelfTest;
+    private bool CanResendSentFrame() => !GuidedQso.ReleaseUnconfirmed && !IsTargetLocked && !IsRunningLoopbackSelfTest;
 
     /// <summary>TX history plan (2026-09-01): re-transmits a <see cref="SentFrames"/> entry exactly
     /// as it went out originally. Rewritten 2026-09-19 (3-round `yoniq-auditor` + `yoniq-principal`
@@ -2477,12 +2481,17 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private bool CanStopTransmit() => IsTargetLocked || GuidedQso.Automatic;
+    private bool CanStopTransmit() => IsTargetLocked || GuidedQso.Automatic || GuidedQso.ReleaseUnconfirmed;
 
     [RelayCommand(CanExecute = nameof(CanStopTransmit))]
     private void StopTransmit()
     {
         Log.StopTransmitInvoked(_logger);
+        if (!IsTargetLocked && GuidedQso.RetryPttReleaseCommand.CanExecute(null))
+        {
+            GuidedQso.RetryPttReleaseCommand.Execute(null);
+            return;
+        }
         GuidedQso.Disarm();
         _radioStatus?.StopTuneIfActive();
         _transmitCts?.Cancel();

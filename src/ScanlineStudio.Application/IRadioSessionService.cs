@@ -94,6 +94,9 @@ public interface IRadioSessionService
     /// <summary>Opaque identity of this live backend instance. Never used to issue commands.</summary>
     object? ConnectionIdentity => this;
 
+    // Session-local fakes and backends without a separate PTT test use an SSTV-owned lease.
+    internal PttInterlock? KeyInterlock => null;
+
     /// <summary>Call authorize synchronously under the backend command lock immediately before ON,
     /// with the last completed poll. A throwing guard must not cause any wire command.
     /// Unsupported backends fail closed. The callback must never issue radio commands.</summary>

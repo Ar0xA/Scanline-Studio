@@ -1602,6 +1602,11 @@ public sealed class OptionsWindowViewModelTests
         // assertions.
         Assert.Equal("Options.Radio.TestPtt.Failed", vm.TestPttErrorMessage);
         Assert.Contains("check your rig", string.Join("; ", localization.LastArgs!), StringComparison.OrdinalIgnoreCase);
+
+        radioSession.TestPttResultToReturn = new(false, null, RadioCapabilities.None, null) { PttBlocked = true };
+        await vm.TestPttCommand.ExecuteAsync(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Options.Radio.TestPtt.Blocked", vm.TestPttErrorMessage);
     }
 
     [AvaloniaFact]

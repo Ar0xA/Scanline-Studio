@@ -220,7 +220,17 @@
         <DockPanel Grid.Row="1">
             <Border DockPanel.Dock="Bottom" Background="{DynamicResource IndustryAttentionTint}" Padding="8,4"
                     IsVisible="{Binding TxControls.GuidedQso.ReleaseUnconfirmed}">
-                <TextBlock Text="{loc:Translate GuidedQso.CheckPtt}" TextWrapping="Wrap" FontWeight="Bold"/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0"
+                            Content="{loc:Translate GuidedQso.RetryOff}"
+                            Command="{Binding TxControls.GuidedQso.RetryPttReleaseCommand}"
+                            ToolTip.Tip="{loc:Translate GuidedQso.RecoveryHelp}"/>
+                    <StackPanel>
+                        <TextBlock Text="{loc:Translate GuidedQso.CheckPtt}" TextWrapping="Wrap" FontWeight="Bold"/>
+                        <TextBlock Text="{loc:Translate GuidedQso.RecoveryHelp}" TextWrapping="Wrap"
+                                   IsVisible="{Binding TxControls.GuidedQso.RecoveryFailed}"/>
+                    </StackPanel>
+                </DockPanel>
             </Border>
             <views:RadioHeaderView DataContext="{Binding RadioStatus}" />
         </DockPanel>

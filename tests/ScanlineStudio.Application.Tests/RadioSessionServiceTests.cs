@@ -624,4 +624,25 @@ public sealed class RadioSessionServiceTests
         Assert.Equal(1, firstFactory.ReloadLibraryCallCount);
         Assert.Equal(0, secondFactory.ReloadLibraryCallCount);
     }
+
+    [Fact]
+    public async Task PttTestCannotOverlapPlaybackOrBypassFailedGuidedRelease()
+    {
+        var protocol = new FakeRadioProtocol { Capabilities = RadioCapabilities.PttControl };
+        await using var service = new RadioSessionService(new FakeRadioController(), new FakeSettingsStore(),
+            [new FakeRadioProtocolFactory(protocol)], NullLogger<RadioSessionService>.Instance);
+        var spec = new RigctldConnectionSpec("localhost", 4532);
+        IRadioSessionService radio = service;
+        var guard = radio.KeyInterlock!;
+        using (guard.TryEnter())
+        {
+            Assert.False((await service.TestPttAsync(spec, TimeSpan.Zero)).Success);
+            guard.Hold(new object());
+        }
+        var blocked = await service.TestPttAsync(spec, TimeSpan.Zero);
+        Assert.False(blocked.Success);
+        Assert.True(blocked.PttBlocked);
+        await Assert.ThrowsAsync<PttReleaseUnconfirmedException>(() => radio.SetPttAsync(true));
+        Assert.Empty(protocol.SetPttCalls);
+    }
 }

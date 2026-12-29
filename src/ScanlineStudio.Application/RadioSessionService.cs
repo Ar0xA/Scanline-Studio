@@ -125,6 +125,8 @@ public sealed partial class RadioSessionService : IRadioSessionService, IPttTest
         }
     }
 
+    private readonly PttInterlock _keyInterlock = new();
+    PttInterlock IRadioSessionService.KeyInterlock => _keyInterlock;
     private readonly object _pttLifetimeGate = new();
     private readonly CancellationTokenSource _pttShutdown = new();
     private TaskCompletionSource? _pttCompletion;
@@ -160,6 +162,12 @@ public sealed partial class RadioSessionService : IRadioSessionService, IPttTest
     {
         try
         {
+            using var cycle = _keyInterlock.TryEnter();
+            if (cycle == null || _keyInterlock.UnconfirmedOwner != null)
+            {
+                Log.TestPttBlocked(_logger);
+                return new RadioConnectionTestResult(false, null, RadioCapabilities.None, null) { PttBlocked = true };
+            }
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, _pttShutdown.Token);
             return await TestPttCoreAsync(spec, duration, linked.Token).ConfigureAwait(false);
         }
@@ -432,9 +440,12 @@ public sealed partial class RadioSessionService : IRadioSessionService, IPttTest
     public object? ConnectionIdentity => _controller.ConnectionIdentity;
 
     public Task KeyGuardedAsync(Action<RadioState> authorize, CancellationToken ct) =>
-        _controller.KeyGuardedAsync(authorize, ct);
+        _keyInterlock.UnconfirmedOwner == null ? _controller.KeyGuardedAsync(authorize, ct)
+            : Task.FromException(new PttReleaseUnconfirmedException());
 
-    public Task SetPttAsync(bool tx, CancellationToken ct = default) => _controller.SetPttAsync(tx, ct);
+    public Task SetPttAsync(bool tx, CancellationToken ct = default) =>
+        tx && _keyInterlock.UnconfirmedOwner != null ? Task.FromException(new PttReleaseUnconfirmedException())
+            : _controller.SetPttAsync(tx, ct);
 
     public Task SetBandwidthAsync(int? bandwidthHz, CancellationToken ct = default) => _controller.SetBandwidthAsync(bandwidthHz, ct);
 
@@ -554,6 +565,9 @@ public sealed partial class RadioSessionService : IRadioSessionService, IPttTest
 
     private static partial class Log
     {
+        [LoggerMessage(Level = LogLevel.Warning, Message = "PTT test blocked by active key cycle or unconfirmed release")]
+        public static partial void TestPttBlocked(ILogger logger);
+
         [LoggerMessage(Level = LogLevel.Warning, Message = "Unreadable RadioSafety settings section kept as RadioSafety.unreadable before saving new values")]
         public static partial void SafetySectionSetAside(ILogger logger, Exception? ex);
 

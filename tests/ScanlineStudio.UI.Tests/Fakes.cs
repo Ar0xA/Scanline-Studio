@@ -1022,6 +1022,23 @@ internal sealed class FakeSstvSessionService : ISstvSessionService
             : new Review(mode, image, StationIdTransmitOptionsToReturn, TimeSpan.FromSeconds(110), GuidedRigToReturn));
     }
 
+    public bool PttReleaseUnconfirmed { get; set; }
+    public bool CanRecoverPtt { get; set; }
+    public int RecoveryRequests { get; private set; }
+    public event Action? PttReleaseChanged;
+    public void RaisePttFailure()
+    {
+        PttReleaseUnconfirmed = true;
+        PttReleaseChanged?.Invoke();
+    }
+
+    public Task<bool> RetryPttReleaseAsync()
+    {
+        RecoveryRequests++;
+        if (CanRecoverPtt) PttReleaseUnconfirmed = false;
+        return Task.FromResult(CanRecoverPtt);
+    }
+
     public Task TransmitGuidedAsync(IGuidedTransmission reviewed, CancellationToken ct = default)
     {
         ((Review)reviewed).ReceptionCutoff = CurrentReceptionSequence;

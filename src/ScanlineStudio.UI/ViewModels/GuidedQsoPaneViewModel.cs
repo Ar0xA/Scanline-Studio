@@ -53,6 +53,8 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         _picker = picker;
         _send = send;
         _session = session;
+        _session.PttReleaseChanged += OnPttReleaseChanged;
+        _releaseUnconfirmed = _session.PttReleaseUnconfirmed;
         _callingMode = session.AvailableModes.Count > 0 ? session.AvailableModes[0] : null;
         Inbox = new(session, strings);
         _settings = settings;
@@ -64,8 +66,45 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         _strings.CultureChanged += Refresh;
     }
 
-    [ObservableProperty] private bool _busy;
-    [ObservableProperty] private bool _releaseUnconfirmed;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RetryPttReleaseCommand))]
+    private bool _busy;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RetryPttReleaseCommand))]
+    private bool _releaseUnconfirmed;
+
+    [ObservableProperty] private bool _recoveryFailed;
+
+    private void OnPttReleaseChanged() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+    {
+        if (!_disposed && _session.PttReleaseUnconfirmed)
+        {
+            ReleaseUnconfirmed = true;
+            Refresh();
+        }
+    });
+
+    private bool CanRetryPttRelease() => ReleaseUnconfirmed && !Busy && !_disposed;
+
+    [RelayCommand(CanExecute = nameof(CanRetryPttRelease))]
+    private async Task RetryPttReleaseAsync()
+    {
+        if (!CanRetryPttRelease()) return;
+        Action(_log, "RetryPttRelease");
+        try
+        {
+            if (await _session.RetryPttReleaseAsync() && !_session.PttReleaseUnconfirmed)
+            {
+                if (_disposed) return;
+                RecoveryFailed = false;
+                ReleaseUnconfirmed = false;
+                Reset(); // Never resume an exchange whose last send is uncertain.
+                return;
+            }
+        }
+        catch (Exception ex) { Failure(_log, "RetryPttRelease", ex); }
+        if (!_disposed) RecoveryFailed = true;
+    }
     [ObservableProperty] private bool _inSetup;
     [ObservableProperty] private Bitmap? _incoming;
     [ObservableProperty] private Bitmap? _outgoing;
@@ -387,7 +426,6 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         Action(_log, "Reset");
         _exchange = null;
         ResetLive();
-        ReleaseUnconfirmed = false;
         _layout = null;
         _inset = null;
         Incoming = Outgoing = _lastSent = null;
@@ -434,6 +472,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         _disposed = true;
         Disarm();
         ClearReading();
+        _session.PttReleaseChanged -= OnPttReleaseChanged;
         _strings.CultureChanged -= Refresh;
         _rx.Dispose();
         _tx.Dispose();

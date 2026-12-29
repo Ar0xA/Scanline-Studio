@@ -295,6 +295,9 @@ public sealed partial class SstvSessionService
 
         try
         {
+            using var cycle = _keyInterlock.TryEnter() ??
+                throw new InvalidOperationException("Another PTT operation is active.");
+            if (PttReleaseUnconfirmed) throw new PttReleaseUnconfirmedException();
             var guidedRig = guided?.Rig;
             var automatic = guided?.Automatic;
             var wasReceiving = _isReceiving;
@@ -759,7 +762,11 @@ public sealed partial class SstvSessionService
                     }
 
                     if (guided != null && keyedConnection != null && !unkeyConfirmed)
+                    {
                         guided.ReleaseFailed = true;
+                        _keyInterlock.Hold(keyedConnection);
+                        NotifyPttReleaseChanged();
+                    }
 
                     if (guided != null) guided.ReceptionCutoff = CurrentReceptionSequence;
                     if (wasReceiving)

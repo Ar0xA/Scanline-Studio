@@ -548,7 +548,9 @@ public sealed partial class OptionsWindowViewModel
                             return;
                         }
 
-                        TestPttErrorMessage = _localization.GetString("Options.Radio.TestPtt.Failed", result.ErrorMessage ?? string.Empty);
+                        TestPttErrorMessage = result.PttBlocked
+                            ? _localization.GetString("Options.Radio.TestPtt.Blocked")
+                            : _localization.GetString("Options.Radio.TestPtt.Failed", result.ErrorMessage ?? string.Empty);
                     }
                     catch (Exception ex)
                     {
@@ -656,7 +658,9 @@ public sealed partial class OptionsWindowViewModel
                             return;
                         }
 
-                        TestPttErrorMessage = _localization.GetString("Options.Radio.TestPtt.Failed", result.ErrorMessage ?? string.Empty);
+                        TestPttErrorMessage = result.PttBlocked
+                            ? _localization.GetString("Options.Radio.TestPtt.Blocked")
+                            : _localization.GetString("Options.Radio.TestPtt.Failed", result.ErrorMessage ?? string.Empty);
                     }
                     catch (Exception ex)
                     {

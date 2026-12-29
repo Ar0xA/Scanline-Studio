@@ -622,4 +622,49 @@ public sealed class GuidedTransmissionTests
         Assert.Empty(h.Audio.PlaybackSamples);
         Assert.True(service.IsReceiving);
     }
+
+    [Fact]
+    public async Task UnconfirmedGuidedReleaseBlocksAllPlaybackUntilOriginalRadioConfirmsOff()
+    {
+        var h = new Station(true, false, false);
+        await using var service = h.Session;
+        var mode = SstvModeRegistry.Rm12;
+        var image = Image(mode.ImageWidth, mode.ImageHeight);
+        h.Radio.IsGenuinelyConnected = true;
+        h.Radio.LastKnownState = new RadioState(14230000, RadioMode.Usb, false, -50, DateTimeOffset.UtcNow);
+        await service.StartReceivingAsync();
+        var tx = (await service.ReviewGuidedAsync(mode, image, "PA1ABC", GuidedIdentification.Fsk))!;
+        var queued = (await service.ReviewGuidedAsync(mode, image, "PA1ABC", GuidedIdentification.Fsk))!;
+        var original = h.Radio.ConnectionIdentity;
+        var changes = new List<(bool Warning, bool Receiving)>();
+        service.PttReleaseChanged += () => changes.Add((service.PttReleaseUnconfirmed, service.IsReceiving));
+        h.Radio.BeforeSetPtt = on => { if (!on) throw new TimeoutException(); };
+        await Assert.ThrowsAsync<PttReleaseUnconfirmedException>(() => service.TransmitGuidedAsync(tx));
+        Assert.Equal([(true, false)], changes);
+        Assert.True(service.IsReceiving);
+        Assert.Equal([true], h.Radio.PttCalls);
+        Assert.False(await service.RetryPttReleaseAsync());
+        h.Radio.BeforeSetPtt = null;
+        h.Radio.ConnectionIdentity = new object();
+        Assert.False(await service.RetryPttReleaseAsync());
+        await Assert.ThrowsAsync<PttReleaseUnconfirmedException>(() => service.ReviewGuidedAsync(mode, image, "PA1ABC", GuidedIdentification.Fsk));
+        await Assert.ThrowsAsync<PttReleaseUnconfirmedException>(() => service.TransmitGuidedAsync(queued));
+        await Assert.ThrowsAsync<PttReleaseUnconfirmedException>(() => service.TransmitAsync(mode, image));
+        await Assert.ThrowsAsync<PttReleaseUnconfirmedException>(() => service.TuneAsync(TxLevelFamily.Sstv, 1200, TimeSpan.FromSeconds(1)));
+        Assert.True(service.PttReleaseUnconfirmed);
+        Assert.Equal([true], h.Radio.PttCalls);
+        h.Radio.ConnectionIdentity = original;
+        h.Radio.BeforeSetPtt = _ => h.Radio.ConnectionIdentity = new object();
+        Assert.False(await service.RetryPttReleaseAsync());
+        Assert.True(service.PttReleaseUnconfirmed);
+        h.Radio.BeforeSetPtt = null;
+        h.Radio.ConnectionIdentity = original;
+        Assert.True(await service.RetryPttReleaseAsync());
+        Assert.False(service.PttReleaseUnconfirmed);
+        Assert.Equal([(true, false), (false, true)], changes);
+        Assert.Equal([true, false, false], h.Radio.PttCalls);
+        Assert.False(await service.RetryPttReleaseAsync());
+        await service.TransmitAsync(mode, image);
+        Assert.Equal([true, false, false, true, false], h.Radio.PttCalls);
+    }
 }
