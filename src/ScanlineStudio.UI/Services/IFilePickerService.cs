@@ -19,6 +19,7 @@ public interface IFilePickerService
 {
     /// <summary>Returns the picked file's local path, or <c>null</c> if the user cancelled.</summary>
     Task<string?> PickImageFileAsync();
+    Task<string[]> PickBackgroundFilesAsync();
 
     /// <summary>Auditor usability review follow-up (2026-08-18) -- TX Image Editor "+ IMAGE" flyout's
     /// 4th source (clipboard paste, Phase 2's own logged scope cut, now picked back up). Saves

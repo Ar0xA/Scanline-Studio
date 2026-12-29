@@ -83,7 +83,7 @@ public sealed partial class MainViewModelTests
             loader ?? new FakeImageFileLoader(),
             new FakeStockImageLibrary(),
             new FakeTransmitImagePreparer(),
-            new FakeFilePickerService(),
+            filePicker,
             new FakeLocalizationService(),
             settingsStore,
             guidedRadio ?? new FakeRadioSessionService(),

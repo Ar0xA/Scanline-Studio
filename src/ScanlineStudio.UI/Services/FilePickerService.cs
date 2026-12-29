@@ -47,27 +47,29 @@ public sealed partial class FilePickerService : IFilePickerService
     [LoggerMessage(Level = LogLevel.Debug, Message = "Native file picker unavailable during TX or Tune")]
     private static partial void PickerUnavailable(ILogger logger);
 
-    public async Task<string?> PickImageFileAsync()
+    public async Task<string?> PickImageFileAsync() =>
+        (await PickImagePathsAsync(false)).FirstOrDefault();
+
+    public Task<string[]> PickBackgroundFilesAsync() => PickImagePathsAsync(true);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Opening image picker, multiple selection {Multiple}")]
+    private static partial void OpeningImagePicker(ILogger logger, bool multiple);
+
+    private async Task<string[]> PickImagePathsAsync(bool multiple)
     {
-        // Fully qualified: bare "Application" resolves to the sibling ScanlineStudio.Application namespace
-        // from anywhere under the shared ScanlineStudio root (same gotcha App.axaml.cs hit first).
         if (Avalonia.Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { } mainWindow })
         {
-            // Indistinguishable from "user cancelled" to the caller today (both return null) --
-            // this at least makes the real cause visible in the log.
             Log.NoMainWindow(_logger);
-            return null;
+            return [];
         }
-
-        if (PickerBlocked(mainWindow)) return null;
-
+        if (PickerBlocked(mainWindow)) return [];
+        OpeningImagePicker(_logger, multiple);
         var files = await mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            AllowMultiple = false,
+            AllowMultiple = multiple,
             FileTypeFilter = [FilePickerFileTypes.ImageAll],
         });
-
-        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        return files.Select(f => f.TryGetLocalPath()).OfType<string>().Distinct(StringComparer.Ordinal).ToArray();
     }
 
     public async Task<string?> PickClipboardImageAsync()

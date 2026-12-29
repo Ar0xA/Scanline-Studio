@@ -582,7 +582,12 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         _imageSourceWriter = imageSourceWriter;
         _readyRackLogger = readyRackLogger;
         GuidedQso = new(sstvSession, radioSession, settingsStore, templateStore, preparer, macroTextResolver, localization,
-            logger, imageFileLoader, SendGuidedAsync);
+            logger, imageFileLoader, filePickerService, SendGuidedAsync);
+        GuidedQso.PropertyChanged += (_, e) =>
+        {
+            if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == nameof(GuidedQso.Automatic))
+                StopTransmitCommand.NotifyCanExecuteChanged();
+        };
 
         AvailableModes = sstvSession.AvailableModes;
         AvailableTargets = [.. AvailableModes.Select(m => (TxTarget)new SstvTarget(m)), new DrmTarget()];
@@ -2464,12 +2469,13 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private bool CanStopTransmit() => IsTargetLocked;
+    private bool CanStopTransmit() => IsTargetLocked || GuidedQso.Automatic;
 
     [RelayCommand(CanExecute = nameof(CanStopTransmit))]
     private void StopTransmit()
     {
         Log.StopTransmitInvoked(_logger);
+        GuidedQso.Disarm();
         _radioStatus?.StopTuneIfActive();
         _transmitCts?.Cancel();
     }

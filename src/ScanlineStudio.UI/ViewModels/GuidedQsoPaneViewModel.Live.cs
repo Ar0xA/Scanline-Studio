@@ -66,7 +66,9 @@ public sealed partial class GuidedQsoPaneViewModel
     public bool MatchesDefault => CanUseDefault && Report == DefaultReport;
     public string DefaultLabel => T(MatchesDefault ? "MatchesDefault" : "Default", DefaultReport);
     public string Status => Live ? T("Live", _mode?.DisplayName ?? "—") : T(Idle ? "Choose" : "Offline");
-    public string AcceptLabel => T(Turn == QsoTurn.Cq ? "AcceptCq" : "ForMe", _exchange?.Station ?? "");
+    public string AcceptLabel => Automatic && Turn != QsoTurn.Final73
+        ? T(Turn == QsoTurn.Cq ? "AutoAcceptCq" : "AutoAccept", _exchange?.Station ?? "")
+        : T(Turn == QsoTurn.Cq ? "AcceptCq" : "ForMe", _exchange?.Station ?? "");
     public string SendLabel => Turn == QsoTurn.Cq ? T("SendCq") : T("SendTo", _exchange?.Peer ?? "—");
     public string? ReviewSummary
     {
@@ -97,8 +99,10 @@ public sealed partial class GuidedQsoPaneViewModel
     private Task StartLiveAsync(string role) => RunAsync("StartLive", async () =>
     {
         if (!Idle || role is not ("Caller" or "Responder")) return;
+        var revision = _armRevision;
+        var auto = PreviewAutomatic;
         await LoadSettingsAsync();
-        if (_disposed) return;
+        if (_disposed || revision != _armRevision) return;
         var station = _station.Callsign?.Trim().ToUpperInvariant();
         if (station == null || !GuidedQso.IsCall(station))
         {
@@ -111,6 +115,7 @@ public sealed partial class GuidedQsoPaneViewModel
             _problem = "SelectMode";
             return;
         }
+        if (auto && !Arm()) return;
         Inbox.Prune();
         Live = true;
         _started = DateTimeOffset.UtcNow;
@@ -118,6 +123,7 @@ public sealed partial class GuidedQsoPaneViewModel
         _exchange = GuidedQso.Start(station, caller);
         Report = "";
         await PrepareAsync();
+        if (caller && auto) await QueueAutomaticAsync();
     });
 
     partial void OnSelectedPictureChanged(GuidedPicture? value)
@@ -131,7 +137,7 @@ public sealed partial class GuidedQsoPaneViewModel
     }
 
     private QsoCard? CwOffer =>
-        ReadReport && _loaded is { Conflict: false, CwCard: { Report: not null } card } picture &&
+        !Automatic && ReadReport && _loaded is { Conflict: false, CwCard: { Report: not null } card } picture &&
         Inbox.Eligible(picture) && _exchange?.Accept(card) != null &&
         card.From.Equals(SenderCall.Trim(), StringComparison.OrdinalIgnoreCase) ? card : null;
 
@@ -256,17 +262,31 @@ public sealed partial class GuidedQsoPaneViewModel
             _problem = "SelectMode";
             return;
         }
+        if (Automatic && !SameChannel(picture))
+        {
+            Disarm();
+            _problem = "RigChanged";
+            return;
+        }
+        if (Automatic && (picture.Conflict || picture.Fsk != sender || picture.Sequence != _session.CurrentReceptionSequence))
+        {
+            Disarm();
+            _problem = "Conflict";
+            return;
+        }
         _pendingReply = new(picture, q, _mode, _primary, _started);
         if (q.Turn == QsoTurn.Cq) _started = entry.ReceivedAt;
         if (ReadReport) _primary = entry;
         _mode ??= mode;
         _exchange = accepted;
         // Each role gives one report. Seed it once, never on refresh, retry or review.
-        if (_profile.PrefillReport && CanUseDefault && Report.Length == 0) Report = DefaultReport;
+        if ((Automatic || _profile.PrefillReport) && CanUseDefault && Report.Length == 0) Report = DefaultReport;
         ClearReading();
         SelectedPicture = null;
         if (Completed) ConsumePicture();
         await PrepareAsync();
+        if (Completed) Disarm();
+        else await QueueAutomaticAsync();
     });
 
     private void ConsumePicture(long cutoff = 0)
@@ -297,7 +317,14 @@ public sealed partial class GuidedQsoPaneViewModel
 
     internal void OnRadioChanged(RadioState state)
     {
-        if (_disposed || _approval is not { } tx) return;
+        if (_disposed) return;
+        if (_watch is { CanContinue: false })
+        {
+            Disarm();
+            RadioChanged();
+            return;
+        }
+        if (_approval is not { } tx) return;
         if (tx.Rig.FrequencyHz != state.FrequencyHz || tx.Rig.Mode != state.Mode ||
             tx.Rig != GuidedRig.Capture(_radio)) RadioChanged();
     }
@@ -311,6 +338,7 @@ public sealed partial class GuidedQsoPaneViewModel
 
     internal void StationSettingsChanged()
     {
+        Disarm();
         if (Live && !_disposed) Revoke();
     }
 
@@ -343,11 +371,13 @@ public sealed partial class GuidedQsoPaneViewModel
         Render();
     }
 
-    private GuidedIdentification Identification => _exchange!.IsCaller || StationIds
+    private GuidedIdentification Identification => Automatic ? GuidedIdentification.Fsk : _exchange!.IsCaller || StationIds
         ? GuidedIdentification.Station : (GuidedIdentification)ReplyIdIndex;
 
     [RelayCommand]
-    private Task ReviewAsync() => RunAsync("Review", async () =>
+    private Task ReviewAsync() => RunAsync("Review", () => ReviewCoreAsync(null));
+
+    private async Task ReviewCoreAsync(GuidedChannelWatch? watch)
     {
         Revoke();
         if (!CanReview || _exchange is not { } q || _mode == null || _rendered == null ||
@@ -355,7 +385,7 @@ public sealed partial class GuidedQsoPaneViewModel
         var image = _rendered;
         var choice = Identification;
         var revision = _revision;
-        var tx = await _session.ReviewGuidedAsync(_mode, image, q.Station, choice);
+        var tx = await _session.ReviewGuidedAsync(_mode, image, q.Station, choice, watch, watch?.Cancellation ?? default);
         if (_disposed || revision != _revision || _exchange != q || _rendered != image || choice != Identification || q.Prepare(Report) != card) return;
         if (tx == null)
         {
@@ -370,10 +400,12 @@ public sealed partial class GuidedQsoPaneViewModel
         Outgoing = _tx.Blit(tx.Image);
         _approvedCard = card;
         _approval = tx;
-    });
+    }
 
     [RelayCommand]
-    private Task SendAsync() => !CanSend ? Task.CompletedTask : RunAsync("Send", async () =>
+    private Task SendAsync() => !CanSend ? Task.CompletedTask : RunAsync("Send", SendCoreAsync);
+
+    private async Task SendCoreAsync()
     {
         if (_exchange is not { } q || _approval is not { } approved || _approvedCard is not { } card ||
             card != q.Prepare(Report)) return;
@@ -404,7 +436,7 @@ public sealed partial class GuidedQsoPaneViewModel
         ConsumePicture(_session.CurrentReceptionSequence);
         Sent(q, card);
         await PrepareAsync();
-    });
+    }
 
     [RelayCommand]
     private Task ReviewLogAsync() => RunAsync("ReviewLog", async () =>
@@ -424,6 +456,7 @@ public sealed partial class GuidedQsoPaneViewModel
 
     private void ResetLive()
     {
+        Disarm();
         ConsumePicture();
         Live = false;
         StationIds = false;

@@ -83,7 +83,7 @@ public sealed partial class MainViewModelTests
         pane.ReportLayout = pane.Layouts.Single(t => t.Id == "cq");
         Assert.Null(pane.Sample);
         await pane.PreviewLayoutCommand.ExecuteAsync("Report");
-        Assert.Equal("GuidedQso.IncompleteLayout", pane.Problem);
+        Assert.Contains("GuidedQso.IncompleteLayout", pane.Problem, StringComparison.Ordinal);
         Assert.Null(pane.Sample);
         pane.ReportLayout = pane.Layouts[0];
         Assert.Null(pane.Problem);
@@ -91,6 +91,92 @@ public sealed partial class MainViewModelTests
         Assert.NotNull(pane.Sample);
         pane.ResetCommand.Execute(null);
         Assert.Null(pane.Sample);
+        Assert.Empty(session.TransmitCalls);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(QsoTurn.Cq, "CQ")]
+    [InlineData(QsoTurn.Report, "{rsv}")]
+    [InlineData(QsoTurn.ConfirmAndReport, "R {rsv_received}")]
+    [InlineData(QsoTurn.ConfirmAndClose, "73")]
+    [InlineData(QsoTurn.Final73, "73")]
+    public async Task GuidedQso_SaveChecksEverySlotWithoutPreviewAndPreservesPreviousSettings(QsoTurn turn, string required)
+    {
+        var templates = new FakeTemplateStore();
+        await templates.SaveAsync("wrong", "Wrong card", new([]));
+        templates.Layouts["wrong"] = QsoCardLayout.BuiltIn(turn == QsoTurn.Cq ? QsoTurn.Report : QsoTurn.Cq);
+        var (main, session, _, _, _, _) = CreateMainViewModel(templates: templates);
+        var pane = main.TxControls.GuidedQso;
+        await pane.SetupCommand.ExecuteAsync(null);
+        var wrong = pane.Layouts.Single(t => t.Id == "wrong");
+        switch (turn)
+        {
+            case QsoTurn.Cq: pane.CqLayout = wrong; break;
+            case QsoTurn.Report: pane.ReportLayout = wrong; break;
+            case QsoTurn.ConfirmAndReport: pane.ConfirmLayout = wrong; break;
+            case QsoTurn.ConfirmAndClose: pane.CloseLayout = wrong; break;
+            case QsoTurn.Final73: pane.FinalLayout = wrong; break;
+        }
+        pane.ReplyIdIndex = 2;
+        await pane.SaveSetupCommand.ExecuteAsync(null);
+        Assert.True(pane.InSetup);
+        Assert.Contains("GuidedQso." + turn, pane.Problem, StringComparison.Ordinal);
+        Assert.Contains(required, pane.Problem, StringComparison.Ordinal);
+        pane.ResetCommand.Execute(null);
+        await pane.SetupCommand.ExecuteAsync(null);
+        Assert.Equal(0, pane.ReplyIdIndex);
+        Assert.Empty(session.TransmitCalls);
+    }
+
+    [AvaloniaFact]
+    public async Task GuidedQso_BackgroundsPersistPerSlotAndOnlyRollOnANewCard()
+    {
+        var loader = GuidedLoader();
+        var (main, session, _, _, picker, _) = CreateMainViewModel(loader: loader);
+        var pane = main.TxControls.GuidedQso;
+        await pane.SetupCommand.ExecuteAsync(null);
+        picker.Backgrounds = ["/cards/cq.png"];
+        await pane.PickBackgroundCommand.ExecuteAsync("Cq");
+        Assert.Equal("cq.png", pane.CqBackground.Label);
+        picker.Backgrounds = ["/cards/one.png", "/cards/two.png"];
+        await pane.PickBackgroundCommand.ExecuteAsync("Report");
+        Assert.True(pane.ReportBackground.Selected);
+        Assert.False(pane.FinalBackground.Selected);
+        picker.Backgrounds = [];
+        await pane.PickBackgroundCommand.ExecuteAsync("Report");
+        loader.FailForPath["/cards/two.png"] = new IOException();
+        await pane.SaveSetupCommand.ExecuteAsync(null);
+        Assert.True(pane.InSetup);
+        Assert.Contains("GuidedQso.BackgroundError", pane.Problem, StringComparison.Ordinal);
+        loader.FailForPath.Clear();
+        await pane.SaveSetupCommand.ExecuteAsync(null);
+        Assert.True(pane.Idle);
+        await pane.SetupCommand.ExecuteAsync(null);
+        Assert.Equal("cq.png", pane.CqBackground.Label);
+        Assert.Contains("/cards/two.png", pane.ReportBackground.Details, StringComparison.Ordinal);
+        await pane.PreviewLayoutCommand.ExecuteAsync("Report");
+        Assert.NotNull(pane.Sample);
+        pane.ClearBackgroundCommand.Execute("Report");
+        Assert.Null(pane.Sample);
+        Assert.False(pane.ReportBackground.Selected);
+        pane.ResetCommand.Execute(null); // Discard the unsaved change.
+        loader.RequestedPaths.Clear();
+        await pane.RehearseCommand.ExecuteAsync("Responder");
+        Assert.NotNull(pane.Outgoing);
+        pane.Report = "574";
+        pane.Report = "585";
+        Assert.True(Assert.Single(loader.RequestedPaths) is "/cards/one.png" or "/cards/two.png");
+        pane.ResetCommand.Execute(null);
+        loader.RequestedPaths.Clear();
+        await pane.RehearseCommand.ExecuteAsync("Caller");
+        Assert.Equal("/cards/cq.png", Assert.Single(loader.RequestedPaths));
+        pane.ResetCommand.Execute(null);
+        await pane.SetupCommand.ExecuteAsync(null);
+        pane.ClearBackgroundCommand.Execute("Report");
+        await pane.SaveSetupCommand.ExecuteAsync(null);
+        await pane.SetupCommand.ExecuteAsync(null);
+        Assert.False(pane.ReportBackground.Selected);
+        Assert.True(pane.CqBackground.Selected);
         Assert.Empty(session.TransmitCalls);
     }
 

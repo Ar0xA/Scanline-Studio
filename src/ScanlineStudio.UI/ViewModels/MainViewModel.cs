@@ -18,12 +18,12 @@ namespace ScanlineStudio.UI.ViewModels;
 public partial class MainViewModel : ViewModelBase
 {
     /// <summary>Index of the Logbook tab in `MainWindow.axaml`'s main `TabControl` (source order:
-    /// Receive=0, Transmit=1, Gallery=2, Logbook=3) -- named so a future tab reorder is at least
-    /// grep-able, and guarded by a test asserting the 4th `TabItem`'s header key is
+    /// Receive=0, Transmit=1, Gallery=2, Guided QSO=3, Logbook=4) -- named so a future tab reorder is at least
+    /// grep-able, and guarded by a test asserting the 5th `TabItem`'s header key is
     /// `MainWindow.Tabs.Logbook` (a silent reorder would otherwise switch to the wrong tab with no
     /// compile-time or obvious runtime signal).</summary>
-    public const int LogbookTabIndex = 3;
-    public const int GuidedQsoTabIndex = 4;
+    public const int LogbookTabIndex = 4;
+    public const int GuidedQsoTabIndex = 3;
 
     /// <summary>Same reasoning/guard-test convention as <see cref="LogbookTabIndex"/> (source order
     /// above) -- drives <see cref="OnSelectedTabIndexChanged"/>'s disk/DB reconcile trigger.</summary>
@@ -94,6 +94,7 @@ public partial class MainViewModel : ViewModelBase
     /// such guard.</summary>
     partial void OnSelectedTabIndexChanged(int value)
     {
+        if (value != GuidedQsoTabIndex) TxControls.GuidedQso.Disarm();
         if (value == GalleryTabIndex)
         {
             _ = RxHistory.ReconcileDiskThenRefreshAsync();

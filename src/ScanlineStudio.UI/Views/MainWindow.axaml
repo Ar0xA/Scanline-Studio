@@ -1480,6 +1480,9 @@
                     </ScrollViewer>
                 </Grid>
             </TabItem>
+            <TabItem Classes="Industry" Header="{loc:Translate MainWindow.Tabs.GuidedQso}">
+                <views:GuidedQsoPaneView DataContext="{Binding TxControls.GuidedQso}" />
+            </TabItem>
             <TabItem Classes="Industry" Header="{loc:Translate MainWindow.Tabs.Logbook}">
                 <!-- No direct mockup for this tab (plan doc: "extrapolate using Phase 1's atom set
                      ... own lighter design-review pass since this is new composition, not a pixel
@@ -1721,9 +1724,6 @@
                         </HeaderedContentControl>
                     </Grid>
                 </Grid>
-            </TabItem>
-            <TabItem Classes="Industry" Header="{loc:Translate MainWindow.Tabs.GuidedQso}">
-                <views:GuidedQsoPaneView DataContext="{Binding TxControls.GuidedQso}" />
             </TabItem>
         </TabControl>
         <!-- Right-aligned status-chip row: new UI surface (design doc §3), none of this existed

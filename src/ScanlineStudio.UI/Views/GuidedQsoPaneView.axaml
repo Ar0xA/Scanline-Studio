@@ -8,7 +8,17 @@
         <Style Selector="Button.Industry"><Setter Property="Padding" Value="10,0" /></Style>
         <Style Selector="ComboBox.Industry"><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
     </UserControl.Styles>
-    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" Margin="9,11,9,8" IsEnabled="{Binding !Busy}">
+    <DockPanel Margin="9,11,9,8">
+        <!-- Keep the queued-send warning and cancellation action outside the busy editor. -->
+        <Border DockPanel.Dock="Top" IsVisible="{Binding ShowAutoNotice}" Background="{DynamicResource IndustryAttentionTint}"
+                Padding="8,5" Margin="0,0,0,6">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <TextBlock Classes="IndustryRowValue" Text="{Binding AutoNotice}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" x:Name="CancelAutomatic" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnDanger"
+                        Command="{Binding DisarmCommand}" Content="{loc:Translate GuidedQso.AutoCancel}"/>
+            </Grid>
+        </Border>
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" IsEnabled="{Binding !Busy}">
         <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
             <TextBlock Classes="IndustryRowValue" HorizontalAlignment="Left" FontSize="{DynamicResource IndustryDialogTitleFontSize}" LineHeight="NaN" FontWeight="SemiBold" Text="{Binding Title}" VerticalAlignment="Center"/>
             <TextBlock Grid.Column="1" Classes="IndustryRowLabel" Text="{Binding Status}" VerticalAlignment="Center"/>
@@ -19,8 +29,14 @@
                     Command="{Binding ResetCommand}" Content="{loc:Translate GuidedQso.Back}"/>
         </Grid>
         <Grid Grid.Row="1" IsVisible="{Binding Idle}" RowDefinitions="Auto,Auto,Auto" RowSpacing="14" VerticalAlignment="Top">
-            <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Intro}" TextWrapping="Wrap"/>
-            <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+            <TextBlock Classes="IndustryRowLabel" IsVisible="{Binding !PreviewAutomatic}" Text="{loc:Translate GuidedQso.Intro}" TextWrapping="Wrap"/>
+            <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding !PreviewAutomatic}">
+                <Button x:Name="SetTemplates" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
+                        Content="{loc:Translate GuidedQso.Setup}" Command="{Binding SetupCommand}"/>
+                <Button Grid.Column="1" x:Name="AutomaticOptions" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                        Content="{loc:Translate GuidedQso.AutoOptions}" Command="{Binding PreviewAutoCommand}"/>
+            </Grid>
+            <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10">
                 <HeaderedContentControl Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}">
                     <HeaderedContentControl.Header>
                         <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate GuidedQso.Call}"/>
@@ -32,8 +48,8 @@
                             <ComboBox Classes="Industry IndustryInput" ItemsSource="{Binding Modes}" SelectedItem="{Binding CallingMode, Mode=TwoWay}" DisplayMemberBinding="{Binding DisplayName}"/>
                         </StackPanel>
                         <Button x:Name="LiveCaller" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
-                                Command="{Binding StartLiveCommand}" CommandParameter="Caller" Content="{loc:Translate GuidedQso.StartCaller}"/>
-                        <Button x:Name="PracticeCaller" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                                Command="{Binding StartLiveCommand}" CommandParameter="Caller" Content="{Binding StartCallerLabel}"/>
+                        <Button IsVisible="{Binding !PreviewAutomatic}" x:Name="PracticeCaller" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                                 Command="{Binding RehearseCommand}" CommandParameter="Caller" Content="{loc:Translate GuidedQso.TryCaller}"/>
                     </StackPanel>
                 </HeaderedContentControl>
@@ -45,48 +61,94 @@
                         <TextBlock Classes="IndustryRowValue" Text="{loc:Translate GuidedQso.ResponderSteps}" TextWrapping="Wrap"/>
                         <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.ChoosePicture}" TextWrapping="Wrap"/>
                         <Button x:Name="LiveResponder" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
-                                Command="{Binding StartLiveCommand}" CommandParameter="Responder" Content="{loc:Translate GuidedQso.StartResponder}"/>
-                        <Button x:Name="PracticeResponder" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                                Command="{Binding StartLiveCommand}" CommandParameter="Responder" Content="{Binding StartResponderLabel}"/>
+                        <Button IsVisible="{Binding !PreviewAutomatic}" x:Name="PracticeResponder" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                                 Command="{Binding RehearseCommand}" CommandParameter="Responder" Content="{loc:Translate GuidedQso.TryResponder}"/>
                     </StackPanel>
                 </HeaderedContentControl>
             </Grid>
-            <Button Grid.Row="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
-                    Content="{loc:Translate GuidedQso.Setup}" Command="{Binding SetupCommand}"/>
         </Grid>
         <ScrollViewer Grid.Row="1" IsVisible="{Binding InSetup}">
-            <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
-                <TextBlock Grid.ColumnSpan="4" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.SetupHelp}" TextWrapping="Wrap"/>
+            <Grid ColumnDefinitions="Auto,*,0.85*,Auto,1.15*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                <StackPanel Grid.ColumnSpan="5">
+                    <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.SetupHelp}" TextWrapping="Wrap"/>
+                    <TextBlock Classes="IndustryRowValue" Text="{loc:Translate GuidedQso.BackgroundHelp}" TextWrapping="Wrap"/>
+                </StackPanel>
                 <TextBlock Grid.Row="1" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Cq}"/>
                 <ComboBox Grid.Row="1" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding CqLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
-                <Button Grid.Row="1" Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                <Grid Grid.Row="1" Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="3">
+                    <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" HorizontalAlignment="Stretch"
+                            Command="{Binding PickBackgroundCommand}" CommandParameter="Cq" ToolTip.Tip="{Binding CqBackground.Details}">
+                        <TextBlock Text="{Binding CqBackground.Label}" TextTrimming="CharacterEllipsis"/>
+                    </Button>
+                    <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsVisible="{Binding CqBackground.Selected}"
+                            Command="{Binding ClearBackgroundCommand}" CommandParameter="Cq" ToolTip.Tip="{loc:Translate GuidedQso.ClearBackground}"
+                            AutomationProperties.Name="{loc:Translate GuidedQso.ClearBackground}" Content="{loc:Translate Panes.TxImageEditor.RemoveRowGlyph}"/>
+                </Grid>
+                <Button Grid.Row="1" Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                         Command="{Binding PreviewLayoutCommand}" CommandParameter="Cq" Content="{loc:Translate GuidedQso.Preview}"/>
                 <TextBlock Grid.Row="2" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Report}"/>
                 <ComboBox Grid.Row="2" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding ReportLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
-                <Button Grid.Row="2" Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                <Grid Grid.Row="2" Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="3">
+                    <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" HorizontalAlignment="Stretch"
+                            Command="{Binding PickBackgroundCommand}" CommandParameter="Report" ToolTip.Tip="{Binding ReportBackground.Details}">
+                        <TextBlock Text="{Binding ReportBackground.Label}" TextTrimming="CharacterEllipsis"/>
+                    </Button>
+                    <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsVisible="{Binding ReportBackground.Selected}"
+                            Command="{Binding ClearBackgroundCommand}" CommandParameter="Report" ToolTip.Tip="{loc:Translate GuidedQso.ClearBackground}"
+                            AutomationProperties.Name="{loc:Translate GuidedQso.ClearBackground}" Content="{loc:Translate Panes.TxImageEditor.RemoveRowGlyph}"/>
+                </Grid>
+                <Button Grid.Row="2" Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                         Command="{Binding PreviewLayoutCommand}" CommandParameter="Report" Content="{loc:Translate GuidedQso.Preview}"/>
                 <TextBlock Grid.Row="3" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.ConfirmAndReport}"/>
                 <ComboBox Grid.Row="3" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding ConfirmLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
-                <Button Grid.Row="3" Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                <Grid Grid.Row="3" Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="3">
+                    <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" HorizontalAlignment="Stretch"
+                            Command="{Binding PickBackgroundCommand}" CommandParameter="ConfirmAndReport" ToolTip.Tip="{Binding ConfirmBackground.Details}">
+                        <TextBlock Text="{Binding ConfirmBackground.Label}" TextTrimming="CharacterEllipsis"/>
+                    </Button>
+                    <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsVisible="{Binding ConfirmBackground.Selected}"
+                            Command="{Binding ClearBackgroundCommand}" CommandParameter="ConfirmAndReport" ToolTip.Tip="{loc:Translate GuidedQso.ClearBackground}"
+                            AutomationProperties.Name="{loc:Translate GuidedQso.ClearBackground}" Content="{loc:Translate Panes.TxImageEditor.RemoveRowGlyph}"/>
+                </Grid>
+                <Button Grid.Row="3" Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                         Command="{Binding PreviewLayoutCommand}" CommandParameter="ConfirmAndReport" Content="{loc:Translate GuidedQso.Preview}"/>
                 <TextBlock Grid.Row="4" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.ConfirmAndClose}"/>
                 <ComboBox Grid.Row="4" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding CloseLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
-                <Button Grid.Row="4" Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                <Grid Grid.Row="4" Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="3">
+                    <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" HorizontalAlignment="Stretch"
+                            Command="{Binding PickBackgroundCommand}" CommandParameter="ConfirmAndClose" ToolTip.Tip="{Binding CloseBackground.Details}">
+                        <TextBlock Text="{Binding CloseBackground.Label}" TextTrimming="CharacterEllipsis"/>
+                    </Button>
+                    <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsVisible="{Binding CloseBackground.Selected}"
+                            Command="{Binding ClearBackgroundCommand}" CommandParameter="ConfirmAndClose" ToolTip.Tip="{loc:Translate GuidedQso.ClearBackground}"
+                            AutomationProperties.Name="{loc:Translate GuidedQso.ClearBackground}" Content="{loc:Translate Panes.TxImageEditor.RemoveRowGlyph}"/>
+                </Grid>
+                <Button Grid.Row="4" Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                         Command="{Binding PreviewLayoutCommand}" CommandParameter="ConfirmAndClose" Content="{loc:Translate GuidedQso.Preview}"/>
                 <TextBlock Grid.Row="5" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Final73}"/>
                 <ComboBox Grid.Row="5" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding FinalLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
-                <Button Grid.Row="5" Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                <Grid Grid.Row="5" Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="3">
+                    <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" HorizontalAlignment="Stretch"
+                            Command="{Binding PickBackgroundCommand}" CommandParameter="Final73" ToolTip.Tip="{Binding FinalBackground.Details}">
+                        <TextBlock Text="{Binding FinalBackground.Label}" TextTrimming="CharacterEllipsis"/>
+                    </Button>
+                    <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsVisible="{Binding FinalBackground.Selected}"
+                            Command="{Binding ClearBackgroundCommand}" CommandParameter="Final73" ToolTip.Tip="{loc:Translate GuidedQso.ClearBackground}"
+                            AutomationProperties.Name="{loc:Translate GuidedQso.ClearBackground}" Content="{loc:Translate Panes.TxImageEditor.RemoveRowGlyph}"/>
+                </Grid>
+                <Button Grid.Row="5" Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                         Command="{Binding PreviewLayoutCommand}" CommandParameter="Final73" Content="{loc:Translate GuidedQso.Preview}"/>
-                <StackPanel Grid.Row="1" Grid.RowSpan="7" Grid.Column="3" Spacing="6">
+                <StackPanel Grid.Row="1" Grid.RowSpan="7" Grid.Column="4" Spacing="6">
                     <TextBlock Classes="IndustryGbTitle" Text="{Binding SampleTitle}"/>
                     <Image Source="{Binding Sample}" Stretch="Uniform" StretchDirection="DownOnly"/>
                 </StackPanel>
-                <TextBlock Grid.Row="6" Grid.ColumnSpan="3" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Fields}" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="6" Grid.ColumnSpan="4" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Fields}" TextWrapping="Wrap"/>
                 <Button Grid.Row="7" Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
                         Command="{Binding SaveSetupCommand}" Content="{loc:Translate GuidedQso.Save}"/>
             </Grid>
@@ -145,7 +207,7 @@
                             Content="{Binding AcceptLabel}" Command="{Binding AcceptPictureCommand}"/>
                 </Grid>
             </StackPanel>
-            <StackPanel Grid.Row="2" IsVisible="{Binding SendingStep}">
+            <StackPanel Grid.Row="2" IsVisible="{Binding ManualSendStep}">
                 <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.ReviewHint}" IsVisible="{Binding !CanSend}"/>
                 <TextBlock Classes="IndustryRowValue" Text="{Binding ReviewSummary}" IsVisible="{Binding CanSend}" TextWrapping="Wrap"/>
             </StackPanel>
@@ -165,9 +227,9 @@
                 <Button Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
                         IsVisible="{Binding CanLog}" Content="{loc:Translate GuidedQso.ReviewLog}" Command="{Binding ReviewLogCommand}"/>
                 <Button Grid.Column="4" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
-                        IsVisible="{Binding SendingStep}" IsEnabled="{Binding CanReview}" Content="{loc:Translate GuidedQso.Review}" Command="{Binding ReviewCommand}"/>
+                        IsVisible="{Binding ManualSendStep}" IsEnabled="{Binding CanReview}" Content="{loc:Translate GuidedQso.Review}" Command="{Binding ReviewCommand}"/>
                 <Button Grid.Column="5" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
-                        IsVisible="{Binding SendingStep}" IsEnabled="{Binding CanSend}" Content="{Binding SendLabel}" Command="{Binding SendCommand}"/>
+                        IsVisible="{Binding ManualSendStep}" IsEnabled="{Binding CanSend}" Content="{Binding SendLabel}" Command="{Binding SendCommand}"/>
             </Grid>
         </Grid>
         <Grid Grid.Row="2" ColumnDefinitions="Auto,*" ColumnSpacing="12">
@@ -184,4 +246,5 @@
             <TextBlock Grid.Column="1" Classes="IndustryRowValue" IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding Problem}" TextWrapping="Wrap" VerticalAlignment="Center"/>
         </Grid>
     </Grid>
+    </DockPanel>
 </UserControl>

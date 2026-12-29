@@ -58,7 +58,9 @@ public partial class MainWindow : Window
     // Modal windows disable the header. Keep its actual cancellation command reachable.
     internal Window WithStop(Window dialog)
     {
-        if (DataContext is not MainViewModel vm || vm.TxControls.CanChangeMode ||
+        if (DataContext is not MainViewModel vm) return dialog;
+        vm.TxControls.GuidedQso.Disarm();
+        if (vm.TxControls.CanChangeMode ||
             dialog.Content is not Control body) return dialog;
 
         var stop = new Button
@@ -86,6 +88,7 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
+        (DataContext as MainViewModel)?.TxControls.GuidedQso.Disarm();
         if (!_discardConfirmed && DataContext is MainViewModel { Logbook.HasUnsavedChanges: true } vm)
         {
             e.Cancel = true;

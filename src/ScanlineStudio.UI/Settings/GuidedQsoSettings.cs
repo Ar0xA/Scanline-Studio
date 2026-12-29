@@ -14,6 +14,7 @@ public sealed record GuidedQsoSettings
     public string? ConfirmAndReport { get; init; }
     public string? ConfirmAndClose { get; init; }
     public string? Final73 { get; init; }
+    public Dictionary<string, string[]> Backgrounds { get; init; } = [];
 }
 
 [JsonSerializable(typeof(GuidedQsoSettings))]

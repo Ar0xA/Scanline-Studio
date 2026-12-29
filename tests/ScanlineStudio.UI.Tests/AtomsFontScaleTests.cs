@@ -204,7 +204,8 @@ public sealed partial class AtomsFontScaleTests
         ["QuickSwitchFailedDialogView.axaml"] = 2,
         ["RadioConnectionGaveUpWindowView.axaml"] = 3,
         ["UnexpectedErrorDialogView.axaml"] = 2,
-        ["RadioHeaderView.axaml"] = 4,
+        // The RX badge uses MinHeight="0" to follow the scaled title instead of the status bar minimum.
+        ["RadioHeaderView.axaml"] = 5,
         ["RestartRequiredDialogView.axaml"] = 2,
         ["VersionNoticeDialogView.axaml"] = 2,
         ["SampleRateChangeDeferredDialogView.axaml"] = 2,

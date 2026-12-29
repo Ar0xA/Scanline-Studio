@@ -104,11 +104,12 @@ public sealed partial class MainWindowTabOrderTests
     }
 
     [Fact]
-    public void GuidedQsoFollowsTheExistingFourTabs()
+    public void GuidedQsoComesBetweenGalleryAndLogbook()
     {
         var path = Path.Combine(FindUiSourceDirectory(), "Views", "MainWindow.axaml");
         var headers = TabItemHeaderRegex().Matches(File.ReadAllText(path)).Select(m => m.Groups[1].Value).ToArray();
-        Assert.Equal(4, ViewModels.MainViewModel.GuidedQsoTabIndex);
+        Assert.Equal(3, ViewModels.MainViewModel.GuidedQsoTabIndex);
+        Assert.Equal(4, ViewModels.MainViewModel.LogbookTabIndex);
         Assert.Equal("MainWindow.Tabs.GuidedQso", headers[ViewModels.MainViewModel.GuidedQsoTabIndex]);
     }
 

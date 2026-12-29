@@ -229,8 +229,28 @@ public sealed class OperatorWorkflowTests
             var pane = vm.TxControls.GuidedQso;
             Button Find(object command) => window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == command);
             CheckVisible(Find(pane.SetupCommand), window);
+            foreach (var button in window.GetVisualDescendants().OfType<Button>().Where(b => b.Command == pane.StartLiveCommand))
+            {
+                CheckVisible(button, window);
+                Assert.True(Find(pane.SetupCommand).TranslatePoint(default, window)!.Value.Y <
+                    button.TranslatePoint(default, window)!.Value.Y);
+            }
+            CheckVisible(Find(pane.PreviewAutoCommand), window);
+            Click(Find(pane.PreviewAutoCommand), window);
+            Assert.True(pane.PreviewAutomatic);
+            Assert.Contains("595", pane.AutoNotice, StringComparison.Ordinal);
+            CheckVisible(Find(pane.DisarmCommand), window);
+            foreach (var button in window.GetVisualDescendants().OfType<Button>().Where(b => b.Command == pane.StartLiveCommand))
+                CheckVisible(button, window);
+            Click(Find(pane.DisarmCommand), window);
+            Assert.False(pane.PreviewAutomatic);
+            Assert.Empty(session.TransmitCalls);
+            CheckVisible(Find(pane.SetupCommand), window);
             Click(Find(pane.SetupCommand), window);
             Assert.True(pane.InSetup);
+            var backgrounds = window.GetVisualDescendants().OfType<Button>().Where(b => b.Command == pane.PickBackgroundCommand).ToArray();
+            Assert.Equal(5, backgrounds.Length);
+            foreach (var button in backgrounds) CheckVisible(button, window);
             var prefill = window.GetVisualDescendants().OfType<CheckBox>().Single(b => b.Name == "PrefillReport");
             CheckVisible(prefill, window);
             Click(prefill, window);
