@@ -8,5 +8,6 @@
   { "code": "ru", "displayName": "Русский" },
   { "code": "it", "displayName": "Italiano" },
   { "code": "pl", "displayName": "Polski" },
-  { "code": "es", "displayName": "Español" }
+  { "code": "es", "displayName": "Español" },
+  { "code": "id", "displayName": "Bahasa Indonesia" }
 ]
