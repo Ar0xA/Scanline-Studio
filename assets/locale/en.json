@@ -26,6 +26,8 @@
   "GuidedQso.RigChanged": "Radio changed. Check frequency and mode, then review again.",
   "GuidedQso.Signal": "Received · {0} · Sync SNR {1}",
   "GuidedQso.Default": "Use default {0}",
+  "GuidedQso.MatchesDefault": "Default {0}",
+  "GuidedQso.PrefillReport": "Start my outgoing RSV with my station default",
   "GuidedQso.ReadTurn": "{0} of 5 · Check their picture · {1}",
   "GuidedQso.Picture": "{0} UTC · {1} · FSK {2} · CW {3}",
   "GuidedQso.Start": "Guided QSO",

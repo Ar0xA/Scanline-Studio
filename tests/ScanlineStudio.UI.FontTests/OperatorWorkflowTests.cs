@@ -209,6 +209,10 @@ public sealed class OperatorWorkflowTests
             CheckVisible(Find(pane.SetupCommand), window);
             Click(Find(pane.SetupCommand), window);
             Assert.True(pane.InSetup);
+            var prefill = window.GetVisualDescendants().OfType<CheckBox>().Single(b => b.Name == "PrefillReport");
+            CheckVisible(prefill, window);
+            Click(prefill, window);
+            Assert.True(pane.PrefillReport);
             var preview = window.GetVisualDescendants().OfType<Button>().Single(b =>
                 b.Command == pane.PreviewLayoutCommand && b.CommandParameter as string == "ConfirmAndReport");
             CheckVisible(preview, window);
@@ -250,6 +254,7 @@ public sealed class OperatorWorkflowTests
             }
             Receive(1);
             Click(Find(pane.AcceptPictureCommand), window);
+            Assert.True(pane.MatchesDefault);
             pane.Report = "574";
             Dispatcher.UIThread.RunJobs();
             var send = Find(pane.SendCommand);

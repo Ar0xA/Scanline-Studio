@@ -8,6 +8,7 @@ public sealed record GuidedQsoSettings
 {
     public const string SectionKey = "GuidedQso";
     public ReplyIdentification ReplyId { get; init; }
+    public bool PrefillReport { get; init; }
     public string? Cq { get; init; }
     public string? Report { get; init; }
     public string? ConfirmAndReport { get; init; }

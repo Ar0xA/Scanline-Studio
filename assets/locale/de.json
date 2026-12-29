@@ -26,6 +26,8 @@
   "GuidedQso.RigChanged": "Funkgerät geändert. Prüfe Frequenz und Betriebsart und kontrolliere das Bild erneut.",
   "GuidedQso.Signal": "Empfangen · {0} · Sync-SNR {1}",
   "GuidedQso.Default": "Standard {0} nutzen",
+  "GuidedQso.MatchesDefault": "Standard {0}",
+  "GuidedQso.PrefillReport": "Meinen RSV-Rapport mit dem Stationsstandard vorbelegen",
   "GuidedQso.ReadTurn": "{0} von 5 · Bild prüfen · {1}",
   "GuidedQso.Picture": "{0} UTC · {1} · FSK {2} · CW {3}",
   "GuidedQso.Start": "Geführtes QSO",

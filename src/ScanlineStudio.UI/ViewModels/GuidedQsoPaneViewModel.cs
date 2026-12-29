@@ -62,8 +62,10 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private bool _inSetup;
     [ObservableProperty] private Bitmap? _incoming;
     [ObservableProperty] private Bitmap? _outgoing;
+    [NotifyPropertyChangedFor(nameof(MatchesDefault), nameof(DefaultLabel))]
     [ObservableProperty] private string _report = "";
     [ObservableProperty] private int _replyIdIndex;
+    [ObservableProperty] private bool _prefillReport;
     [ObservableProperty] private IReadOnlyList<QsoLayoutChoice> _layouts = [];
     [ObservableProperty] private QsoLayoutChoice? _cqLayout;
     [ObservableProperty] private QsoLayoutChoice? _reportLayout;
@@ -189,6 +191,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
             Cq = CqLayout?.Id, Report = ReportLayout?.Id, ConfirmAndReport = ConfirmLayout?.Id,
             ConfirmAndClose = CloseLayout?.Id, Final73 = FinalLayout?.Id,
             ReplyId = (ReplyIdentification)ReplyIdIndex,
+            PrefillReport = PrefillReport,
         };
         await _settings.UpdateAsync(s => s.WithSection(GuidedQsoSettings.SectionKey, profile,
             GuidedQsoSettingsJsonContext.Default.GuidedQsoSettings));
@@ -202,6 +205,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         _station = settings.GetSection(OperatorSettings.SectionKey, OperatorSettingsJsonContext.Default.OperatorSettings) ?? new();
         _profile = settings.GetSection(GuidedQsoSettings.SectionKey, GuidedQsoSettingsJsonContext.Default.GuidedQsoSettings) ?? new();
         ReplyIdIndex = Enum.IsDefined(_profile.ReplyId) ? (int)_profile.ReplyId : 0;
+        PrefillReport = _profile.PrefillReport;
         _other = PracticeCall == "DL2XYZ" ? "PA1ABC" : "DL2XYZ";
     }
 

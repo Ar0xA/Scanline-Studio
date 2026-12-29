@@ -116,6 +116,42 @@ public sealed partial class MainViewModelTests
     }
 
     [AvaloniaTheory]
+    [InlineData(true, "584", "584")]
+    [InlineData(false, null, "595")]
+    [InlineData(false, "", "")]
+    [InlineData(true, "599", "")]
+    public async Task GuidedLive_OptionalDefaultSeedsOnlyOurReportOnce(bool caller, string? configured, string expected)
+    {
+        var (main, session, _, history, _, _) = CreateMainViewModel(
+            loader: GuidedLoader(), guidedCall: "PA1ABC", guidedDefault: configured);
+        var pane = main.TxControls.GuidedQso;
+        await pane.SetupCommand.ExecuteAsync(null);
+        Assert.False(pane.PrefillReport);
+        pane.PrefillReport = true;
+        await pane.SaveSetupCommand.ExecuteAsync(null);
+        pane.PrefillReport = false;
+        await pane.StartLiveCommand.ExecuteAsync(caller ? "Caller" : "Responder");
+        Assert.True(pane.PrefillReport);
+        if (caller) await SendLiveAsync(pane);
+        Arrive(session, history, 1, "DL2XYZ");
+        await ReadLiveAsync(pane);
+        if (caller) pane.TheirReport = "573";
+        await pane.AcceptPictureCommand.ExecuteAsync(null);
+        Assert.True(pane.NeedsReport);
+        Assert.Equal(expected, pane.Report);
+        Assert.Equal(expected.Length != 0, pane.MatchesDefault);
+        Assert.Equal(expected.Length != 0, pane.CanReview);
+        pane.Report = "564";
+        await pane.ReviewCommand.ExecuteAsync(null);
+        Assert.False(pane.MatchesDefault);
+        Assert.Contains("UR RSV 564", pane.OutgoingText);
+        if (caller) Assert.Contains("R 573", pane.OutgoingText);
+        pane.Report = "";
+        Assert.False(pane.CanSend);
+        Assert.False(pane.CanReview);
+    }
+
+    [AvaloniaTheory]
     [InlineData(true)]
     [InlineData(false)]
     public async Task GuidedLive_LateConflictRequiresACallFromTheOperator(bool edited)

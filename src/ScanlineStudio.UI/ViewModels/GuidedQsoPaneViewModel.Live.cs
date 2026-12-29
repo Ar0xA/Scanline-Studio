@@ -58,7 +58,8 @@ public sealed partial class GuidedQsoPaneViewModel
         : T("Signal", _shown.ModeId, SnrDisplay.Format(_strings, _shown.SnrDb));
     private string DefaultReport => _station.DefaultRst ?? OperatorSettings.DefaultRstFallback;
     public bool CanUseDefault => Live && NeedsReport && GuidedQso.IsReport(DefaultReport);
-    public string DefaultLabel => T("Default", DefaultReport);
+    public bool MatchesDefault => CanUseDefault && Report == DefaultReport;
+    public string DefaultLabel => T(MatchesDefault ? "MatchesDefault" : "Default", DefaultReport);
     public string Status => Live ? T("Live", _mode?.DisplayName ?? "—") : T(Idle ? "Choose" : "Offline");
     public string AcceptLabel => T(Turn == QsoTurn.Cq ? "AcceptCq" : "ForMe", _exchange?.Station ?? "");
     public string SendLabel => Turn == QsoTurn.Cq ? T("SendCq") : T("SendTo", _exchange?.Peer ?? "—");
@@ -254,6 +255,8 @@ public sealed partial class GuidedQsoPaneViewModel
         if (ReadReport) _primary = entry;
         _mode ??= mode;
         _exchange = accepted;
+        // Each role gives one report. Seed it once, never on refresh, retry or review.
+        if (_profile.PrefillReport && CanUseDefault && Report.Length == 0) Report = DefaultReport;
         ClearReading();
         SelectedPicture = null;
         Inbox.AdvancePast(picture.Sequence);

@@ -146,7 +146,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding NeedsReport}">
                     <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate GuidedQso.Give}"/>
                     <TextBox Classes="Industry IndustryInput" MinWidth="{DynamicResource IndustryStepperMinWidth}" MaxLength="3" Text="{Binding Report, Mode=TwoWay}"/>
-                    <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsVisible="{Binding CanUseDefault}"
+                    <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsVisible="{Binding CanUseDefault}" IsEnabled="{Binding !MatchesDefault}"
                             Content="{Binding DefaultLabel}" Command="{Binding UseDefaultCommand}"/>
                 </StackPanel>
                 <Button Grid.Column="1" HorizontalAlignment="Left" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
@@ -172,6 +172,7 @@
                     <ComboBoxItem Content="{loc:Translate GuidedQso.Both}"/>
                 </ComboBox>
                 <CheckBox Content="{loc:Translate GuidedQso.Station}" IsVisible="{Binding ShowStationChoice}" IsChecked="{Binding StationIds, Mode=TwoWay}"/>
+                <CheckBox x:Name="PrefillReport" Content="{loc:Translate GuidedQso.PrefillReport}" IsVisible="{Binding InSetup}" IsChecked="{Binding PrefillReport, Mode=TwoWay}"/>
             </StackPanel>
             <TextBlock Grid.Column="1" Classes="IndustryRowValue" IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding Problem}" TextWrapping="Wrap" VerticalAlignment="Center"/>
         </Grid>
