@@ -19,6 +19,27 @@ public sealed class TemplateStoreRealFileSystemTests : IDisposable
 
     private TemplateStore CreateStore() => new(new ImageSourceWriter(), new ImageFileLoader(), _preparer, NullLogger<TemplateStore>.Instance, _root);
 
+    [Fact]
+    public void BackgroundReplacesOnlyTheBaseAndPreservesCardText()
+    {
+        var layout = QsoCardLayout.BuiltIn(QsoTurn.Cq);
+        var color = new Rgb24(80, 120, 45);
+        var photo = new ArrayImageSource(2, 1, [color, color]);
+        var updated = QsoCardLayout.WithBackground(layout, photo);
+        var baseImage = new ArrayImageSource(320, 256, new Rgb24[320 * 256]);
+        var image = _preparer.ApplyTemplate(baseImage, updated);
+        Assert.Equal(color, image.GetScanline(5)[5]);
+        Assert.NotEqual(color, image.GetScanline(125)[5]);
+        Assert.Equal(layout.Elements.OfType<TemplateTextElement>(), updated.Elements.OfType<TemplateTextElement>());
+        Assert.True(Assert.IsType<TemplateBoxElement>(layout.Elements[0]).FillEnabled);
+        var stacked = layout with { Elements = [layout.Elements[0],
+            new TemplateImageElement(new(0, 0, 1, 1), 0, baseImage, ImageFitMode.Cover), .. layout.Elements.Skip(1)] };
+        var stackedImage = _preparer.ApplyTemplate(baseImage, QsoCardLayout.WithBackground(stacked, photo));
+        Assert.Equal(color, stackedImage.GetScanline(5)[5]);
+        var replaced = QsoCardLayout.WithBackground(updated, baseImage);
+        Assert.Same(baseImage, Assert.Single(replaced.Elements.OfType<TemplateImageElement>()).Source);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_root))

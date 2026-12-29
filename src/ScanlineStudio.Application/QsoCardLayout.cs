@@ -28,6 +28,33 @@ public static class QsoCardLayout
         ]);
     }
 
+    /// <summary>Override a full-card base without changing the saved template or covering
+    /// its labels, inset pictures, borders and translucent overlays.</summary>
+    public static TemplateDocument WithBackground(TemplateDocument layout, IImageSource photo)
+    {
+        var canvas = new NormalizedRect(0, 0, 1, 1);
+        var layers = new List<TemplateElement>
+        {
+            new TemplateImageElement(canvas, int.MinValue, photo, ImageFitMode.Cover),
+        };
+        foreach (var layer in layout.Elements.OrderBy(e => e.Z))
+        {
+            // A saved backdrop can sit above a solid canvas. Replace every such base,
+            // preserving the frame of a full-size box and all inset images.
+            if (layer.Bounds == canvas)
+            {
+                if (layer is TemplateImageElement { Perspective: null, RotationDegrees: 0 }) continue;
+                if (layer is TemplateBoxElement { FillEnabled: true, Opacity: 1, Perspective: null, RotationDegrees: 0 } box)
+                {
+                    layers.Add(box with { FillEnabled = false });
+                    continue;
+                }
+            }
+            layers.Add(layer);
+        }
+        return layout with { Elements = layers };
+    }
+
     /// <summary>Return null for missing or unresolved fields. The final visual check for
     /// placement, contrast and legibility belongs to the operator.</summary>
     public static TemplateDocument? Fill(TemplateDocument layout, QsoCard card, IMacroTextResolver resolver,
@@ -52,7 +79,10 @@ public static class QsoCardLayout
             else output.Add(element);
         }
 
-        var raw = Words(string.Join(' ', layout.Elements.OfType<TemplateTextElement>().Select(t => t.Content)));
+        // Also catch a fixed report split across adjacent text elements (e.g. R and 595).
+        var rawText = string.Join(' ', layout.Elements.OfType<TemplateTextElement>().Select(t => t.Content));
+        if (!ValidReportFields(rawText)) return null;
+        var raw = Words(rawText);
         var words = Words(string.Join(' ', output.OfType<TemplateTextElement>().Select(t => t.Content)));
         bool Has(string word) => words.Contains(word, StringComparer.OrdinalIgnoreCase);
         if (!raw.Contains("%m") || !Has(card.From) ||

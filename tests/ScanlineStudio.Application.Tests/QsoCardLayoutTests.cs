@@ -48,6 +48,18 @@ public sealed class QsoCardLayoutTests
         Assert.Null(QsoCardLayout.Fill(ReplaceMessage(card.Turn, "R 595 TNX 73"), card, new MacroTextResolver(), new()));
     }
 
+    [Theory]
+    [InlineData("595 UR RSV {rsv}", false)]
+    [InlineData("UR RSV {rsv}", true)]
+    public void ChecksFixedEchoAcrossTextElements(string next, bool valid)
+    {
+        var card = new QsoCard(QsoTurn.ConfirmAndReport, "PA1ABC", "DL2XYZ", "574", true, "574");
+        var layout = ReplaceMessage(card.Turn, "R");
+        var label = layout.Elements.OfType<TemplateTextElement>().Last();
+        layout = layout with { Elements = [.. layout.Elements, label with { Content = next, Z = 4 }] };
+        Assert.Equal(valid, QsoCardLayout.Fill(layout, card, new MacroTextResolver(), new()) != null);
+    }
+
     private static TemplateDocument ReplaceMessage(QsoTurn turn, string message)
     {
         var layout = QsoCardLayout.BuiltIn(turn);
