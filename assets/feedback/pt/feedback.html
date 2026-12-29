@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enviar opinião — Scanline Studio</title>
+  <style>
+{{FORM_STYLE}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Enviar opinião</h1>
+  <p class="lead">Diz-nos o que achas do Scanline Studio. Campos marcados com * são necessários.</p>
+
+  <form id="form">
+    <input type="hidden" name="subject" value="Scanline Studio feedback">
+    <input type="hidden" name="from_name" value="Scanline Studio feedback form">
+    <input type="hidden" name="form_type" value="feedback">
+    <input type="hidden" name="app_version" value="{{APP_VERSION}}">
+    <input type="hidden" name="operating_system" value="{{OS}}">
+    <input type="hidden" name="runtime" value="{{RUNTIME}}">
+    <input type="checkbox" name="botcheck" class="botcheck" tabindex="-1" autocomplete="off">
+
+    <fieldset>
+      <legend>Que programa de SSTV você usava antes?</legend>
+      <label><input type="radio" name="previous_software" value="MMSSTV"> MMSSTV</label>
+      <label><input type="radio" name="previous_software" value="YONIQ"> YONIQ</label>
+      <label><input type="radio" name="previous_software" value="QSSTV"> QSSTV</label>
+      <label><input type="radio" name="previous_software" value="Other"> Outro</label>
+      <label><input type="radio" name="previous_software" value="None"> Nenhum</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Qual é seu uso principal?</legend>
+      <label><input type="radio" name="main_use" value="Receive only"> Só recepção</label>
+      <label><input type="radio" name="main_use" value="Transmit only"> Só transmissão</label>
+      <label><input type="radio" name="main_use" value="Both"> Ambos</label>
+    </fieldset>
+
+    <fieldset class="scale">
+      <legend class="req">Você gosta do Scanline Studio? <span class="hint">1 = de forma alguma, 5 = muito</span></legend>
+      <label><input type="radio" name="like_application" value="1" required> 1</label>
+      <label><input type="radio" name="like_application" value="2"> 2</label>
+      <label><input type="radio" name="like_application" value="3"> 3</label>
+      <label><input type="radio" name="like_application" value="4"> 4</label>
+      <label><input type="radio" name="like_application" value="5"> 5</label>
+    </fieldset>
+
+    <fieldset>
+      <legend class="req">Você pretende continuar usando o Scanline Studio?</legend>
+      <label><input type="radio" name="keep_using" value="Yes" required> Sim</label>
+      <label><input type="radio" name="keep_using" value="Maybe"> Talvez</label>
+      <label><input type="radio" name="keep_using" value="No"> Não</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Você recomendaria o Scanline Studio a outro radioamador?</legend>
+      <label><input type="radio" name="recommend" value="Yes"> Sim</label>
+      <label><input type="radio" name="recommend" value="Maybe"> Talvez</label>
+      <label><input type="radio" name="recommend" value="No"> Não</label>
+    </fieldset>
+
+    <fieldset class="scale">
+      <legend>Quão fácil foi configurar áudio, rádio e CAT? <span class="hint">1 = muito difícil, 5 = muito fácil</span></legend>
+      <label><input type="radio" name="setup_ease" value="1"> 1</label>
+      <label><input type="radio" name="setup_ease" value="2"> 2</label>
+      <label><input type="radio" name="setup_ease" value="3"> 3</label>
+      <label><input type="radio" name="setup_ease" value="4"> 4</label>
+      <label><input type="radio" name="setup_ease" value="5"> 5</label>
+    </fieldset>
+
+    <fieldset class="scale">
+      <legend>Gostas do fluxo de trabalho? <span class="hint">1 = de forma alguma, 5 = muito</span></legend>
+      <label><input type="radio" name="like_workflow" value="1"> 1</label>
+      <label><input type="radio" name="like_workflow" value="2"> 2</label>
+      <label><input type="radio" name="like_workflow" value="3"> 3</label>
+      <label><input type="radio" name="like_workflow" value="4"> 4</label>
+      <label><input type="radio" name="like_workflow" value="5"> 5</label>
+    </fieldset>
+
+    <fieldset class="scale">
+      <legend>Gostas do visual e da disposição? <span class="hint">1 = de forma alguma, 5 = muito</span></legend>
+      <label><input type="radio" name="like_ui" value="1"> 1</label>
+      <label><input type="radio" name="like_ui" value="2"> 2</label>
+      <label><input type="radio" name="like_ui" value="3"> 3</label>
+      <label><input type="radio" name="like_ui" value="4"> 4</label>
+      <label><input type="radio" name="like_ui" value="5"> 5</label>
+    </fieldset>
+
+    <label for="change">Se pudesses mudar uma coisa, o que mudarias?</label>
+    <textarea id="change" name="change_one_thing" maxlength="2000"></textarea>
+
+    <label for="add">Se pudesse adicionar uma coisa, o que acrescentaria?</label>
+    <textarea id="add" name="add_one_thing" maxlength="2000"></textarea>
+
+    <label for="other">Mais alguma coisa?</label>
+    <textarea id="other" name="anything_else" maxlength="2000"></textarea>
+
+    <label for="name">Nome ou indicativo <span class="hint">(opcional)</span></label>
+    <input type="text" id="name" name="name" maxlength="80">
+
+    <label class="check"><input type="checkbox" id="contact" name="contact_ok" value="Yes"> Podemos contatá-lo por e-mail sobre este feedback?</label>
+    <div id="emailBlock" hidden>
+      <label for="email" class="req">Endereço de e- mail</label>
+      <input type="email" id="email" name="email" maxlength="120" disabled>
+    </div>
+
+    <dl class="details">
+      <dt>Enviado para</dt><dd>web3forms.com, que encaminha seu feedback para o desenvolvedor Scanline Studio por e-mail. É necessária uma ligação à Internet.</dd>
+      <dt>Enviado também</dt><dd>Versão do aplicativo {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
+    </dl>
+
+    <button type="submit" id="submit">Enviar opinião</button><span id="result" role="status" data-sending="Enviando…" data-ok="Obrigado — seu feedback foi enviado." data-error="O envio falhou:" data-offline="Não foi possível alcançar o web3forms.com. Verifique sua conexão com a internet e tente novamente."></span>
+  </form>
+</main>
+<script>
+  window.ScanlineFeedback = { subjectPrefix: "", subjectField: "" };
+</script>
+<script>
+{{FORM_SCRIPT}}
+</script>
+</body>
+</html>
