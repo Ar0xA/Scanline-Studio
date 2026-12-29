@@ -74,9 +74,10 @@ public sealed partial class DefaultTemplateSeeder : IDefaultTemplateSeeder
             return 0;
         }
 
+        var bindings = new Dictionary<string, StarterBinding?>(StringComparer.Ordinal);
         // A real write before any template: it throws while settings.json is unreadable, so nothing
         // is seeded against defaults (which would bring back starters the user deleted).
-        await RecordHandledAsync(handled, ct).ConfigureAwait(false);
+        await RecordHandledAsync(handled, bindings, ct).ConfigureAwait(false);
 
         var existing = await _templateStore.ListAsync(ct).ConfigureAwait(false);
         var existingNames = new HashSet<string>(existing.Select(t => t.Name), StringComparer.OrdinalIgnoreCase);
@@ -94,6 +95,7 @@ public sealed partial class DefaultTemplateSeeder : IDefaultTemplateSeeder
             if (!existingNames.Add(name))
             {
                 Log.SkippedExisting(_logger, name);
+                bindings[nameKey] = null;
                 handled.Add(nameKey);
                 continue;
             }
@@ -103,9 +105,10 @@ public sealed partial class DefaultTemplateSeeder : IDefaultTemplateSeeder
                 var templateId = _templateStore.CreateTemplateId(name);
                 var document = await WithBackdropAsync(templateId, nameKey, elements, ct).ConfigureAwait(false);
                 await _templateStore.SaveAsync(templateId, name, document, ct).ConfigureAwait(false);
+                bindings[nameKey] = new(templateId, name);
                 added++;
                 handled.Add(nameKey);
-                await RecordHandledAsync(handled, ct).ConfigureAwait(false);
+                await RecordHandledAsync(handled, bindings, ct).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -114,7 +117,7 @@ public sealed partial class DefaultTemplateSeeder : IDefaultTemplateSeeder
             }
         }
 
-        await RecordHandledAsync(handled, ct).ConfigureAwait(false);
+        await RecordHandledAsync(handled, bindings, ct).ConfigureAwait(false);
         Log.Seeded(_logger, added, failed);
         return added;
     }
@@ -150,13 +153,20 @@ public sealed partial class DefaultTemplateSeeder : IDefaultTemplateSeeder
         return new PersistedTemplateDocument([backdrop, .. elements]);
     }
 
-    private Task<AppSettings> RecordHandledAsync(HashSet<string> handled, CancellationToken ct) =>
+    private Task<AppSettings> RecordHandledAsync(HashSet<string> handled,
+        Dictionary<string, StarterBinding?> bindings, CancellationToken ct) =>
         _settingsStore.UpdateAsync(s =>
         {
             var current = s.GetSection(DefaultTemplatesSettings.SectionKey, DefaultTemplatesSettingsJsonContext.Default.DefaultTemplatesSettings) ?? new DefaultTemplatesSettings();
             // Keys already on disk stay handled, so a stale first load can never shrink the record.
             handled.UnionWith(current.HandledNameKeys ?? []);
-            return s.WithSection(DefaultTemplatesSettings.SectionKey, current with { HandledNameKeys = [.. handled.Order(StringComparer.Ordinal)] }, DefaultTemplatesSettingsJsonContext.Default.DefaultTemplatesSettings);
+            var starters = new Dictionary<string, StarterBinding?>(current.Starters ?? [], StringComparer.Ordinal);
+            foreach (var (key, binding) in bindings) starters.TryAdd(key, binding);
+            return s.WithSection(DefaultTemplatesSettings.SectionKey, current with
+            {
+                HandledNameKeys = [.. handled.Order(StringComparer.Ordinal)],
+                Starters = starters
+            }, DefaultTemplatesSettingsJsonContext.Default.DefaultTemplatesSettings);
         }, ct);
 
     // Text and box layers; see Backdrops for the three that also get a picture underneath.

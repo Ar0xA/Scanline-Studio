@@ -85,6 +85,14 @@ public sealed partial class TxImageEditorPaneViewModel
         foreach (var name in names)
         {
             var key = "Templates.Default." + name;
+            if (ReadyRack.Starters?.TryGetValue(key, out var starter) == true)
+            {
+                if (starter == null) continue;
+                var seeded = ReadyRack.AllTemplates.FirstOrDefault(t => t.Id == starter.Id && t.Name == starter.OriginalTitle);
+                if (seeded == null) continue;
+                ReadyRack.LoadCommand.Execute(seeded);
+                return;
+            }
             var title = _localization.GetString(key);
             var alternate = _localization.GetString("Workflow.Alternate." + name);
             var row = ReadyRack.AllTemplates.FirstOrDefault(t => t.Name == title || t.Name == alternate);

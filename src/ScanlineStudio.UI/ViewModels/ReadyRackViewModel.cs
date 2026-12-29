@@ -174,6 +174,7 @@ public sealed partial class ReadyRackViewModel : ObservableObject
 
     private readonly ITemplateStore _templateStore;
     private readonly ISettingsStore _settingsStore;
+    internal IReadOnlyDictionary<string, StarterBinding?>? Starters { get; private set; }
     private readonly ILocalizationService _localization;
     private readonly IFilePickerService _filePickerService;
     private readonly ILogger<ReadyRackViewModel> _logger;
@@ -457,6 +458,9 @@ public sealed partial class ReadyRackViewModel : ObservableObject
                 try
                 {
                     var libraryUiSettings = await _settingsStore.LoadAsync();
+                    if (libraryUiSettings.TryReadSection(DefaultTemplatesSettings.SectionKey,
+                        DefaultTemplatesSettingsJsonContext.Default.DefaultTemplatesSettings, out var defaults, out _))
+                        Starters = defaults?.Starters;
                     var librarySection = libraryUiSettings.GetSection(TemplateLibraryUiSettings.SectionKey, TemplateLibraryUiSettingsJsonContext.Default.TemplateLibraryUiSettings) ?? new TemplateLibraryUiSettings();
                     _suppressPersistDuringLoad = true;
                     IsGridView = librarySection.IsGridView;

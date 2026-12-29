@@ -70,6 +70,10 @@ public sealed class DefaultTemplateSeederTests : IDisposable
         var listed = await _store.ListAsync();
         Assert.Equal(StarterCount, listed.Count);
         Assert.All(listed, t => Assert.True(File.Exists(t.ThumbnailPath)));
+        var bindings = _settings.Settings.GetSection(DefaultTemplatesSettings.SectionKey,
+            DefaultTemplatesSettingsJsonContext.Default.DefaultTemplatesSettings)!.Starters!;
+        foreach (var template in listed)
+            Assert.Equal(new StarterBinding(template.Id, template.Name), bindings[template.Name]);
         Assert.Equal(DefaultTemplateSeeder.BuildStarterSet().Select(x => x.NameKey).Order(StringComparer.Ordinal), HandledKeys());
     }
 

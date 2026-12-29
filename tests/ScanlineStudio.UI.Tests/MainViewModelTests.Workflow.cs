@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using ScanlineStudio.Abstractions.Imaging;
 using ScanlineStudio.Abstractions.Sstv;
 using ScanlineStudio.Application;
+using ScanlineStudio.Settings;
 using ScanlineStudio.UI.ViewModels;
 
 namespace ScanlineStudio.UI.Tests;
@@ -536,5 +537,29 @@ public sealed partial class MainViewModelTests
         Assert.Empty(await templates.ListAsync());
         Assert.Single(loads);
         Assert.Empty(session.TransmitCalls);
+    }
+
+    [AvaloniaFact]
+    public async Task Workflow_StarterUsesSeededIdAndWillNotRecallAnImpostorAfterDeletion()
+    {
+        using var store = new FakeSettingsStore();
+        var templates = new FakeTemplateStore();
+        await templates.SaveAsync("custom", "Templates.Default.ReplyPicture", new([]));
+        await templates.SaveAsync("seeded", "Original title", new([]));
+        store.Settings = store.Settings.WithSection(DefaultTemplatesSettings.SectionKey,
+            new DefaultTemplatesSettings { Starters = new() { ["Templates.Default.ReplyPicture"] = new("seeded", "Original title") } },
+            DefaultTemplatesSettingsJsonContext.Default.DefaultTemplatesSettings);
+        var (vm, _, _, _, _, _) = CreateMainViewModel(templates: templates, store: store);
+        var editor = Assert.IsType<TxImageEditorPaneViewModel>(vm.ActiveEditor);
+        await editor.ReadyRack.RefreshAsync();
+        var loads = new List<string>();
+        editor.ReadyRack.TemplateSelected += loads.Add;
+        await editor.RecallStarterCommand.ExecuteAsync("Picture");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("seeded", Assert.Single(loads));
+        await templates.DeleteAsync("seeded");
+        await editor.ReadyRack.RefreshAsync();
+        await editor.RecallStarterCommand.ExecuteAsync("Picture");
+        Assert.Single(loads);
     }
 }
