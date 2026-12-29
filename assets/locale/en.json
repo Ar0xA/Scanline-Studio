@@ -233,6 +233,7 @@
   "GuidedQso.Finish": "Finish without another picture",
   "GuidedQso.InvalidReport": "Enter an RSV report with digits 1–5, 1–9 and 1–5.",
   "GuidedQso.Missing": "A saved template is missing. Choose a replacement.",
+  "GuidedQso.UnavailableFields": "Remove fields unavailable in Guided QSO: {freq}, {mode}, {his_grid}, {dist}, {bearing}.",
   "GuidedQso.IncompleteLayout": "Check the callsigns, report and acknowledgement fields in this template.",
   "GuidedQso.Error": "Could not prepare this step. Check your saved templates and settings.",
   "MainWindow.StatusBar.Rx": "Listening",

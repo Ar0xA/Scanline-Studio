@@ -233,6 +233,7 @@
   "GuidedQso.Finish": "Selesai tanpa gambar lagi",
   "GuidedQso.InvalidReport": "Masukkan tiga angka RSV (1–5, 1–9 dan 1–5).",
   "GuidedQso.Missing": "Templat tersimpan tidak ditemukan. Pilih templat lain.",
+  "GuidedQso.UnavailableFields": "Hapus kolom yang tidak tersedia dalam QSO terpandu: {freq}, {mode}, {his_grid}, {dist}, {bearing}.",
   "GuidedQso.IncompleteLayout": "Periksa kolom tanda panggil, laporan sinyal dan konfirmasi pada templat ini.",
   "GuidedQso.Error": "Tidak bisa mempersiapkan langkah ini. Periksa contoh dan pengaturan yang disimpan.",
   "MainWindow.StatusBar.Rx": "Memantau",

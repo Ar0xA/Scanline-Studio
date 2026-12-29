@@ -233,6 +233,7 @@
   "GuidedQso.Finish": "Ohne weiteres Bild beenden",
   "GuidedQso.InvalidReport": "Gib einen RSV-Rapport mit den Ziffern 1–5, 1–9 und 1–5 ein.",
   "GuidedQso.Missing": "Eine gespeicherte Vorlage fehlt. Wähle einen Ersatz.",
+  "GuidedQso.UnavailableFields": "Entferne die im geführten QSO nicht verfügbaren Felder: {freq}, {mode}, {his_grid}, {dist}, {bearing}.",
   "GuidedQso.IncompleteLayout": "Prüfe Rufzeichen, Rapport und Bestätigung in dieser Vorlage.",
   "GuidedQso.Error": "Dieser Schritt konnte nicht vorbereitet werden. Prüfe Vorlagen und Einstellungen.",
   "MainWindow.StatusBar.Rx": "Empfang aktiv",

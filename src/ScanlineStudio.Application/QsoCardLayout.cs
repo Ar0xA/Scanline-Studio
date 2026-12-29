@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.RegularExpressions;
 using ScanlineStudio.Abstractions.Imaging;
 using ScanlineStudio.Abstractions.Radio;
@@ -56,6 +57,15 @@ public static partial class QsoCardLayout
         return layout with { Elements = layers };
     }
 
+    // Guided setup and live cards have no pinned CAT reading or peer locator.
+    // The ordinary editor is allowed to preview these fields as blank.
+    public static bool NeedsLiveData(TemplateDocument layout) =>
+        layout.Elements.OfType<TemplateTextElement>().Any(t =>
+            t.Content.Contains("{his_grid}", StringComparison.Ordinal) ||
+            OptionalFields.Any(field => t.Content.Contains(field, StringComparison.Ordinal)));
+
+    private static readonly ImmutableArray<string> OptionalFields = ["{freq}", "{mode}", "{dist}", "{bearing}"];
+
     /// <summary>Return null for missing or unresolved fields. The final visual check for
     /// placement, contrast and legibility belongs to the operator.</summary>
     public static TemplateDocument? Fill(TemplateDocument layout, QsoCard card, IMacroTextResolver resolver,
@@ -79,6 +89,9 @@ public static partial class QsoCardLayout
                     b.Width <= 0 || b.Height <= 0 || b.X >= 1 || b.Y >= 1 ||
                     b.X + b.Width <= 0 || b.Y + b.Height <= 0) return null;
                 if (!ValidReportFields(text.Content)) return null;
+                foreach (var field in OptionalFields)
+                    if (text.Content.Contains(field, StringComparison.Ordinal) &&
+                        string.IsNullOrWhiteSpace(resolver.Resolve(field, identity, radio, fields))) return null;
                 var content = resolver.Resolve(text.Content, identity, radio, fields);
                 if (content.Contains('{') || content.Contains('}')) return null;
                 output.Add(text with { Content = content });

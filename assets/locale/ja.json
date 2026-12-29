@@ -233,6 +233,7 @@
   "GuidedQso.Finish": "画像を送らず終了",
   "GuidedQso.InvalidReport": "RSVを3桁（1–5、1–9、1–5）で入力してください。",
   "GuidedQso.Missing": "保存したテンプレートが見つかりません。別のテンプレートを選んでください。",
+  "GuidedQso.UnavailableFields": "交信ガイドでは次の項目を使用できません。テンプレートから削除してください。{freq}、{mode}、{his_grid}、{dist}、{bearing}",
   "GuidedQso.IncompleteLayout": "このテンプレートのコールサイン、レポート、および承認フィールドを確認してください。",
   "GuidedQso.Error": "このステップを準備できませんでした。保存したテンプレートと設定を確認してください。",
   "MainWindow.StatusBar.Rx": "受信待機中",

@@ -1,4 +1,5 @@
 using ScanlineStudio.Abstractions.Imaging;
+using ScanlineStudio.Abstractions.Radio;
 
 namespace ScanlineStudio.Application.Tests;
 
@@ -94,5 +95,22 @@ public sealed class QsoCardLayoutTests
         var hidden = header with { Bounds = new(x, y, width, height) };
         layout = layout with { Elements = layout.Elements.Select(t => t == header ? hidden : t).ToArray() };
         Assert.Null(QsoCardLayout.Fill(layout, card, new MacroTextResolver(), new()));
+    }
+
+    [Theory]
+    [InlineData("{freq}")]
+    [InlineData("{mode}")]
+    [InlineData("{his_grid}")]
+    [InlineData("{dist}")]
+    [InlineData("{bearing}")]
+    public void DoesNotSilentlyEraseUnavailableData(string field)
+    {
+        var card = new QsoCard(QsoTurn.Cq, "PA1ABC", null);
+        var layout = ReplaceMessage(card.Turn, "CQ SSTV · " + field);
+        var resolver = new MacroTextResolver();
+        Assert.True(QsoCardLayout.NeedsLiveData(layout));
+        Assert.Null(QsoCardLayout.Fill(layout, card, resolver, new()));
+        var radio = new RadioState(14230000, RadioMode.Usb, false, null, DateTimeOffset.UtcNow);
+        Assert.NotNull(QsoCardLayout.Fill(layout, card, resolver, new() { Grid = "JO22" }, radio, "JO62"));
     }
 }

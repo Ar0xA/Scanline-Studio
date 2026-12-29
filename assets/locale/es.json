@@ -233,6 +233,7 @@
   "GuidedQso.Finish": "Terminar sin otra imagen",
   "GuidedQso.InvalidReport": "Introduzca tres dígitos para el RSV (1–5, 1–9 y 1–5).",
   "GuidedQso.Missing": "No se encuentra la plantilla guardada. Elija otra.",
+  "GuidedQso.UnavailableFields": "Quite los campos no disponibles en QSO guiado: {freq}, {mode}, {his_grid}, {dist}, {bearing}.",
   "GuidedQso.IncompleteLayout": "Revise los campos indicativos, reporte y reconocimiento en esta plantilla.",
   "GuidedQso.Error": "No podía preparar este paso. Revise sus plantillas y configuraciones guardadas.",
   "MainWindow.StatusBar.Rx": "En escucha",

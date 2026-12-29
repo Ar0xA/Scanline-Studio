@@ -233,6 +233,7 @@
   "GuidedQso.Finish": "不再发图，结束通联",
   "GuidedQso.InvalidReport": "请输入三位 RSV 报告（1–5、1–9、1–5）。",
   "GuidedQso.Missing": "找不到已保存的模板。请选择其他模板。",
+  "GuidedQso.UnavailableFields": "请从模板中删除引导式通联不支持的字段：{freq}、{mode}、{his_grid}、{dist}、{bearing}。",
   "GuidedQso.IncompleteLayout": "检查本模板中的呼号, 报告和确认字段。",
   "GuidedQso.Error": "无法准备此步骤。检查您保存的模板和设置。",
   "MainWindow.StatusBar.Rx": "正在监听",

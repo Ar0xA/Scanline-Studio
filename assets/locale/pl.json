@@ -233,6 +233,7 @@
   "GuidedQso.Finish": "Zakończ bez kolejnego obrazu",
   "GuidedQso.InvalidReport": "Wpisz trzy cyfry raportu RSV (1–5, 1–9 i 1–5).",
   "GuidedQso.Missing": "Nie znaleziono zapisanego szablonu. Wybierz inny.",
+  "GuidedQso.UnavailableFields": "Usuń pola niedostępne w Asystencie QSO: {freq}, {mode}, {his_grid}, {dist}, {bearing}.",
   "GuidedQso.IncompleteLayout": "Zaznacz pola znaki wywoławcze, raportuj i potwierdzaj w tym szablonie.",
   "GuidedQso.Error": "Nie mogłem przygotować tego kroku. Sprawdź zapisane szablony i ustawienia.",
   "MainWindow.StatusBar.Rx": "Nasłuch",

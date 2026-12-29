@@ -233,6 +233,7 @@
   "GuidedQso.Finish": "Завершить без ещё одного изображения",
   "GuidedQso.InvalidReport": "Введите три цифры рапорта RSV (1–5, 1–9 и 1–5).",
   "GuidedQso.Missing": "Сохранённый шаблон не найден. Выберите другой.",
+  "GuidedQso.UnavailableFields": "Удалите поля, недоступные в Мастере QSO: {freq}, {mode}, {his_grid}, {dist}, {bearing}.",
   "GuidedQso.IncompleteLayout": "Проверьте поля позывные, отчет и подтверждение в этом шаблоне.",
   "GuidedQso.Error": "Не удалось подготовить этот шаг. Проверьте сохраненные шаблоны и настройки.",
   "MainWindow.StatusBar.Rx": "Ожидание",

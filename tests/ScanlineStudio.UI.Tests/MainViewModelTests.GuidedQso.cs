@@ -1,4 +1,6 @@
 using Avalonia.Headless.XUnit;
+using ScanlineStudio.Abstractions.Imaging;
+using ScanlineStudio.Abstractions.Radio;
 using ScanlineStudio.Application;
 using ScanlineStudio.UI.ViewModels;
 
@@ -279,6 +281,31 @@ public sealed partial class MainViewModelTests
         Assert.Equal("GuidedQso.Missing", pane.Problem);
         await pane.SaveSetupCommand.ExecuteAsync(null);
         Assert.True(pane.InSetup);
+        Assert.Empty(session.TransmitCalls);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GuidedQso_RejectsUnpinnedRadioFieldsEvenWhenConnected(bool connected)
+    {
+        using var radio = new FakeRadioSessionService();
+        if (connected) radio.LastKnownState = new RadioState(14230000, RadioMode.Usb, false, -20, DateTimeOffset.UtcNow);
+        var templates = new FakeTemplateStore();
+        await templates.SaveAsync("cat", "CAT", new([]));
+        var layout = QsoCardLayout.BuiltIn(QsoTurn.Cq);
+        templates.Layouts["cat"] = layout with
+        {
+            Elements = layout.Elements.Select(e => e is TemplateTextElement t
+                ? t with { Content = t.Content + " {freq} {mode}" } : e).ToArray()
+        };
+        var (main, session, _, _, _, _) = CreateMainViewModel(templates: templates, guidedRadio: radio);
+        var pane = main.TxControls.GuidedQso;
+        await pane.SetupCommand.ExecuteAsync(null);
+        pane.CqLayout = pane.Layouts.Single(t => t.Id == "cat");
+        await pane.SaveSetupCommand.ExecuteAsync(null);
+        Assert.True(pane.InSetup);
+        Assert.Contains("GuidedQso.UnavailableFields", pane.Problem, StringComparison.Ordinal);
         Assert.Empty(session.TransmitCalls);
     }
 }

@@ -194,7 +194,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         if (_disposed || choice != Choice(turn)) return null;
         // Only accept fields available during a real contact. Practice supplies a fictional grid.
         var image = Compose(layout, outgoing);
-        if (image == null) _problem = "IncompleteLayout";
+        if (image == null) _problem = QsoCardLayout.NeedsLiveData(layout) ? "UnavailableFields" : "IncompleteLayout";
         else _invalidSlot = null;
         return image;
     }

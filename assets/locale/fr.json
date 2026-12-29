@@ -233,6 +233,7 @@
   "GuidedQso.Finish": "Terminer sans autre image",
   "GuidedQso.InvalidReport": "Saisissez un report RSV de trois chiffres (1–5, 1–9, 1–5).",
   "GuidedQso.Missing": "Modèle enregistré introuvable. Choisissez un autre modèle.",
+  "GuidedQso.UnavailableFields": "Retirez les champs indisponibles en QSO guidé : {freq}, {mode}, {his_grid}, {dist}, {bearing}.",
   "GuidedQso.IncompleteLayout": "Vérifiez les champs indicatifs, rapport et reconnaissance dans ce modèle.",
   "GuidedQso.Error": "Impossible de préparer cette étape. Vérifiez vos modèles et paramètres enregistrés.",
   "MainWindow.StatusBar.Rx": "À l’écoute",

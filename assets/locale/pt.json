@@ -233,6 +233,7 @@
   "GuidedQso.Finish": "Encerrar sem outra imagem",
   "GuidedQso.InvalidReport": "Digite três dígitos para o RSV (1–5, 1–9 e 1–5).",
   "GuidedQso.Missing": "Modelo salvo não encontrado. Escolha outro modelo.",
+  "GuidedQso.UnavailableFields": "Remova os campos indisponíveis no QSO guiado: {freq}, {mode}, {his_grid}, {dist}, {bearing}.",
   "GuidedQso.IncompleteLayout": "Verifique os campos indicativos, relatório e reconhecimento neste modelo.",
   "GuidedQso.Error": "Não foi possível preparar este passo. Verifique seus modelos e configurações salvos.",
   "MainWindow.StatusBar.Rx": "Na escuta",
