@@ -1,6 +1,6 @@
 # Scanline Studio 0.9.6-beta
 
-**Draft for testing · Use Guided QSO in simulation only, with the radio disconnected.** Live transmit controls are available and can key a radio. Hardware testing is still pending.
+**Draft for testing · Live Guided QSO still needs testing with real radios.**
 
 Since [0.9.5-beta](https://github.com/Ar0xA/Scanline-Studio/releases/tag/v0.9.5-beta), you can practise a complete SSTV contact, give the received picture more room, and follow contest standings from your logger. The interface, offline Help and feedback forms now cover 11 languages.
 
@@ -40,7 +40,7 @@ The manual workflow can handle replies from another SSTV program without a speci
 
 ## Live Guided TX limits
 
-**Keep the radio disconnected for this trial.** A late CW-ID or an audio gap can cause Scanline to miss a callsign or associate it with the wrong picture. Live operation with other programs and physical radios still needs verification.
+A late CW-ID or an audio gap can cause Scanline to miss a callsign or associate it with the wrong picture. Check the callsign against the picture before confirming a reply.
 
 - **Manual TX** requires approval for each picture. Replies default to FSK-ID. CW-ID is also available for manual replies when enabled.
 - **Automatic TX** is designed for one attended contact with ordinary FSK-ID, live reception, automatic mode detection and CAT with a working S-meter. Starting an automatic CQ or confirming a reply queues a real transmission without another prompt. Check the displayed station RSV before starting.

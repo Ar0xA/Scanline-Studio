@@ -22,9 +22,8 @@ to walk through the editing controls on Transmit.
 
 ## Guided SSTV contacts
 
-**[0.9.6-beta testing status](RELEASE_NOTES.md) · Use simulation with the radio disconnected for now.**
-Live TX remains available in the interface. Late CW-ID evidence and hardware testing are still
-[open](BACKLOG.md#guided-qso-and-096-beta).
+**[0.9.6-beta testing status](RELEASE_NOTES.md) · Live Guided QSO still needs testing with real radios.**
+See the [known issues](BACKLOG.md#guided-qso-and-096-beta) for details on delayed CW-ID.
 
 Open **Guided QSO** between Gallery and Logbook. Select **Take a tour** or open any **[?]**
 for help. Try **Simulate QSO · Call CQ** or **Simulate QSO · Answer CQ** to exchange sample
