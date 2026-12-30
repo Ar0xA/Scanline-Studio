@@ -191,7 +191,7 @@
     margin: -8px 0 14px;
   }
 
-  .release-line[hidden] { display: none; }
+  .release-line a { display: inline-block; }
 
   /* Info strips (why-switch, migration) */
 
@@ -395,11 +395,27 @@
     margin-bottom: 18px;
   }
 
-  .download-card .row p {
+  .download-card .row > div > p {
     color: var(--muted);
     font-size: 0.9rem;
     margin-top: 4px;
   }
+
+  .download-card h3 {
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .download-card + .download-card {
+    margin-top: 20px;
+    border-left: 4px solid var(--accent);
+    scroll-margin-top: 16px;
+  }
+
+  .download-card .release-notes li + li { margin-top: 5px; }
+  .download-card .eyebrow { margin-bottom: 6px; }
+  .download-card .caution { margin: 12px 0; font-size: 0.95rem; }
 
   .download-card .release-notes {
     color: var(--muted);
@@ -587,10 +603,11 @@
           <a class="btn btn-primary" data-download-btn href="https://github.com/Ar0xA/Scanline-Studio/releases">Download</a>
           <a class="btn btn-secondary" href="https://github.com/Ar0xA/Scanline-Studio">View on GitHub</a>
         </div>
-        <p class="release-line" id="release-line" hidden>
-          Latest: <strong id="release-version"></strong><span id="release-date"></span>
-          · <a id="release-notes-link" href="https://github.com/Ar0xA/Scanline-Studio/releases">What's new</a>
+        <p class="release-line">
+          <strong id="release-version">0.9.5-beta</strong><span id="release-date"></span>
+          · <a id="release-notes-link" href="https://github.com/Ar0xA/Scanline-Studio/releases/tag/v0.9.5-beta">Release notes</a>
           · <a href="https://github.com/Ar0xA/Scanline-Studio/releases">All downloads</a>
+          <span id="preview-link">· <a href="#preview">Preview 0.9.6-beta</a></span>
         </p>
         <p class="platforms">Free and open source for Windows, Linux and macOS</p>
         <figure class="demo">
@@ -773,7 +790,7 @@
           </div>
           <div class="feature">
             <h3>Languages and themes</h3>
-            <p>The interface comes in English and German, with more languages planned, and in light and dark themes. Change either in Options.</p>
+            <p>Choose your language and a light or dark theme in Options. The offline guide follows the interface language when a translation is available.</p>
           </div>
         </div>
       </div>
@@ -797,29 +814,48 @@
       <div class="wrap">
         <div class="section-head">
           <h2>Download</h2>
-          <p>Scanline Studio is currently in beta. Releases are on GitHub, and the user guide opens right here on this page.</p>
+          <p>Each beta includes the .NET runtime. Extract the entire archive and keep the files together.</p>
         </div>
         <div class="download-card">
           <div class="row">
             <div>
-              <h3 style="font-family: inherit; font-size: 1.05rem; font-weight: 600;">Latest release<span id="card-release"></span></h3>
-              <!-- Hand-written: edit the bullets and data-release together at each release. The script hides the list when the newest release differs. -->
-              <ul class="release-notes" data-release="0.9.5-beta">
-                <li>Send and receive PD120W and JB60 pictures, or try NDS-500 with WAV files from the command line</li>
-                <li>Prepare a reply while the picture is coming in. The Reply + picture template fills in the frame when reception finishes</li>
-                <li>Start and stop reception from the header and stop a transmission even with a dialog open</li>
-                <li>Export a backup of older templates before editing them. <a href="https://github.com/Ar0xA/Scanline-Studio/releases/tag/v0.9.5-beta">See the release notes</a> for details.</li>
+              <h3>Published release · <span id="card-release">0.9.5-beta</span></h3>
+              <ul id="published-notes" class="release-notes" data-release="0.9.5-beta">
+                <li>Send and receive PD120W and JB60 pictures, or try NDS-500 with WAV files from the command line.</li>
+                <li>Prepare a reply while the picture is coming in. The Reply + picture template fills in the frame when reception finishes.</li>
+                <li>Start and stop reception from the header and stop a transmission even with a dialog open.</li>
+                <li>Back up older templates before editing them. Earlier betas cannot import the new version 3 bundles.</li>
               </ul>
-              <p>Downloads appear on the releases page as each build is ready. Choose Windows (x64), Linux (x64, glibc 2.34 or newer, for example Ubuntu 22.04 or Debian 12) or macOS (Apple Silicon, macOS 14 or newer). To go on the air you need a radio and a sound card connected to it, and rig control is optional. No radio handy? Open a saved .wav recording and decode that.</p>
+              <p>Choose Windows x64, Linux x64 (glibc 2.34 or newer) or macOS 14 or newer on Apple Silicon. Builds appear on GitHub as they become available.</p>
+              <p>No radio handy? Open a saved SSTV recording in 16-bit mono WAV format to decode it.</p>
             </div>
             <a class="btn btn-primary" data-download-btn href="https://github.com/Ar0xA/Scanline-Studio/releases">Download</a>
           </div>
           <div class="link-row">
-            <a href="https://github.com/Ar0xA/Scanline-Studio/releases">Older releases</a>
+            <a id="published-link" href="https://github.com/Ar0xA/Scanline-Studio/releases/tag/v0.9.5-beta">Full release notes</a>
+            <a href="https://github.com/Ar0xA/Scanline-Studio/releases">All releases</a>
             <a href="help/index.html" data-guide-link>User guide</a>
             <a href="https://github.com/Ar0xA/Scanline-Studio">Source code</a>
           </div>
         </div>
+
+        <article class="download-card" id="preview" data-release="0.9.6-beta">
+          <p class="eyebrow">In testing · No public download yet</p>
+          <h3>0.9.6-beta · Practise an SSTV contact from CQ to 73</h3>
+          <div id="preview-notes">
+            <ul class="release-notes">
+              <li>Use <strong>Guided QSO</strong> to call CQ or answer a simulated station. Preview five cards and practise both roles without transmitting or logging.</li>
+              <li>When FSK-ID is missing, <strong>two local OCR engines</strong> look for callsigns and reports in the picture. Check uncertain details or ignore a reply meant for someone else.</li>
+              <li>Switch to <strong>Simple view</strong> for a larger picture on Receive. Bring the full controls back when you need them.</li>
+              <li>Export all QSOs or just the matches in <strong>Logbook</strong>. Follow contest standings from your logger’s CSV file.</li>
+              <li>Try the station setup wizard and 19 tours. The interface, offline Help and feedback forms now cover <strong>11 languages</strong>.</li>
+            </ul>
+            <p class="caution"><strong>Use Guided QSO in simulation only for now.</strong> Keep the radio disconnected. Live controls can key the radio and still need hardware testing.</p>
+          </div>
+          <div class="link-row">
+            <a href="https://github.com/Ar0xA/Scanline-Studio/blob/40a3dc5b2ef2f740fb07a97764f5b662a3e3ab5e/RELEASE_NOTES.md">Read the draft release notes and known issues</a>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -1029,11 +1065,21 @@
             ' (' + published.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + ')';
         }
         document.getElementById('release-notes-link').href = pageUrl;
-        document.getElementById('release-line').hidden = false;
-        document.getElementById('card-release').textContent = ': ' + tag;
+        document.getElementById('published-link').href = pageUrl;
+        document.getElementById('card-release').textContent = tag;
 
-        var notes = document.querySelector('.release-notes');
-        if (notes && notes.dataset.release !== tag) notes.hidden = true;
+        // Only promote the preview when its exact tag appears in the public releases feed.
+        var notes = document.getElementById('published-notes');
+        var preview = document.getElementById('preview');
+        if (tag !== notes.dataset.release) {
+          preview.hidden = true;
+          document.getElementById('preview-link').hidden = true;
+          if (tag === preview.dataset.release) {
+            notes.replaceWith(document.getElementById('preview-notes'));
+          } else {
+            notes.hidden = true;
+          }
+        }
       }
 
       fetch(API)
