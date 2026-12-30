@@ -1,4 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
+using ScanlineStudio.Abstractions.Radio;
+using ScanlineStudio.Abstractions.Sstv;
 using ScanlineStudio.Application;
 
 namespace ScanlineStudio.UI.ViewModels;
@@ -10,6 +12,28 @@ public sealed partial class GuidedQsoPaneViewModel
     private string? _waitKey;
     private string? _previewReport;
     private GuidedRig _previewRig;
+    private string? _previewCall;
+    private bool _missingRx;
+    private bool _missingCat;
+    private bool _missingId;
+    public bool CanStartLive => !ReleaseUnconfirmed && (!PreviewAutomatic || !_missingRx && !_missingCat && !_missingId);
+    public string AutoRequirements
+    {
+        get
+        {
+            var missing = new List<string>();
+            if (_missingRx) missing.Add("RX · " + _strings.GetString("Panes.RxImage.AutoDetect"));
+            if (_missingCat) missing.Add(T("AutoRig"));
+            if (_missingId) missing.Add(T("AutoId"));
+            return missing.Count == 0 ? T("AutoReady") : T("AutoNeeds", string.Join("  /  ", missing));
+        }
+    }
+
+    public string DefaultPath => T("ChangeRsv", _previewReport ?? DefaultReport) + "  ·  " +
+        string.Join(" → ", _strings.GetString("Options.Title"),
+        _strings.GetString("Options.Tx.Tab"), _strings.GetString("Options.Tx.DefaultRst"));
+
+    public string AutoInstructions => T("QueueHelp", _strings.GetString("RadioStatus.StopTx"));
     private long _armRevision;
     private long _firstSequence;
     public bool ManualSendStep => SendingStep && !Automatic;
@@ -22,25 +46,42 @@ public sealed partial class GuidedQsoPaneViewModel
     public string StartResponderLabel => T(PreviewAutomatic ? "AutoAnswer" : "StartResponder");
 
     [RelayCommand]
-    private Task PreviewAutoAsync() => RunAsync("PreviewAuto", async () =>
+    private Task PreviewAutoAsync() => RunAsync("PreviewAuto", CheckAutomaticAsync);
+
+    [RelayCommand]
+    private Task RefreshAutoAsync() => !PreviewAutomatic ? Task.CompletedTask : RunAsync("RefreshAuto", CheckAutomaticAsync);
+
+    // This is a snapshot for the operator. Arm, review and the channel watch still
+    // validate live conditions independently before any automatic transmission.
+    private async Task CheckAutomaticAsync()
     {
-        if (Touring || !Idle || PreviewAutomatic) return;
+        if (Touring || !Idle) return;
         var revision = _armRevision;
         await LoadSettingsAsync();
-        if (_disposed || revision != _armRevision) return;
+        if (_disposed || revision != _armRevision || ReleaseUnconfirmed) return;
+        var id = await _session.GetStationIdTransmitOptionsAsync();
+        if (_disposed || revision != _armRevision || ReleaseUnconfirmed) return;
         if (!GuidedQso.IsReport(DefaultReport))
         {
+            Disarm();
             _problem = "InvalidReport";
             return;
         }
         _previewReport = DefaultReport;
         _previewRig = GuidedRig.Capture(_radio);
-        Refresh();
-    });
+        _previewCall = _station.Callsign?.Trim().ToUpperInvariant();
+        _missingRx = !_session.IsReceiving || _session.IsTransmitting || _session.IsAutoDetectPaused;
+        _missingCat = _radio.ConnectionIdentity == null ||
+            _previewRig is not { Connected: true, Backend: not "none", FrequencyHz: > 0, Mode: not null and not RadioMode.Unknown } ||
+            !_radio.Capabilities.HasFlag(RadioCapabilities.PttControl | RadioCapabilities.SignalMeter);
+        _missingId = !GuidedQso.IsCall(_previewCall) || !id.FskIdEnabled || id.SoundFileIdEnabled ||
+            !id.Callsign.Trim().Equals(_previewCall, StringComparison.OrdinalIgnoreCase) ||
+            StationIdCallsignNormalizer.Normalize(id.Callsign) != _previewCall;
+    }
 
-    private bool Arm()
+    private bool Arm(string station)
     {
-        if (_previewReport != DefaultReport || _previewRig != GuidedRig.Capture(_radio))
+        if (_previewCall != station || _previewReport != DefaultReport || _previewRig != GuidedRig.Capture(_radio))
         {
             Disarm();
             _problem = "RigChanged";

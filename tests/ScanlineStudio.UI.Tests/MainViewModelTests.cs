@@ -37,12 +37,14 @@ public sealed partial class MainViewModelTests
         ColorEncoding: ColorEncoding.RgbSequential, LineSegments: []);
 
     private static (MainViewModel ViewModel, FakeSstvSessionService SstvSession, FakeReceivedImageBuffer ReceivedImage, FakeReceiveHistoryStore ReceiveHistoryStore, FakeFilePickerService FilePicker, FakeUrlLauncher UrlLauncher)
-        CreateMainViewModel(FakeFeedbackFormLauncher? feedbackForms = null, FakeVersionNoticeService? versionNotice = null, FakeUpdateChecker? updateChecker = null, FakeUpdatePreferencesService? updatePreferences = null, IServiceProvider? services = null, FakeTemplateStore? templates = null, FakeImageFileLoader? loader = null, FakeImageSourceWriter? writer = null, string? guidedCall = null, FakeRadioSessionService? guidedRadio = null, string? guidedDefault = null, FakeSettingsStore? store = null, TimeProvider? clock = null, FakeLocalizationService? editorStrings = null)
+        CreateMainViewModel(FakeFeedbackFormLauncher? feedbackForms = null, FakeVersionNoticeService? versionNotice = null, FakeUpdateChecker? updateChecker = null, FakeUpdatePreferencesService? updatePreferences = null, IServiceProvider? services = null, FakeTemplateStore? templates = null, FakeImageFileLoader? loader = null, FakeImageSourceWriter? writer = null, string? guidedCall = null, FakeRadioSessionService? guidedRadio = null, string? guidedDefault = null, FakeSettingsStore? store = null, TimeProvider? clock = null, FakeLocalizationService? editorStrings = null, IGuidedPictureOcr? guidedOcr = null)
     {
         var sstvSession = new FakeSstvSessionService { AvailableModes = [TestMode] };
         var receiveHistoryStore = new FakeReceiveHistoryStore();
         var filePicker = new FakeFilePickerService();
         var settingsStore = store ?? new FakeSettingsStore();
+        if (guidedRadio != null && guidedCall != null)
+            sstvSession.StationIdTransmitOptionsToReturn = new() { Callsign = guidedCall, FskIdEnabled = true };
         if (guidedCall != null) settingsStore.Settings = settingsStore.Settings.WithSection(OperatorSettings.SectionKey,
             new OperatorSettings { Callsign = guidedCall, DefaultRst = guidedDefault }, OperatorSettingsJsonContext.Default.OperatorSettings);
 
@@ -94,7 +96,7 @@ public sealed partial class MainViewModelTests
             new FakeReceiveHistoryStore(),
             templates ?? new FakeTemplateStore(),
             writer ?? new FakeImageSourceWriter(),
-            NullLogger<ReadyRackViewModel>.Instance, clock);
+            NullLogger<ReadyRackViewModel>.Instance, clock, guidedOcr);
 
         var logbook = new LogbookPaneViewModel(
             new FakeLogbookSessionService(),

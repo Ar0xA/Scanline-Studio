@@ -8,10 +8,11 @@ using ScanlineStudio.Core.Drm.Tx;
 using ScanlineStudio.Core.Imaging;
 using ScanlineStudio.Imaging.OpenJpeg;
 using ScanlineStudio.Settings;
+using ScanlineStudio.UI.Settings;
 
 namespace ScanlineStudio.Host.Tests;
 
-public sealed class DrmCompositionRootTests
+public sealed class DrmCompositionRootTests(Xunit.Abstractions.ITestOutputHelper output)
 {
     [Fact]
     public async Task DrmStateIsAppLifetime_AndTheCodecIsTheBundledOpenJpeg()
@@ -42,6 +43,30 @@ public sealed class DrmCompositionRootTests
 
         Assert.Equal(48_000, audio.LastRequestedPlaybackSampleRate);
         Assert.True(audio.PlaybackSamples.Count > 0 && audio.PlaybackSamples.Count % 19_200 == 0);
+    }
+
+    [Fact]
+    public async Task PreparedCardEstimatesSeparateProtectionFromImageSizeWithoutPlayback()
+    {
+        var services = SstvCompositionRootTests.BuildServicesWithFakes();
+        services.AddSingleton<IAudioDeviceEnumerator>(new DefaultPlaybackDevice());
+        services.AddSingleton<ISettingsStore>(new ReadOnlySettingsStore());
+        await using var provider = services.BuildServiceProvider();
+        var session = provider.GetRequiredService<ISstvSessionService>();
+        var pixels = Enumerable.Range(0, 320 * 240)
+            .Select(i => new Rgb24((byte)(i * 13), (byte)(i / 320), (byte)(i * (i / 320)))).ToArray();
+        var image = new ArrayImageSource(320, 240, pixels);
+        static DrmTxSettings Settings(DrmProfile p, int bytes = 12000) =>
+            new(p.Mode, p.Bandwidth, p.Qam, p.Protection, p.Interleave, p.ReedSolomon, "PA0TST", false, bytes);
+
+        var normal = await session.EstimateDrmAsync(image, "card.png", Settings(DrmSettingsDefaults.Normal));
+        var robust = await session.EstimateDrmDurationAsync(normal.Jp2, "card.png", Settings(DrmSettingsDefaults.Robust));
+        var fast = await session.EstimateDrmDurationAsync(normal.Jp2, "card.png", Settings(DrmSettingsDefaults.Fast));
+        var larger = await session.EstimateDrmAsync(image, "card.png", Settings(DrmSettingsDefaults.Normal, 24000));
+        output.WriteLine($"JP2 {normal.Jp2Bytes} bytes, Robust {robust}, Normal {normal.Duration}, Fast {fast}. Larger {larger.Jp2Bytes} bytes, Normal {larger.Duration}.");
+        Assert.True(robust > normal.Duration && normal.Duration > fast);
+        Assert.True(larger.Jp2Bytes > normal.Jp2Bytes && larger.Duration > normal.Duration);
+        Assert.Empty(((FakeAudioEngine)provider.GetRequiredService<IAudioEngine>()).PlaybackSamples);
     }
 
     private sealed class DefaultPlaybackDevice : IAudioDeviceEnumerator

@@ -25,7 +25,7 @@
     <label for="summary" class="req">Краткое резюме</label>
     <input type="text" id="summary" name="summary" maxlength="150" required placeholder="Например: изображение Robot 36 смещено вправо.">
 
-    <label for="area" class="req">Какая часть заявки?</label>
+    <label for="area" class="req">В какой части программы возникла ошибка?</label>
     <select id="area" name="area" required>
       <option value="">Выберите…</option>
       <option value="Receive / decode">Получить/декодировать</option>
@@ -42,25 +42,25 @@
     <label for="mode">SSTV режим <span class="hint">(если это имеет значение)</span></label>
     <input type="text" id="mode" name="sstv_mode" maxlength="60" placeholder="Например: Scottie 1, PD120">
 
-    <label for="steps" class="req">Что ты сделал? <span class="hint">Шаги, чтобы это произошло снова</span></label>
+    <label for="steps" class="req">Что вы сделали? <span class="hint">Укажите шаги для воспроизведения ошибки.</span></label>
     <textarea id="steps" name="steps" maxlength="4000" required placeholder="1. …
 2. …
 3. …"></textarea>
 
-    <label for="expected">Что вы ожидали, что произойдет?</label>
+    <label for="expected">Какого результата вы ожидали?</label>
     <textarea id="expected" name="expected" maxlength="2000"></textarea>
 
-    <label for="actual" class="req">Что же произошло вместо этого?</label>
+    <label for="actual" class="req">Что произошло на самом деле?</label>
     <textarea id="actual" name="actual" maxlength="4000" required></textarea>
 
     <fieldset>
-      <legend>Как часто это происходит?</legend>
+      <legend>Как часто возникает ошибка?</legend>
       <label><input type="radio" name="frequency" value="Every time"> Каждый раз</label>
       <label><input type="radio" name="frequency" value="Sometimes"> Иногда</label>
-      <label><input type="radio" name="frequency" value="Once"> Один раз</label>
+      <label><input type="radio" name="frequency" value="Once"> Только один раз</label>
     </fieldset>
 
-    <label for="log">Выдержка из журнала <span class="hint">(необязательно — Help → Open Application log). Сначала просмотрите его: он может содержать пути, позывные и имена хостов.</span></label>
+    <label for="log">Фрагмент журнала <span class="hint">(необязательно). Справка → Открыть журнал приложения. Перед отправкой проверьте текст. Он может содержать пути, позывные и имена компьютеров.</span></label>
     <textarea id="log" name="log_excerpt" class="log" maxlength="8000"></textarea>
 
     <label for="other">Что-нибудь еще?</label>
@@ -76,8 +76,8 @@
     </div>
 
     <dl class="details">
-      <dt>Отправлено в</dt><dd>web3forms.com, который пересылает ваш отчет разработчику Scanline Studio по электронной почте. Требуется подключение к Интернету.</dd>
-      <dt>Также отправлено</dt><dd>Версия приложения {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
+      <dt>Получатель</dt><dd>web3forms.com, который пересылает ваш отчет разработчику Scanline Studio по электронной почте. Требуется подключение к Интернету.</dd>
+      <dt>Также отправляются</dt><dd>Версия приложения {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
     </dl>
 
     <button type="submit" id="submit">Отправить доклад</button><span id="result" role="status" data-sending="Отправить…" data-ok="Спасибо, ваш доклад был отправлен." data-error="Отправка не удалась:" data-offline="Не удалось достичь web3forms.com. Проверьте свое интернет-соединение и попробуйте еще раз."></span>

@@ -378,6 +378,7 @@ public sealed partial class MainViewModelTests
         var pane = main.TxControls.GuidedQso;
         await pane.StartLiveCommand.ExecuteAsync("Responder");
         Arrive(session, history, 1, "DL2XYZ");
+        pane.IgnorePictureCommand.Execute(null);
         pane.SelectedPicture = Assert.Single(pane.Inbox.Pictures);
         loader.UseManualGating = true;
         var load = pane.LoadPictureCommand.ExecuteAsync(null);

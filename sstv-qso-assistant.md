@@ -1,6 +1,8 @@
 # A guided SSTV QSO in Scanline Studio
 
-Implementation plan · 29 December 2026 · base `0.9.5-beta` at `007a09b5`
+Implementation plan · 29 December 2026 · original base `0.9.5-beta` at `007a09b5`
+
+**Current candidate · 0.9.6-beta at `bb17d2d0`.** Use simulation with the radio disconnected while testing is pending. The app includes the five cards, both simulations, manual sends, attended automatic TX with ordinary FSK-ID, and a log draft. The extended FSK v2 packet remains confined to offline WAV tests. The [release notes](RELEASE_NOTES.md) describe what is available. The [backlog](BACKLOG.md#guided-qso-and-096-beta) tracks the unresolved CW window, layout validation, upgraded libraries and Help.
 
 **Give the operator one next picture to review.** Start with **Call CQ** or **Answer CQ**. Scanline chooses the template, fills it, keeps the contact together across pictures and prepares the next reply. In manual mode the operator checks the picture, listens for the end of the other station's transmission and presses **Send** each time. Either station can use ordinary SSTV throughout.
 
@@ -54,14 +56,22 @@ Each slot can keep its own template background, use a single local photo or choo
 
 [GuidedChannelWatch](src/ScanlineStudio.Application/GuidedChannelWatch.cs) requires five continuous seconds of fresh live audio, an idle decoder and CAT readings between −60 and −42 dB relative to S9, with gaps of at most one second. This heuristic can miss weak stations. The banner distinguishes activity from missing data. Stop TX, cancellation and leaving the tab disarm the queue. A permit belongs to one turn and is checked before pausing RX and immediately before the transmit slot. There is no unattended repeat. The queue expires in two minutes and the contact authorization in 30 minutes. For operational steps see the [operator guide](assets/help/index.html#guided-qso).
 
-## Try a manual contact
+### Current transmit safeguards
+
+- Standalone FSK-ID, including NR-only activity, and capture loss restart the quiet interval. The automatic permit is rechecked through RX pause and CAT dispatch. A quiet reading cannot rule out weak signals.
+- A queued manual Guided request on a CAT-controlled radio must still match the approved connection, frequency, mode and control revision at dispatch. Timeout or cancellation revokes a queued request. Software cannot retract a command already sent to hardware.
+- If Guided PTT release is unconfirmed, check the radio immediately. Resetting the exchange or switching radios leaves the warning active. Sends, history replay, Tune and PTT tests stay blocked. **Retry PTT OFF** sends only OFF and requires the original connection to confirm it. If that connection is gone, verify transmission has stopped on the radio before restarting Scanline.
+
+The [follow-up audit](publish/reaudit-88d973b/review.md) predates these fixes. A pending CW result can still be lost when reception pauses or assigned across an input gap. CW alone cannot authorize an automatic reply.
+
+## Manual contact workflow for later testing
 
 1. Open **Guided QSO** before **Logbook**. In **Set Guided QSO templates**, preview each of the five cards and save your choices. The responder starts with **FSK-ID**. **CW-ID** and **Both** are available when enabled in station settings. The caller uses the station settings.
 2. Try **Simulate QSO · Answer CQ** first. For live use, set your callsign in Options and choose **Call CQ manually** or **Answer CQ manually**. A responder takes the mode from the accepted CQ.
 3. Pick a completed live picture, press **Open picture**, check the sender and confirm the picture is a CQ or addressed to you. Only recent saved live receptions are eligible. Use manual Transmit if the picture was never saved or the ID uses a sound file.
 4. Check the report they gave you against the picture. **Use CW report** appears for a complete matching directed message when CW reception is enabled. Confirm acknowledgements yourself. Leave the echo blank unless they repeated your report.
 5. Enter the RSV you give them. The optional station default fills this field once and stays editable. Sync SNR is shown separately. **Change picture** clears your pending reply and lets you reopen or replace the received picture before sending. A missing or unsuitable layout can be replaced for this turn with **Use built-in card**.
-6. Press **Review transmission**, check the picture, duration and IDs, then listen before pressing **Transmit**. Each send requires a fresh review. After a stop or failure, review again. The last 73 is optional. **Review log entry** opens a draft for you to check and save.
+6. Press **Review transmission**, check the picture, duration and IDs, then listen before pressing **Transmit**. Each manual send requires a fresh review. If PTT release is uncertain, follow the recovery instructions above and do not resend the picture. The last 73 is optional. **Review log entry** opens a draft for you to check and save.
 
 **Current limits.** The pictures carry the full exchange. Live sends retain ordinary station identification. No extra FSK packet or automatic CW exchange text is transmitted. The CW suggestion uses the existing decoder. It can miss long messages at the default listening duration. Measurement-based RSV scoring still needs graded receptions. The remaining sections include design targets and lab proposals, including controls that are not yet available.
 

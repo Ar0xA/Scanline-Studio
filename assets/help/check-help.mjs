@@ -51,6 +51,44 @@ function checkGuideStructure(guide) {
     if (!guided.includes(ui[key])) fail(`${label} Guided QSO help is missing ${key}.`);
   }
 
+  for (const [topicId, key] of [
+    ["first-time-setup", "Options.Audio.TxSampleRateOffset"],
+    ["transmit-first-picture", "Panes.TxControls.SentFrames.Resend"],
+  ]) {
+    const topic = topics.find(t => t.id === topicId);
+    if (!topic?.html.includes(`<strong>${ui[key]}</strong>`))
+      fail(`${label} Missing ${key} in ${topicId}.`);
+  }
+
+  // The header and Radio / CAT controls can have different names in the same locale.
+  const workspace = topics.find(t => t.id === "workspace")?.html ?? "";
+  const power = workspace.match(/<li><strong>Pwr<\/strong>.*?<\/li>/s)?.[0] ?? "";
+  const tune = topics.find(t => t.id === "radio-tune-safety")?.html ?? "";
+  for (const mode of ["Sstv", "Drm"]) {
+    const headerLabel = ui["RadioStatus.TxVolumeLabel." + mode];
+    if (!power.includes(`<strong>${headerLabel}</strong>`))
+      fail(`${label} Workspace must explain Pwr and its ${headerLabel} setting.`);
+  }
+  for (const key of ["PwrLabel.Sstv", "PwrLabel.Drm", "Tune", "Tune.Stop"]) {
+    const caption = ui["Options.Radio." + key];
+    if (!tune.includes(`<strong>${caption}</strong>`))
+      fail(`${label} Missing control in Tune instructions: ${caption}`);
+  }
+  if (!tune.includes("PTT") || !tune.includes("30"))
+    fail(`${label} Missing PTT or tone time limit in Tune instructions.`);
+
+  const radio = topics.find(t => t.id === "radio-cat")?.html ?? "";
+  for (const backend of ["None", "Hamlib", "Rigctld", "FlRig", "OmniRig"]) {
+    const caption = ui["Options.Radio.Backend." + backend];
+    if (!radio.includes(`<td>${caption}</td>`))
+      fail(`${label} Missing CAT backend in setup table: ${caption}`);
+  }
+  for (const key of ["TestConnection", "Connect", "Disconnect", "Hamlib.TestPath", "Hamlib.TestCat", "Hamlib.TestPtt"]) {
+    const caption = ui["Options.Radio." + key];
+    if (!radio.includes(`<strong>${caption}</strong>`))
+      fail(`${label} Missing control in CAT instructions: ${caption}`);
+  }
+
   if (guide.code === "ja" || guide.code === "zh") {
     const disclaimer = guide.code === "ja" ? "送信者を認証するものではありません" : "不能用于验证发送方的身份";
     if (!html.includes(disclaimer)) fail(`${label} Missing token authentication warning.`);
@@ -60,7 +98,6 @@ function checkGuideStructure(guide) {
       if (!html.includes(check) || !tooltip.includes(check) || /date=|财务报告|手动密钥/.test(html + tooltip))
         fail(`${label} Check the PTT instructions and translation artifacts.`);
     }
-    const tune = topics.find(t => t.id === "radio-tune-safety")?.html ?? "";
     const lowGain = guide.code === "ja" ? "低く設定" : "先调低";
     for (const phrase of [ui["Options.Radio.PwrLabel.Sstv"], ui["Options.Radio.Tune.Stop"], lowGain]) {
       if (!tune.includes(phrase) || !ui["Options.Radio.Tune.Help"].includes(phrase))

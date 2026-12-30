@@ -321,6 +321,17 @@
                                         </ComboBox.ItemTemplate>
                                     </ComboBox>
 
+                                    <TextBlock x:Name="InputInstructions" Classes="IndustryRowLabel" TextWrapping="Wrap" Text="{Binding InputInstructions}" />
+                                    <StackPanel Spacing="3" IsVisible="{Binding Input, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8"
+                                              IsVisible="{Binding Input.DeviceName, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                            <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Input.Active}" />
+                                            <TextBlock Grid.Column="1" Classes="IndustryRowValue" TextWrapping="Wrap" Text="{Binding Input.DeviceName}" />
+                                            <TextBlock Grid.Column="2" x:Name="RawPeak" Classes="IndustryRowValue" Text="{Binding Input.PeakDisplay}" />
+                                        </Grid>
+                                        <TextBlock x:Name="LiveInputHint" Classes="IndustryRowLabel" TextWrapping="Wrap" Text="{Binding Input.Hint}" />
+                                    </StackPanel>
+
                                     <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Options.Audio.PlaybackDevice}" />
                                     <ComboBox x:Name="TourPlayback" Classes="Industry IndustryInput" ItemsSource="{Binding PlaybackDevices}"
                                               SelectedItem="{Binding SelectedPlaybackDevice}"

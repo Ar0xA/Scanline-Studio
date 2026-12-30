@@ -155,7 +155,10 @@
                      tab's own ADIF export), not the debug log (Help > Open application log covers
                      that separately) — same LogbookPaneViewModel.ExportAdifCommand the Logbook
                      tab's own "Export" button uses. -->
-                <MenuItem Header="{loc:Translate MainWindow.Menu.Tools.ExportSessionLog}" Command="{Binding Logbook.ExportAdifCommand}" />
+                <MenuItem Header="{loc:Translate MainWindow.Menu.Tools.ExportSessionLog}">
+                    <MenuItem Header="{loc:Translate Panes.Logbook.ExportAll}" Command="{Binding Logbook.ExportAdifCommand}" CommandParameter="All" />
+                    <MenuItem Header="{Binding Logbook.ExportMatchesLabel}" Command="{Binding Logbook.ExportAdifCommand}" />
+                </MenuItem>
                 <!-- Moved here from Configurations (2026-08-28, user-requested) — that menu is now
                      dedicated to configuration save/switch/clone/delete, matching WSJT-X's own real
                      shape; Macros isn't a configuration. Stub survey Tier 3 (2026-08-26): user
@@ -232,6 +235,11 @@
                     </StackPanel>
                 </DockPanel>
             </Border>
+            <Panel DockPanel.Dock="Bottom" IsVisible="{Binding OutsideGuidedQso}">
+                <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" HorizontalAlignment="Center"
+                        IsVisible="{Binding TxControls.GuidedQso.ManualPicture}"
+                        Content="{loc:Translate GuidedQso.CheckPicture}" Command="{Binding CheckGuidedPictureCommand}"/>
+            </Panel>
             <views:RadioHeaderView DataContext="{Binding RadioStatus}" />
         </DockPanel>
 
@@ -278,7 +286,7 @@
                          visibility is an app-wide styling decision (this dashboard has 3-4 sibling
                          ScrollViewers in the same layout), out of this phase's own scope to change
                          unilaterally. Flagged for a follow-up UX pass, not blocking this phase. -->
-                    <ScrollViewer Grid.Column="0">
+                    <ScrollViewer Grid.Column="0" IsVisible="{Binding !SimpleReceive}">
                         <!-- Margin top=6 (not the outer Grid's own padding — this is INSIDE the
                              ScrollViewer): a ScrollViewer necessarily clips its content to its own
                              viewport, so unlike a plain Grid cell (fixed via ClipToBounds=False on
@@ -392,7 +400,7 @@
                                         <TextBlock Classes="IndustryHelpGlyph" Text="{loc:Translate Options.HelpGlyph}" ToolTip.Tip="{loc:Translate Panes.RxImage.AutoDetect.Help}" />
                                     </StackPanel>
                                     <Grid ColumnDefinitions="*,*" Margin="0,0,0,2">
-                                        <RadioButton x:Name="RxListening" Classes="Industry IndustrySeg stretched" Theme="{StaticResource IndustrySegTheme}" GroupName="RxAutoDetectPause" Content="{loc:Translate Panes.RxImage.AutoDetectListening}" IsChecked="{Binding !IsAutoDetectPaused}" />
+                                        <RadioButton x:Name="RxListening" Classes="Industry IndustrySeg stretched" Theme="{StaticResource IndustrySegTheme}" GroupName="RxAutoDetectPause" Content="{loc:Translate Workflow.DetectionEnabled}" IsChecked="{Binding !IsAutoDetectPaused}" />
                                         <RadioButton Grid.Column="1" Classes="Industry IndustrySeg stretched" Theme="{StaticResource IndustrySegTheme}" GroupName="RxAutoDetectPause" Content="{loc:Translate Panes.RxImage.AutoDetectPaused}" IsChecked="{Binding IsAutoDetectPaused}" />
                                     </Grid>
                                     <StackPanel Classes="Industry IndustryRows">
@@ -590,7 +598,24 @@
                     </ScrollViewer>
 
                     <!-- Give the image a bounded viewport. The plot can fold away on a laptop. -->
-                    <Grid Grid.Column="1" Margin="0,6,0,0" RowDefinitions="Auto,*" RowSpacing="{StaticResource IndustrySpacingGroup}">
+                    <Grid Grid.Column="{Binding PictureColumn}" Grid.ColumnSpan="{Binding PictureSpan}" Margin="0,6,0,0" RowDefinitions="Auto,Auto,*" RowSpacing="{StaticResource IndustrySpacingGroup}">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Margin="6,0">
+                            <DockPanel VerticalAlignment="Center">
+                                <TextBlock DockPanel.Dock="Left" Classes="IndustryRowValue" MaxWidth="180" Margin="0,0,8,0"
+                                           Text="{Binding RxImage.Input.DeviceName}" ToolTip.Tip="{Binding RxImage.Input.DeviceName}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="InputHint" Classes="IndustryRowLabel" TextWrapping="Wrap" Text="{Binding RxImage.Input.Hint}" />
+                            </DockPanel>
+                            <Button Grid.Column="1" x:Name="CheckInput" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary"
+                                    Padding="7,0" Content="{loc:Translate Workflow.AudioSettings}" Command="{Binding OpenAudioSettingsCommand}" />
+                            <Button Grid.Column="2" x:Name="ReceiveView" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary"
+                                    Padding="7,0" Command="{Binding ToggleReceiveViewCommand}" IsVisible="{Binding !Tour.Active}">
+                                <Grid>
+                                    <TextBlock Text="{loc:Translate Workflow.Simple}" IsVisible="{Binding !SimpleReceive}" />
+                                    <TextBlock Text="{loc:Translate Workflow.Full}" IsVisible="{Binding SimpleReceive}" />
+                                </Grid>
+                            </Button>
+                        </Grid>
                         <!-- Spectrum & waterfall (batch 8b): SpectrumTraceControl (new, real FFT
                              line trace + markers + peak-hold) fills what was the literal "Spectrum"
                              placeholder; WaterfallPaneView (ContentControl bound to Waterfall) is
@@ -610,12 +635,18 @@
                              is HorizontalAlignment="Left" with no explicit Width, so a "*" column
                              inside it has nothing finite to divide against; putting the caption in
                              the body instead avoids that trap entirely. -->
-                        <HeaderedContentControl Grid.Row="0" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" Padding="{StaticResource IndustryGbPaddingWide}">
+                        <HeaderedContentControl Grid.Row="1" IsVisible="{Binding !SimpleReceive}" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" Padding="{StaticResource IndustryGbPaddingWide}">
                             <HeaderedContentControl.Header>
                                 <ToggleButton x:Name="ShowPlot" IsChecked="True" Classes="Industry IndustryMini"
-                                              Theme="{StaticResource IndustryMiniToggleTheme}" Content="{loc:Translate Workflow.Plot}" />
+                                              Theme="{StaticResource IndustryMiniToggleTheme}" AutomationProperties.Name="{loc:Translate Workflow.Plot}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="{loc:Translate Workflow.Plot}" />
+                                        <PathIcon Width="9" Height="6" Data="M0 0 L10 0 L5 6 Z" IsVisible="{Binding #ShowPlot.IsChecked}" />
+                                        <PathIcon Width="6" Height="9" Data="M0 0 L6 5 L0 10 Z" IsVisible="{Binding !#ShowPlot.IsChecked}" />
+                                    </StackPanel>
+                                </ToggleButton>
                             </HeaderedContentControl.Header>
-                            <Grid RowDefinitions="Auto,*" Height="140">
+                            <Grid RowDefinitions="Auto,Auto" MinHeight="140">
                                 <!-- Leave the operator's toggle untouched while the tour needs its targets. -->
                                 <Grid.IsVisible>
                                     <MultiBinding Converter="{x:Static BoolConverters.Or}">
@@ -626,11 +657,11 @@
                                 <TextBlock Grid.Row="0" FontFamily="{StaticResource IndustryMonoFontFamily}" FontSize="{DynamicResource IndustryRangeCaptionFontSize}"
                                            Foreground="{DynamicResource IndustryLabel}" HorizontalAlignment="Right"
                                            Margin="0,0,0,4" Text="{Binding Waterfall.RangeCaptionDisplay}" />
-                                <Grid Grid.Row="1" ColumnSpacing="{StaticResource IndustrySpacingWide}">
+                                <Grid Grid.Row="1" MinHeight="118" ColumnSpacing="{StaticResource IndustrySpacingWide}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="{Binding Waterfall.ViewMode, Converter={x:Static conv:WaterfallViewModeToColumnWidthConverter.Instance}, ConverterParameter=Spectrum}" />
                                         <ColumnDefinition Width="{Binding Waterfall.ViewMode, Converter={x:Static conv:WaterfallViewModeToColumnWidthConverter.Instance}, ConverterParameter=Waterfall}" />
-                                        <ColumnDefinition Width="146" />
+                                        <ColumnDefinition Width="Auto" MinWidth="146" MaxWidth="200" />
                                     </Grid.ColumnDefinitions>
                                     <Border Classes="IndustryPlot">
                                         <controls:SpectrumTraceControl Frame="{Binding Waterfall.LatestFrame}"
@@ -703,16 +734,17 @@
                              "primary"/"value"/"caption"/"thumb"/"pill"/"readoutSmall" styling).
                              One of the design's 2 real "gb blueprint" (title notch + corner marks
                              together) sites, per Atoms.axaml's own item-1 correction. -->
-                        <HeaderedContentControl Grid.Row="1" Classes="Industry blueprint" Theme="{StaticResource IndustryGroupBoxTheme}" Padding="{StaticResource IndustryGbPaddingWideDeep}" ClipToBounds="False">
+                        <HeaderedContentControl Grid.Row="2" Classes="Industry blueprint" Theme="{StaticResource IndustryGroupBoxTheme}" Padding="{StaticResource IndustryGbPaddingWideDeep}" ClipToBounds="False">
                             <HeaderedContentControl.Header>
-                                <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.RxImage.CardHeader}" />
+                                <TextBlock Classes="IndustryGbTitle" Text="{Binding RxImage.FrameHeading}" />
                             </HeaderedContentControl.Header>
                             <DockPanel LastChildFill="True">
                                 <!-- Keep the controls above the image on short displays. -->
                                 <DockPanel DockPanel.Dock="Top" Margin="0,4,0,0">
-                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="{StaticResource IndustrySpacingSnug}">
-                                        <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{loc:Translate Panes.RxImage.Abort}" Command="{Binding RxImage.AbortCommand}" />
+                                    <WrapPanel DockPanel.Dock="Top" ItemSpacing="4" LineSpacing="3">
+                                        <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{loc:Translate Panes.RxImage.Abort}" Command="{Binding RxImage.AbortCommand}" IsEnabled="{Binding RxImage.CanAbortPicture}" />
                                         <Button x:Name="WavRecord" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{Binding RxImage.RecordButtonLabel}" Command="{Binding RxImage.ToggleRecordingCommand}" />
+                                        <Button x:Name="ExportFrame" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{loc:Translate Panes.RxImage.SaveFrame}" Command="{Binding RxImage.SaveFrameCommand}" />
                                         <Button x:Name="PictureActions" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{loc:Translate Workflow.PictureActions}">
                                             <Button.Flyout>
                                                 <MenuFlyout>
@@ -723,7 +755,7 @@
                                                 </MenuFlyout>
                                             </Button.Flyout>
                                         </Button>
-                                    </StackPanel>
+                                    </WrapPanel>
                                     <TextBlock DockPanel.Dock="Right" Classes="IndustryRowValue" VerticalAlignment="Center" Margin="12,0,0,0" Text="{Binding RxImage.LineProgressText}" />
                                     <ProgressBar Classes="Industry" VerticalAlignment="Center" Margin="12,0,0,0" Minimum="0" Maximum="1" Value="{Binding RxImage.Progress, TargetNullValue=0}" />
                                 </DockPanel>
@@ -854,7 +886,28 @@
                          product decision on what F1-F6 actually invoke first. -->
                     <!-- Keep diagnostics independently scrollable with room for the first title. -->
                     <ScrollViewer Grid.Column="2">
-                    <Grid Height="810" Margin="0,6,0,0" RowDefinitions="Auto,Auto,*" RowSpacing="{StaticResource IndustrySpacingGroup}">
+                    <StackPanel Spacing="{StaticResource IndustrySpacingGroup}">
+                    <StackPanel IsVisible="{Binding SimpleReceive}">
+                        <StackPanel DataContext="{Binding RxImage}" Spacing="{StaticResource IndustrySpacingTight}">
+                            <TextBlock Classes="IndustryRowValue" Text="{Binding DetectedModeDisplay}" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource IndustrySpacingTight}" Margin="0,2,0,0"
+                                        IsVisible="{Binding HeldModeDisplay, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{Binding HeldModeDisplay}"
+                                           ToolTip.Tip="{loc:Translate Panes.RxImage.QuickMode.HoldingHelp}" />
+                                <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0"
+                                        Content="{loc:Translate Panes.RxImage.QuickMode.Release}" Command="{Binding ReleaseHeldModeCommand}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource IndustrySpacingTight}">
+                                <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.RxImage.AutoDetect}" />
+                                <TextBlock Classes="IndustryHelpGlyph" Text="{loc:Translate Options.HelpGlyph}" ToolTip.Tip="{loc:Translate Panes.RxImage.AutoDetect.Help}" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,*" Margin="0,0,0,2">
+                                <RadioButton Classes="Industry IndustrySeg stretched" Theme="{StaticResource IndustrySegTheme}" GroupName="SimpleAutoDetect" Content="{loc:Translate Workflow.DetectionEnabled}" IsChecked="{Binding !IsAutoDetectPaused}" />
+                                <RadioButton Grid.Column="1" Classes="Industry IndustrySeg stretched" Theme="{StaticResource IndustrySegTheme}" GroupName="SimpleAutoDetect" Content="{loc:Translate Panes.RxImage.AutoDetectPaused}" IsChecked="{Binding IsAutoDetectPaused}" />
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                    <Grid Margin="0,6,0,0" RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource IndustrySpacingGroup}">
                         <HeaderedContentControl Grid.Row="0" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" DataContext="{Binding RxImage}" ClipToBounds="False">
                             <HeaderedContentControl.Header>
                                 <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.RxFrameMeta.CardHeader}" />
@@ -972,7 +1025,8 @@
                              plot below it, which gets the remaining "*" row. Collapsed to a single
                              placeholder row when empty, same IsVisible="{Binding !X.Count}" shape as
                              the "Previous frames" strip's own NoHistoryYet placeholder above. -->
-                        <HeaderedContentControl Grid.Row="1" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" DataContext="{Binding RxImage}" ClipToBounds="False">
+                        <Border Grid.Row="1" IsVisible="{Binding !SimpleReceive}">
+                        <HeaderedContentControl Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" DataContext="{Binding RxImage}" ClipToBounds="False">
                             <HeaderedContentControl.Header>
                                 <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.RxFrameMeta.StationsHeardHeader}" />
                             </HeaderedContentControl.Header>
@@ -992,6 +1046,7 @@
                                 </ScrollViewer>
                             </StackPanel>
                         </HeaderedContentControl>
+                        </Border>
 
                         <!-- Un-stub-RX-tab Piece B2: real Decoder Trace oscilloscope, moved here
                              2026-08-25 (user-suggested layout fix, live-observed) from a squeezed
@@ -1007,7 +1062,7 @@
                              DecoderTracePaneViewModel, not invented) plus the two-channel trace plot
                              itself (DecoderTraceControl). fsk_cwid.md A4: Grid.Row bumped from 1 to 2
                              — the new Stations Heard card above now occupies row 1. -->
-                        <HeaderedContentControl Grid.Row="2" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" Padding="{StaticResource IndustryGbPaddingWide}" ClipToBounds="False">
+                        <HeaderedContentControl Grid.Row="2" IsVisible="{Binding !SimpleReceive}" Height="310" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" Padding="{StaticResource IndustryGbPaddingWide}" ClipToBounds="False">
                             <HeaderedContentControl.Header>
                                 <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.RxDecodeLog.TraceHeader}" />
                             </HeaderedContentControl.Header>
@@ -1046,6 +1101,7 @@
                             </DockPanel>
                         </HeaderedContentControl>
                     </Grid>
+                    </StackPanel>
                     </ScrollViewer>
                 </Grid>
             </TabItem>
@@ -1194,12 +1250,20 @@
                             <TextBlock DockPanel.Dock="Top" Classes="IndustryRowLabel"
                                        Text="{loc:Translate Panes.RxHistory.Loading}"
                                        IsVisible="{Binding IsLoading}" />
-                            <TextBlock DockPanel.Dock="Top" Classes="IndustryRowLabel"
-                                       Text="{loc:Translate Panes.RxHistory.NoHistoryYet}"
-                                       IsVisible="{Binding ShowNoHistoryMessage}" />
+                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8"
+                                        IsVisible="{Binding EmptyGalleryMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock x:Name="GalleryEmpty" Classes="IndustryRowLabel" Text="{Binding EmptyGalleryMessage}" VerticalAlignment="Center" />
+                                <Button x:Name="ResetGallery" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Command="{Binding ResetGalleryCommand}"
+                                        Content="{loc:Translate Workflow.ClearGalleryFilters}" IsVisible="{Binding CanResetGallery}" />
+                            </StackPanel>
                             <!-- Margin top=3 (design-fidelity-agent-caught fix): mock2's own 7px
                                  gap between the filter row and the thumbnail grid, on top of the
                                  filter row's own 4px bottom margin above. -->
+                            <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                                <Button DockPanel.Dock="Left" x:Name="GalleryReply" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Workflow.UsePicture}" Command="{Binding $parent[Window].DataContext.UseGalleryPictureCommand}" />
+                                <TextBlock x:Name="GalleryReplyHint" Classes="IndustryRowLabel" Text="{loc:Translate Workflow.ReplyRequirement}"
+                                           TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding !#GalleryReply.IsEffectivelyEnabled}" />
+                            </DockPanel>
                             <ScrollViewer x:Name="GalleryViewport" Margin="0,3,0,0">
                               <StackPanel>
                                 <!-- UniformGrid Columns=6 (mock2's own grid-template-columns:repeat(6,1fr)),
@@ -1452,7 +1516,6 @@
                                          both hidden (not just disabled) when this entry has no linked
                                          audio file — unlike Export/Delete above, which always apply
                                          to every entry, these two only ever apply to a subset. -->
-                                    <Button x:Name="GalleryReply" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Workflow.UsePicture}" Command="{Binding $parent[Window].DataContext.UseGalleryPictureCommand}" />
                                     <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Panes.RxHistory.OpenAudioFileLocation}"
                                             Command="{Binding OpenAudioFileLocationCommand}" IsVisible="{Binding SelectedEntry.Entry.AudioFilePath, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
                                     <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" Margin="0,0,4,4" Content="{loc:Translate Panes.RxHistory.RedecodeFrame}"
@@ -1552,9 +1615,17 @@
                                      use, ConverterParameter=AllowNull since both filter bounds are
                                      optional) for a consistent, compact text-entry convention across
                                      the whole tab instead. -->
-                                <TextBox Classes="Industry IndustryInput" Width="140" Margin="0,0,4,4" PlaceholderText="{loc:Translate Panes.Logbook.FromWatermark}" Text="{Binding FromDate, Converter={x:Static conv:UtcTimestampTextConverter.Instance}, ConverterParameter=AllowNull}" />
-                                <TextBox Classes="Industry IndustryInput" Width="140" Margin="0,0,4,4" PlaceholderText="{loc:Translate Panes.Logbook.ToWatermark}" Text="{Binding ToDate, Converter={x:Static conv:UtcTimestampTextConverter.Instance}, ConverterParameter=AllowNull}" />
+                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,6,4">
+                                    <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.Logbook.FromWatermark}" VerticalAlignment="Center" />
+                                    <TextBox Classes="Industry IndustryInput" Width="155" Text="{Binding FromDate, Converter={x:Static conv:UtcTimestampTextConverter.Instance}, ConverterParameter=AllowNull}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,6,4">
+                                    <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.Logbook.ToWatermark}" VerticalAlignment="Center" />
+                                    <TextBox Classes="Industry IndustryInput" Width="155" Text="{Binding ToDate, Converter={x:Static conv:UtcTimestampTextConverter.Instance}, ConverterParameter=AllowNull}" />
+                                </StackPanel>
                                 <Button Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}" Margin="0,0,0,4" Content="{loc:Translate Panes.Logbook.Refresh}" Command="{Binding RefreshCommand}" />
+                                <Button x:Name="ShowScoreboard" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Margin="6,0,0,4"
+                                        Content="{loc:Translate Scoreboard.Title}" Click="OnShowScoreboard" />
                             </WrapPanel>
                             <TextBlock DockPanel.Dock="Top" Classes="IndustryRowLabel"
                                        Text="{loc:Translate Panes.Logbook.NoEntriesYet}"
@@ -1644,101 +1715,108 @@
                             <HeaderedContentControl.Header>
                                 <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.Logbook.FormHeader}" />
                             </HeaderedContentControl.Header>
-                            <ScrollViewer>
-                                <StackPanel Spacing="{StaticResource IndustrySpacingTight}">
-                                    <!-- "New" moved out of the header row (Industry's title notch
-                                         has no room for a second, right-aligned element the way
-                                         the old free-standing "cardHeader" row did) and into the
-                                         form body instead. -->
-                                    <DockPanel>
-                                        <Button DockPanel.Dock="Right" Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Panes.Logbook.New}" Command="{Binding NewCommand}" />
-                                        <Button DockPanel.Dock="Right" Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Margin="0,0,4,0" Padding="7,0" Content="{loc:Translate Workflow.EditSelected}" Command="{Binding EditSelectedCommand}" />
-                                        <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding PictureStatus}" />
-                                    </DockPanel>
-
-                                    <TextBox x:Name="LogCall" Classes="Industry IndustryInput" Text="{Binding FormCallsign}" PlaceholderText="{loc:Translate Panes.Logbook.Form.CallsignWatermark}" />
-
-                                    <Grid ColumnDefinitions="Auto,*">
-                                        <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.StartLabel}" />
-                                        <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormStartUtc, Converter={x:Static conv:UtcTimestampTextConverter.Instance}}" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
-                                        <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.EndLabel}" />
-                                        <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormEndUtc, Converter={x:Static conv:UtcTimestampTextConverter.Instance}, ConverterParameter=AllowNull}" />
-                                        <Button Grid.Column="2" Padding="5,0" Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Content="{loc:Translate Workflow.Now}" Command="{Binding EndNowCommand}" />
-                                    </Grid>
-                                    <!-- ui_transition_plan.md step 5 (T2-8): FormFrequencyMhzText, not
-                                         FormFrequencyHz directly — the rest of this app speaks MHz
-                                         (RadioStatusViewModel.FrequencyDisplay, the Receive tab's own
-                                         LatchedFrequencyDisplay); the underlying stored value stays
-                                         Hz (see that property's own doc comment). -->
-                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
-                                        <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.FrequencyLabel}" />
-                                        <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormFrequencyMhzText}" />
-                                        <TextBlock Grid.Column="2" Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{Binding FrequencySource}" />
-                                    </Grid>
-                                    <!-- SelectedValueBinding/SelectedValue, NOT SelectedItem: AvailableModes'
-                                         element type (RadioModeOption) differs from FormMode's type
-                                         (RadioMode?); SelectedItem would never match an item and would
-                                         silently null out FormMode on every selection (see RadioModeOption's
-                                         own doc comment). -->
-                                    <Grid ColumnDefinitions="Auto,*">
-                                        <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.ModeLabel}" />
-                                        <ComboBox Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding AvailableModes}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding FormMode, Mode=TwoWay}" DisplayMemberBinding="{Binding Display}" HorizontalAlignment="Stretch" />
-                                    </Grid>
-                                    <!-- Same SelectedValueBinding/SelectedValue reasoning as Mode above:
-                                         AvailableSstvModes' element type is SstvModeDefinition, FormSstvModeId
-                                         is string?. -->
-                                    <Grid ColumnDefinitions="Auto,*">
-                                        <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.SstvModeLabel}" />
-                                        <ComboBox Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding AvailableSstvModes}" SelectedValueBinding="{Binding Id}" SelectedValue="{Binding FormSstvModeId, Mode=TwoWay}" HorizontalAlignment="Stretch">
-                                            <ComboBox.ItemTemplate>
-                                                <DataTemplate x:DataType="sstv:SstvModeDefinition">
-                                                    <TextBlock Text="{Binding DisplayName}" />
-                                                </DataTemplate>
-                                            </ComboBox.ItemTemplate>
-                                        </ComboBox>
-                                    </Grid>
-                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
-                                        <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.RstSentLabel}" />
-                                        <TextBox x:Name="LogSent" Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormRstSent}" />
-                                        <TextBlock Grid.Column="2" Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Workflow.Default}" IsVisible="{Binding SentSuggested}" />
-                                    </Grid>
-                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
-                                        <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.RstReceivedLabel}" />
-                                        <TextBox x:Name="LogReceived" Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormRstReceived}" />
-                                        <TextBlock Grid.Column="2" Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Workflow.Default}" IsVisible="{Binding ReceivedSuggested}" />
-                                    </Grid>
-                                    <TextBox Classes="Industry IndustryInput" Text="{Binding FormName}" PlaceholderText="{loc:Translate Panes.Logbook.Form.NameWatermark}" />
-                                    <TextBox Classes="Industry IndustryInput" Text="{Binding FormQth}" PlaceholderText="{loc:Translate Panes.Logbook.Form.QthWatermark}" />
-                                    <TextBox Classes="Industry IndustryInput" Text="{Binding FormGridSquare}" PlaceholderText="{loc:Translate Panes.Logbook.Form.GridSquareWatermark}" />
-                                    <TextBox Classes="Industry IndustryInput" Text="{Binding FormCountry}" PlaceholderText="{loc:Translate Panes.Logbook.Form.CountryWatermark}" />
-                                    <TextBox Classes="Industry IndustryInput" Text="{Binding FormNotes}" PlaceholderText="{loc:Translate Panes.Logbook.Form.NotesWatermark}" AcceptsReturn="True" Height="{DynamicResource IndustryLogbookNotesHeight}" TextWrapping="Wrap" />
-
-                                    <!-- ui_transition_plan.md step 15, piece (b) — plain booleans
-                                         (see QsoRecord.QslSent's own doc comment), same CheckBox
-                                         shape as the Gallery's own flag toggle above. -->
-                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
-                                        <CheckBox Classes="Industry" Theme="{StaticResource IndustryCheckBoxTheme}" Content="{loc:Translate Panes.Logbook.Form.QslSentLabel}" IsChecked="{Binding FormQslSent}" />
-                                        <CheckBox Grid.Column="1" Classes="Industry" Theme="{StaticResource IndustryCheckBoxTheme}" Content="{loc:Translate Panes.Logbook.Form.QslReceivedLabel}" IsChecked="{Binding FormQslReceived}" />
-                                    </Grid>
-
-                                    <Grid x:Name="LogActions" ColumnDefinitions="*,*" ColumnSpacing="4">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Bottom" Margin="0,4,0,0" Spacing="{StaticResource IndustrySpacingTight}">
+                                    <TextBlock Text="{Binding StatusMessage}"
+                                               TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StatusMessage}"
+                                               Classes="IndustryRowLabel"
+                                               IsVisible="{Binding StatusMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                    <Grid x:Name="LogActions">
                                         <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnPrimary" Padding="7,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Translate Panes.Logbook.Log}" Command="{Binding LogCommand}" IsVisible="{Binding !IsEditing}" />
                                         <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnPrimary" Padding="7,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Translate Panes.Logbook.Update}" Command="{Binding UpdateCommand}" IsVisible="{Binding IsEditing}" />
                                     </Grid>
-
-                                    <!-- ui_transition_plan.md step 15 — confirm dialog (not an
-                                         inline arm/confirm bar) handles the "are you sure",
-                                         mirroring Panes.RxHistory.DeleteFrame's own shape below. -->
-                                    <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary IndustryBtnDanger" Padding="7,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Translate Panes.Logbook.Delete}" Command="{Binding DeleteSelectedCommand}" IsVisible="{Binding IsEditing}" />
-
-                                    <TextBlock Text="{Binding StatusMessage}"
-                                               TextWrapping="Wrap"
-                                               Classes="IndustryRowLabel"
-                                               IsVisible="{Binding StatusMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
                                 </StackPanel>
-                            </ScrollViewer>
+                                <ScrollViewer>
+                                    <StackPanel Spacing="{StaticResource IndustrySpacingTight}">
+                                        <!-- "New" moved out of the header row (Industry's title notch
+                                             has no room for a second, right-aligned element the way
+                                             the old free-standing "cardHeader" row did) and into the
+                                             form body instead. -->
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Content="{loc:Translate Panes.Logbook.New}" Command="{Binding NewCommand}" />
+                                            <Button DockPanel.Dock="Right" Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Margin="0,0,4,0" Padding="7,0" Content="{loc:Translate Workflow.EditSelected}" Command="{Binding EditSelectedCommand}" />
+                                            <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding PictureStatus}" />
+                                        </DockPanel>
+
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                            <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.CallsignWatermark}" />
+                                            <TextBox Grid.Column="1" x:Name="LogCall" Classes="Industry IndustryInput" Text="{Binding FormCallsign}"
+                                                     AutomationProperties.Name="{loc:Translate Panes.Logbook.Form.CallsignWatermark}" />
+                                        </Grid>
+
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.StartLabel}" />
+                                            <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormStartUtc, Converter={x:Static conv:UtcTimestampTextConverter.Instance}}" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
+                                            <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.EndLabel}" />
+                                            <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormEndUtc, Converter={x:Static conv:UtcTimestampTextConverter.Instance}, ConverterParameter=AllowNull}" />
+                                            <Button Grid.Column="2" Padding="5,0" Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Content="{loc:Translate Workflow.Now}" Command="{Binding EndNowCommand}" />
+                                        </Grid>
+                                        <!-- ui_transition_plan.md step 5 (T2-8): FormFrequencyMhzText, not
+                                             FormFrequencyHz directly — the rest of this app speaks MHz
+                                             (RadioStatusViewModel.FrequencyDisplay, the Receive tab's own
+                                             LatchedFrequencyDisplay); the underlying stored value stays
+                                             Hz (see that property's own doc comment). -->
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
+                                            <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.FrequencyLabel}" />
+                                            <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormFrequencyMhzText}" />
+                                            <TextBlock Grid.Column="2" Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{Binding FrequencySource}" />
+                                        </Grid>
+                                        <!-- SelectedValueBinding/SelectedValue, NOT SelectedItem: AvailableModes'
+                                             element type (RadioModeOption) differs from FormMode's type
+                                             (RadioMode?); SelectedItem would never match an item and would
+                                             silently null out FormMode on every selection (see RadioModeOption's
+                                             own doc comment). -->
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.ModeLabel}" />
+                                            <ComboBox Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding AvailableModes}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding FormMode, Mode=TwoWay}" DisplayMemberBinding="{Binding Display}" HorizontalAlignment="Stretch" />
+                                        </Grid>
+                                        <!-- Same SelectedValueBinding/SelectedValue reasoning as Mode above:
+                                             AvailableSstvModes' element type is SstvModeDefinition, FormSstvModeId
+                                             is string?. -->
+                                        <Grid ColumnDefinitions="Auto,*">
+                                            <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.SstvModeLabel}" />
+                                            <ComboBox Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding AvailableSstvModes}" SelectedValueBinding="{Binding Id}" SelectedValue="{Binding FormSstvModeId, Mode=TwoWay}" HorizontalAlignment="Stretch">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate x:DataType="sstv:SstvModeDefinition">
+                                                        <TextBlock Text="{Binding DisplayName}" />
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </Grid>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
+                                            <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.RstSentLabel}" />
+                                            <TextBox x:Name="LogSent" Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormRstSent}" />
+                                            <TextBlock Grid.Column="2" Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Workflow.Default}" IsVisible="{Binding SentSuggested}" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="3">
+                                            <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.Logbook.Form.RstReceivedLabel}" />
+                                            <TextBox x:Name="LogReceived" Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding FormRstReceived}" />
+                                            <TextBlock Grid.Column="2" Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Workflow.Default}" IsVisible="{Binding ReceivedSuggested}" />
+                                        </Grid>
+                                        <TextBox Classes="Industry IndustryInput" Text="{Binding FormName}" PlaceholderText="{loc:Translate Panes.Logbook.Form.NameWatermark}" />
+                                        <TextBox Classes="Industry IndustryInput" Text="{Binding FormQth}" PlaceholderText="{loc:Translate Panes.Logbook.Form.QthWatermark}" />
+                                        <TextBox Classes="Industry IndustryInput" Text="{Binding FormGridSquare}" PlaceholderText="{loc:Translate Panes.Logbook.Form.GridSquareWatermark}" />
+                                        <TextBox Classes="Industry IndustryInput" Text="{Binding FormCountry}" PlaceholderText="{loc:Translate Panes.Logbook.Form.CountryWatermark}" />
+                                        <TextBox Classes="Industry IndustryInput" Text="{Binding FormNotes}" PlaceholderText="{loc:Translate Panes.Logbook.Form.NotesWatermark}" AcceptsReturn="True" Height="{DynamicResource IndustryLogbookNotesHeight}" TextWrapping="Wrap" />
+
+                                        <!-- ui_transition_plan.md step 15, piece (b) — plain booleans
+                                             (see QsoRecord.QslSent's own doc comment), same CheckBox
+                                             shape as the Gallery's own flag toggle above. -->
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                                            <CheckBox Classes="Industry" Theme="{StaticResource IndustryCheckBoxTheme}" Content="{loc:Translate Panes.Logbook.Form.QslSentLabel}" IsChecked="{Binding FormQslSent}" />
+                                            <CheckBox Grid.Column="1" Classes="Industry" Theme="{StaticResource IndustryCheckBoxTheme}" Content="{loc:Translate Panes.Logbook.Form.QslReceivedLabel}" IsChecked="{Binding FormQslReceived}" />
+                                        </Grid>
+
+                                        <!-- ui_transition_plan.md step 15 — confirm dialog (not an
+                                             inline arm/confirm bar) handles the "are you sure",
+                                             mirroring Panes.RxHistory.DeleteFrame's own shape below. -->
+                                        <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary IndustryBtnDanger" Padding="7,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Translate Panes.Logbook.Delete}" Command="{Binding DeleteSelectedCommand}" IsVisible="{Binding IsEditing}" />
+
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </DockPanel>
                         </HeaderedContentControl>
 
                         <HeaderedContentControl Grid.Row="1" Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}" ClipToBounds="False">
@@ -1747,7 +1825,14 @@
                             </HeaderedContentControl.Header>
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
                                 <Button Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Translate Panes.Logbook.Import}" Command="{Binding ImportAdifCommand}" />
-                                <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Translate Panes.Logbook.Export}" Command="{Binding ExportAdifCommand}" />
+                                <Button x:Name="AdifExport" Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Padding="7,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{loc:Translate Panes.Logbook.Export}">
+                                    <Button.Flyout>
+                                        <MenuFlyout>
+                                            <MenuItem Header="{loc:Translate Panes.Logbook.ExportAll}" Command="{Binding ExportAdifCommand}" CommandParameter="All" />
+                                            <MenuItem Header="{Binding ExportMatchesLabel}" Command="{Binding ExportAdifCommand}" />
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+                                </Button>
                             </Grid>
                         </HeaderedContentControl>
                     </Grid>
@@ -1852,7 +1937,7 @@
                         <TextBlock Text="{Binding Logbook.LogSizeDisplay}" />
                     </Border>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="3">
+                <StackPanel Orientation="Horizontal" ClipToBounds="True" Spacing="3">
                     <Button Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}" IsVisible="{Binding RadioStatus.CaptureFailed}" Command="{Binding OpenAudioSettingsCommand}" Content="{loc:Translate Workflow.AudioSettings}" />
                     <Button Classes="Industry IndustryMini" Theme="{StaticResource IndustryMiniButtonTheme}" IsVisible="{Binding RxImage.IsAutoDetectPaused}" Command="{Binding ResumeSearchCommand}" Content="{loc:Translate Workflow.Resume}" />
                     <Border Classes="Industry IndustryStatus" Classes.healthyTint="{Binding RadioStatus.IsReceivingIdle}" Classes.attentionTint="{Binding RadioStatus.IsDecodingBlinkOn}">
@@ -1868,7 +1953,7 @@
                          toggle alone. A near-identical "AUTOSAVE ON" chip existed here before with no
                          backing property at all and was removed for being fake-live (see this file's
                          own removed-AutosaveOn comment further up) — do not repeat that mistake. -->
-                    <Border Classes="Industry IndustryStatus" Classes.healthyTint="{Binding RxImage.IsAudioAutoSaveActive}"
+                    <Border Classes="Industry IndustryStatus" Classes.healthyTint="{Binding RxImage.IsAudioAutoSaveActive}" IsVisible="{Binding RxImage.IsAudioAutoSaveActive}"
                             ToolTip.Tip="{loc:Translate MainWindow.StatusBar.AutoSaveAudio.Help}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Rectangle Classes="Industry IndustryLed" Classes.active="{Binding RxImage.IsAudioAutoSaveActive}" VerticalAlignment="Center" />
@@ -1883,7 +1968,7 @@
                          whether the LAST attempt errored or hit an automatic SWR cutoff, so "TX
                          ERROR" states what it actually is instead of implying a block that doesn't
                          exist. Was a bare Rectangle+TextBlock pair with no lozenge chrome at all. -->
-                    <Border Classes="Industry IndustryStatus" Classes.attentionTint="{Binding TxControls.ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    <Border Classes="Industry IndustryStatus" Classes.attentionTint="{Binding TxControls.ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" IsVisible="{Binding TxControls.ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}"
                             ToolTip.Tip="{loc:Translate MainWindow.StatusBar.TxError.Help}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Rectangle Classes="Industry IndustryLed" Classes.attention="{Binding TxControls.ErrorMessage, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center" />

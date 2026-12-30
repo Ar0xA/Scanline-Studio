@@ -229,12 +229,14 @@
       <article id="receive-first-picture" class="help-topic" data-help-topic data-category="Receiving" data-keywords="receive first image picture decode vis listen auto detect audio level save frame abort copy tx log qso prepare reply their call picture actions">
         <p class="topic-category">Receiving</p>
         <h2>Receive your first picture</h2>
+        <p><strong>Simple view</strong> · More room for the picture. Reception and transmit controls stay active. <strong>Show all controls</strong> → <strong>MODE</strong>.</p>
+        <p><strong>Export frame…</strong> · <strong>Picture actions ▾</strong> → <strong>Decode WAV…</strong></p>
         <p>Scanline Studio normally identifies the incoming mode from its <a class="term" href="#glossary-vis">VIS</a> header and fills the image from top to bottom as lines arrive. See <a href="#sstv-modes">Supported SSTV modes</a> for the full list of modes it recognizes.</p>
 
         <ol class="workflow">
           <li>Tune the radio to the SSTV activity and select the correct sideband and filter.</li>
           <li>Confirm the RX meter responds without spending much time in the red clipping range.</li>
-          <li>Turn on RX audio in the header. If capture fails, open <strong>Audio settings…</strong> in the status bar, choose the input and try again. For SSTV, set <strong>Auto-detect</strong> to <strong>Listening</strong> or select <strong>Resume SSTV</strong>. The waterfall can move even while SSTV search is paused.</li>
+          <li>Turn on RX audio in the header. If capture fails, open <strong>Audio settings…</strong> in the status bar, choose the input and try again. For SSTV, set <strong>Auto-detect</strong> to <strong>Enabled</strong> or select <strong>Resume SSTV</strong>. The waterfall can move even while SSTV search is paused.</li>
           <li>Wait for a valid header. The detected mode, line progress, and incoming image update automatically.</li>
         </ol>
 
@@ -243,11 +245,11 @@
         <h3>Actions on the incoming frame</h3>
         <ul>
           <li>Enter or correct <strong>Their call</strong> and select <strong>Prepare reply</strong>. This addresses your open card and keeps its picture, crop and layout. Confirm before replacing a different call. Use Undo to restore the previous reply.</li>
-          <li><strong>Abort RX</strong> abandons the current reception and returns to searching.</li>
+          <li><strong>Abort picture</strong> abandons the current reception and returns to searching.</li>
           <li>Open <strong>Picture actions</strong> for <strong>Export frame…</strong> or <strong>Decode WAV…</strong>.</li>
           <li>In the same menu, choose <strong>Use as TX background</strong> to start with the received picture or <strong>Insert as inset</strong> to add it to your card.</li>
           <li><strong>Log entry…</strong> opens a draft. You can reply without logging.</li>
-          <li><strong>Record</strong> saves incoming audio for later diagnosis or re-decoding.</li>
+          <li><strong>Record audio</strong> saves incoming audio for later diagnosis or re-decoding.</li>
         </ul>
 
         <div class="note"><strong>Automatic history.</strong> Completed receptions are saved as PNG files in the configured RX images folder and indexed in the Gallery. Manual JPEG export quality does not change these history PNG files.</div>
@@ -336,7 +338,7 @@
         <h2>Record and re-decode audio</h2>
         <p>Audio recordings let you retry a marginal reception and preserve evidence for troubleshooting.</p>
         <ol class="steps">
-          <li>Select <strong>Record</strong> on the Receive tab before or during the signal you want to preserve.</li>
+          <li>Choose <strong>Start RX</strong> if capture is off, then select <strong>Record audio</strong> on the Receive tab before or during the signal you want to preserve.</li>
           <li>Select <strong>Stop recording</strong> when finished.</li>
           <li>Choose <strong>Tools → Decode WAV file…</strong> or the frame's <strong>Decode WAV…</strong> action.</li>
           <li>Select the WAV file and monitor the Receive tab as the decoder replays it. When HamDRM receive is on, the same replay also decodes any HamDRM transmission in the file.</li>
@@ -550,7 +552,7 @@
         <div class="note"><strong>Signal detected?</strong> The banner stays up while TX waits for fresh receiver audio and CAT readings. Activity restarts the five-second quiet check. A weak signal can go undetected. If you hear traffic, choose <strong>Cancel automatic TX</strong> or <strong>Stop TX</strong>. Leaving the tab also cancels automatic TX.</div>
         <p>Scanline requires an idle decoder and continuous S-meter readings from −60 to −42 dB relative to S9. A busy channel or missing readings can hold the queue for up to two minutes. Tuning away, losing the connection or receiving a newer picture can cancel the turn. Automatic TX expires after 30 minutes. A cancelled send does not retry. Check the picture and frequency again before sending manually.</p>
         <p>An audio gap restarts the quiet check. A conflicting callsign cancels the queued reply. If Scanline cannot confirm that PTT has released, the exchange stops at the current step.</p>
-        <div class="note"><strong>PTT release unconfirmed. Check the radio now. The image may have been sent. Do not resend it.</strong></div>
+        <div class="note"><strong>PTT release unconfirmed. Check the radio now. The image may have been sent. Do not resend it. Successful recovery ends this QSO.</strong></div>
         <p><strong>Retry PTT OFF</strong> · Only PTT OFF is sent. If the original connection is gone, verify on the radio that TX has stopped before restarting Scanline.</p>
         <p>Remove fields unavailable in Guided QSO: {freq}, {mode}, {his_grid}, {dist}, {bearing}.</p>
         <h3>Manual transmission</h3>
@@ -560,6 +562,7 @@
           <li>Read their report from the picture. A complete addressed CW message can offer <strong>Use CW report</strong>. Confirm any acknowledgement and type an echo only if they repeated your digits. Enter the RSV you give them. The optional station default is editable. Sync SNR alone cannot establish readability, strength and video quality.</li>
           <li>Check both pictures. <strong>Change picture</strong> cancels the unsent reply so you can select again. Choose <strong>Review transmission</strong>, check the duration and IDs, listen for a clear frequency, then transmit. Each send requires your approval. After a stop, review again. Use <strong>Review log entry</strong> to check and save one contact.</li>
         </ol>
+        <p>Without FSK-ID, check the incoming picture. RapidOCR and Tesseract work locally. Matching calls and reports can fill the fields. If the readings differ, check the original and enter the missing details. If the picture belongs to another contact, choose <strong>Ignore and keep waiting</strong>. Confirm any R yourself. A picture-only reply always needs manual review. If the picture really is for you, choose <strong>Correct details</strong> and check the details manually.</p>
         <p>Live pictures carry the exchange. Ordinary FSK-ID still identifies the sender. Developers can test <a href="#guided-fsk">a separate experimental FSK message</a> in WAV files.</p>
         <footer class="article-footer"><a href="#guide-title">Back to top</a></footer>
       </article>
@@ -632,7 +635,7 @@
         <footer class="article-footer"><a href="#guide-title">Back to top</a></footer>
       </article>
 
-      <article id="logbook" class="help-topic" data-help-topic data-category="Images and logging" data-keywords="logbook qso record callsign utc frequency mode sstv rst grid name qth country notes search edit save adif import export">
+      <article id="logbook" class="help-topic" data-help-topic data-category="Images and logging" data-keywords="contest scoreboard csv logbook qso record callsign utc frequency mode sstv rst grid name qth country notes search edit save adif import export">
         <p class="topic-category">Images and logging</p>
         <h2>Log and find QSOs</h2>
         <p>The Logbook tab stores station contacts alongside receive history in the application database.</p>
@@ -648,7 +651,14 @@
         <p>Filter by exact callsign and UTC date range. Selecting a row opens it if the form is clean. If you have unsaved changes, select <strong>Edit selected</strong> to switch records. Switching, starting a new entry or closing the app asks before discarding changes. Choose <strong>Save changes</strong> to update the record.</p>
 
         <h3><a class="term" href="#glossary-adif">ADIF</a> exchange</h3>
-        <p>Use <strong>Import…</strong> to add records from an ADIF file and <strong>Export…</strong> to write matching records. An import adds all records of the file or none: if it fails, no QSOs are added, and you can fix the file and import it again.</p>
+        <p>The initial filter starts 30 days ago. For a full ADIF export choose Export all QSOs. Export matches uses the current callsign and UTC dates.</p>
+        <p>Use <strong>Import…</strong> to add records from an ADIF file and <strong>Export…</strong> to choose all records or only the matches. An import adds all records of the file or none: if it fails, no QSOs are added, and you can fix the file and import it again.</p>
+        <h3>Contest standings</h3>
+        <p><strong>Open logger CSV…</strong> · Ranks within this file only. Reads every 5 s. Use UTF-8 CSV with header callsign,score,rate and a newline after every row. Use the logger’s score and number of QSOs during the last hour. Write whole numbers and one row per station. Replace the whole file atomically to avoid partial standings. (1 MiB, 10 000)</p>
+        <pre><code>callsign,score,rate
+PA1ABC,250,24
+DL2XYZ,230,18
+</code></pre>
         <footer class="article-footer"><a href="#guide-title">Back to top</a></footer>
       </article>
 
@@ -675,17 +685,17 @@
       <article id="radio-cat" class="help-topic" data-help-topic data-category="Radio and audio" data-keywords="radio cat backend none rigctld hamlib linked flrig host port serial model baud ptt vox cat rts dtr connect test connection bandwidth filter passband preset 1800 2400 2800 favourite favourites per-favourite 9000 12000 15000 usb lsb fm data-u data-l data-fm pktusb pktlsb pktfm store current calling frequency frequencies call easypal drm hamdrm digital sstv band plan 14.230 14.233 iss ariss 145.800 region eu us au">
         <p class="topic-category">Radio and audio</p>
         <h2>Radio and CAT setup</h2>
-        <p>Open <strong>Options → Radio / CAT</strong>, choose one backend, enter its connection details, test it, save it, and then connect the real radio session. <strong>Test connection</strong>, <strong>Connect</strong>, and <strong>Disconnect</strong> are all on this same tab, below the backend settings, not in the main window's transceiver header.</p>
+        <p>Open <strong>Options</strong> → <strong>Radio / CAT</strong>, select a backend and enter its connection details. Use <strong>Test connection</strong> before connecting. <strong>Connect</strong> saves changes and opens the radio session. You’ll find these controls and <strong>Disconnect</strong> below the backend settings on this tab.</p>
         <p>Once connected, transmit power, the Tune test tone, and the automatic high-<a class="term" href="#glossary-swr">SWR</a> cutoff live in a separate topic: see <a href="#radio-tune-safety">Tune and TX safety</a>.</p>
 
         <div class="table-wrap">
           <table>
             <thead><tr><th>Backend</th><th>When to choose it</th><th>Main settings</th></tr></thead>
             <tbody>
-              <tr><td>None</td><td>You control tuning and PTT outside the application.</td><td>No connection settings.</td></tr>
-              <tr><td>rigctld</td><td>A Hamlib <code>rigctld</code> process or compatible server is already running.</td><td>Host and TCP port.</td></tr>
-              <tr><td>Linked Hamlib</td><td>You want Scanline Studio to load an installed Hamlib library directly.</td><td>Library, Hamlib rig model number, CAT serial port, baud rate, and PTT method.</td></tr>
-              <tr><td>flrig</td><td>An <code>flrig</code> instance is already controlling the radio.</td><td>Host and XML-RPC port.</td></tr>
+              <tr><td>None (no radio control)</td><td>You control tuning and PTT outside the application.</td><td>No connection settings.</td></tr>
+              <tr><td>rigctld (Hamlib daemon)</td><td>A Hamlib <code>rigctld</code> process or compatible server is already running.</td><td>Host and TCP port.</td></tr>
+              <tr><td>Linked Hamlib (direct USB or serial)</td><td>You want Scanline Studio to load an installed Hamlib library directly.</td><td>Library, Hamlib rig model number, CAT serial port, baud rate, and PTT method.</td></tr>
+              <tr><td>flrig (client mode)</td><td>An <code>flrig</code> instance is already controlling the radio.</td><td>Host and XML-RPC port.</td></tr>
               <tr><td>OmniRig (Windows, client mode)</td><td>You already run OmniRig and want Scanline Studio to share the rig with another OmniRig-aware application, such as a logger. Windows only.</td><td>No connection settings here. Rig selection is in OmniRig's configuration dialog.</td></tr>
             </tbody>
           </table>
@@ -697,8 +707,8 @@
           <li>Choose a model from the detected list, or enter Hamlib's numeric model ID.</li>
           <li>Select the CAT serial port and baud rate.</li>
           <li>Choose PTT. CAT uses the CAT connection. RTS/DTR uses the selected PTT port. VOX sends no keying command and relies on the radio's audio-triggered VOX.</li>
-          <li>Run <strong>Test CAT</strong> and, when applicable, <strong>Test PTT</strong>.</li>
-          <li>Select <strong>Save</strong>, then <strong>Connect</strong>. Connect uses saved settings, so save newly edited values first.</li>
+          <li>Run <strong>Test CAT</strong>. If applicable, run <strong>Test PTT</strong> only when it is safe to key the radio.</li>
+          <li>Select <strong>Connect</strong> to save changes and open the radio connection.</li>
         </ol>
 
         <div class="warning"><strong>One controller at a time.</strong> Direct serial access commonly fails when another program already owns the port. Use a sharing backend such as rigctld or flrig when multiple applications must work with the same radio.</div>
@@ -747,6 +757,7 @@
         <p class="topic-category">Radio and audio</p>
         <h2>Audio settings</h2>
         <p>Audio settings determine where SSTV enters and leaves the application.</p>
+        <p>Choose the receiver input and click Apply. Change the receiver volume and watch the input peak below. The input peak shows the last audio level before filtering. The RX meter shows the filtered level. If only the first moves, check tuning and the receive filter.</p>
         <dl>
           <dt>Capture device (RX)</dt><dd>The input carrying received radio audio.</dd>
           <dt>Playback device (TX)</dt><dd>The output feeding the radio's transmit audio path.</dd>
@@ -933,7 +944,7 @@
         <h3>Tools</h3>
         <ul>
           <li><strong>Decode WAV file…</strong> replays a compatible audio recording through the SSTV decoder and, when HamDRM receive is on, the HamDRM decoder.</li>
-          <li><strong>Export logbook as ADIF…</strong> exports QSO log data in ADIF format.</li>
+          <li><strong>Export logbook as ADIF…</strong> offers all QSOs or the current Logbook filters.</li>
           <li><strong>Macros</strong> opens the token reference and a preview resolver.</li>
         </ul>
         <footer class="article-footer"><a href="#guide-title">Back to top</a></footer>
@@ -1118,7 +1129,7 @@
 
         <h3>The RX meter does not move</h3>
         <ol class="steps">
-          <li>Check that the header shows <strong>Stop RX</strong> and <strong>Auto-detect</strong> on the Receive tab is set to <strong>Listening</strong>. While Auto-detect is <strong>Paused</strong>, the waterfall keeps scrolling but the level meter and station-ID decode stop.</li>
+          <li>Check that the header shows <strong>Stop RX</strong> and <strong>Auto-detect</strong> on the Receive tab is set to <strong>Enabled</strong>. While Auto-detect is <strong>Paused</strong>, the waterfall keeps scrolling but the level meter and station-ID decode stop.</li>
           <li>Confirm the radio is producing audio and the physical cable is connected.</li>
           <li>Re-select the capture device in Options → Audio.</li>
           <li>If the device is stereo, test Mono, Left, and Right capture source.</li>
@@ -1127,7 +1138,7 @@
 
         <h3>Audio is visible, but no picture starts</h3>
         <ul>
-          <li>Confirm Auto-detect says <strong>Listening</strong>, not Paused.</li>
+          <li>Confirm Auto-detect says <strong>Enabled</strong>, not Paused.</li>
           <li>Reduce an overly high squelch level.</li>
           <li>Use a wider radio receive filter and correct sideband.</li>
           <li>If you know the mode and the VIS header was lost, select its quick-mode button to start decoding now.</li>

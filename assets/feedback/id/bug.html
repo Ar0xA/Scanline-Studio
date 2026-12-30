@@ -11,7 +11,7 @@
 <body>
 <main>
   <h1>Laporkan kesalahan</h1>
-  <p class="lead">Beritahu kami apa yang salah di Scanline Studio. Fields ditandai * dibutuhkan.</p>
+  <p class="lead">Beritahu kami apa yang salah di Scanline Studio. Kolom bertanda * wajib diisi.</p>
 
   <form id="form">
     <input type="hidden" name="subject" value="Scanline Studio bug report">
@@ -25,9 +25,9 @@
     <label for="summary" class="req">Ringkasan singkat</label>
     <input type="text" id="summary" name="summary" maxlength="150" required placeholder="Sebagai contoh: gambar Robot 36 bergeser ke kanan">
 
-    <label for="area" class="req">Bagian mana dari aplikasi?</label>
+    <label for="area" class="req">Di bagian aplikasi mana masalah terjadi?</label>
     <select id="area" name="area" required>
-      <option value="">Pilih _ BAR _…</option>
+      <option value="">Pilih…</option>
       <option value="Receive / decode">Terima / decode</option>
       <option value="Transmit">Pemancaran</option>
       <option value="Template editor">Editor templat</option>
@@ -42,25 +42,25 @@
     <label for="mode">Mode SSTV <span class="hint">(jika itu penting)</span></label>
     <input type="text" id="mode" name="sstv_mode" maxlength="60" placeholder="Misalnya: Scottie 1, PD120">
 
-    <label for="steps" class="req">Apa yang kau lakukan? <span class="hint">Langkah untuk membuatnya terjadi lagi</span></label>
+    <label for="steps" class="req">Apa yang Anda lakukan? <span class="hint">Jelaskan langkah-langkah untuk memunculkan kembali masalah.</span></label>
     <textarea id="steps" name="steps" maxlength="4000" required placeholder="1. …
 2. …
 3. …"></textarea>
 
-    <label for="expected">Apa yang kau harapkan terjadi?</label>
+    <label for="expected">Apa yang Anda harapkan terjadi?</label>
     <textarea id="expected" name="expected" maxlength="2000"></textarea>
 
-    <label for="actual" class="req">Apa yang terjadi?</label>
+    <label for="actual" class="req">Apa yang sebenarnya terjadi?</label>
     <textarea id="actual" name="actual" maxlength="4000" required></textarea>
 
     <fieldset>
-      <legend>Seberapa sering hal itu terjadi?</legend>
+      <legend>Seberapa sering masalah ini terjadi?</legend>
       <label><input type="radio" name="frequency" value="Every time"> Setiap kali</label>
-      <label><input type="radio" name="frequency" value="Sometimes"> Terkadang</label>
-      <label><input type="radio" name="frequency" value="Once"> Sekali</label>
+      <label><input type="radio" name="frequency" value="Sometimes"> Kadang-kadang</label>
+      <label><input type="radio" name="frequency" value="Once"> Hanya sekali</label>
     </fieldset>
 
-    <label for="log">Keluar log <span class="hint">(Log aplikasi Opsional Bantuan: Buka. Ulas terlebih dahulu: ini dapat memuat tapak, tanda panggil dan nama host.)</span></label>
+    <label for="log">Cuplikan log <span class="hint">(opsional). Bantuan → Buka log aplikasi. Periksa sebelum mengirim karena log dapat memuat jalur berkas, tanda panggil, dan nama host.</span></label>
     <textarea id="log" name="log_excerpt" class="log" maxlength="8000"></textarea>
 
     <label for="other">Ada lagi?</label>
@@ -77,7 +77,7 @@
 
     <dl class="details">
       <dt>Dikirim ke</dt><dd>web3forms.com, yang meneruskan laporan Anda ke pengembang Scanline Studio melalui email. Diperlukan koneksi internet.</dd>
-      <dt>Juga dikirim</dt><dd>Versi aplikasi {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
+      <dt>Informasi lain yang dikirim</dt><dd>Versi aplikasi {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
     </dl>
 
     <button type="submit" id="submit">Kirim laporan</button><span id="result" role="status" data-sending="Mengirim:…" data-ok="Terima kasih telah mengirimkan laporan." data-error="Pengiriman gagal:" data-offline="Tak bisa mencapai web3forms.com. Periksa koneksi internet Anda dan coba lagi."></span>

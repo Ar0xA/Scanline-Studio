@@ -233,8 +233,17 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool _decodingIndicatorBlinks = AppearanceSettings.DefaultDecodingIndicatorBlinks;
 
+    public ReceiveInputViewModel? Input { get; internal set; }
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InputInstructions))]
     private AudioDeviceInfo? _selectedCaptureDevice;
+
+    public string InputInstructions => CaptureDevices.Count == 0
+        ? _localization.GetString("Input.None")
+        : (SelectedCaptureDevice?.IsDefault == true ? _localization.GetString("Input.Default") + " " : string.Empty)
+            + _localization.GetString(SelectedCaptureDevice is { } selected &&
+                _sstvSession.ActiveCaptureDevice?.Id == selected.Id ? "Input.Verify" : "Input.Test");
 
     [ObservableProperty]
     private AudioDeviceInfo? _selectedPlaybackDevice;
@@ -317,6 +326,11 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
     /// it directly (that method's own <c>bool</c> return already means something else: whether the
     /// whole save succeeded).</summary>
     private bool _sampleRateChangeDeferred;
+    private string? _inputWarningKey;
+    public event Func<string, Task>? InputWarningRequested;
+    public string InputWarningTitle => _localization.GetString("Options.Audio.CaptureDevice");
+    public string SampleRateWarningTitle => _localization.GetString("Options.SampleRateChangeDeferredDialog.Title");
+    public string SampleRateWarningMessage => _localization.GetString("Options.SampleRateChangeDeferredDialog.Message");
 
     /// <summary>Restart-required-settings backlog item 5 (2026-08-28): same shape/reset contract as
     /// <see cref="_sampleRateChangeDeferred"/> immediately above, set when this Save's Hamlib
@@ -1284,6 +1298,9 @@ public sealed partial class OptionsWindowViewModel : ViewModelBase, IDisposable
 
         [LoggerMessage(Level = LogLevel.Error, Message = "Sample rate change to {SampleRate}Hz failed after a successful settings save")]
         public static partial void SampleRateChangeFailed(ILogger logger, int sampleRate, Exception ex);
+
+        [LoggerMessage(Level = LogLevel.Warning, Message = "Requested capture device {RequestedId}, opened {ActualId}")]
+        public static partial void CaptureDeviceFallback(ILogger logger, string requestedId, string actualId);
 
         [LoggerMessage(Level = LogLevel.Warning, Message = "Capture device change to {DeviceId} deferred -- a recording is in progress")]
         public static partial void CaptureDeviceChangeDeferred(ILogger logger, string? deviceId);

@@ -17,13 +17,15 @@ public sealed class GuidedPicture : ObservableObject
     internal string Mode { get; }
     internal ReceiveHistoryEntry? Entry { get; set; }
     internal GuidedIdentity? Evidence { get; private set; }
-    internal string? Fsk => Evidence?.Fsk;
-    internal string? Cw => Evidence?.Cw;
+    // Preserve the raw reading in the label. A fragment such as W2 is not
+    // sufficient to prefill a sender or authorize automatic transmission.
+    internal string? Fsk => Evidence?.Fsk is { Length: >= 3 } call ? call : null;
+    internal string? Cw => Evidence?.Cw is { Length: >= 3 } call ? call : null;
     internal QsoCard? CwCard => Evidence?.CwCard;
     public bool Conflict => Evidence?.Conflict == true;
     public string? Suggested => Conflict ? null : Fsk ?? Cw;
     public string Label => _strings.GetString("GuidedQso.Picture", Entry?.ReceivedAt.UtcDateTime.ToString("HH:mm:ss",
-        System.Globalization.CultureInfo.InvariantCulture) ?? "", Mode, Fsk ?? "—", Cw ?? "—");
+        System.Globalization.CultureInfo.InvariantCulture) ?? "", Mode, Evidence?.Fsk ?? "—", Evidence?.Cw ?? "—");
 
     internal void Identify(GuidedIdentity evidence)
     {
@@ -62,6 +64,8 @@ public sealed class GuidedInbox
 
     internal void Identify(GuidedIdentity evidence) => Find(evidence.Sequence)?.Identify(evidence);
 
+    internal event Action<GuidedPicture>? PictureAdded;
+
     internal void Recorded(ReceiveHistoryEntry entry)
     {
         if (Find(entry.ReceptionId) is not { Entry: null } picture) return;
@@ -74,6 +78,7 @@ public sealed class GuidedInbox
         var index = 0;
         while (index < _completed.Count && _completed[index].Sequence > picture.Sequence) index++;
         _completed.Insert(index, picture);
+        PictureAdded?.Invoke(picture);
     }
 
     internal void AdvancePast(long sequence)

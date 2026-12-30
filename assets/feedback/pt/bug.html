@@ -25,9 +25,9 @@
     <label for="summary" class="req">Resumo curto</label>
     <input type="text" id="summary" name="summary" maxlength="150" required placeholder="Por exemplo: Robot 36 image is moved to the right">
 
-    <label for="area" class="req">Qual parte da candidatura?</label>
+    <label for="area" class="req">Em qual parte do aplicativo ocorreu o erro?</label>
     <select id="area" name="area" required>
-      <option value="">Seleccionar…</option>
+      <option value="">Selecione…</option>
       <option value="Receive / decode">Receber / decodificar</option>
       <option value="Transmit">Transmissão</option>
       <option value="Template editor">Editor de modelos</option>
@@ -42,25 +42,25 @@
     <label for="mode">Modo SSTV <span class="hint">(se for importante)</span></label>
     <input type="text" id="mode" name="sstv_mode" maxlength="60" placeholder="Por exemplo: Scottie 1, PD120">
 
-    <label for="steps" class="req">O que fizeste? <span class="hint">Passos para que aconteça de novo</span></label>
+    <label for="steps" class="req">O que você fez? <span class="hint">Descreva os passos para reproduzir o problema.</span></label>
     <textarea id="steps" name="steps" maxlength="4000" required placeholder="1. …
 2. …
 3. …"></textarea>
 
-    <label for="expected">O que esperavas que acontecesse?</label>
+    <label for="expected">O que você esperava que acontecesse?</label>
     <textarea id="expected" name="expected" maxlength="2000"></textarea>
 
-    <label for="actual" class="req">O que aconteceu em vez disso?</label>
+    <label for="actual" class="req">O que aconteceu de fato?</label>
     <textarea id="actual" name="actual" maxlength="4000" required></textarea>
 
     <fieldset>
-      <legend>Com que frequência acontece?</legend>
-      <label><input type="radio" name="frequency" value="Every time"> Sempre.</label>
-      <label><input type="radio" name="frequency" value="Sometimes"> Às vezes.</label>
-      <label><input type="radio" name="frequency" value="Once"> Uma vez</label>
+      <legend>Com que frequência isso acontece?</legend>
+      <label><input type="radio" name="frequency" value="Every time"> Sempre</label>
+      <label><input type="radio" name="frequency" value="Sometimes"> Às vezes</label>
+      <label><input type="radio" name="frequency" value="Once"> Uma única vez</label>
     </fieldset>
 
-    <label for="log">Excerto de log <span class="hint">(opcional — Ajuda → Abrir o log da aplicação. Revise-o primeiro: pode conter caminhos, indicativos e nomes das máquinas.)</span></label>
+    <label for="log">Trecho do log <span class="hint">(opcional). Ajuda → Abrir log do aplicativo. Revise antes de enviar, pois pode conter caminhos, indicativos e nomes de computadores.</span></label>
     <textarea id="log" name="log_excerpt" class="log" maxlength="8000"></textarea>
 
     <label for="other">Mais alguma coisa?</label>
@@ -76,8 +76,8 @@
     </div>
 
     <dl class="details">
-      <dt>Enviado para</dt><dd>web3forms.com, que encaminha o seu relatório para o desenvolvedor Scanline Studio por e-mail. É necessária uma ligação à Internet.</dd>
-      <dt>Enviado também</dt><dd>Versão do aplicativo {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
+      <dt>Destino</dt><dd>web3forms.com, que encaminha o seu relatório para o desenvolvedor Scanline Studio por e-mail. É necessária uma ligação à Internet.</dd>
+      <dt>Outros dados enviados</dt><dd>Versão do aplicativo {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
     </dl>
 
     <button type="submit" id="submit">Enviar relatório</button><span id="result" role="status" data-sending="Enviando…" data-ok="Muito obrigado — o seu relatório foi enviado." data-error="O envio falhou:" data-offline="Não foi possível alcançar o web3forms.com. Verifique sua conexão com a internet e tente novamente."></span>

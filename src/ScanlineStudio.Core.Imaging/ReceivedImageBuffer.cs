@@ -78,6 +78,9 @@ public sealed partial class ReceivedImageBuffer : IReceivedImageBuffer
     // Owning the counter here, captured at the true start of the save, closes that window instead of
     // narrowing it.
     private int _generation;
+    // Mode detection can precede the first new line. During that gap the picture
+    // still belongs to the previous reception, even across repeated detections.
+    private int _pixelGeneration;
 
     // Completion-detection state -- same technique, same field shapes as
     // ReceiveHistoryRecorder.cs's own (independently-solved) version of this exact problem: the
@@ -133,6 +136,17 @@ public sealed partial class ReceivedImageBuffer : IReceivedImageBuffer
 
     public event Action<string, int>? Saved;
 
+    public Func<string, CancellationToken, Task>? CaptureForExport()
+    {
+        lock (_gate)
+        {
+            var snapshot = MaterializeCurrent();
+            if (ReferenceEquals(snapshot, EmptyImage)) return null;
+            var generation = _pixelGeneration;
+            return (path, ct) => WriteSnapshotAsync(snapshot, generation, path, ct);
+        }
+    }
+
     public Task SaveAsync(string path, CancellationToken ct = default)
     {
         IImageSource snapshot;
@@ -146,6 +160,12 @@ public sealed partial class ReceivedImageBuffer : IReceivedImageBuffer
             generation = _generation;
         }
 
+        return WriteSnapshotAsync(snapshot, generation, path, ct);
+    }
+
+    private Task WriteSnapshotAsync(IImageSource snapshot, int generation, string path, CancellationToken ct)
+    {
+        Log.WritingSnapshot(_logger, generation);
         return Task.Run(
             () =>
             {
@@ -205,6 +225,7 @@ public sealed partial class ReceivedImageBuffer : IReceivedImageBuffer
         lock (_gate)
         {
             WriteScratch(update.Image);
+            _pixelGeneration = _generation;
             _progress = ComputeProgress(update, height);
         }
 
@@ -291,6 +312,7 @@ public sealed partial class ReceivedImageBuffer : IReceivedImageBuffer
             _scratchMaterialized = true;
             _progress = null;
             _generation++;
+            _pixelGeneration = _generation;
         }
 
         Updated?.Invoke();
@@ -298,6 +320,9 @@ public sealed partial class ReceivedImageBuffer : IReceivedImageBuffer
 
     private static partial class Log
     {
+        [LoggerMessage(Level = LogLevel.Debug, Message = "Saving received image generation {Generation}")]
+        public static partial void WritingSnapshot(ILogger logger, int generation);
+
         [LoggerMessage(Level = LogLevel.Warning, Message = "A Saved event subscriber threw for {FilePath}")]
         public static partial void SavedSubscriberFailed(ILogger logger, string filePath, Exception ex);
     }

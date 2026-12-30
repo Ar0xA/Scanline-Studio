@@ -19,6 +19,8 @@ internal sealed class FakeReceivedImageBuffer : IReceivedImageBuffer
 
     public List<(string Path, int Generation)> NotifySavedCalls { get; } = [];
 
+    public Func<string, CancellationToken, Task> CaptureForExport() => SaveAsync;
+
     public Task SaveAsync(string path, CancellationToken ct = default) => Task.CompletedTask;
 
     public void NotifySaved(string path, int generation)

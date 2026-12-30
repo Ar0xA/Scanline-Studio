@@ -11,7 +11,7 @@
 <body>
 <main>
   <h1>Kirim masukan</h1>
-  <p class="lead">Beritahu kami apa pendapatmu tentang Scanline Studio. Fields ditandai * dibutuhkan.</p>
+  <p class="lead">Beritahu kami apa pendapatmu tentang Scanline Studio. Kolom bertanda * wajib diisi.</p>
 
   <form id="form">
     <input type="hidden" name="subject" value="Scanline Studio feedback">
@@ -39,7 +39,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend class="req">Apakah Anda menyukai Scanline Studio? <span class="hint">1 = tidak sama sekali, 5 = sangat banyak</span></legend>
+      <legend class="req">Apakah Anda menyukai Scanline Studio? <span class="hint">1 = sama sekali tidak, 5 = sangat suka</span></legend>
       <label><input type="radio" name="like_application" value="1" required> 1</label>
       <label><input type="radio" name="like_application" value="2"> 2</label>
       <label><input type="radio" name="like_application" value="3"> 3</label>
@@ -62,7 +62,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend>Seberapa mudah untuk mengatur audio, radio dan CAT? <span class="hint">1 = sangat keras, 5 = sangat mudah</span></legend>
+      <legend>Seberapa mudah pengaturan audio, radio, dan CAT? <span class="hint">1 = sangat sulit, 5 = sangat mudah</span></legend>
       <label><input type="radio" name="setup_ease" value="1"> 1</label>
       <label><input type="radio" name="setup_ease" value="2"> 2</label>
       <label><input type="radio" name="setup_ease" value="3"> 3</label>
@@ -71,7 +71,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend>Apakah Anda suka alur kerja? <span class="hint">1 = tidak sama sekali, 5 = sangat banyak</span></legend>
+      <legend>Apakah Anda menyukai alur kerja aplikasi ini? <span class="hint">1 = sama sekali tidak, 5 = sangat suka</span></legend>
       <label><input type="radio" name="like_workflow" value="1"> 1</label>
       <label><input type="radio" name="like_workflow" value="2"> 2</label>
       <label><input type="radio" name="like_workflow" value="3"> 3</label>
@@ -80,7 +80,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend>Apakah Anda suka tampilan dan tata letak? <span class="hint">1 = tidak sama sekali, 5 = sangat banyak</span></legend>
+      <legend>Apakah Anda suka tampilan dan tata letak? <span class="hint">1 = sama sekali tidak, 5 = sangat suka</span></legend>
       <label><input type="radio" name="like_ui" value="1"> 1</label>
       <label><input type="radio" name="like_ui" value="2"> 2</label>
       <label><input type="radio" name="like_ui" value="3"> 3</label>
@@ -108,7 +108,7 @@
 
     <dl class="details">
       <dt>Dikirim ke</dt><dd>web3forms.com, yang meneruskan umpan balik Anda ke pengembang Scanline Studio melalui email. Diperlukan koneksi internet.</dd>
-      <dt>Juga dikirim</dt><dd>Versi aplikasi {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
+      <dt>Informasi lain yang dikirim</dt><dd>Versi aplikasi {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
     </dl>
 
     <button type="submit" id="submit">Kirim masukan</button><span id="result" role="status" data-sending="Mengirim:…" data-ok="Terima kasih sudah mengirimkan umpan balik." data-error="Pengiriman gagal:" data-offline="Tak bisa mencapai web3forms.com. Periksa koneksi internet Anda dan coba lagi."></span>

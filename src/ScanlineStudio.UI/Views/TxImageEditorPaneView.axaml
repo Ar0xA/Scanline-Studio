@@ -398,7 +398,7 @@
                                                 <TextBox Classes="Industry IndustryInput InlineRename" DataContext="{Binding Template}" Text="{Binding EditingName}"
                                                          IsVisible="{Binding IsRenaming, FallbackValue=False}"
                                                          KeyDown="OnInlineRenameKeyDown" LostFocus="OnInlineRenameLostFocus" />
-                                                <TextBlock Classes="IndustryKicker" Text="{loc:Translate Panes.TxImageEditor.PinFromLibraryHint}" IsVisible="{Binding Template, Converter={x:Static ObjectConverters.IsNull}}" />
+                                                <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="2,0" Click="OnLibraryShortcut" Content="{loc:Translate Panes.TxImageEditor.PinFromLibraryHint}" IsVisible="{Binding Template, Converter={x:Static ObjectConverters.IsNull}}" />
                                                 <!-- Templates rack rework: the "which slot is the canvas
                                                      currently loaded from" indicator called out as
                                                      missing when this rack was still a plain ItemsControl
@@ -540,7 +540,7 @@
                                                  Content="{loc:Translate Panes.TxImageEditor.LibraryViewModeGrid}" />
                                 </StackPanel>
                             </Grid>
-                            <TextBox Grid.Row="1" Classes="Industry IndustryInput" PlaceholderText="{loc:Translate Panes.TxImageEditor.LibraryFilterPlaceholder}" Text="{Binding ReadyRack.LibraryFilterText}" />
+                            <TextBox x:Name="LibrarySearch" Grid.Row="1" Classes="Industry IndustryInput" PlaceholderText="{loc:Translate Panes.TxImageEditor.LibraryFilterPlaceholder}" Text="{Binding ReadyRack.LibraryFilterText}" />
 
                             <!-- Expanded template selector: two ListBoxes (list/grid), mutually
                                  exclusive IsVisible off ReadyRack.IsGridView, sharing the SAME
@@ -588,7 +588,10 @@
                                                         <TextBlock Classes="IndustryRowLabel" TextTrimming="CharacterEllipsis" Text="{Binding Name}" IsVisible="{Binding !IsRenaming}" />
                                                         <TextBox Classes="Industry IndustryInput InlineRename" Text="{Binding EditingName}" IsVisible="{Binding IsRenaming}"
                                                                  KeyDown="OnInlineRenameKeyDown" LostFocus="OnInlineRenameLostFocus" />
-                                                        <TextBlock Classes="IndustryKicker" Foreground="{DynamicResource IndustryAccent}" Text="{loc:Translate Panes.TxImageEditor.PinnedBadge}" IsVisible="{Binding IsPinned}" />
+                                                        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsPinned}">
+                                                            <TextBlock Classes="IndustryKicker" Foreground="{DynamicResource IndustryAccent}" Text="{loc:Translate Panes.TxImageEditor.RecallKey}" />
+                                                            <TextBlock Classes="IndustryKicker" Foreground="{DynamicResource IndustryAccent}" Text="{Binding RecallKey}" />
+                                                        </StackPanel>
                                                     </StackPanel>
                                                 </Grid>
                                             </Border>
@@ -629,8 +632,10 @@
                                                         <TextBlock Classes="IndustryRowLabel" TextTrimming="CharacterEllipsis" Text="{Binding Name}" HorizontalAlignment="Center" IsVisible="{Binding !IsRenaming}" />
                                                         <TextBox Classes="Industry IndustryInput InlineRename" Text="{Binding EditingName}" HorizontalAlignment="Center" IsVisible="{Binding IsRenaming}"
                                                                  KeyDown="OnInlineRenameKeyDown" LostFocus="OnInlineRenameLostFocus" />
-                                                        <TextBlock Classes="IndustryKicker" Foreground="{DynamicResource IndustryAccent}" Text="{loc:Translate Panes.TxImageEditor.PinnedBadge}"
-                                                                   HorizontalAlignment="Center" IsVisible="{Binding IsPinned}" />
+                                                        <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsPinned}">
+                                                            <TextBlock Classes="IndustryKicker" Foreground="{DynamicResource IndustryAccent}" Text="{loc:Translate Panes.TxImageEditor.RecallKey}" />
+                                                            <TextBlock Classes="IndustryKicker" Foreground="{DynamicResource IndustryAccent}" Text="{Binding RecallKey}" />
+                                                        </StackPanel>
                                                     </StackPanel>
                                                 </Border>
                                             </DataTemplate>
@@ -658,9 +663,14 @@
                                     <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="6,0" Margin="0,0,3,3"
                                             Content="{loc:Translate Panes.TxImageEditor.LoadTemplate}" Command="{Binding ReadyRack.LoadCommand}" CommandParameter="{Binding ReadyRack.SelectedLibraryItem}" />
                                     <ToggleButton Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="6,0" Margin="0,0,3,3"
-                                                  IsChecked="{Binding ReadyRack.SelectedLibraryItem.IsPinned, Mode=OneWay}" IsEnabled="{Binding ReadyRack.SelectedLibraryItem.CanPin}"
-                                                  Command="{Binding ReadyRack.TogglePinCommand}" CommandParameter="{Binding ReadyRack.SelectedLibraryItem}"
-                                                  Content="{loc:Translate Panes.TxImageEditor.PinTemplate}" />
+                                                  Click="OnLibraryPinClick" IsChecked="{Binding ReadyRack.SelectedLibraryItem.IsPinned, Mode=OneWay}" IsEnabled="{Binding ReadyRack.SelectedLibraryItem.CanPin}"
+                                                  Command="{Binding ReadyRack.TogglePinCommand}" CommandParameter="{Binding ReadyRack.SelectedLibraryItem}">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{loc:Translate Panes.TxImageEditor.PinTemplate}" IsVisible="{Binding !ReadyRack.SelectedLibraryItem.IsPinned, FallbackValue=True}" />
+                                            <TextBlock Text="{loc:Translate Panes.TxImageEditor.UnpinTemplate}" IsVisible="{Binding ReadyRack.SelectedLibraryItem.IsPinned, FallbackValue=False}" />
+                                            <TextBlock x:Name="PinRecallKey" Text="{Binding ReadyRack.SelectedLibraryItem.RecallKey}" />
+                                        </StackPanel>
+                                    </ToggleButton>
                                     <Button Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="6,0" Margin="0,0,3,3"
                                             IsEnabled="{Binding !ReadyRack.SelectedLibraryItem.IsExporting}"
                                             Content="{loc:Translate Panes.TxImageEditor.ExportTemplate}" Command="{Binding ReadyRack.ExportCommand}" CommandParameter="{Binding ReadyRack.SelectedLibraryItem}" />
@@ -3124,7 +3134,17 @@
                              IndustryRowValue->IndustryRowLabel fix — was rendering right-aligned in
                              a grey box hard against the CLEAR button instead of reading as a plain
                              message under the QSO FILL title. -->
-                        <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.TxImageEditor.NoQsoFields}" IsVisible="{Binding HasNoTemplateVariableRows}" />
+                        <DockPanel IsVisible="{Binding NeedsCardContent}">
+                            <Button x:Name="StartWithPhoto" DockPanel.Dock="Left" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Margin="0,0,6,0"
+                                    Content="{loc:Translate Workflow.AddPhoto}" Command="{Binding $parent[Window].DataContext.TxControls.SelectImageCommand}"
+                                    IsEnabled="{Binding $parent[Window].DataContext.TxControls.CanLoadBackground}" />
+                            <Button x:Name="StartWithText" DockPanel.Dock="Left" Classes="Industry IndustryBtn IndustryBtn24 IndustryBtnSecondary" Margin="0,0,6,0"
+                                    Content="{loc:Translate Panes.TxImageEditor.AddText}" Command="{Binding AddOverlayElementCommand}" />
+                            <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" TextWrapping="Wrap" Text="{loc:Translate Workflow.EmptyCard}" />
+                        </DockPanel>
+                        <Panel IsVisible="{Binding !NeedsCardContent}">
+                            <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.TxImageEditor.NoQsoFields}" IsVisible="{Binding HasNoTemplateVariableRows}" />
+                        </Panel>
                         <DockPanel IsVisible="{Binding HasReplyFrame}">
                             <Button DockPanel.Dock="Left" Classes="Industry IndustryBtn IndustryBtn22 IndustryBtnSecondary" Padding="7,0" Margin="0,0,6,0"
                                     Content="{loc:Translate Workflow.TheirPicture}" Command="{Binding $parent[Window].DataContext.ChooseReplyPictureCommand}" IsEnabled="{Binding HasReply}" />
@@ -3151,7 +3171,7 @@
                     <Grid Grid.Column="2" RowDefinitions="Auto,Auto,*" RowSpacing="{StaticResource IndustrySpacingTight}">
                         <Grid ColumnDefinitions="Auto,*">
                             <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Panes.TxImageEditor.SendHeader}" />
-                            <TextBlock Grid.Column="1" Classes="IndustryKicker" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{Binding SendMetaText}" />
+                            <TextBlock Grid.Column="1" Classes="IndustryKicker" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,0,0" TextWrapping="Wrap" TextAlignment="Right" Text="{Binding SendMetaText}" />
                         </Grid>
                         <!-- ui_transition_plan.md step 2 (T1-2): SEND used to mean apply-only, with
                              the real Transmit button off in TxControlsPaneView's own sidebar column

@@ -15,6 +15,27 @@ namespace ScanlineStudio.UI.Views;
 public partial class MainWindow : Window
 {
     private readonly ISettingsStore? _settingsStore;
+    private ScoreboardWindow? _scoreboard;
+
+    private void OnShowScoreboard(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (_scoreboard is { } existing)
+        {
+            if (existing.WindowState == WindowState.Minimized) existing.WindowState = WindowState.Normal;
+            existing.Activate();
+            return;
+        }
+
+        if (App.Services?.GetService<ScoreboardViewModel>() is not { } board) return;
+        if (App.Services.GetService<ILogger<MainWindow>>() is { } logger) OpeningScoreboard(logger);
+        board.Callsign = (DataContext as MainViewModel)?.Callsign;
+        _scoreboard = new ScoreboardWindow { DataContext = board };
+        _scoreboard.Closed += (_, _) => _scoreboard = null;
+        _scoreboard.Show(this);
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Opening contest scoreboard")]
+    private static partial void OpeningScoreboard(ILogger logger);
 
     // Give-up-after-5 feature: dedup guard for the modal popup below -- ConnectionGaveUp is a
     // system-triggered event that can in principle fire again (e.g. the user retries via Options and
@@ -663,6 +684,7 @@ public partial class MainWindow : Window
                         window.Closed += (_, _) =>
                         {
                             _ = vm.LoadOperatorSettingsAsync();
+                            _ = vm.RxImage.LoadCaptureDeviceNameAsync();
                             _ = vm.TxControls.LoadOutputDeviceNameAsync();
                             _ = vm.TxControls.LoadIdentificationSummaryAsync();
                             _ = vm.TxControls.ReloadDrmOptionsAsync();
@@ -1044,6 +1066,7 @@ public partial class MainWindow : Window
                 void RefreshAfterConfigurationChange()
                 {
                     _ = vm.LoadOperatorSettingsAsync();
+                    _ = vm.RxImage.LoadCaptureDeviceNameAsync();
                     _ = vm.TxControls.LoadOutputDeviceNameAsync();
                     _ = vm.TxControls.LoadIdentificationSummaryAsync();
                     _ = vm.TxControls.ReloadDrmOptionsAsync();

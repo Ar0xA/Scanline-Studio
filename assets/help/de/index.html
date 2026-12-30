@@ -221,12 +221,14 @@
       <article id="receive-first-picture" class="help-topic" data-help-topic data-category="Empfangen" data-keywords="empfangen empfang erstes bild decodieren vis lauschen hören automatische erkennung auto detect audiopegel bild speichern exportieren abbrechen kopieren zu tx log qso loggen">
         <p class="topic-category">Empfangen</p>
         <h2>Das erste Bild empfangen</h2>
+        <p><strong>Einfache Ansicht</strong> · Mehr Platz fürs Bild. Empfang und Sendefunktionen bleiben aktiv. <strong>Alle Bedienelemente zeigen</strong> → <strong>MODUS</strong>.</p>
+        <p><strong>Bild exportieren…</strong> · <strong>Bildaktionen ▾</strong> → <strong>WAV decodieren…</strong></p>
         <p>Scanline Studio erkennt den eingehenden Modus normalerweise anhand des <a class="term" href="#glossary-vis">VIS</a>-Codes und füllt das Bild von oben nach unten, während die Zeilen eintreffen. Die vollständige Liste der erkannten Modi steht unter <a href="#sstv-modes">Unterstützte SSTV-Modi</a>.</p>
 
         <ol class="workflow">
           <li>Den Transceiver auf die SSTV-Aktivität abstimmen und das richtige Seitenband und Filter wählen.</li>
           <li>Prüfen, dass die RX-Pegelanzeige reagiert, ohne sich lange im roten Übersteuerungsbereich zu bewegen.</li>
-          <li>Den Audioempfang in der Kopfzeile einschalten. Bei einem Fehler in der Statuszeile <strong>Audioeinstellungen…</strong> öffnen, den Eingang wählen und erneut einschalten. Für SSTV die <strong>Automatische Erkennung</strong> auf <strong>Empfangsbereit</strong> stellen oder <strong>SSTV fortsetzen</strong> wählen. Der Wasserfall kann auch bei pausierter Suche weiterlaufen.</li>
+          <li>Den Audioempfang in der Kopfzeile einschalten. Bei einem Fehler in der Statuszeile <strong>Audioeinstellungen…</strong> öffnen, den Eingang wählen und erneut einschalten. Für SSTV die <strong>Automatische Erkennung</strong> auf <strong>Aktiviert</strong> stellen oder <strong>SSTV fortsetzen</strong> wählen. Der Wasserfall kann auch bei pausierter Suche weiterlaufen.</li>
           <li>Auf einen gültigen VIS-Code warten. Der erkannte Modus, der Zeilenfortschritt und das eingehende Bild werden automatisch aktualisiert.</li>
         </ol>
 
@@ -235,11 +237,11 @@
         <h3>Aktionen für das eingehende Bild</h3>
         <ul>
           <li>Das Rufzeichen unter <strong>Gegenstation</strong> prüfen und <strong>Antwort vorbereiten</strong> wählen. Bild, Ausschnitt und Layout bleiben erhalten. Den Wechsel zu einem anderen Rufzeichen bestätigen. „Rückgängig“ stellt die vorherige Antwort wieder her.</li>
-          <li><strong>RX abbrechen</strong> verwirft den laufenden Empfang und kehrt zur Suche zurück.</li>
+          <li><strong>Bild abbrechen</strong> verwirft den laufenden Empfang und kehrt zur Suche zurück.</li>
           <li>Unter <strong>Bildaktionen</strong> stehen <strong>Bild exportieren…</strong> und <strong>WAV decodieren…</strong> zur Verfügung.</li>
           <li>Im selben Menü das empfangene Bild <strong>Als TX-Hintergrund verwenden</strong> oder <strong>Als Bild im Bild einfügen</strong>.</li>
           <li><strong>Logeintrag…</strong> öffnet einen Entwurf. Eine Antwort ist auch ohne Logeintrag möglich.</li>
-          <li><strong>Aufnehmen</strong> speichert eingehendes Audio zur späteren Diagnose oder erneuten Decodierung.</li>
+          <li><strong>Audio aufnehmen</strong> speichert eingehendes Audio zur späteren Diagnose oder erneuten Decodierung.</li>
         </ul>
 
         <div class="note"><strong>Automatischer Verlauf.</strong> Vollständig empfangene Bilder werden als PNG-Dateien im konfigurierten Ordner für RX-Bilder gespeichert und in der Galerie indiziert. Die JPEG-Qualität beim manuellen Export ändert diese Verlaufs-PNG-Dateien nicht.</div>
@@ -325,7 +327,7 @@
         <h2>Audio aufnehmen und erneut decodieren</h2>
         <p>Audioaufnahmen ermöglichen es, einen grenzwertigen Empfang erneut zu versuchen und Belege für die Fehlersuche aufzubewahren.</p>
         <ol class="steps">
-          <li>Auf der Registerkarte Empfang vor oder während des Signals, das aufbewahrt werden soll, <strong>Aufnehmen</strong> wählen.</li>
+          <li>Auf der Registerkarte Empfang vor oder während des Signals, das aufbewahrt werden soll, <strong>Audio aufnehmen</strong> wählen.</li>
           <li>Am Ende <strong>Aufnahme beenden</strong> wählen.</li>
           <li><strong>Extras → WAV-Datei decodieren…</strong> oder die Aktion <strong>WAV decodieren…</strong> des Bildes wählen.</li>
           <li>Die WAV-Datei auswählen und die Registerkarte Empfang beobachten, während der Decoder sie wiedergibt. Ist der HamDRM-Empfang eingeschaltet, decodiert dieselbe Wiedergabe auch jede HamDRM-Übertragung in der Datei.</li>
@@ -527,7 +529,7 @@
         <p>TX vorgemerkt. Warte auf Empfangston und aktuelle CAT-Signalwerte. Signal erkannt. Senden erst, wenn die Frequenz frei ist. TX vorgemerkt. Prüfe 5 Sekunden Ruhe. Bei Aktivität abbrechen.</p>
         <div class="note">CAT · −60 … −42 dB (S9) · 5 s · max. 120 s. <strong>Automatik stoppen</strong> / <strong>TX stoppen</strong>.</div>
         <p>Bei einer Audiolücke beginnt die Prüfung der freien Frequenz von vorn. Ein widersprüchliches Rufzeichen bricht die geplante Antwort ab. Kann Scanline nicht bestätigen, dass die PTT abgefallen ist, bleibt das QSO beim aktuellen Schritt stehen.</p>
-        <div class="note"><strong>PTT-Freigabe unbestätigt. Funkgerät sofort prüfen. Das Bild wurde möglicherweise gesendet. Nicht erneut senden.</strong></div>
+        <div class="note"><strong>PTT-Freigabe unbestätigt. Funkgerät sofort prüfen. Das Bild wurde möglicherweise gesendet. Nicht erneut senden. Eine erfolgreiche Freigabe beendet dieses QSO.</strong></div>
         <p><strong>PTT AUS erneut senden</strong> · Es wird nur PTT AUS gesendet. Ist die ursprüngliche Verbindung getrennt, prüfe vor dem Neustart von Scanline am Funkgerät, ob es nicht mehr sendet.</p>
         <p>Entferne die im geführten QSO nicht verfügbaren Felder: {freq}, {mode}, {his_grid}, {dist}, {bearing}.</p>
         <h3>Sendung prüfen</h3>
@@ -539,6 +541,7 @@
           <li>Prüfe beide Bilder. Über <strong>Bild wechseln</strong> verwirfst du die ungesendete Antwort und wählst das Empfangsbild erneut aus. Klicke auf <strong>Sendung prüfen</strong>, kontrolliere Dauer und Kennung und höre, ob die Frequenz frei ist. Jede Sendung braucht deine Freigabe. Prüfe nach einem Stopp erneut. Mit <strong>Logeintrag prüfen</strong> öffnest du den Entwurf zum Speichern.</li>
         </ol>
         <p>Bearbeite die Vorlagen unter Senden. Verwende <code>%m</code> für dein Rufzeichen und <code>{his_call}</code> für die Gegenstation. Nutze <code>UR RSV {rsv}</code> für deinen Rapport, <code>R {rsv_received}</code> für die Wiederholung des erhaltenen Rapports oder nur <code>R</code> zur Bestätigung. Ergänze auf den Abschlusskarten <code>73</code>. Prüfe die Lesbarkeit im fertigen Bild.</p>
+        <p>Ohne FSK-ID prüfen RapidOCR und Tesseract das Bild lokal. Übereinstimmende Rufzeichen und Rapporte werden eingetragen. Prüfe abweichende Lesungen am Bild und ergänze fehlende Angaben. Gehört das Bild zu einem anderen QSO, bleibst du mit <strong>Ignorieren und weiter warten</strong> beim aktuellen Schritt. Bestätige R selbst. Prüfe die Antwort vor dem manuellen Senden. Ist das Bild doch für dich bestimmt, wähle <strong>Angaben korrigieren</strong> und prüfe die Angaben selbst.</p>
         <p>Beim Live-QSO stehen die Angaben im Bild. Die gewöhnliche FSK-ID kennzeichnet weiterhin den Absender. Entwickler können eine <a href="#guided-fsk">getrennte experimentelle FSK-Nachricht</a> mit WAV-Dateien testen.</p>
         <footer class="article-footer"><a href="#guide-title">Nach oben</a></footer>
       </article>
@@ -625,7 +628,14 @@
         <p>Nach exaktem Rufzeichen und UTC-Datumsbereich filtern. Eine Zeile öffnet sich beim Auswählen, wenn das Formular unverändert ist. Bei ungespeicherten Änderungen mit <strong>Auswahl bearbeiten</strong> zum markierten Eintrag wechseln. Beim Wechseln, bei einem neuen Eintrag oder beim Beenden fragt die Anwendung vor dem Verwerfen nach. <strong>Änderungen speichern</strong> wählen, um den Eintrag zu aktualisieren.</p>
 
         <h3><a class="term" href="#glossary-adif">ADIF</a>-Austausch</h3>
+        <p>Der erste Filter beginnt vor 30 Tagen. Für den vollständigen ADIF-Export „Alle QSOs exportieren“ wählen. „Treffer exportieren“ nutzt Rufzeichen und UTC-Daten.</p>
         <p><strong>Importieren…</strong> verwenden, um Einträge aus einer ADIF-Datei hinzuzufügen, und <strong>Exportieren…</strong>, um passende Einträge zu schreiben. Ein Import fügt alle Einträge der Datei hinzu oder keinen: Schlägt er fehl, wird kein QSO hinzugefügt, und die Datei kann nach einer Korrektur erneut importiert werden.</p>
+        <h3>Contest-Rangliste</h3>
+        <p><strong>Logger-CSV öffnen…</strong> · Rang nur in dieser Datei. Alle 5 s gelesen. UTF-8-CSV mit Kopfzeile callsign,score,rate und Zeilenumbruch nach jeder Zeile. Punkte und QSOs der letzten Stunde vom Logger übernehmen. Ganze Zahlen und eine Zeile pro Station nutzen. Die Datei in einem Schritt ersetzen. (1 MiB, 10 000)</p>
+        <pre><code>callsign,score,rate
+PA1ABC,250,24
+DL2XYZ,230,18
+</code></pre>
         <footer class="article-footer"><a href="#guide-title">Nach oben</a></footer>
       </article>
       <article id="qrz-forwarding" class="help-topic" data-help-topic data-category="Bilder und Logbuch" data-keywords="qrz.com abfrage lookup rufzeichen zugangsdaten benutzername passwort schlüsselbund keychain anmeldeinformationsverwaltung weiterleitung udp wsjt-x loggedadif gridtracker n1mm log4om port datenschutz">
@@ -650,17 +660,17 @@
       <article id="radio-cat" class="help-topic" data-help-topic data-category="Funkgerät und Audio" data-keywords="funkgerät transceiver cat cat-steuerung backend keines rigctld hamlib eingebunden flrig host port seriell serielle schnittstelle modell baudrate ptt vox rts dtr verbinden verbindung testen bandbreite filter durchlassbereich voreinstellung 1800 2400 2800 favorit favoriten pro favorit 9000 12000 15000 usb lsb fm data-u data-l data-fm pktusb pktlsb pktfm aktuelle speichern anruffrequenz anruffrequenzen easypal drm hamdrm digital sstv bandplan 14.230 14.233 iss ariss 145.800 region eu us au">
         <p class="topic-category">Funkgerät und Audio</p>
         <h2>Transceiver und CAT einrichten</h2>
-        <p><strong>Optionen → Transceiver / CAT</strong> öffnen, ein Backend wählen, dessen Verbindungsdaten eingeben, testen, speichern und anschließend die eigentliche Verbindung zum Transceiver herstellen. <strong>Verbindung testen</strong>, <strong>Verbinden</strong> und <strong>Trennen</strong> befinden sich alle auf dieser Registerkarte unterhalb der Backend-Einstellungen, nicht in der Transceiver-Kopfzeile des Hauptfensters.</p>
+        <p>Unter <strong>Optionen</strong> → <strong>Transceiver / CAT</strong> ein Backend wählen, die Verbindungsdaten eingeben und <strong>Verbindung testen</strong> wählen. <strong>Verbinden</strong> speichert die Änderungen und stellt die Verbindung her. Diese Schaltflächen und <strong>Trennen</strong> stehen unter den Backend-Einstellungen.</p>
         <p>Sendeleistung, der Abstimmton und die automatische Abschaltung bei zu hohem <a class="term" href="#glossary-swr">SWR</a> nach dem Verbinden werden in einem eigenen Thema behandelt: siehe <a href="#radio-tune-safety">Abstimmen und TX-Sicherheit</a>.</p>
 
         <div class="table-wrap">
           <table>
             <thead><tr><th>Backend</th><th>Wann wählen</th><th>Wichtigste Einstellungen</th></tr></thead>
             <tbody>
-              <tr><td>Keines</td><td>Abstimmung und PTT werden außerhalb der Anwendung bedient.</td><td>Keine Verbindungseinstellungen.</td></tr>
-              <tr><td>rigctld</td><td>Ein Hamlib-<code>rigctld</code>-Prozess oder ein kompatibler Server läuft bereits.</td><td>Host und TCP-Port.</td></tr>
-              <tr><td>Hamlib (eingebunden)</td><td>Scanline Studio soll eine installierte Hamlib-Bibliothek direkt laden.</td><td>Bibliothek, Hamlib-Modellnummer des Transceivers, serielle CAT-Schnittstelle, Baudrate und PTT-Methode.</td></tr>
-              <tr><td>flrig</td><td>Eine <code>flrig</code>-Instanz steuert den Transceiver bereits.</td><td>Host und XML-RPC-Port.</td></tr>
+              <tr><td>Keines (keine CAT-Steuerung)</td><td>Abstimmung und PTT werden außerhalb der Anwendung bedient.</td><td>Keine Verbindungseinstellungen.</td></tr>
+              <tr><td>rigctld (Hamlib-Daemon)</td><td>Ein Hamlib-<code>rigctld</code>-Prozess oder ein kompatibler Server läuft bereits.</td><td>Host und TCP-Port.</td></tr>
+              <tr><td>Hamlib direkt (USB oder seriell)</td><td>Scanline Studio soll eine installierte Hamlib-Bibliothek direkt laden.</td><td>Bibliothek, Hamlib-Modellnummer des Transceivers, serielle CAT-Schnittstelle, Baudrate und PTT-Methode.</td></tr>
+              <tr><td>flrig (Client-Modus)</td><td>Eine <code>flrig</code>-Instanz steuert den Transceiver bereits.</td><td>Host und XML-RPC-Port.</td></tr>
               <tr><td>OmniRig (Windows, Client-Modus)</td><td>OmniRig läuft bereits und Scanline Studio soll sich den Transceiver mit einer anderen OmniRig-fähigen Anwendung teilen, etwa einem Logbuchprogramm. Nur unter Windows.</td><td>Keine Verbindungseinstellungen an dieser Stelle. Die Auswahl des Transceivers erfolgt im Konfigurationsdialog von OmniRig.</td></tr>
             </tbody>
           </table>
@@ -672,8 +682,8 @@
           <li>Ein Modell aus der erkannten Liste wählen oder die numerische Hamlib-Modell-ID eingeben.</li>
           <li>Serielle CAT-Schnittstelle und Baudrate auswählen.</li>
           <li>PTT wählen. CAT nutzt die CAT-Verbindung. RTS/DTR nutzt die gewählte PTT-Schnittstelle. VOX sendet keinen Tastbefehl und verlässt sich auf die audiogesteuerte VOX des Transceivers.</li>
-          <li><strong>CAT testen</strong> und, falls zutreffend, <strong>PTT testen</strong> ausführen.</li>
-          <li><strong>Speichern</strong> wählen, dann <strong>Verbinden</strong>. „Verbinden“ verwendet die gespeicherten Einstellungen, daher neu bearbeitete Werte zuerst speichern.</li>
+          <li><strong>CAT testen</strong> ausführen. Falls erforderlich, <strong>PTT-Test</strong> nur ausführen, wenn gefahrlos gesendet werden kann.</li>
+          <li><strong>Verbinden</strong> wählen, um die Änderungen zu speichern und die Verbindung herzustellen.</li>
         </ol>
 
         <div class="warning"><strong>Nur ein Steuerprogramm gleichzeitig.</strong> Der direkte serielle Zugriff schlägt häufig fehl, wenn ein anderes Programm die Schnittstelle bereits belegt. Ein Backend mit Freigabefunktion wie rigctld oder flrig verwenden, wenn mehrere Anwendungen mit demselben Transceiver arbeiten müssen.</div>
@@ -720,6 +730,7 @@
         <p class="topic-category">Funkgerät und Audio</p>
         <h2>Audioeinstellungen</h2>
         <p>Die Audioeinstellungen legen fest, wo SSTV in die Anwendung hinein- und wieder hinausgelangt.</p>
+        <p>Empfängereingang wählen und auf „Übernehmen“ klicken. Lautstärke am Empfänger ändern und den Eingangspegel unten beobachten. Der Eingangspegel zeigt den letzten Spitzenwert vor dem Filter. Der RX-Pegel zeigt den gefilterten Wert. Bewegt sich nur der erste, Abstimmung und Empfangsfilter prüfen.</p>
         <dl>
           <dt>Aufnahmegerät (RX)</dt><dd>Der Eingang, der das empfangene Audio des Transceivers führt.</dd>
           <dt>Wiedergabegerät (TX)</dt><dd>Der Ausgang, der den Sendeaudiopfad des Transceivers speist.</dd>
@@ -1079,7 +1090,7 @@
 
         <h3>Die RX-Pegelanzeige bewegt sich nicht</h3>
         <ol class="steps">
-          <li>Prüfen, ob der Schalter für den Audioempfang in der Kopfzeile eingeschaltet ist und die <strong>Automatische Erkennung</strong> auf der Registerkarte Empfang auf <strong>Empfangsbereit</strong> steht. Solange die Automatische Erkennung auf <strong>Pausiert</strong> steht, läuft der Wasserfall zwar weiter, aber die Pegelanzeige und die Decodierung der Stationskennung bleiben stehen.</li>
+          <li>Prüfen, ob der Schalter für den Audioempfang in der Kopfzeile eingeschaltet ist und die <strong>Automatische Erkennung</strong> auf der Registerkarte Empfang auf <strong>Aktiviert</strong> steht. Solange die Automatische Erkennung auf <strong>Pausiert</strong> steht, läuft der Wasserfall zwar weiter, aber die Pegelanzeige und die Decodierung der Stationskennung bleiben stehen.</li>
           <li>Sicherstellen, dass der Transceiver Audio liefert und das Kabel physisch angeschlossen ist.</li>
           <li>Das Aufnahmegerät unter Optionen → Audio erneut auswählen.</li>
           <li>Bei einem Stereogerät die Aufnahmequellen Mono, Links und Rechts durchprobieren.</li>
@@ -1088,7 +1099,7 @@
 
         <h3>Audio ist sichtbar, aber kein Bild beginnt</h3>
         <ul>
-          <li>Sicherstellen, dass die Automatische Erkennung <strong>Empfangsbereit</strong> anzeigt und nicht Pausiert.</li>
+          <li>Sicherstellen, dass die Automatische Erkennung <strong>Aktiviert</strong> anzeigt und nicht Pausiert.</li>
           <li>Eine zu hoch eingestellte Squelch-Schwelle verringern.</li>
           <li>Am Transceiver ein breiteres Empfangsfilter und das richtige Seitenband verwenden.</li>
           <li>Wenn der Modus bekannt ist und der VIS-Code verloren ging, die Decodierung mit der zugehörigen Schnellmodus-Schaltfläche sofort starten.</li>

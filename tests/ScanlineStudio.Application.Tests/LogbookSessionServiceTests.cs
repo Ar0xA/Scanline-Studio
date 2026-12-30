@@ -314,6 +314,34 @@ public sealed class LogbookSessionServiceTests
     }
 
     [Fact]
+    public async Task ExportAdifFileAsync_ReturnsTheActualCountForAllAndFilteredFiles()
+    {
+        var repository = new FakeLogbookRepository();
+        var now = new DateTimeOffset(2026, 12, 30, 12, 0, 0, TimeSpan.Zero);
+        await repository.AddAsync(SampleRecord("1") with { StartUtc = now.AddDays(-50), Callsign = "PA1ABC" });
+        await repository.AddAsync(SampleRecord("2") with { StartUtc = now, Callsign = "DL1ABC" });
+        var service = CreateService(repository);
+        var path = Path.Combine(Path.GetTempPath(), $"scanline-scope-{Guid.NewGuid()}.adi");
+        try
+        {
+            foreach (var (query, expected) in new[] { (new LogbookQuery(From: now.AddDays(-30)), 1), (new LogbookQuery(), 2) })
+            {
+                Assert.Equal(expected, await service.ExportAdifFileAsync(path, query));
+                var file = await File.ReadAllTextAsync(path);
+                Assert.Equal(expected, System.Text.RegularExpressions.Regex.Count(file, "<EOR>"));
+                Assert.Contains("DL1ABC", file);
+                Assert.Contains("20261230", file);
+                Assert.Equal(expected == 2, file.Contains("PA1ABC", StringComparison.Ordinal));
+                Assert.Equal(expected == 2, file.Contains("20261110", StringComparison.Ordinal));
+            }
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public async Task ExportAdifFileAsync_WritesEveryMatchingRecordToARealFile()
     {
         var repository = new FakeLogbookRepository();
@@ -325,7 +353,8 @@ public sealed class LogbookSessionServiceTests
         try
         {
             await File.WriteAllTextAsync(path, "Previous export");
-            await service.ExportAdifFileAsync(path, new LogbookQuery());
+            var count = await service.ExportAdifFileAsync(path, new LogbookQuery());
+            Assert.Equal(2, count);
             var content = await File.ReadAllTextAsync(path);
 
             Assert.DoesNotContain("Previous export", content);

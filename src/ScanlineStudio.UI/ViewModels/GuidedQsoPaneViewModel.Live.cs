@@ -34,7 +34,7 @@ public sealed partial class GuidedQsoPaneViewModel
 
     // Keep only the immediately preceding receive step until its reply is sent.
     private sealed record PendingReply(GuidedPicture Picture, GuidedQso Before, SstvModeDefinition? Mode,
-        ReceiveHistoryEntry? Primary, DateTimeOffset Started, GuidedIdentity? Evidence);
+        ReceiveHistoryEntry? Primary, DateTimeOffset Started, GuidedIdentity? Evidence, QsoCard Accepted);
     private PendingReply? _pendingReply;
 
     [ObservableProperty] private bool _live;
@@ -55,7 +55,7 @@ public sealed partial class GuidedQsoPaneViewModel
     public bool ReadReport => Reading && Turn is QsoTurn.Report or QsoTurn.ConfirmAndReport;
     public bool ReadAck => Reading && Turn is QsoTurn.ConfirmAndReport or QsoTurn.ConfirmAndClose;
     public bool ShowStationChoice => Live && ShowReplyId;
-    public bool CanReview => !ReleaseUnconfirmed && SendingStep && _rendered != null && _mode != null;
+    public bool CanReview => !ReplyConflict && !ReleaseUnconfirmed && SendingStep && _rendered != null && _mode != null;
     public bool CanSend => CanReview && _approval != null;
     public bool CanLog => Live && Completed && !_logOpened && _primary != null;
     public bool ShowBuiltin => Active && _exchange!.OurTurn && (_layout == null || _problem == "IncompleteLayout");
@@ -66,9 +66,10 @@ public sealed partial class GuidedQsoPaneViewModel
     public bool MatchesDefault => CanUseDefault && Report == DefaultReport;
     public string DefaultLabel => T(MatchesDefault ? "MatchesDefault" : "Default", DefaultReport);
     public string Status => Live ? T("Live", _mode?.DisplayName ?? "—") : T(Idle ? "Choose" : "Offline");
-    public string AcceptLabel => Automatic && Turn != QsoTurn.Final73
-        ? T(Turn == QsoTurn.Cq ? "AutoAcceptCq" : "AutoAccept", _exchange?.Station ?? "")
-        : T(Turn == QsoTurn.Cq ? "AcceptCq" : "ForMe", _exchange?.Station ?? "");
+    public string AcceptLabel => Automatic && !ManualPicture && Turn != QsoTurn.Final73
+        ? Turn == QsoTurn.Cq ? T("AutoAcceptCq") + " · " + SenderCall : T("AutoAccept", _exchange?.Station ?? "")
+        : Turn != QsoTurn.Cq ? T("ForMe", _exchange?.Station ?? "")
+        : GuidedQso.IsCall(SenderCall.Trim()) ? T("ConfirmCqFrom", SenderCall.Trim().ToUpperInvariant()) : T("AcceptCq");
     public string SendLabel => Turn == QsoTurn.Cq ? T("SendCq") : T("SendTo", _exchange?.Peer ?? "—");
     public string? ReviewSummary
     {
@@ -98,7 +99,7 @@ public sealed partial class GuidedQsoPaneViewModel
     [RelayCommand]
     private Task StartLiveAsync(string role) => RunAsync("StartLive", async () =>
     {
-        if (Touring || !Idle || role is not ("Caller" or "Responder")) return;
+        if (Touring || !Idle || !CanStartLive || role is not ("Caller" or "Responder")) return;
         var revision = _armRevision;
         var auto = PreviewAutomatic;
         await LoadSettingsAsync();
@@ -115,7 +116,7 @@ public sealed partial class GuidedQsoPaneViewModel
             _problem = "SelectMode";
             return;
         }
-        if (auto && !Arm()) return;
+        if (auto && !Arm(station)) return;
         Inbox.Prune();
         Live = true;
         _started = default;
@@ -128,6 +129,7 @@ public sealed partial class GuidedQsoPaneViewModel
 
     partial void OnSelectedPictureChanged(GuidedPicture? value)
     {
+        if (value == _pendingPicture) _pendingPicture = null;
         if (!Listening) return;
         ClearReading();
         Incoming = null;
@@ -141,18 +143,29 @@ public sealed partial class GuidedQsoPaneViewModel
         Inbox.Eligible(picture) && _exchange?.Accept(card) != null &&
         card.From.Equals(SenderCall.Trim(), StringComparison.OrdinalIgnoreCase) ? card : null;
 
-    public bool CanUseCw => string.IsNullOrWhiteSpace(TheirReport) && CwOffer != null;
+    public bool CanUseCw => !NeedsCorrection && string.IsNullOrWhiteSpace(TheirReport) && CwOffer != null;
     public string CwOfferLabel => T("UseCw", CwOffer?.Report ?? "—");
 
     partial void OnSenderCallChanged(string value)
     {
         _senderEdited = true;
+        if (!_suggesting && Reading && (_ocrSender ?? _loaded?.Suggested ?? _hint?.Sender) is { } previous &&
+            !value.Trim().Equals(previous, StringComparison.OrdinalIgnoreCase))
+        {
+            if (Automatic) Disarm();
+            if (_ocrReport != null) TheirReport = "";
+            if (_hint?.OtherContact != true) _hint = null;
+        }
+        PictureFieldEdited();
+        _ocrSender = null;
         CheckCwOffer();
     }
 
     partial void OnTheirReportChanged(string value)
     {
         _appliedCw = null;
+        PictureFieldEdited();
+        _ocrReport = null;
         OnPropertyChanged(nameof(CanUseCw));
     }
 
@@ -176,15 +189,27 @@ public sealed partial class GuidedQsoPaneViewModel
     {
         if (_loaded == null || sender != _loaded) return;
         CheckCwOffer();
-        if (_senderEdited) return;
+        _correcting = false;
         var suggested = _loaded.Suggested ?? "";
-        var changed = SenderCall.Length != 0 && SenderCall != suggested;
-        SenderCall = changed ? "" : suggested;
-        _senderEdited = false;
-        if (_loaded.Conflict || changed)
+        var changed = suggested.Length != 0 && (_hint?.DisagreesWith(suggested) == true ||
+            SenderCall.Length != 0 && !SenderCall.Trim().Equals(suggested, StringComparison.OrdinalIgnoreCase));
+        var contraryCw = _loaded.CwCard is { } cw &&
+            (_exchange?.Accept(cw) == null || _ocrReport != null && cw.Report != _ocrReport);
+        if (_loaded.Conflict || suggested.Length != 0)
+        {
+            if (Automatic && (_ocrSender != null || _ocrReport != null || changed || _loaded.Conflict || OtherContact)) Disarm();
+            if (suggested.Length > 0) _hint = _hint?.WithDecodedSender(suggested);
+            if (_hint?.OtherContact != true && (changed || contraryCw || !CanScan(_loaded))) StopOcr();
+            if (_loaded.Conflict || changed) ClearOcrValues();
+            else if (contraryCw && _ocrReport != null) TheirReport = "";
+            if (!_senderEdited) SuggestSender(changed ? "" : suggested);
+            Refresh();
+        }
+        if (_loaded.Conflict || changed || contraryCw)
         {
             _problem = "Conflict";
             OnPropertyChanged(nameof(Problem));
+            OnPropertyChanged(nameof(FooterProblem));
         }
     }
 
@@ -192,12 +217,14 @@ public sealed partial class GuidedQsoPaneViewModel
     {
         if (_loaded != null) _loaded.PropertyChanged -= UpdateSuggestion;
         _loaded = null;
+        _correcting = false;
+        StopOcr();
         SenderCall = TheirReport = Echo = "";
         ConfirmedR = false;
     }
 
     [RelayCommand]
-    private Task LoadPictureAsync() => RunAsync("LoadPicture", async () =>
+    private Task LoadPictureAsync() => !CanLoadPicture ? Task.CompletedTask : RunAsync("LoadPicture", async () =>
     {
         if (!Listening) return;
         var picture = SelectedPicture;
@@ -221,17 +248,20 @@ public sealed partial class GuidedQsoPaneViewModel
         Incoming = _rx.Blit(image);
         _inset = image;
         _shown = picture.Entry;
+        RefreshIdentity(picture);
         _loaded = picture;
         _loaded.PropertyChanged += UpdateSuggestion;
-        SenderCall = picture.Suggested ?? "";
-        _senderEdited = false;
+        SuggestSender(picture.Suggested ?? "");
+        if (Automatic && (picture.Conflict || OtherContact)) Disarm();
         if (picture.Conflict) _problem = "Conflict";
+        else if (picture.CwCard == null && CanScan(picture) && _ocr != null && _exchange != null)
+            _ = ScanAsync(_ocr, picture, image, _exchange);
     });
 
     [RelayCommand]
     private Task AcceptPictureAsync() => RunAsync("AcceptPicture", async () =>
     {
-        if (!Reading || _exchange is not { } q || _loaded is not { Entry: { } entry } picture) return;
+        if (!CanAcceptPicture || _exchange is not { } q || _loaded is not { Entry: { } entry } picture) return;
         if (!Inbox.Eligible(picture))
         {
             ClearReading();
@@ -239,6 +269,7 @@ public sealed partial class GuidedQsoPaneViewModel
             _problem = "ChoosePicture";
             return;
         }
+        if (RefreshIdentity(picture) || !CanAcceptPicture) return;
         if (_appliedCw != null && _appliedCw != CwOffer)
         {
             TheirReport = "";
@@ -262,12 +293,19 @@ public sealed partial class GuidedQsoPaneViewModel
             _problem = "SelectMode";
             return;
         }
+        if (Automatic && picture.CwCard is { } cw && Contradicts(cw, card))
+        {
+            Disarm();
+            _problem = "Conflict";
+            return;
+        }
         if (Automatic && !SameChannel(picture))
         {
             Disarm();
             _problem = "RigChanged";
             return;
         }
+        if (Automatic && picture.Fsk == null && !picture.Conflict) Disarm();
         // Pin the exact evidence the operator saw before any asynchronous rendering.
         var evidence = picture.Evidence;
         if (Automatic && (evidence == null || !ReferenceEquals(evidence, _session.CurrentGuidedIdentity) ||
@@ -277,7 +315,7 @@ public sealed partial class GuidedQsoPaneViewModel
             _problem = "Conflict";
             return;
         }
-        _pendingReply = new(picture, q, _mode, _primary, _started, evidence);
+        SetPendingReply(new(picture, q, _mode, _primary, _started, evidence, card));
         if (q.Turn == QsoTurn.Cq) _started = entry.ReceivedAt;
         if (ReadReport) _primary = entry;
         _mode ??= mode;
@@ -295,7 +333,7 @@ public sealed partial class GuidedQsoPaneViewModel
     private void ConsumePicture(long cutoff = 0)
     {
         var sequence = Math.Max(cutoff, _pendingReply?.Picture.Sequence ?? 0);
-        _pendingReply = null;
+        SetPendingReply(null);
         if (sequence > 0) Inbox.AdvancePast(sequence);
     }
 
@@ -303,7 +341,7 @@ public sealed partial class GuidedQsoPaneViewModel
     private Task ChangePictureAsync() => RunAsync("ChangePicture", async () =>
     {
         if (!CanChangePicture || _pendingReply is not { } pending) return;
-        _pendingReply = null;
+        SetPendingReply(null);
         _exchange = pending.Before;
         _mode = pending.Mode;
         _primary = pending.Primary;
@@ -337,6 +375,7 @@ public sealed partial class GuidedQsoPaneViewModel
         Revoke();
         _problem = "RigChanged";
         OnPropertyChanged(nameof(Problem));
+        OnPropertyChanged(nameof(FooterProblem));
     }
 
     internal void StationSettingsChanged()
@@ -383,13 +422,13 @@ public sealed partial class GuidedQsoPaneViewModel
     private async Task ReviewCoreAsync(GuidedChannelWatch? watch)
     {
         Revoke();
-        if (!CanReview || _exchange is not { } q || _mode == null || _rendered == null ||
+        if (!ReplyStillValid() || !CanReview || _exchange is not { } q || _mode == null || _rendered == null ||
             q.Prepare(Report) is not { } card) return;
         var image = _rendered;
         var choice = Identification;
         var revision = _revision;
         var tx = await _session.ReviewGuidedAsync(_mode, image, q.Station, choice, watch, watch?.Cancellation ?? default);
-        if (_disposed || revision != _revision || _exchange != q || _rendered != image || choice != Identification || q.Prepare(Report) != card) return;
+        if (_disposed || !ReplyStillValid() || revision != _revision || _exchange != q || _rendered != image || choice != Identification || q.Prepare(Report) != card) return;
         if (tx == null)
         {
             _problem = "CheckId";
@@ -410,7 +449,7 @@ public sealed partial class GuidedQsoPaneViewModel
 
     private async Task SendCoreAsync()
     {
-        if (_exchange is not { } q || _approval is not { } approved || _approvedCard is not { } card ||
+        if (!ReplyStillValid() || _exchange is not { } q || _approval is not { } approved || _approvedCard is not { } card ||
             card != q.Prepare(Report)) return;
         if (approved.Rig != GuidedRig.Capture(_radio))
         {
@@ -440,6 +479,7 @@ public sealed partial class GuidedQsoPaneViewModel
         // RX may have acquired the reply before this dispatcher continuation ran.
         ConsumePicture(approved.ReceptionCutoff);
         Sent(q, card);
+        if (card.Turn == QsoTurn.ConfirmAndClose) Disarm();
         await PrepareAsync();
     }
 
@@ -463,6 +503,7 @@ public sealed partial class GuidedQsoPaneViewModel
     {
         Disarm();
         ConsumePicture();
+        _pendingPicture = null;
         Live = false;
         StationIds = false;
         _mode = null;

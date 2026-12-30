@@ -39,7 +39,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend class="req">您喜欢 Scanline Studio 吗？ <span class="hint">1=完全没有,5=非常多</span></legend>
+      <legend class="req">您喜欢 Scanline Studio 吗？ <span class="hint">1＝完全不喜欢，5＝非常喜欢</span></legend>
       <label><input type="radio" name="like_application" value="1" required> 1</label>
       <label><input type="radio" name="like_application" value="2"> 2</label>
       <label><input type="radio" name="like_application" value="3"> 3</label>
@@ -62,7 +62,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend>设置音频、电台和CAT有多容易? <span class="hint">1 = 非常硬, 5 = 非常简单</span></legend>
+      <legend>音频、电台和 CAT 设置起来容易吗？ <span class="hint">1＝非常困难，5＝非常容易</span></legend>
       <label><input type="radio" name="setup_ease" value="1"> 1</label>
       <label><input type="radio" name="setup_ease" value="2"> 2</label>
       <label><input type="radio" name="setup_ease" value="3"> 3</label>
@@ -71,7 +71,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend>你喜欢工作流程吗? <span class="hint">1=完全没有,5=非常多</span></legend>
+      <legend>您喜欢这样的操作流程吗？ <span class="hint">1＝完全不喜欢，5＝非常喜欢</span></legend>
       <label><input type="radio" name="like_workflow" value="1"> 1</label>
       <label><input type="radio" name="like_workflow" value="2"> 2</label>
       <label><input type="radio" name="like_workflow" value="3"> 3</label>
@@ -80,7 +80,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend>你喜欢外观和布局吗? <span class="hint">1=完全没有,5=非常多</span></legend>
+      <legend>你喜欢外观和布局吗? <span class="hint">1＝完全不喜欢，5＝非常喜欢</span></legend>
       <label><input type="radio" name="like_ui" value="1"> 1</label>
       <label><input type="radio" name="like_ui" value="2"> 2</label>
       <label><input type="radio" name="like_ui" value="3"> 3</label>
@@ -107,8 +107,8 @@
     </div>
 
     <dl class="details">
-      <dt>发送到</dt><dd>web3forms.com,通过电子邮件将您的反馈转发给 Scanline Studio 开发者。需要互联网连接。</dd>
-      <dt>也送来了</dt><dd>应用版本 {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
+      <dt>发送至</dt><dd>web3forms.com,通过电子邮件将您的反馈转发给 Scanline Studio 开发者。需要互联网连接。</dd>
+      <dt>同时发送的信息</dt><dd>应用版本 {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
     </dl>
 
     <button type="submit" id="submit">发送反馈</button><span id="result" role="status" data-sending="正在发送…" data-ok="谢谢,你的反馈已经发出。" data-error="发送失败 :" data-offline="无法到达 web3forms.com。检查一下你的网络连接再试一次"></span>

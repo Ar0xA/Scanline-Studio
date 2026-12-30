@@ -112,7 +112,9 @@ URL and icons. Test search in the language's own script and check large text at 
 
 Run `node assets/check-locales.mjs` to check the shipped language files, format items,
 form fields and runtime placeholders. Run `node assets/help/check-help.mjs` to check guide
-structure, links and search. The host packaging tests verify the five FSK vectors in every
+structure, links, search and key control names. Match the header labels to RadioStatus and the
+Radio / CAT labels to Options.Radio. These can differ in the same language. Keep the Pwr
+explanation and both mode labels together in the workspace list. The host packaging tests verify the five FSK vectors in every
 shipped guide. The UI font tests exercise the operator workflow at both text sizes.
 
 Translations added for French, Brazilian Portuguese, Japanese, Simplified Chinese, Russian,

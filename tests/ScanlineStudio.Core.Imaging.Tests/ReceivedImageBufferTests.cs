@@ -252,6 +252,37 @@ public sealed class ReceivedImageBufferTests
     }
 
     [Fact]
+    public async Task ExportDuringModeChangeKeepsOriginalPixelsAndGenerationAcrossPicker()
+    {
+        var decoder = new FakeSstvDecoder();
+        var buffer = new ReceivedImageBuffer(decoder, NullLogger<ReceivedImageBuffer>.Instance);
+        Assert.Null(buffer.CaptureForExport());
+        decoder.RaiseModeDetected(TestMode);
+        decoder.RaiseLineDecoded(new DecodedImageUpdate(0, new MutableTestImageSource(1, 1, [new Rgb24(10, 20, 30)])));
+        var generation = buffer.Generation;
+        decoder.RaiseModeDetected(TestMode);
+        var export = buffer.CaptureForExport();
+        Assert.NotNull(export);
+        decoder.RaiseLineDecoded(new DecodedImageUpdate(0, new MutableTestImageSource(1, 1, [new Rgb24(99, 99, 99)])));
+        decoder.RaiseDecodeRestarted(TestMode);
+        Assert.Null(buffer.CaptureForExport());
+        var savedGeneration = -1;
+        buffer.Saved += (_, g) => savedGeneration = g;
+        var path = Path.Combine(Path.GetTempPath(), $"scanline-{Guid.NewGuid()}.png");
+        try
+        {
+            await export(path, CancellationToken.None);
+            using var loaded = await SixLabors.ImageSharp.Image.LoadAsync<SixLabors.ImageSharp.PixelFormats.Rgb24>(path);
+            Assert.Equal(10, loaded[0, 0].R);
+            Assert.Equal(generation, savedGeneration);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public async Task SaveAsync_WritesARealPngFileMatchingCurrentPixels()
     {
         var decoder = new FakeSstvDecoder();

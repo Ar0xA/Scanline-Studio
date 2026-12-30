@@ -2,6 +2,9 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <TessRid Condition="'$(RuntimeIdentifier)' == ''">$(NETCoreSdkRuntimeIdentifier)</TessRid>
+    <TessRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</TessRid>
+    <TessRoot>$(NuGetPackageRoot)/tesseract.native.runtime.$(TessRid)/5.5.2.200</TessRoot>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- spec/18-path-to-1.0.md Medium item: the default Avalonia template icon was still in use.
          This is the Windows EXE's own icon (Explorer/taskbar, shown before the app window ever
@@ -46,6 +49,29 @@
     <!-- Opt-in native Wayland (SCANLINE_WAYLAND=1, WindowingBackendSelector). Lives in Host, not UI, so the
          cross-platform UI project stays backend-agnostic. Must match UI's Avalonia version. -->
     <PackageReference Include="Avalonia.Wayland" Version="12.2.2" />
+    <PackageReference Include="Tesseract.CrossPlatform" Version="5.5.2.200" ExcludeAssets="native" />
+    <!-- Keep the engine's codecs separate from the application's pinned OpenJPEG.
+         Linux must use distro libcurl with the same OpenSSL ABI as the running .NET host. -->
+    <Content Include="$(TessRoot)/runtimes/$(TessRid)/native/*"
+             Exclude="$(TessRoot)/runtimes/$(TessRid)/native/libcurl.so*;$(TessRoot)/runtimes/$(TessRid)/native/libssl.so*;$(TessRoot)/runtimes/$(TessRid)/native/libcrypto.so*"
+             Link="runtimes/$(TessRid)/native/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"
+             ExcludeFromSingleFile="true" />
+    <Content Include="$(TessRoot)/licenses/*.txt" Link="licenses/tesseract/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="$(NuGetPackageRoot)/microsoft.ml.onnxruntime/1.29.0/LICENSE;$(NuGetPackageRoot)/microsoft.ml.onnxruntime/1.29.0/ThirdPartyNotices.txt"
+             Link="licenses/onnxruntime/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="$(NuGetPackageRoot)/clipper2/2.0.0/License.txt" Link="licenses/clipper2.txt"
+             CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <!-- Only the trained model from this package. The native engine comes from Tesseract.CrossPlatform. -->
+    <PackageDownload Include="TesseractOCR.Languages.English" Version="[1.0.0]" />
+    <Content Include="$(NuGetPackageRoot)/tesseractocr.languages.english/1.0.0/tessdata/eng.traineddata"
+             Link="tessdata/eng.traineddata" CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <!-- Share Avalonia’s native Skia and propagate models to test hosts and single-file publishes. -->
+    <PackageReference Include="RapidOcrNet" Version="4.2.0" GeneratePathProperty="true" ExcludeAssets="build" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" ExcludeAssets="all" />
+    <Content Include="$(PkgRapidOcrNet)/models/v5/*" Link="models/v5/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
     <!-- T1-18 (production_audit.md): CLAUDE.md §4 mandates CP932/Windows-31J support for
          Japanese-origin legacy YONIQ text (never assume UTF-8). No consumer needs it yet (the

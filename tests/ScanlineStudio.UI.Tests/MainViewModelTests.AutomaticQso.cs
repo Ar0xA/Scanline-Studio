@@ -97,14 +97,18 @@ public sealed partial class MainViewModelTests
         var accepting = pane.AcceptPictureCommand.ExecuteAsync(null);
         Assert.Equal("574", pane.Report);
         Assert.Equal(GuidedIdentification.Fsk, Assert.Single(session.GuidedReviews));
-        for (var i = 0; i < 32 && !accepting.IsCompleted; i++)
+        async Task WaitForQuietAsync(Task accepting)
         {
-            await Task.Delay(200);
-            var quiet = radio.LastKnownState!.Value with { ObservedAt = DateTimeOffset.UtcNow, SignalStrengthDb = -50 };
-            radio.LastKnownState = quiet;
-            radio.Push(quiet);
+            for (var i = 0; i < 32 && !accepting.IsCompleted; i++)
+            {
+                await Task.Delay(200);
+                var quiet = radio.LastKnownState!.Value with { ObservedAt = DateTimeOffset.UtcNow, SignalStrengthDb = -50 };
+                radio.LastKnownState = quiet;
+                radio.Push(quiet);
+            }
+            await accepting.WaitAsync(TimeSpan.FromSeconds(2));
         }
-        await accepting.WaitAsync(TimeSpan.FromSeconds(2));
+        await WaitForQuietAsync(accepting);
         Assert.Single(session.TransmitCalls);
         Assert.Equal(QsoTurn.ConfirmAndReport, pane.Turn);
         Assert.True(pane.Automatic);
@@ -113,6 +117,14 @@ public sealed partial class MainViewModelTests
         await pane.AcceptPictureCommand.ExecuteAsync(null);
         Assert.Equal(QsoTurn.ConfirmAndReport, pane.Turn);
         Assert.Single(session.TransmitCalls);
-        pane.DisarmCommand.Execute(null);
+        pane.TheirReport = "585";
+        pane.ConfirmedR = true;
+        pane.Echo = "574";
+        await WaitForQuietAsync(pane.AcceptPictureCommand.ExecuteAsync(null));
+        Assert.Equal(2, session.TransmitCalls.Count);
+        Assert.False(pane.Automatic);
+        Assert.True(pane.CanFinish);
+        pane.FinishCommand.Execute(null);
+        Assert.True(pane.CanLog);
     }
 }

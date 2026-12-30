@@ -436,6 +436,18 @@ public sealed class SstvSessionServiceTests
     }
 
     [Fact]
+    public async Task ActiveCaptureDevice_ClearsOnStopEvenWhenBackendFails()
+    {
+        var (service, audioEngine, _, _, _, _, _) = CreateService();
+        await service.StartReceivingAsync();
+        Assert.Equal("capture-1", service.ActiveCaptureDevice?.Id);
+        audioEngine.OnStopCaptureAsync = () => Task.FromException(new IOException("disconnected"));
+        await service.StopReceivingAsync();
+        Assert.False(service.IsReceiving);
+        Assert.Null(service.ActiveCaptureDevice);
+    }
+
+    [Fact]
     public async Task RawInputPeakLevel_ResetsToZero_AfterStopReceivingAsync()
     {
         // Contract: 0.0 whenever capture isn't running, never a stale reading left over from before
@@ -612,6 +624,7 @@ public sealed class SstvSessionServiceTests
         var service = new SstvSessionService(audioEngine, deviceEnumerator, new FakeAudioDeviceMuteQuery(), settingsStore, new FakeSstvDecoder(), new FakeSstvEncoder(), new MacroTextResolver(), new FakeWaterfallSource(), new FakeReceivedImageBuffer(), new FakeRadioSessionService(), new FakeCwIdDecoder(), NullLogger<SstvSessionService>.Instance);
 
         await service.StartReceivingAsync();
+        Assert.Equal(deviceEnumerator.InputDevices.Single(), service.ActiveCaptureDevice);
 
         Assert.True(audioEngine.IsCapturing);
     }
@@ -739,6 +752,7 @@ public sealed class SstvSessionServiceTests
         var service = new SstvSessionService(audioEngine, deviceEnumerator, new FakeAudioDeviceMuteQuery(), settingsStore, new FakeSstvDecoder(), new FakeSstvEncoder(), new MacroTextResolver(), new FakeWaterfallSource(), new FakeReceivedImageBuffer(), new FakeRadioSessionService(), new FakeCwIdDecoder(), NullLogger<SstvSessionService>.Instance);
 
         await service.StartReceivingAsync();
+        Assert.Equal(deviceEnumerator.InputDevices.Single(), service.ActiveCaptureDevice);
 
         Assert.True(audioEngine.IsCapturing);
         var saved = settingsStore.Settings.GetSection(AudioDeviceSettings.SectionKey, AudioSettingsJsonContext.Default.AudioDeviceSettings);

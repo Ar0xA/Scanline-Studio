@@ -27,6 +27,8 @@ public sealed partial class TemplateListRowViewModel : ObservableObject
         _editingName = metadata.Name;
     }
 
+    public int? RecallKey { get; init; }
+
     public string Id { get; }
 
     public string Name { get; }
@@ -503,8 +505,12 @@ public sealed partial class ReadyRackViewModel : ObservableObject
             AllTemplates.Clear();
             foreach (var metadata in metadataList)
             {
-                var isPinned = validPinnedIds.Contains(metadata.Id);
-                var row = WireRowCommands(new TemplateListRowViewModel(metadata, isPinned));
+                var key = validPinnedIds.TakeWhile(id => id != metadata.Id).Count() + 1;
+                var isPinned = key <= validPinnedIds.Count;
+                var row = WireRowCommands(new TemplateListRowViewModel(metadata, isPinned)
+                {
+                    RecallKey = isPinned ? key : null,
+                });
                 row.CanPin = isPinned || validPinnedIds.Count < SlotCount;
                 AllTemplates.Add(row);
             }
@@ -570,13 +576,20 @@ public sealed partial class ReadyRackViewModel : ObservableObject
     /// no keybinding-registration service exists anywhere in this codebase) and a slot's own click.
     /// A no-op on an empty slot.</summary>
     [RelayCommand]
-    private void RecallSlot(int slotNumber)
+    private async Task RecallSlotAsync(int slotNumber)
     {
         if (slotNumber is < 1 or > SlotCount)
         {
             return;
         }
 
+        if (TogglePinCommand.ExecutionTask is { IsCompleted: false } pendingPin)
+        {
+            await pendingPin;
+            if (StatusMessage is not null) return;
+        }
+
+        Log.RecallRequested(_logger, slotNumber);
         if (Slots[slotNumber - 1].Template is { } template)
         {
             TemplateSelected?.Invoke(template.Id);
@@ -638,6 +651,7 @@ public sealed partial class ReadyRackViewModel : ObservableObject
 
         if (changed)
         {
+            Log.PinChanged(_logger);
             // Templates rack rework: unpinning the currently-loaded template clears its own "Loaded"
             // badge -- the canvas itself is untouched, only the rack's own indicator of what it came
             // from, since that template is no longer even IN the rack to point at.
@@ -966,6 +980,12 @@ public sealed partial class ReadyRackViewModel : ObservableObject
 
     private static partial class Log
     {
+        [LoggerMessage(Level = LogLevel.Debug, Message = "Recall template slot {Number}")]
+        public static partial void RecallRequested(ILogger logger, int number);
+
+        [LoggerMessage(Level = LogLevel.Information, Message = "Changed template pin")]
+        public static partial void PinChanged(ILogger logger);
+
         [LoggerMessage(Level = LogLevel.Warning, Message = "ReadyRack refresh failed")]
         public static partial void RefreshFailed(ILogger logger, Exception exception);
 

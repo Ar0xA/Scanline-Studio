@@ -29,9 +29,9 @@ public interface IReceivedImageBuffer
 
     event Action? Updated;
 
-    /// <summary>Fires with a destination path and a <see cref="Generation"/> value captured at the
-    /// moment the corresponding write was invoked (not when the write completes), once that write to
-    /// disk finishes -- via either <see cref="SaveAsync"/> itself, or <see cref="NotifySaved"/> for a
+    /// <summary>Fires with the destination path and generation of the captured pixels
+    /// once the write to disk finishes. This covers <see cref="SaveAsync"/>, a deferred
+    /// <see cref="CaptureForExport"/> write, and <see cref="NotifySaved"/> for a
     /// caller that wrote its own already-captured snapshot. The only real hook a live UI pane has for
     /// "what file did the just-completed image get saved to" (the production callers -- a manual
     /// pane save, and a history-recorder class in a different layer entirely -- have no shared
@@ -42,6 +42,11 @@ public interface IReceivedImageBuffer
     /// <see cref="Generation"/>) at ANY point during the save -- encode, disk write, or the
     /// subscriber's own later reaction to this event -- not just after this event fires.</summary>
     event Action<string, int>? Saved;
+
+    /// <summary>Capture the displayed pixels and their generation before opening a file
+    /// picker. Returns null until a real frame is available. The caller supplies the path
+    /// later. Saving has the same notification contract as SaveAsync.</summary>
+    Func<string, CancellationToken, Task>? CaptureForExport();
 
     Task SaveAsync(string path, CancellationToken ct = default);
 

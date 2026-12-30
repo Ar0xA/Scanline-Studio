@@ -1135,11 +1135,12 @@ public sealed partial class TxImageEditorPaneViewModel : ViewModelBase, IDisposa
         Applied?.Invoke(BuildFinalOutput());
     }
 
-    /// <summary>Gates the SEND row's "Apply &amp; Transmit" button on the PARENT's live transmit
-    /// readiness (see <see cref="_canTransmitNow"/>'s own doc comment) -- this editor's own output
-    /// is always producible, so unlike <see cref="TxControlsPaneViewModel.CanTransmit"/> there is no
-    /// "_loadedImage is not null" half to this check, only the transmitting/self-test half.</summary>
-    private bool CanApplyAndTransmit() => !LoadingReplyPicture && _canTransmitNow();
+    // OutputElements excludes unfilled reply frames. A blank canvas with text only is
+    // valid once there is text to render. Recheck at execution even for direct callers.
+    public bool NeedsCardContent => !HasRealBackground && !OutputElements.Any(element =>
+        element is not OverlayElementViewModel text || !string.IsNullOrWhiteSpace(text.ResolvedText));
+
+    private bool CanApplyAndTransmit() => !LoadingReplyPicture && !NeedsCardContent && _canTransmitNow();
 
     [RelayCommand(CanExecute = nameof(CanApplyAndTransmit))]
     private void ApplyAndTransmit()

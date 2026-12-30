@@ -109,7 +109,17 @@ public partial class MainViewModel : ViewModelBase
     /// VM-driven tab switch -- previously this TabControl had no binding at all, pure click-driven
     /// default behavior.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OutsideGuidedQso))]
     private int _selectedTabIndex;
+
+    public bool OutsideGuidedQso => SelectedTabIndex != GuidedQsoTabIndex;
+
+    [RelayCommand]
+    private void CheckGuidedPicture()
+    {
+        LogWorkflow(_logger, "CheckGuidedPicture");
+        if (TxControls.GuidedQso.ManualPicture) SelectedTabIndex = GuidedQsoTabIndex;
+    }
 
     /// <summary>User-reported gap, 2026-08-26: disk/DB divergence (real report was ~85 images on
     /// disk against 1 DB row) needs a reconcile pass -- triggered here, on Gallery tab SELECTION,
@@ -202,6 +212,7 @@ public partial class MainViewModel : ViewModelBase
         RxHistory = rxHistory;
         TxControls = txControls;
         Tour = new(this, settingsStore, localization, logger);
+        Tour.PropertyChanged += (_, _) => NotifyReceiveLayout();
         Logbook = logbook;
         DecoderTrace = decoderTrace;
 
@@ -342,6 +353,7 @@ public partial class MainViewModel : ViewModelBase
     private OptionsWindowViewModel CreateOptionsViewModel()
     {
         var options = _services.GetRequiredService<Func<OptionsWindowViewModel>>()();
+        options.Input = RxImage.Input;
         options.CanRunTour = Tour.Available;
         options.IsReceivingPicture = () => RadioStatus.IsDecodingImage;
         options.SelectedTourTab = SelectedTabIndex;
@@ -689,6 +701,12 @@ public partial class MainViewModel : ViewModelBase
         try
         {
             var settings = await _settingsStore.LoadAsync();
+            if (!_receiveViewChanged)
+            {
+                settings.TryReadSection(ReceiveViewKey, ReceiveViewJsonContext.Default.Boolean, out _simpleReceive, out _);
+                NotifyReceiveLayout();
+            }
+
             ActiveConfigurationName = settings.GetSection(
                 ConfigurationPresetSettings.SectionKey, ConfigurationPresetSettingsJsonContext.Default.ConfigurationPresetSettings)?.ActivePresetName;
         }

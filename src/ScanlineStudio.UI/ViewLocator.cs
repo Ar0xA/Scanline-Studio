@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using ScanlineStudio.Abstractions.Localization;
 using ScanlineStudio.UI.ViewModels;
 
 namespace ScanlineStudio.UI;
@@ -38,7 +39,7 @@ public partial class ViewLocator : IDataTemplate
             Log.ViewNotFound(logger, name);
         }
 
-        return new TextBlock { Text = "Not Found: " + name };
+        return new TextBlock { Text = App.Services?.GetService<ILocalizationService>()?.GetString("View.Missing", name) ?? name };
     }
 
     public bool Match(object? data)

@@ -37,6 +37,117 @@ public sealed class OperatorWorkflowTests
 
     [AvaloniaTheory]
     [MemberData(nameof(LanguageScales))]
+    public async Task PriorityActionsOnShortDesktop(string language, AppFontScale scale)
+    {
+        var original = App.Services;
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        await locale.SetCultureAsync(CultureInfo.GetCultureInfo(language));
+        using var services = new ServiceCollection().AddSingleton<ILocalizationService>(locale).BuildServiceProvider();
+        App.Services = services;
+        MainWindow? window = null;
+        try
+        {
+            App.ApplyFontScale(scale);
+            var session = new FakeSstvSessionService { AvailableModes = ScanlineStudio.Core.Sstv.SstvModeRegistry.All };
+            var history = new FakeReceiveHistoryStore
+            {
+                EntriesToReturn = [new ReceiveHistoryEntry("1", DateTimeOffset.UtcNow, "robot36", "frame.png", null, ReceiveDecodeState.Completed)],
+                ThumbnailToReturn = RealWindowTestSupport.CreateSource(320, 256)
+            };
+            var vm = CreateMain(session, locale, services, new FakeTemplateStore(), realImages: true, arrivals: history);
+            window = new MainWindow { Width = 1280, Height = 640, DataContext = vm };
+            window.Show();
+            RealWindowTestSupport.PumpDispatcher();
+            await vm.Tour.EndCommand.ExecuteAsync(null);
+            Button Find(string name) => window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == name);
+            void Show(int tab)
+            {
+                vm.SelectedTabIndex = tab;
+                RealWindowTestSupport.PumpDispatcher();
+            }
+
+            var abort = window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.RxImage.AbortCommand);
+            session.SyncSource = ScanlineStudio.Abstractions.Sstv.SstvSyncSource.Locked;
+            vm.RxImage.PollTelemetry();
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.True(abort.IsEffectivelyEnabled);
+            Click(abort, window);
+            Assert.Equal(1, session.AbortReceptionCallCount);
+            session.SyncSource = ScanlineStudio.Abstractions.Sstv.SstvSyncSource.Idle;
+            Click(Find("ToggleRx"), window);
+            vm.RxImage.PollTelemetry();
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.False(abort.IsEffectivelyEnabled);
+            Assert.False(Find("WavRecord").IsEffectivelyEnabled);
+            Assert.Equal(locale.GetString("Workflow.DetectionEnabled"), Find("RxListening").Content);
+            Assert.True(Find("RxListening").IsEffectivelyEnabled);
+            Click(Find("ToggleRx"), window);
+            vm.RxImage.PollTelemetry();
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.True(Find("WavRecord").IsEffectivelyEnabled);
+
+            Show(MainViewModel.TransmitTabIndex);
+            CheckVisible(Find("StartWithPhoto"), window);
+            CheckVisible(Find("StartWithText"), window);
+            Assert.Same(vm.TxControls.SelectImageCommand, Find("StartWithPhoto").Command);
+            Assert.False(Find("TransmitButton").IsEffectivelyEnabled);
+            Click(Find("TransmitButton"), window);
+            Assert.Empty(session.TransmitCalls);
+            Click(Find("StartWithText"), window);
+            Assert.True(Find("TransmitButton").IsEffectivelyEnabled);
+            vm.ActiveEditor!.UndoCommand.Execute(null);
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.False(Find("TransmitButton").IsEffectivelyEnabled);
+            vm.TxControls.SelectedTarget = vm.TxControls.AvailableTargets[^1];
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.True(vm.TxControls.IsDrmSelected);
+            Assert.False(Find("TransmitButton").IsEffectivelyEnabled);
+            Assert.Empty(session.TransmitDrmCalls);
+
+            Show(MainViewModel.GalleryTabIndex);
+            vm.RxHistory.FilterFlaggedOnly = true;
+            RealWindowTestSupport.PumpDispatcher();
+            CheckVisible(Find("ResetGallery"), window);
+            Click(Find("ResetGallery"), window);
+            vm.RxHistory.SelectedEntry = Assert.Single(vm.RxHistory.FilteredEntries);
+            RealWindowTestSupport.PumpDispatcher();
+            CheckVisible(Find("GalleryReply"), window);
+            Assert.True(window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "GalleryReplyHint").IsEffectivelyVisible);
+
+            Show(MainViewModel.LogbookTabIndex);
+            CheckVisible(Find("ShowScoreboard"), window);
+            Assert.True(window.FindControl<TextBox>("LogCall")!.Bounds.Width > 85);
+            var save = window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.Logbook.LogCommand);
+            CheckVisible(save, window);
+            vm.Logbook.FormCallsign = "DL1ABC";
+            RealWindowTestSupport.PumpDispatcher();
+            Click(save, window);
+            Assert.Equal("DL1ABC", Assert.Single(vm.Logbook.Entries).Callsign);
+            var export = Find("AdifExport");
+            CheckVisible(export, window);
+            var menu = Assert.IsType<MenuFlyout>(export.Flyout);
+            menu.ShowAt(export);
+            RealWindowTestSupport.PumpDispatcher();
+            var items = menu.Items.OfType<MenuItem>().ToArray();
+            Assert.Equal(2, items.Length);
+            Assert.All(items, item => Assert.Same(vm.Logbook.ExportAdifCommand, item.Command));
+            Assert.Equal("All", items[0].CommandParameter);
+            Assert.Null(items[1].CommandParameter);
+            Assert.Equal(vm.Logbook.ExportMatchesLabel, items[1].Header);
+            menu.Hide();
+        }
+        finally
+        {
+            if (window?.IsVisible == true) window.Close();
+            Dispatcher.UIThread.RunJobs();
+            App.ApplyFontScale(AppFontScale.Normal);
+            App.Services = original;
+        }
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(LanguageScales))]
     public async Task ReplyFromReceiveKeepsSendControlsVisible(string language, AppFontScale scale)
     {
         var original = App.Services;
@@ -191,6 +302,192 @@ public sealed class OperatorWorkflowTests
         finally
         {
             if (window?.DataContext is MainViewModel vm) vm.Logbook.ConfirmRequested = _ => Task.FromResult(true);
+            if (window?.IsVisible == true) window.Close();
+            Dispatcher.UIThread.RunJobs();
+            App.ApplyFontScale(AppFontScale.Normal);
+            App.Services = original;
+        }
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(LanguageScales))]
+    public async Task ReceiverInputOnShortDesktop(string language, AppFontScale scale)
+    {
+        var original = App.Services;
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        await locale.SetCultureAsync(CultureInfo.GetCultureInfo(language));
+        using var store = new FakeSettingsStore();
+        var session = new FakeSstvSessionService { AvailableModes = ScanlineStudio.Core.Sstv.SstvModeRegistry.All };
+        session.SignalPeakLevel = 0.28;
+        var devices = new FakeAudioDeviceEnumerator();
+        using var services = new ServiceCollection().AddSingleton<ILocalizationService>(locale)
+            .AddSingleton<Func<OptionsWindowViewModel>>(() => new OptionsWindowViewModel(TestOptionsSettings.Create(store),
+                locale, devices, new FakeLogbookSessionService(), store,
+                new FakeRadioSessionService(), new FakeHamlibDiscoveryService(), new FakeFilePickerService(),
+                session, new FakeSerialPortEnumerator(), new FakeReceiveHistoryStore(),
+                new FakeAppLocationsService(), new FakeApplicationRestarter(), new FakeAppearanceSettingsService(),
+                NullLogger<OptionsWindowViewModel>.Instance)).BuildServiceProvider();
+        App.Services = services;
+        MainWindow? main = null;
+        try
+        {
+            App.ApplyFontScale(scale);
+            var vm = CreateMain(session, locale, services, new FakeTemplateStore(), realImages: true, store: store);
+            main = new MainWindow { Width = 1280, Height = 640, DataContext = vm };
+            main.Show();
+            RealWindowTestSupport.PumpDispatcher();
+            await vm.Tour.EndCommand.ExecuteAsync(null);
+            var button = main.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "CheckInput");
+            var hint = main.GetVisualDescendants().OfType<TextBlock>().Single(b => b.Name == "InputHint");
+            OptionsWindowView OpenSettings()
+            {
+                Click(button, main);
+                var dialog = Assert.Single(main.OwnedWindows.OfType<OptionsWindowView>());
+                dialog.Width = 660;
+                dialog.Height = 420;
+                RealWindowTestSupport.PumpDispatcher();
+                return dialog;
+            }
+            CheckVisible(button, main);
+            // A guest can see an incoming test pattern without entering a callsign or visiting setup.
+            session.ActiveCaptureDevice = new("usb", "USB Audio CODEC", 1, 0, [48000], true);
+            session.RawInputPeakLevel = 0.4;
+            vm.RxImage.PollTelemetry();
+            var buffer = (FakeReceivedImageBuffer)session.ReceivedImage;
+            var bars = new Rgb24[] { new(255,255,255), new(255,255,0), new(0,255,255), new(0,255,0),
+                new(255,0,255), new(255,0,0), new(0,0,255), new(0,0,0) };
+            buffer.Current = new Core.Imaging.ArrayImageSource(320, 256,
+                Enumerable.Range(0, 320 * 256).Select(i => bars[i % 320 / 40]).ToArray());
+            buffer.RaiseUpdated();
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.NotNull(vm.RxImage.Image);
+            session.SyncSource = ScanlineStudio.Abstractions.Sstv.SstvSyncSource.Locked;
+            vm.RxImage.PollTelemetry();
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.Equal(locale.GetString("Panes.RxImage.CardHeader"), vm.RxImage.FrameHeading);
+            Assert.Equal(locale.GetString("Input.Present"), hint.Text);
+            var toggle = main.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ToggleRx");
+            Click(toggle, main);
+            // Stop can leave the decoder locked until the next stream.
+            session.ActiveCaptureDevice = null;
+            session.RawInputPeakLevel = 0;
+            session.SignalPeakLevel = 0;
+            vm.RxImage.PollTelemetry();
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.Equal(locale.GetString("Input.Off"), hint.Text);
+            Assert.Equal(locale.GetString("Input.Last"), vm.RxImage.FrameHeading);
+            var empty = OpenSettings();
+            var instructions = empty.GetVisualDescendants().OfType<TextBlock>().Single(b => b.Name == "InputInstructions");
+            Assert.Equal(locale.GetString("Input.None"), instructions.Text);
+            empty.Close();
+            RealWindowTestSupport.PumpDispatcher();
+            devices.InputDevices = [new("mic", "Built-in microphone", 1, 0, [48000], true),
+                new("usb", "USB Audio CODEC · Receiver interface", 1, 0, [48000])];
+            session.SyncSource = ScanlineStudio.Abstractions.Sstv.SstvSyncSource.Idle;
+            session.ActiveCaptureDevice = devices.InputDevices[0];
+            Click(toggle, main);
+            for (var i = 0; i < 4; ++i) vm.RxImage.PollTelemetry();
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.Equal(locale.GetString("Input.Silent"), hint.Text);
+            var options = OpenSettings();
+            var settings = Assert.IsType<OptionsWindowViewModel>(options.DataContext);
+            Assert.Equal(OptionsWindowViewModel.AudioTabIndex, settings.SelectedTabIndex);
+            Assert.Contains(locale.GetString("Input.Default"), settings.InputInstructions, StringComparison.Ordinal);
+            var picker = options.GetVisualDescendants().OfType<ComboBox>().Single(b => b.Name == "TourCapture");
+            picker.SelectedIndex = 1;
+            var apply = options.GetVisualDescendants().OfType<Button>().Single(b => b.Command == settings.ApplyCommand);
+            RealWindowTestSupport.PumpDispatcher();
+            CheckVisible(apply, options);
+            Assert.Equal("Built-in microphone", vm.RxImage.Input.DeviceName);
+            // The USB input vanished and the backend fell back to the microphone.
+            Click(apply, options);
+            RealWindowTestSupport.PumpDispatcher();
+            var warning = Assert.Single(options.OwnedWindows.OfType<SampleRateChangeDeferredDialogView>());
+            Assert.Equal(locale.GetString("Input.Fallback"),
+                Assert.IsType<SampleRateChangeDeferredDialogViewModel>(warning.DataContext).Message);
+            Click(warning.GetVisualDescendants().OfType<Button>().Single(b => b.IsDefault), warning);
+            if (settings.ApplyCommand.ExecutionTask is { } firstApply) await firstApply;
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.True(options.IsVisible);
+            session.ActiveCaptureDevice = devices.InputDevices[1];
+            Click(apply, options);
+            if (settings.ApplyCommand.ExecutionTask is { } task) await task;
+            Assert.Equal("usb", session.LastRequestedCaptureDevice?.DeviceId);
+            Assert.Equal(locale.GetString("Input.Verify"), settings.InputInstructions);
+            session.RawInputPeakLevel = 0.42;
+            vm.RxImage.PollTelemetry();
+            RealWindowTestSupport.PumpDispatcher();
+            var peak = options.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "RawPeak");
+            Assert.Equal(locale.GetString("Input.Peak", "42"), peak.Text);
+            Assert.InRange(peak.TranslatePoint(default, options)!.Value.Y + peak.Bounds.Height, 1, apply.TranslatePoint(default, options)!.Value.Y);
+            Assert.Equal(locale.GetString("Input.Filtered"), hint.Text);
+            options.Close();
+            session.SignalPeakLevel = 0.33;
+            vm.RxImage.PollTelemetry();
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.Equal(locale.GetString("Input.Present"), hint.Text);
+            CheckVisible(button, main);
+            Assert.Empty(session.TransmitCalls);
+        }
+        finally
+        {
+            if (main?.IsVisible == true) main.Close();
+            Dispatcher.UIThread.RunJobs();
+            App.ApplyFontScale(AppFontScale.Normal);
+            App.Services = original;
+        }
+    }
+
+    [AvaloniaTheory]
+    [MemberData(nameof(LanguageScales))]
+    public async Task KeyboardReachesWrappedForwardingAndApply(string language, AppFontScale scale)
+    {
+        var original = App.Services;
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        await locale.SetCultureAsync(CultureInfo.GetCultureInfo(language));
+        using var services = new ServiceCollection().AddSingleton<ILocalizationService>(locale).BuildServiceProvider();
+        App.Services = services;
+        OptionsWindowView? window = null;
+        try
+        {
+            App.ApplyFontScale(scale);
+            using var store = new FakeSettingsStore();
+            using var vm = new OptionsWindowViewModel(TestOptionsSettings.Create(store),
+                locale, new FakeAudioDeviceEnumerator(), new FakeLogbookSessionService(), store,
+                new FakeRadioSessionService(), new FakeHamlibDiscoveryService(), new FakeFilePickerService(),
+                new FakeSstvSessionService(), new FakeSerialPortEnumerator(), new FakeReceiveHistoryStore(),
+                new FakeAppLocationsService(), new FakeApplicationRestarter(), new FakeAppearanceSettingsService(),
+                NullLogger<OptionsWindowViewModel>.Instance);
+            window = new OptionsWindowView { DataContext = vm, Width = 660, Height = 420 };
+            window.Show();
+            RealWindowTestSupport.PumpDispatcher();
+            void Press(Key key, PhysicalKey physical)
+            {
+                window.KeyPress(key, RawInputModifiers.None, physical, null);
+                window.KeyRelease(key, RawInputModifiers.None, physical, null);
+                RealWindowTestSupport.PumpDispatcher();
+            }
+
+            var tabs = window.GetVisualDescendants().OfType<TabItem>().ToArray();
+            var forwarding = tabs.Single(t => Equals(t.Header, locale.GetString("Options.Forwarding.Tab")));
+            // Some translations fit on a single row even at minimum width. Exercise the
+            // same route in every locale and require the wrapped layout in these fixtures.
+            if (language is "en" or "de")
+                Assert.True(forwarding.TranslatePoint(default, window)!.Value.Y > tabs[0].TranslatePoint(default, window)!.Value.Y);
+            Press(Key.Tab, PhysicalKey.Tab);
+            Assert.True(tabs[0].IsFocused);
+            for (var i = 1; i < tabs.Length; ++i) Press(Key.Right, PhysicalKey.ArrowRight);
+            Assert.True(forwarding.IsFocused, $"Selected {vm.SelectedTabIndex}, focused {window.FocusManager?.GetFocusedElement()}");
+            Assert.True(forwarding.IsSelected);
+            var apply = window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == vm.ApplyCommand);
+            for (var i = 0; i < 24 && !apply.IsFocused; ++i) Press(Key.Tab, PhysicalKey.Tab);
+            Assert.True(apply.IsFocused);
+            CheckVisible(apply, window);
+        }
+        finally
+        {
             if (window?.IsVisible == true) window.Close();
             Dispatcher.UIThread.RunJobs();
             App.ApplyFontScale(AppFontScale.Normal);
@@ -506,14 +803,22 @@ public sealed class OperatorWorkflowTests
             Assert.True(pane.PreviewAutomatic);
             Assert.Contains("595", pane.AutoNotice, StringComparison.Ordinal);
             CheckVisible(Find(pane.DisarmCommand), window);
+            CheckVisible(Find(pane.RefreshAutoCommand), window);
+            Assert.Contains("595", pane.DefaultPath);
             foreach (var button in window.GetVisualDescendants().OfType<Button>().Where(b => b.Command == pane.StartLiveCommand))
+            {
                 CheckVisible(button, window);
+                Assert.False(button.IsEffectivelyEnabled);
+            }
             Click(Find(pane.DisarmCommand), window);
             Assert.False(pane.PreviewAutomatic);
             Assert.Empty(session.TransmitCalls);
             CheckVisible(Find(pane.SetupCommand), window);
             Click(Find(pane.SetupCommand), window);
             Assert.True(pane.InSetup);
+            Assert.Contains(locale.GetString("GuidedQso.Answer"), pane.ReportSlot);
+            Assert.StartsWith("4", pane.CloseSlot);
+            CheckVisible(Find(pane.CancelSetupCommand), window);
             var backgrounds = window.GetVisualDescendants().OfType<Button>().Where(b => b.Command == pane.PickBackgroundCommand).ToArray();
             Assert.Equal(5, backgrounds.Length);
             foreach (var button in backgrounds) CheckVisible(button, window);
@@ -539,6 +844,7 @@ public sealed class OperatorWorkflowTests
             CheckVisible(Find(pane.AdvanceCommand), window);
             Click(Find(pane.AdvanceCommand), window);
             Assert.Equal(QsoTurn.ConfirmAndReport, pane.Turn);
+            Assert.Contains(locale.GetString("GuidedQso.SimulateReceive"), pane.Title);
             Assert.Empty(session.TransmitCalls);
 
             Click(Find(pane.ResetCommand), window);
@@ -561,6 +867,11 @@ public sealed class OperatorWorkflowTests
                 Assert.True(pane.Reading);
             }
             Receive(1);
+            Assert.Contains("DL2XYZ", pane.AcceptLabel);
+            Assert.False(Find(pane.LoadPictureCommand).IsEffectivelyEnabled);
+            CheckVisible(Find(pane.AcceptPictureCommand), window);
+            CheckVisible(Find(pane.IgnorePictureCommand), window);
+            Assert.Equal(locale.GetString("GuidedQso.EndQso"), Find(pane.ResetCommand).Content);
             Click(Find(pane.AcceptPictureCommand), window);
             Assert.True(pane.MatchesDefault);
             CheckVisible(Find(pane.ChangePictureCommand), window);
@@ -574,10 +885,36 @@ public sealed class OperatorWorkflowTests
             Assert.True(send.IsEffectivelyEnabled);
             Click(send, window);
             Assert.Single(session.TransmitCalls);
-            Receive(2);
+            session.CurrentReceptionSequence = 2;
+            session.RaiseModeDetected(RealWindowTestSupport.TestMode);
+            arrivals.RaiseRecorded(new ReceiveHistoryEntry("rx-2", DateTimeOffset.UtcNow,
+                RealWindowTestSupport.TestMode.Id, "contact.png", null, ReceiveDecodeState.Completed) { ReceptionId = 2 });
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(pane.ManualPicture);
+            CheckVisible(Find(pane.IgnorePictureCommand), window);
+            Assert.Equal(locale.GetString("GuidedQso.ManualPicture"), pane.PicturePrompt);
+            Assert.Empty(pane.SenderCall);
+            Click(Find(pane.IgnorePictureCommand), window);
+            Assert.True(pane.Listening);
+            Assert.Single(session.TransmitCalls);
+            session.CurrentReceptionSequence = 3;
+            session.RaiseModeDetected(RealWindowTestSupport.TestMode);
+            session.RaiseStationIdDecoded(new("DL2XYZ", ReceptionSequence: 3));
+            arrivals.RaiseRecorded(new ReceiveHistoryEntry("rx-3", DateTimeOffset.UtcNow,
+                RealWindowTestSupport.TestMode.Id, "contact.png", null, ReceiveDecodeState.Completed) { ReceptionId = 3 });
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(pane.Reading);
+            Assert.False(pane.ManualPicture);
+            Assert.Equal("DL2XYZ", pane.SenderCall);
             CheckVisible(Find(pane.AcceptPictureCommand), window);
             pane.TheirReport = "585";
             pane.ConfirmedR = true;
+            pane.Echo = "595";
+            Dispatcher.UIThread.RunJobs();
+            var echoHint = window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.IsEffectivelyVisible &&
+                t.Text == locale.GetString("GuidedQso.EchoMismatch", "574", "595"));
+            Assert.True(echoHint.TranslatePoint(new Point(echoHint.Bounds.Width, echoHint.Bounds.Height), window) is { X: <= 1280, Y: <= 720 });
+            CheckVisible(Find(pane.AcceptPictureCommand), window);
             pane.Echo = "574";
             Dispatcher.UIThread.RunJobs();
             Click(Find(pane.AcceptPictureCommand), window);
@@ -843,6 +1180,256 @@ public sealed class OperatorWorkflowTests
         {
             Assert.True(rect.Width > 10 && rect.Height > 10, $"{tour.Target} is clipped at {rect}.");
             Assert.False(rect.Intersects(card.Bounds), $"{tour.Target} at {rect} overlaps popup {card.Bounds}.");
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("en", AppFontScale.Normal)]
+    [InlineData("de", AppFontScale.Large)]
+    [InlineData("ja", AppFontScale.Normal)]
+    [InlineData("fr", AppFontScale.Large)]
+    public async Task PinRecallAndDigitalGuidance(string language, AppFontScale scale)
+    {
+        var original = App.Services;
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        await locale.SetCultureAsync(CultureInfo.GetCultureInfo(language));
+        using var services = new ServiceCollection().AddSingleton<ILocalizationService>(locale).BuildServiceProvider();
+        App.Services = services;
+        App.ApplyFontScale(scale);
+        var session = new FakeSstvSessionService { AvailableModes = ScanlineStudio.Core.Sstv.SstvModeRegistry.All };
+        var templates = new FakeTemplateStore();
+        await new DefaultTemplateSeeder(templates, new FakeSettingsStore(), locale, NullLogger<DefaultTemplateSeeder>.Instance, "missing-backdrops").SeedIfNeededAsync();
+        using var store = new FakeSettingsStore();
+        var vm = CreateMain(session, locale, services, templates, true, new FakeReceiveHistoryStore(), store: store);
+        var window = new MainWindow { Width = 1280, Height = 640, DataContext = vm };
+        try
+        {
+            window.Show();
+            RealWindowTestSupport.PumpDispatcher();
+            await vm.Tour.EndCommand.ExecuteAsync(null);
+            vm.SelectedTabIndex = 1;
+            RealWindowTestSupport.PumpDispatcher();
+            var rack = vm.ActiveEditor!.ReadyRack;
+            var shortcut = window.GetVisualDescendants().OfType<Button>().First(b => b.IsEffectivelyVisible &&
+                Equals(b.Content, locale.GetString("Panes.TxImageEditor.PinFromLibraryHint")));
+            shortcut.BringIntoView();
+            RealWindowTestSupport.PumpDispatcher();
+            Click(shortcut, window);
+            var search = window.GetVisualDescendants().OfType<TextBox>().Single(b => b.Name == "LibrarySearch" && b.IsEffectivelyVisible);
+            Assert.True(search.IsFocused);
+            var id = rack.FilteredTemplates[0].Id;
+            rack.SelectedLibraryItem = rack.FilteredTemplates[0];
+            RealWindowTestSupport.PumpDispatcher();
+            var pin = window.GetVisualDescendants().OfType<Button>().Single(b => b.Command == rack.TogglePinCommand && b.IsEffectivelyVisible);
+            pin.BringIntoView();
+            RealWindowTestSupport.PumpDispatcher();
+            void PressOne()
+            {
+                window.KeyPress(Key.D1, RawInputModifiers.None, PhysicalKey.Digit1, null);
+                window.KeyRelease(Key.D1, RawInputModifiers.None, PhysicalKey.Digit1, null);
+                RealWindowTestSupport.PumpDispatcher();
+            }
+
+            var choices = new List<string>();
+            rack.TemplateSelected += choices.Add;
+            var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            store.SaveGate = gate.Task;
+            Click(pin, window);
+            PressOne();
+            PressOne();
+            Assert.Empty(choices);
+            gate.SetResult();
+            await rack.TogglePinCommand.ExecutionTask!;
+            await rack.RecallSlotCommand.ExecutionTask!;
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.Equal(id, rack.Slots[0].Template?.Id);
+            Assert.Equal("1", window.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Name == "PinRecallKey" && t.IsEffectivelyVisible).Text);
+            Assert.Equal(id, Assert.Single(choices));
+            Assert.True(rack.Slots[0].IsLoaded);
+            choices.Clear();
+            Assert.True(search.Focus());
+            PressOne();
+            Assert.Empty(choices);
+            await vm.TxControls.SelectImageCommand.ExecuteAsync(null);
+            vm.TxControls.SelectedTarget = vm.TxControls.AvailableTargets[^1];
+            foreach (var (index, guide) in new[] { (1, "Normal"), (0, "Robust"), (2, "Fast"), (3, "Custom") })
+            {
+                vm.TxControls.DrmProfileIndex = index;
+                await Task.Delay(750);
+                RealWindowTestSupport.PumpDispatcher();
+                Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), t => t.IsEffectivelyVisible &&
+                    t.Text == locale.GetString("Panes.TxControls.Drm.Guide" + guide));
+                Assert.False(string.IsNullOrEmpty(vm.TxControls.DrmEstimateText));
+            }
+
+            Assert.NotEmpty(session.EstimateDrmCalls);
+            Assert.NotEmpty(session.EstimateDrmDurationCalls);
+            Assert.Empty(session.TransmitCalls);
+        }
+        finally
+        {
+            window.Close();
+            App.ApplyFontScale(AppFontScale.Normal);
+            App.Services = original;
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("en", AppFontScale.Normal)]
+    [InlineData("de", AppFontScale.Large)]
+    [InlineData("ja", AppFontScale.Normal)]
+    [InlineData("fr", AppFontScale.Large)]
+    public async Task SimpleReceiveKeepsPictureAndControls(string language, AppFontScale scale)
+    {
+        var original = App.Services;
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        await locale.SetCultureAsync(CultureInfo.GetCultureInfo(language));
+        using var services = new ServiceCollection().AddSingleton<ILocalizationService>(locale).BuildServiceProvider();
+        App.Services = services;
+        App.ApplyFontScale(scale);
+        var session = new FakeSstvSessionService { AvailableModes = ScanlineStudio.Core.Sstv.SstvModeRegistry.All };
+        using var store = new FakeSettingsStore();
+        var vm = CreateMain(session, locale, services, new FakeTemplateStore(), true, new FakeReceiveHistoryStore(), store: store);
+        var window = new MainWindow { Width = 1280, Height = 640, DataContext = vm };
+        try
+        {
+            window.Show();
+            RealWindowTestSupport.PumpDispatcher();
+            await vm.Tour.EndCommand.ExecuteAsync(null);
+            session.ActiveCaptureDevice = new("usb", "USB Audio CODEC", 1, 0, [48000], true);
+            session.RawInputPeakLevel = 0.25;
+            session.SignalPeakLevel = 0.12;
+            vm.RxImage.PollTelemetry();
+            var buffer = (FakeReceivedImageBuffer)session.ReceivedImage;
+            Rgb24[] bars = [new(245,245,245), new(245,221,35), new(78,215,201), new(79,170,95),
+                new(169,80,152), new(221,90,90), new(75,117,185), new(25,35,46)];
+            buffer.Current = new Core.Imaging.ArrayImageSource(320, 256,
+                Enumerable.Range(0, 320 * 256).Select(i => bars[i % 320 / 40]).ToArray());
+            session.RaiseModeDetected(session.AvailableModes.First(m => m.ImageWidth == 320 && m.ImageHeight == 256));
+            buffer.Progress = 0.5;
+            buffer.RaiseUpdated();
+            await Task.Delay(320);
+            vm.RxImage.OverrideCallsign = "DL2XYZ";
+            RealWindowTestSupport.PumpDispatcher();
+            var picture = window.FindControl<Grid>("PictureViewport")!;
+            var plot = window.FindControl<Avalonia.Controls.Primitives.ToggleButton>("ShowPlot")!;
+            var toggle = window.FindControl<Button>("ReceiveView")!;
+            var export = window.FindControl<Button>("ExportFrame")!;
+            var originalHeight = picture.Bounds.Height;
+            var image = vm.RxImage.Image;
+            Assert.NotNull(image);
+            Assert.False(vm.SimpleReceive);
+            CheckVisible(export, window);
+            Click(export, window);
+            Assert.Single(buffer.SavedPaths);
+            Click(plot, window);
+            Click(toggle, window);
+            Assert.True(vm.SimpleReceive);
+            Assert.False(plot.IsEffectivelyVisible);
+            Assert.True(picture.Bounds.Height > originalHeight + 100);
+            Assert.True(session.IsReceiving);
+            Assert.Equal("DL2XYZ", vm.RxImage.OverrideCallsign);
+            Assert.Same(image, vm.RxImage.Image);
+            CheckVisible(window.FindControl<Button>("CheckInput")!, window);
+            CheckVisible(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ToggleRx"), window);
+            CheckVisible(window.FindControl<Button>("PrepareReply")!, window);
+            Click(export, window);
+            Assert.Equal(2, buffer.SavedPaths.Count);
+            Assert.True(toggle.Focus());
+            window.KeyPress(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            window.KeyRelease(Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, null);
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.False(vm.SimpleReceive);
+            Assert.True(plot.IsEffectivelyVisible);
+            Assert.False(plot.IsChecked);
+            Click(toggle, window);
+            vm.Tour.ShowReceiveToolCommand.Execute("Spectrum");
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.True(plot.IsEffectivelyVisible);
+            await vm.Tour.EndCommand.ExecuteAsync(null);
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.True(vm.SimpleReceive);
+            Assert.Same(image, vm.RxImage.Image);
+            Click(window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == "ToggleRx"), window);
+            Assert.False(session.IsReceiving);
+            Assert.Empty(session.TransmitCalls);
+            var reopened = CreateMain(new FakeSstvSessionService(), locale, services, new FakeTemplateStore(), store: store);
+            Assert.True(reopened.SimpleReceive);
+        }
+        finally
+        {
+            window.Close();
+            App.ApplyFontScale(AppFontScale.Normal);
+            App.Services = original;
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("en", AppFontScale.Normal)]
+    [InlineData("de", AppFontScale.Large)]
+    [InlineData("fr", AppFontScale.Large)]
+    [InlineData("ja", AppFontScale.Normal)]
+    public async Task LoggerStandingsFollowLocalReplacements(string language, AppFontScale scale)
+    {
+        var original = App.Services;
+        var locale = new JsonLocalizationService(Path.Combine(Path.GetDirectoryName(RealWindowTestSupport.FontPath)!, "..", "locale"),
+            NullLogger<JsonLocalizationService>.Instance);
+        await locale.SetCultureAsync(CultureInfo.GetCultureInfo(language));
+        var file = Path.Combine(Path.GetTempPath(), $"standings-{Guid.NewGuid():N}.csv");
+        var picker = new FakeFilePickerService { ScoreboardPath = file };
+        var board = new ScoreboardViewModel(new ScoreboardReader(NullLogger<ScoreboardReader>.Instance), picker, locale,
+            NullLogger<ScoreboardViewModel>.Instance);
+        using var services = new ServiceCollection().AddSingleton<ILocalizationService>(locale).AddSingleton(board).BuildServiceProvider();
+        App.Services = services;
+        App.ApplyFontScale(scale);
+        var session = new FakeSstvSessionService();
+        var vm = CreateMain(session, locale, services, new FakeTemplateStore(), true, new FakeReceiveHistoryStore());
+        var window = new MainWindow { Width = 1280, Height = 640, DataContext = vm };
+        try
+        {
+            window.Show();
+            RealWindowTestSupport.PumpDispatcher();
+            await vm.Tour.EndCommand.ExecuteAsync(null);
+            vm.SelectedTabIndex = 4;
+            RealWindowTestSupport.PumpDispatcher();
+            var launch = window.FindControl<Button>("ShowScoreboard")!;
+            CheckVisible(launch, window);
+            Click(launch, window);
+            var dialog = Assert.Single(window.OwnedWindows.OfType<ScoreboardWindow>());
+            RealWindowTestSupport.PumpDispatcher();
+            const string initial = "callsign,score,rate\nDL2XYZ,220,18\nPA1ABC,150,9\nF4ABC,100,6\n";
+            await File.WriteAllTextAsync(file, initial);
+            Click(dialog.FindControl<Button>("ChooseScoreboard")!, dialog);
+            await board.ChooseCommand.ExecutionTask!;
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.Equal("DL2XYZ", board.Rows[0].Callsign);
+            Assert.Equal(locale.GetString("Scoreboard.Me", "PA1ABC", 2, 150, 9), board.MyStanding);
+            Assert.Equal(initial, await File.ReadAllTextAsync(file));
+            await File.WriteAllTextAsync(file + ".next", "callsign,score,rate\nDL2XYZ,230,18\nPA1ABC,250,24\nF4ABC,100,6\n");
+            File.Move(file + ".next", file, true);
+            for (var i = 0; i < 100 && board.Rows[0].Callsign != "PA1ABC"; i++) await Task.Delay(100);
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.Equal(locale.GetString("Scoreboard.Me", "PA1ABC", 1, 250, 24), board.MyStanding);
+            Assert.Contains(dialog.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "DL2XYZ" && t.IsEffectivelyVisible);
+            await File.WriteAllTextAsync(file, "callsign,score,rate\nPA1ABC,5");
+            Click(dialog.FindControl<Button>("RefreshScoreboard")!, dialog);
+            await board.RefreshCommand.ExecutionTask!;
+            RealWindowTestSupport.PumpDispatcher();
+            Assert.Equal(locale.GetString("Scoreboard.Retained"), board.Warning);
+            Assert.Equal(250, board.Rows[0].Score);
+            dialog.Close();
+            Assert.False(board.RefreshCommand.CanExecute(null));
+            Assert.Empty(session.TransmitCalls);
+        }
+        finally
+        {
+            window.Close();
+            App.ApplyFontScale(AppFontScale.Normal);
+            App.Services = original;
+            File.Delete(file);
+            File.Delete(file + ".next");
         }
     }
 

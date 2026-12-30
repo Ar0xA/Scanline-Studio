@@ -564,7 +564,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         ITemplateStore templateStore,
         IImageSourceWriter imageSourceWriter,
         ILogger<ReadyRackViewModel> readyRackLogger,
-        TimeProvider? clock = null)
+        TimeProvider? clock = null, IGuidedPictureOcr? guidedOcr = null)
     {
         _sstvSession = sstvSession;
         _imageFileLoader = imageFileLoader;
@@ -583,7 +583,7 @@ public sealed partial class TxControlsPaneViewModel : ViewModelBase, IDisposable
         _imageSourceWriter = imageSourceWriter;
         _readyRackLogger = readyRackLogger;
         GuidedQso = new(sstvSession, radioSession, settingsStore, templateStore, preparer, macroTextResolver, localization,
-            logger, imageFileLoader, filePickerService, SendGuidedAsync, clock);
+            logger, imageFileLoader, filePickerService, SendGuidedAsync, clock, guidedOcr);
         GuidedQso.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(GuidedQso.ReleaseUnconfirmed))

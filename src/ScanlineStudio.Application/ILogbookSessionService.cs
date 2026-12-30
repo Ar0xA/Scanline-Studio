@@ -29,7 +29,8 @@ public interface ILogbookSessionService
     /// update).</summary>
     Task UpdateQsoAsync(QsoRecord record, CancellationToken ct = default);
 
-    Task ExportAdifFileAsync(string filePath, LogbookQuery query, CancellationToken ct = default);
+    /// <summary>Returns the number of records written after the file is published.</summary>
+    Task<int> ExportAdifFileAsync(string filePath, LogbookQuery query, CancellationToken ct = default);
 
     /// <summary>Parses <paramref name="filePath"/> and persists every record it contains via
     /// <c>ILogbookRepository</c> (a batch import, not just a parse-and-preview) — returns the

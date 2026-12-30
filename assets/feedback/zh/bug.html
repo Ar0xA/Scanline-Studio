@@ -25,9 +25,9 @@
     <label for="summary" class="req">简短摘要</label>
     <input type="text" id="summary" name="summary" maxlength="150" required placeholder="例如: Robot 36 图像被移到右边">
 
-    <label for="area" class="req">申请的哪一部分?</label>
+    <label for="area" class="req">哪个功能出现了问题？</label>
     <select id="area" name="area" required>
-      <option value="">选择…</option>
+      <option value="">请选择…</option>
       <option value="Receive / decode">接收/解码</option>
       <option value="Transmit">发射</option>
       <option value="Template editor">模板编辑器</option>
@@ -42,25 +42,25 @@
     <label for="mode">SSTV 模式 <span class="hint">(如果有关系)</span></label>
     <input type="text" id="mode" name="sstv_mode" maxlength="60" placeholder="例如: Scottie 1, PD120">
 
-    <label for="steps" class="req">你做了什麽? <span class="hint">使事情再次发生的步骤</span></label>
+    <label for="steps" class="req">您做了哪些操作？ <span class="hint">请描述复现问题的步骤。</span></label>
     <textarea id="steps" name="steps" maxlength="4000" required placeholder="1. …
 2. …
 3. …"></textarea>
 
-    <label for="expected">你想怎样?</label>
+    <label for="expected">您预期会发生什么？</label>
     <textarea id="expected" name="expected" maxlength="2000"></textarea>
 
-    <label for="actual" class="req">到底发生了什么?</label>
+    <label for="actual" class="req">实际发生了什么？</label>
     <textarea id="actual" name="actual" maxlength="4000" required></textarea>
 
     <fieldset>
-      <legend>几时出事。</legend>
-      <label><input type="radio" name="frequency" value="Every time"> 每次都这样</label>
+      <legend>问题出现的频率如何？</legend>
+      <label><input type="radio" name="frequency" value="Every time"> 每次</label>
       <label><input type="radio" name="frequency" value="Sometimes"> 有时</label>
-      <label><input type="radio" name="frequency" value="Once"> 一次</label>
+      <label><input type="radio" name="frequency" value="Once"> 仅一次</label>
     </fieldset>
 
-    <label for="log">日志摘录 <span class="hint">(可选的 – 帮助 – 打开应用程序日志).首先审查它:它可以包含路径,呼号和主机名.)</span></label>
+    <label for="log">日志片段<span class="hint">（可选）帮助 → 打开应用程序日志。日志可能含有文件路径、呼号和主机名，请在发送前检查。</span></label>
     <textarea id="log" name="log_excerpt" class="log" maxlength="8000"></textarea>
 
     <label for="other">还有别的吗?</label>
@@ -76,8 +76,8 @@
     </div>
 
     <dl class="details">
-      <dt>发送到</dt><dd>web3forms.com,通过电子邮件将您的报告转发给 Scanline Studio 开发者。需要互联网连接。</dd>
-      <dt>也送来了</dt><dd>应用版本 {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
+      <dt>发送至</dt><dd>web3forms.com,通过电子邮件将您的报告转发给 Scanline Studio 开发者。需要互联网连接。</dd>
+      <dt>同时发送的信息</dt><dd>应用版本 {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
     </dl>
 
     <button type="submit" id="submit">发送报告</button><span id="result" role="status" data-sending="正在发送…" data-ok="谢谢,你的报告已经发出。" data-error="发送失败 :" data-offline="无法到达 web3forms.com。检查一下你的网络连接再试一次"></span>

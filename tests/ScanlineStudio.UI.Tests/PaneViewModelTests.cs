@@ -656,9 +656,32 @@ public sealed class PaneViewModelTests
     // ---- Piece C1/C2 (RX tab Re-decode port) ----
 
     [AvaloniaFact]
+    public async Task RecordingRequiresCaptureBeforeAndAfterThePicker()
+    {
+        var session = new FakeSstvSessionService();
+        var picker = new FakeFilePickerService();
+        var vm = new RxImagePaneViewModel(session, new FakeLocalizationService(), new FakeLogbookSessionService(), picker,
+            new FakeReceiveHistoryStore(), new FakeSettingsStore(), NullLogger<RxImagePaneViewModel>.Instance);
+        Assert.False(vm.ToggleRecordingCommand.CanExecute(null));
+        await vm.ToggleRecordingCommand.ExecuteAsync(null);
+        Assert.Null(picker.LastSuggestedWavFileName);
+
+        session.IsReceiving = true;
+        vm.PollTelemetry();
+        Assert.True(vm.CaptureActive);
+        Assert.True(vm.ToggleRecordingCommand.CanExecute(null));
+        picker.OnPickWav = () => session.IsReceiving = false;
+        await vm.ToggleRecordingCommand.ExecuteAsync(null);
+        Assert.NotNull(picker.LastSuggestedWavFileName);
+        Assert.False(vm.CaptureActive);
+        Assert.False(vm.IsRecording);
+        Assert.Empty(session.StartRecordingCalls);
+    }
+
+    [AvaloniaFact]
     public async Task RxImagePaneViewModel_ToggleRecordingCommand_StartsThenStopsRecording()
     {
-        var sstvSession = new FakeSstvSessionService();
+        var sstvSession = new FakeSstvSessionService { IsReceiving = true };
         var filePicker = new FakeFilePickerService { SaveWavPathToReturn = "/tmp/chosen.wav" };
         var vm = new RxImagePaneViewModel(sstvSession, new FakeLocalizationService(), new FakeLogbookSessionService(), filePicker, new FakeReceiveHistoryStore(), new FakeSettingsStore(), NullLogger<RxImagePaneViewModel>.Instance);
 
@@ -667,6 +690,9 @@ public sealed class PaneViewModelTests
         Assert.True(vm.IsRecording);
         Assert.Null(vm.RecordErrorMessage);
         Assert.Equal(["/tmp/chosen.wav"], sstvSession.StartRecordingCalls);
+        sstvSession.IsReceiving = false;
+        vm.PollTelemetry();
+        Assert.True(vm.ToggleRecordingCommand.CanExecute(null));
 
         await vm.ToggleRecordingCommand.ExecuteAsync(null);
 
@@ -677,7 +703,7 @@ public sealed class PaneViewModelTests
     [AvaloniaFact]
     public async Task RxImagePaneViewModel_ToggleRecordingCommand_UserCancelsPicker_DoesNotStartRecording()
     {
-        var sstvSession = new FakeSstvSessionService();
+        var sstvSession = new FakeSstvSessionService { IsReceiving = true };
         var filePicker = new FakeFilePickerService { SaveWavPathToReturn = null };
         var vm = new RxImagePaneViewModel(sstvSession, new FakeLocalizationService(), new FakeLogbookSessionService(), filePicker, new FakeReceiveHistoryStore(), new FakeSettingsStore(), NullLogger<RxImagePaneViewModel>.Instance);
 
@@ -690,7 +716,7 @@ public sealed class PaneViewModelTests
     [AvaloniaFact]
     public async Task RxImagePaneViewModel_ToggleRecordingCommand_StartFails_ShowsErrorAndStaysNotRecording()
     {
-        var sstvSession = new FakeSstvSessionService { ThrowOnStartRecording = new InvalidOperationException("Cannot start recording while not receiving.") };
+        var sstvSession = new FakeSstvSessionService { IsReceiving = true, ThrowOnStartRecording = new InvalidOperationException("Cannot start recording while not receiving.") };
         var filePicker = new FakeFilePickerService { SaveWavPathToReturn = "/tmp/chosen.wav" };
         var vm = new RxImagePaneViewModel(sstvSession, new FakeLocalizationService(), new FakeLogbookSessionService(), filePicker, new FakeReceiveHistoryStore(), new FakeSettingsStore(), NullLogger<RxImagePaneViewModel>.Instance);
 
@@ -2090,6 +2116,7 @@ public sealed class PaneViewModelTests
     {
         var sstvSession = new FakeSstvSessionService
         {
+            IsReceiving = true,
             SlantPpm = 3.4,
             SyncSource = SstvSyncSource.Locked,
             SyncOffsetSamples = -12,
@@ -2133,12 +2160,21 @@ public sealed class PaneViewModelTests
     [InlineData(SstvSyncSource.AvtTraining, "Panes.RxSync.SourceValue.AvtTraining")]
     public void RxImagePaneViewModel_PollTelemetry_SyncSourceDisplay_ReflectsAllThreeStates(SstvSyncSource source, string expectedKey)
     {
-        var sstvSession = new FakeSstvSessionService { SyncSource = source };
+        var sstvSession = new FakeSstvSessionService { SyncSource = source, IsReceiving = true };
         var vm = new RxImagePaneViewModel(sstvSession, new FakeLocalizationService(), new FakeLogbookSessionService(), new FakeFilePickerService(), new FakeReceiveHistoryStore(), new FakeSettingsStore(), NullLogger<RxImagePaneViewModel>.Instance);
 
         vm.PollTelemetry();
 
         Assert.Equal(expectedKey, vm.SyncSourceDisplay);
+        Assert.Equal(source != SstvSyncSource.Idle, vm.CanAbortPicture);
+        sstvSession.IsReceiving = false;
+        vm.PollTelemetry();
+        Assert.False(vm.CanAbortPicture);
+        Assert.Equal("RadioStatus.ReceivingMuted", vm.SyncSourceDisplay);
+        vm.IsRedecoding = true;
+        Assert.Equal(expectedKey, vm.SyncSourceDisplay);
+        vm.IsRedecoding = false;
+        Assert.Equal("RadioStatus.ReceivingMuted", vm.SyncSourceDisplay);
     }
 
     [AvaloniaTheory]
@@ -2527,6 +2563,49 @@ public sealed class PaneViewModelTests
         _ = vm.AgcGainDisplay;
 
         Assert.Equal(512.0, (double)localization.LastArgs[0], precision: 6);
+    }
+
+    [AvaloniaFact]
+    public void InputCheck_FollowsOpenDeviceAndSeparatesRawFromFilteredPeaks()
+    {
+        var session = new FakeSstvSessionService
+        {
+            ConfiguredCaptureDeviceName = "Saved",
+            ActiveCaptureDevice = new("usb", "USB", 1, 0, [48000]),
+            RawInputPeakLevel = 0.63
+        };
+        var locale = new FakeLocalizationService();
+        using var store = new FakeSettingsStore();
+        using var vm = new RxImagePaneViewModel(session, locale, new FakeLogbookSessionService(),
+            new FakeFilePickerService(), new FakeReceiveHistoryStore(), store, NullLogger<RxImagePaneViewModel>.Instance);
+        var input = vm.Input;
+        Assert.Equal("Input.Off", input.Hint);
+        Assert.Null(input.DeviceName);
+        session.IsReceiving = true;
+        vm.PollTelemetry();
+        Assert.Equal("USB", vm.CaptureDeviceNameDisplay);
+        Assert.Equal("Input.Filtered", input.Hint);
+        Assert.Equal(63, input.PeakPercent);
+        session.SignalPeakLevel = 0.005;
+        vm.PollTelemetry();
+        Assert.Equal("Input.Present", input.Hint);
+        session.RawInputPeakLevel = 0;
+        for (var i = 0; i < 3; i++) vm.PollTelemetry();
+        Assert.Equal("Input.Checking", input.Hint);
+        session.ActiveCaptureDevice = new("mic", "Mic", 1, 0, [48000]);
+        vm.PollTelemetry();
+        Assert.Equal("Input.Checking", input.Hint);
+        for (var i = 0; i < 3; i++) vm.PollTelemetry();
+        Assert.Equal("Input.Silent", input.Hint);
+        session.RawInputPeakLevel = 0.0001;
+        vm.PollTelemetry();
+        Assert.Equal("Input.Peak", input.PeakDisplay);
+        Assert.Equal("<1", Assert.Single(locale.LastArgs));
+        session.IsReceiving = false;
+        vm.PollTelemetry();
+        Assert.Equal("Input.Off", input.Hint);
+        Assert.Equal(string.Empty, input.PeakDisplay);
+        Assert.Null(input.DeviceName);
     }
 
     [AvaloniaFact]
@@ -6232,6 +6311,8 @@ public sealed class PaneViewModelTests
 
             Assert.Empty(urlLauncher.OpenedUrls);
             Assert.NotNull(vm.ErrorMessage);
+            Assert.Equal("Workflow.NoFramesToday", vm.EmptyGalleryMessage);
+            Assert.True(vm.CanResetGallery);
         }
         finally
         {
@@ -8719,6 +8800,34 @@ public sealed class PaneViewModelTests
             timeProvider);
 
     [AvaloniaFact]
+    public async Task GalleryExplainsEmptyResultsAndResetsFiltersAcrossDates()
+    {
+        var history = new FakeReceiveHistoryStore();
+        var vm = CreateRxHistoryPaneViewModel(history);
+        Assert.Equal("Workflow.NoFramesToday", vm.EmptyGalleryMessage);
+        vm.ResetGalleryCommand.Execute(null);
+        Assert.Equal("Panes.RxHistory.NoHistoryYet", vm.EmptyGalleryMessage);
+        Assert.False(vm.CanResetGallery);
+        history.EntriesToReturn.Add(new ReceiveHistoryEntry("1", DateTimeOffset.UtcNow, "robot36", "/tmp/a.png", null, ReceiveDecodeState.Completed));
+        await vm.RefreshCommand.ExecuteAsync(null);
+        vm.SearchText = "missing";
+        await SettleGallerySearchAsync(vm);
+        Assert.Equal("Workflow.NoMatches", vm.EmptyGalleryMessage);
+        Assert.StartsWith("Workflow.FramesShown", vm.EntryCountText, StringComparison.Ordinal);
+        vm.FilterFlaggedOnly = vm.FilterUnloggedOnly = true;
+        vm.ResetGalleryCommand.Execute(null);
+        await SettleGallerySearchAsync(vm);
+        Assert.Null(vm.EmptyGalleryMessage);
+        Assert.Single(vm.FilteredEntries);
+        Assert.False(vm.CanResetGallery);
+        history.ThrowOnQuery = new IOException();
+        vm.FilterFlaggedOnly = true;
+        await vm.RefreshCommand.ExecuteAsync(null);
+        Assert.Null(vm.EmptyGalleryMessage);
+        Assert.NotNull(vm.ErrorMessage);
+    }
+
+    [AvaloniaFact]
     public async Task RxHistoryPaneViewModel_NoFilterActive_FilteredEntriesMatchesEntries()
     {
         var historyStore = new FakeReceiveHistoryStore
@@ -9836,6 +9945,34 @@ public sealed class PaneViewModelTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal("Panes.Logbook.Error.ImportFailed", vm.StatusMessage);
+    }
+
+    [AvaloniaFact]
+    public async Task ExportAdifSnapshotsScopeAndKeepsTheDraft()
+    {
+        var log = new FakeLogbookSessionService();
+        var picker = new FakeFilePickerService();
+        var vm = CreateLogbookPaneViewModel(log, picker);
+        vm.FormNotes = "keep";
+        vm.CallsignFilter = "PA1ABC";
+        var start = vm.FromDate;
+        Assert.NotNull(start);
+        Assert.Contains("PA1ABC", vm.ExportMatchesLabel);
+        picker.OnPickAdif = () => vm.CallsignFilter = "DL1ABC";
+        await vm.ExportAdifCommand.ExecuteAsync(null);
+        Assert.Equal("PA1ABC", log.LastExportQuery?.Callsign);
+        Assert.Equal(start, log.LastExportQuery?.From);
+        await vm.ExportAdifCommand.ExecuteAsync("All");
+        Assert.Equal(new LogbookQuery(), log.LastExportQuery);
+        Assert.Equal("DL1ABC", vm.CallsignFilter);
+        Assert.Equal(start, vm.FromDate);
+        Assert.Equal("keep", vm.FormNotes);
+        picker.SaveAdifPathToReturn = null;
+        await vm.ExportAdifCommand.ExecuteAsync(null);
+        Assert.Equal(new LogbookQuery(), log.LastExportQuery);
+        picker.OnPickAdif = () => throw new IOException("Dialog unavailable");
+        await vm.ExportAdifCommand.ExecuteAsync("All");
+        Assert.Equal("Panes.Logbook.Error.ExportFailed", vm.StatusMessage);
     }
 
     [AvaloniaFact]

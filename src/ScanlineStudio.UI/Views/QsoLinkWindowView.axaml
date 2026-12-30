@@ -68,11 +68,11 @@
                         <StackPanel Spacing="{StaticResource IndustrySpacingSnug}">
                             <TextBox Classes="Industry IndustryInput" PlaceholderText="{loc:Translate QsoLink.NewCallsignWatermark}"
                                      Text="{Binding NewCallsign}" />
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
-                                <TextBox Classes="Industry IndustryInput" PlaceholderText="{loc:Translate QsoLink.NewRstSentWatermark}"
-                                         Text="{Binding NewRstSent}" />
-                                <TextBox Grid.Column="1" Classes="Industry IndustryInput" PlaceholderText="{loc:Translate QsoLink.NewRstReceivedWatermark}"
-                                         Text="{Binding NewRstReceived}" />
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="4">
+                                <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.Logbook.Form.RstSentLabel}" />
+                                <TextBlock Grid.Column="1" Classes="IndustryRowLabel" Text="{loc:Translate Panes.Logbook.Form.RstReceivedLabel}" />
+                                <TextBox Grid.Row="1" Classes="Industry IndustryInput" Text="{Binding NewRstSent}" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding NewRstReceived}" />
                             </Grid>
                             <TextBox Classes="Industry IndustryInput" PlaceholderText="{loc:Translate QsoLink.NewNotesWatermark}"
                                      Text="{Binding NewNotes}" />

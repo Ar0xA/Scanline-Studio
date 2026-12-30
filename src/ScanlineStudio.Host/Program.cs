@@ -1121,6 +1121,8 @@ internal static partial class Program
         services.AddSingleton<RxImagePaneViewModel>();
         services.AddSingleton<RxHistoryPaneViewModel>();
         services.AddSingleton<TxControlsPaneViewModel>();
+        services.AddSingleton<IScoreboardReader, ScoreboardReader>();
+        services.AddTransient<ScoreboardViewModel>();
         services.AddSingleton<LogbookPaneViewModel>();
         services.AddSingleton<DecoderTracePaneViewModel>();
 
@@ -1254,6 +1256,8 @@ internal static partial class Program
         // Crop/Resize/ApplyOverlay pipeline both TxImageEditorPaneViewModel's live preview and
         // TxControlsPaneViewModel's mode-change reflow run against.
         services.AddSingleton<ITransmitImagePreparer, TransmitImagePreparer>();
+        services.AddSingleton<IGuidedTextReader, GuidedTextReader>();
+        services.AddSingleton<IGuidedPictureOcr, GuidedPictureOcr>();
         services.AddSingleton<IMacroTextResolver, MacroTextResolver>();
 
         // Radio layer -- all three backends now registered (Settings/Options Piece 3): None,

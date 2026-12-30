@@ -2650,6 +2650,27 @@ public sealed class OptionsWindowViewModelTests
     }
 
     [AvaloniaFact]
+    public async Task ApplyCommand_CaptureDeviceFallbackWarnsOnceAndUsesActualInput()
+    {
+        var audioDeviceEnumerator = new FakeAudioDeviceEnumerator { InputDevices = [CaptureDevice], OutputDevices = [PlaybackDevice] };
+        var sstvSession = new FakeSstvSessionService();
+        var settingsStore = new FakeSettingsStore();
+        var vm = new OptionsWindowViewModel(TestOptionsSettings.Create(settingsStore), new FakeLocalizationService(), audioDeviceEnumerator, new FakeLogbookSessionService(), settingsStore, new FakeRadioSessionService(), new FakeHamlibDiscoveryService(), new FakeFilePickerService(), sstvSession, new FakeSerialPortEnumerator(), new FakeReceiveHistoryStore(), new FakeAppLocationsService(), new FakeApplicationRestarter(), new FakeAppearanceSettingsService(), NullLogger<OptionsWindowViewModel>.Instance);
+        Dispatcher.UIThread.RunJobs();
+        vm.SelectedCaptureDevice = CaptureDevice;
+
+        sstvSession.IsReceiving = true;
+        sstvSession.ActiveCaptureDevice = CaptureDevice with { Id = "fallback" };
+        var warnings = new List<string>();
+        vm.InputWarningRequested += message => { warnings.Add(message); return Task.CompletedTask; };
+        await vm.ApplyCommand.ExecuteAsync(null);
+        Assert.Equal("Input.Fallback", Assert.Single(warnings));
+        sstvSession.ActiveCaptureDevice = CaptureDevice;
+        await vm.ApplyCommand.ExecuteAsync(null);
+        Assert.Single(warnings);
+    }
+
+    [AvaloniaFact]
     public async Task SaveCommand_AppliesTheSelectedCaptureDeviceLive()
     {
         // User-reported bug (2026-09-01): "changing the audio input/output required a restart to
@@ -2675,10 +2696,7 @@ public sealed class OptionsWindowViewModelTests
     {
         // 2nd-round auditor finding: only the happy path and the throw path were covered -- the
         // DeferredRecordingInProgress branch (a recording is in progress when Save runs) was
-        // untested. Unlike sample rate's own equivalent, this branch has no user-facing dialog yet
-        // (tracked as a follow-up, see the block's own doc comment) -- this test locks down today's
-        // actual behavior (logged only, Save still succeeds and closes) so a future change to that
-        // behavior is a deliberate edit, not a silent regression.
+        // untested. Warn before closing and preserve the rest of the save.
         var sstvSession = new FakeSstvSessionService { CaptureDeviceApplyResultToReturn = CaptureDeviceApplyResult.DeferredRecordingInProgress };
         var settingsStore = new FakeSettingsStore();
         var vm = new OptionsWindowViewModel(TestOptionsSettings.Create(settingsStore), new FakeLocalizationService(), new FakeAudioDeviceEnumerator(), new FakeLogbookSessionService(), settingsStore, new FakeRadioSessionService(), new FakeHamlibDiscoveryService(), new FakeFilePickerService(), sstvSession, new FakeSerialPortEnumerator(), new FakeReceiveHistoryStore(), new FakeAppLocationsService(), new FakeApplicationRestarter(), new FakeAppearanceSettingsService(), NullLogger<OptionsWindowViewModel>.Instance);
@@ -2686,8 +2704,16 @@ public sealed class OptionsWindowViewModelTests
         var closeRaised = false;
         vm.RequestClose += () => closeRaised = true;
 
+        string? warning = null;
+        vm.InputWarningRequested += message =>
+        {
+            Assert.False(closeRaised);
+            warning = message;
+            return Task.CompletedTask;
+        };
         await vm.SaveCommand.ExecuteAsync(null);
 
+        Assert.Equal("Input.Deferred", warning);
         Assert.True(closeRaised);
         Assert.Equal(1, sstvSession.RequestCaptureDeviceCallCount);
     }
@@ -2704,8 +2730,16 @@ public sealed class OptionsWindowViewModelTests
         var closeRaised = false;
         vm.RequestClose += () => closeRaised = true;
 
+        string? warning = null;
+        vm.InputWarningRequested += message =>
+        {
+            Assert.False(closeRaised);
+            warning = message;
+            return Task.CompletedTask;
+        };
         await vm.SaveCommand.ExecuteAsync(null);
 
+        Assert.Equal("Input.Rejected", warning);
         Assert.True(closeRaised);
         Assert.Equal(1, sstvSession.RequestCaptureDeviceCallCount);
     }
@@ -2754,8 +2788,16 @@ public sealed class OptionsWindowViewModelTests
         vm.RequestClose += () => closeRaised = true;
         vm.SwrCutoffEnabled = true;
 
+        string? warning = null;
+        vm.InputWarningRequested += message =>
+        {
+            Assert.False(closeRaised);
+            warning = message;
+            return Task.CompletedTask;
+        };
         await vm.SaveCommand.ExecuteAsync(null);
 
+        Assert.Equal("Input.Failed", warning);
         Assert.True(closeRaised);
         Assert.True(radioSession.SafetySpec.SwrCutoffEnabled);
     }

@@ -162,6 +162,7 @@
                         <ComboBox Grid.Column="1" Classes="Industry IndustryInput" HorizontalAlignment="Stretch"
                                   ItemsSource="{Binding DrmProfileOptions}" SelectedIndex="{Binding DrmProfileIndex}" />
                     </Grid>
+                    <TextBlock Classes="IndustryRowValue" TextWrapping="Wrap" Text="{Binding DrmProfileGuide}" />
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                         <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate Panes.TxControls.Drm.Size}" />
                         <ComboBox Grid.Column="1" Classes="Industry IndustryInput" HorizontalAlignment="Stretch"
@@ -178,6 +179,7 @@
                                 TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" />
                         <TextBlock Grid.Column="2" Classes="IndustryRowValue" Text="{Binding DrmTargetKbText}" VerticalAlignment="Center" />
                     </Grid></Border>
+                    <TextBlock Classes="IndustryRowValue" TextWrapping="Wrap" Text="{loc:Translate Panes.TxControls.Drm.SizeGuide}" />
                     <StackPanel Classes="Industry IndustryRows">
                         <Border Classes="IndustryRow"><Grid ColumnDefinitions="Auto,*">
                             <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Panes.TxControls.Drm.Estimated}" />

@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:ScanlineStudio.UI.Localization"
+        xmlns:vm="using:ScanlineStudio.UI.ViewModels"
+        xmlns:app="using:ScanlineStudio.Application"
+        x:Class="ScanlineStudio.UI.Views.ScoreboardWindow" x:DataType="vm:ScoreboardViewModel"
+        Title="{loc:Translate Scoreboard.Title}" Width="710" Height="490" MinWidth="580" MinHeight="410"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource IndustryBg}">
+    <Grid Classes="Industry" Margin="14" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,*" RowSpacing="8">
+        <WrapPanel ItemSpacing="8" LineSpacing="4">
+            <Button x:Name="ChooseScoreboard" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
+                    Command="{Binding ChooseCommand}" Content="{loc:Translate Scoreboard.Open}" />
+            <Button x:Name="RefreshScoreboard" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                    Command="{Binding RefreshCommand}" Content="{loc:Translate Panes.Logbook.Refresh}" />
+            <TextBlock Classes="IndustryRowLabel" Text="{Binding LastUpdate}" VerticalAlignment="Center" />
+        </WrapPanel>
+        <TextBlock Grid.Row="1" Classes="IndustryRowLabel" Text="{loc:Translate Scoreboard.Help}" TextWrapping="Wrap" />
+        <TextBlock Grid.Row="2" Classes="IndustryRowValue" Text="{Binding FilePath}" ToolTip.Tip="{Binding FilePath}"
+                   TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" />
+        <TextBlock Grid.Row="3" Classes="IndustryRowLabel" Text="{Binding Warning}" TextWrapping="Wrap"
+                   Foreground="{DynamicResource IndustryDanger}" IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Grid Grid.Row="4" ColumnDefinitions="Auto,160,*" ColumnSpacing="8">
+            <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate Options.Tx.Callsign}" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding Callsign}" MaxLength="32"
+                     AutomationProperties.Name="{loc:Translate Options.Tx.Callsign}" />
+            <TextBlock Grid.Column="2" Classes="IndustryRowValue" Text="{Binding MyStanding}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </Grid>
+        <Separator Grid.Row="5" />
+        <Grid Grid.Row="6" ColumnDefinitions="90,*,120,160" Margin="8,0,20,0">
+            <TextBlock Classes="IndustryGbTitle" Text="{loc:Translate Scoreboard.Rank}" />
+            <TextBlock Grid.Column="1" Classes="IndustryGbTitle" Text="{loc:Translate Panes.RxFrameMeta.Callsign}" />
+            <TextBlock Grid.Column="2" Classes="IndustryGbTitle" Text="{loc:Translate Scoreboard.Score}" />
+            <TextBlock Grid.Column="3" Classes="IndustryGbTitle" Text="{loc:Translate Scoreboard.Rate}" TextWrapping="Wrap" />
+        </Grid>
+        <ListBox Grid.Row="7" ItemsSource="{Binding Rows}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="app:Standing">
+                    <Grid ColumnDefinitions="90,*,120,160">
+                        <TextBlock Text="{Binding Rank}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Callsign}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="2" Text="{Binding Score}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="3" Text="{Binding LastHour}" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</Window>

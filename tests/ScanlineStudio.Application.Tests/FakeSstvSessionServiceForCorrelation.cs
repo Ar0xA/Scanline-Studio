@@ -180,6 +180,7 @@ internal sealed class FakeSstvSessionServiceForCorrelation : ISstvSessionService
 
     public double ReceptionSnrDb => throw NotExercised();
 
+    public ScanlineStudio.Abstractions.Audio.AudioDeviceInfo? ActiveCaptureDevice => throw NotExercised();
     public double RawInputPeakLevel => throw NotExercised();
 
     public bool IsLevelOverdriven => throw NotExercised();

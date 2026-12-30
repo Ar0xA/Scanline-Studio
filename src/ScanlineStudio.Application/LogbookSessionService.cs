@@ -131,7 +131,7 @@ public sealed partial class LogbookSessionService : ILogbookSessionService
     /// first, not just a call site change here.</summary>
     public Task UpdateQsoAsync(QsoRecord record, CancellationToken ct = default) => _repository.UpdateAsync(record, ct);
 
-    public async Task ExportAdifFileAsync(string filePath, LogbookQuery query, CancellationToken ct = default)
+    public async Task<int> ExportAdifFileAsync(string filePath, LogbookQuery query, CancellationToken ct = default)
     {
         var records = await _repository.SearchAsync(query, ct).ConfigureAwait(false);
 
@@ -155,6 +155,7 @@ public sealed partial class LogbookSessionService : ILogbookSessionService
             ct.ThrowIfCancellationRequested();
             File.Move(temporaryPath, filePath, overwrite: true);
             Log.AdifExported(_logger, filePath, records.Count);
+            return records.Count;
         }
         finally
         {

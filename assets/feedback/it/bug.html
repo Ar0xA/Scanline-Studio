@@ -25,7 +25,7 @@
     <label for="summary" class="req">Riepilogo breve</label>
     <input type="text" id="summary" name="summary" maxlength="150" required placeholder="Ad esempio: l'immagine Robot 36 viene spostata a destra">
 
-    <label for="area" class="req">Quale parte della domanda?</label>
+    <label for="area" class="req">In quale parte dell’applicazione si è verificato l’errore?</label>
     <select id="area" name="area" required>
       <option value="">Seleziona…</option>
       <option value="Receive / decode">Ricevi / decodifica</option>
@@ -42,25 +42,25 @@
     <label for="mode">Modalità SSTV <span class="hint">(se è importante)</span></label>
     <input type="text" id="mode" name="sstv_mode" maxlength="60" placeholder="Ad esempio: Scottie 1, PD120">
 
-    <label for="steps" class="req">Che cosa hai fatto? <span class="hint">Passi per farlo accadere di nuovo</span></label>
+    <label for="steps" class="req">Che cosa hai fatto? <span class="hint">Indica i passaggi per riprodurre il problema.</span></label>
     <textarea id="steps" name="steps" maxlength="4000" required placeholder="1. …
 2. …
 3. …"></textarea>
 
-    <label for="expected">Cosa ti aspettavi di succedere?</label>
+    <label for="expected">Che cosa ti aspettavi che accadesse?</label>
     <textarea id="expected" name="expected" maxlength="2000"></textarea>
 
-    <label for="actual" class="req">Cos'e' successo invece?</label>
+    <label for="actual" class="req">Che cosa è successo invece?</label>
     <textarea id="actual" name="actual" maxlength="4000" required></textarea>
 
     <fieldset>
-      <legend>Quante volte succede?</legend>
-      <label><input type="radio" name="frequency" value="Every time"> Ogni volta</label>
-      <label><input type="radio" name="frequency" value="Sometimes"> A volte.</label>
-      <label><input type="radio" name="frequency" value="Once"> Una volta</label>
+      <legend>Con quale frequenza succede?</legend>
+      <label><input type="radio" name="frequency" value="Every time"> Sempre</label>
+      <label><input type="radio" name="frequency" value="Sometimes"> A volte</label>
+      <label><input type="radio" name="frequency" value="Once"> Una volta sola</label>
     </fieldset>
 
-    <label for="log">Estratto di registro <span class="hint">(opzionale — Aiuto → Aprire il registro delle applicazioni. Rivedere prima: può contenere percorsi, nominativi e nomi host.)</span></label>
+    <label for="log">Estratto del registro <span class="hint">(facoltativo). Aiuto → Apri registro dell’applicazione. Controlla prima dell’invio perché può contenere percorsi, nominativi e nomi dei computer.</span></label>
     <textarea id="log" name="log_excerpt" class="log" maxlength="8000"></textarea>
 
     <label for="other">Qualcos'altro?</label>
@@ -76,8 +76,8 @@
     </div>
 
     <dl class="details">
-      <dt>Inviato a</dt><dd>web3forms.com, che inoltra il tuo rapporto allo sviluppatore Scanline Studio via e-mail. È richiesta una connessione internet.</dd>
-      <dt>Inviato anche</dt><dd>Versione app {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
+      <dt>Destinatario</dt><dd>web3forms.com, che inoltra il tuo rapporto allo sviluppatore Scanline Studio via e-mail. È richiesta una connessione internet.</dd>
+      <dt>Altri dati inviati</dt><dd>Versione app {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
     </dl>
 
     <button type="submit" id="submit">Invia rapporto</button><span id="result" role="status" data-sending="Invio…" data-ok="Grazie — la sua relazione è stata inviata." data-error="Invio fallito:" data-offline="Non poteva raggiungere web3forms.com. Controlla la tua connessione internet e riprova."></span>

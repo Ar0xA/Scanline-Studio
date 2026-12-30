@@ -160,6 +160,30 @@ public sealed class SqliteLogbookRepositoryTests
     }
 
     [Fact]
+    public async Task SearchAsync_FindsAnOlderContactByExactCallAndUtcDay()
+    {
+        var dbPath = TempDbPath();
+        try
+        {
+            var repository = new SqliteLogbookRepository(NullLogger<SqliteLogbookRepository>.Instance, dbPath);
+            var day = new DateTimeOffset(2025, 5, 12, 0, 0, 0, TimeSpan.Zero);
+            var wanted = new QsoRecord("wanted", "DL1ABC", day.AddHours(18), null, null, null, null,
+                null, null, null, null, null, null, null, null, false, false);
+            await repository.AddAsync(wanted);
+            await repository.AddAsync(wanted with { Id = "other", Callsign = "DL1ABC/P" });
+            await repository.AddAsync(wanted with { Id = "later", StartUtc = day.AddDays(1) });
+            await repository.AddAsync(wanted with { Id = "earlier", StartUtc = day.AddMinutes(-1) });
+
+            var rows = await repository.SearchAsync(new LogbookQuery("dl1abc", day, day.AddDays(1).AddTicks(-1)));
+            Assert.Equal("wanted", Assert.Single(rows).Id);
+        }
+        finally
+        {
+            DeleteDb(dbPath);
+        }
+    }
+
+    [Fact]
     public async Task SearchAsync_FiltersByDateRange()
     {
         var dbPath = TempDbPath();

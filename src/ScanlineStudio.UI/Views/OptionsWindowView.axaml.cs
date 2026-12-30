@@ -24,13 +24,17 @@ public partial class OptionsWindowView : Window
                 };
                 // See OptionsWindowViewModel.SampleRateChangeDeferredWarningRequested's own doc
                 // comment -- same await-before-close shape as RestartRequiredWarningRequested above.
-                vm.SampleRateChangeDeferredWarningRequested += async () =>
+                vm.SampleRateChangeDeferredWarningRequested += () => ShowAudioWarningAsync(
+                    vm.SampleRateWarningTitle, vm.SampleRateWarningMessage);
+                vm.InputWarningRequested += message => ShowAudioWarningAsync(vm.InputWarningTitle, message);
+                async Task ShowAudioWarningAsync(string title, string message)
                 {
-                    var dialogVm = new SampleRateChangeDeferredDialogViewModel();
+                    if (!IsVisible) return;
+                    var dialogVm = new SampleRateChangeDeferredDialogViewModel(title, message);
                     var dialog = new SampleRateChangeDeferredDialogView { DataContext = dialogVm };
                     if (vm.IsKeyingTestActive) vm.StopKeyingTestCommand.Execute(null);
                     await dialog.ShowDialog(this);
-                };
+                }
                 // See OptionsWindowViewModel.HamlibLibraryReloadFailedWarningRequested's own doc
                 // comment -- same await-before-close shape as the two dialogs above, but this one's
                 // message carries a real per-attempt failure detail (HamlibLibraryReloadFailedMessage),

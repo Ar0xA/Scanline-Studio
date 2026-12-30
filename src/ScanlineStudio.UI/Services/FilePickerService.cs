@@ -23,6 +23,14 @@ public sealed partial class FilePickerService : IFilePickerService
         _localization = localization;
     }
 
+    private FilePickerFileType LocalizedFilter(FilePickerFileType source, string key) =>
+        new(_localization.GetString(key))
+        {
+            Patterns = source.Patterns,
+            MimeTypes = source.MimeTypes,
+            AppleUniformTypeIdentifiers = source.AppleUniformTypeIdentifiers,
+        };
+
     // A native picker cannot host our Stop command. Keep the owner enabled.
     private bool PickerBlocked(Window owner)
     {
@@ -67,7 +75,7 @@ public sealed partial class FilePickerService : IFilePickerService
         var files = await mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             AllowMultiple = multiple,
-            FileTypeFilter = [FilePickerFileTypes.ImageAll],
+            FileTypeFilter = [LocalizedFilter(FilePickerFileTypes.ImageAll, "FilePicker.Images")],
         });
         return files.Select(f => f.TryGetLocalPath()).OfType<string>().Distinct(StringComparer.Ordinal).ToArray();
     }
@@ -126,12 +134,20 @@ public sealed partial class FilePickerService : IFilePickerService
         }
     }
 
-    private static readonly FilePickerFileType AdifFileType = new("ADIF log files")
+    private FilePickerFileType AdifFileType => new(_localization.GetString("FilePicker.Adif"))
     {
         Patterns = ["*.adi", "*.adif"],
     };
 
-    public async Task<string?> PickAdifFileAsync()
+    public Task<string?> PickScoreboardFileAsync() =>
+        PickLogFileAsync(new FilePickerFileType(_localization.GetString("Scoreboard.Title")) { Patterns = ["*.csv", "*.CSV"] });
+
+    public Task<string?> PickAdifFileAsync() => PickLogFileAsync(AdifFileType);
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Opening log file picker")]
+    private static partial void OpeningLogFilePicker(ILogger logger);
+
+    private async Task<string?> PickLogFileAsync(FilePickerFileType fileType)
     {
         if (Avalonia.Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: { } mainWindow })
         {
@@ -141,10 +157,11 @@ public sealed partial class FilePickerService : IFilePickerService
 
         if (PickerBlocked(mainWindow)) return null;
 
+        OpeningLogFilePicker(_logger);
         var files = await mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             AllowMultiple = false,
-            FileTypeFilter = [AdifFileType],
+            FileTypeFilter = [fileType],
         });
 
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
@@ -170,7 +187,7 @@ public sealed partial class FilePickerService : IFilePickerService
         return file?.TryGetLocalPath();
     }
 
-    private static readonly FilePickerFileType WavFileType = new("WAV audio files")
+    private FilePickerFileType WavFileType => new(_localization.GetString("FilePicker.Audio"))
     {
         Patterns = ["*.wav"],
     };
@@ -214,16 +231,13 @@ public sealed partial class FilePickerService : IFilePickerService
         return file?.TryGetLocalPath();
     }
 
-    // Public (not private): code-review finding -- ResolveDestination below needs to reference the
-    // EXACT SAME instances a real picker would echo back via SelectedFileType, and tests need to
-    // construct that same realistic scenario without needing Application.Current/MainWindow (which
-    // ResolveDestination itself deliberately doesn't touch).
-    public static readonly FilePickerFileType PngFileType = new("PNG image")
+    // Build filters when opening the dialog so language changes take effect immediately.
+    public FilePickerFileType PngFileType => new(_localization.GetString("FilePicker.Png"))
     {
         Patterns = ["*.png"],
     };
 
-    public static readonly FilePickerFileType JpegFileType = new("JPEG image")
+    public FilePickerFileType JpegFileType => new(_localization.GetString("FilePicker.Jpeg"))
     {
         Patterns = ["*.jpg", "*.jpeg"],
     };
@@ -304,33 +318,17 @@ public sealed partial class FilePickerService : IFilePickerService
     /// `export-frame-jpeg-quality.md`'s own verification log) that a plain
     /// <c>SaveFilePickerAsync</c>'s returned path does NOT get its extension rewritten when the
     /// user switches the type dropdown -- <paramref name="path"/> alone is not trustworthy.
-    /// <b>Reference-equality comparison</b> (<paramref name="selectedType"/> against
-    /// <see cref="PngFileType"/>/<see cref="JpegFileType"/>, not a value/pattern comparison --
-    /// <see cref="FilePickerFileType"/> declares no <c>Equals</c>/<c>==</c> override) relies on
-    /// each platform backend echoing back the SAME instance passed into <c>FileTypeChoices</c>;
-    /// confirmed true on Linux/GTK, NOT independently verified on Windows/macOS. Falls back to
-    /// sniffing <paramref name="path"/>'s own extension only if <paramref name="selectedType"/> is
-    /// null (documented case, "or null if not supported") OR — on an unverified platform where the
-    /// echoed-back instance turns out not to be reference-equal — always, silently taking the
-    /// sniff path instead of throwing; bounded blast radius either way, since Win32's own
-    /// documented behavior is to rewrite the path's extension itself, which the sniff path already
-    /// handles correctly.</summary>
+    /// Identify the selected format by its extension filters, independent of the localized
+    /// caption and object identity. Unknown or absent filters fall back to the file name.</summary>
     public static (string Path, ImageExportFormat Format) ResolveDestination(string path, FilePickerFileType? selectedType)
     {
-        ImageExportFormat format;
-        if (selectedType == JpegFileType)
+        var format = selectedType?.Patterns switch
         {
-            format = ImageExportFormat.Jpeg;
-        }
-        else if (selectedType == PngFileType)
-        {
-            format = ImageExportFormat.Png;
-        }
-        else
-        {
-            var sniffedExtension = Path.GetExtension(path).ToLowerInvariant();
-            format = sniffedExtension is ".jpg" or ".jpeg" ? ImageExportFormat.Jpeg : ImageExportFormat.Png;
-        }
+            ["*.jpg", "*.jpeg"] => ImageExportFormat.Jpeg,
+            ["*.png"] => ImageExportFormat.Png,
+            _ => Path.GetExtension(path).ToLowerInvariant() is ".jpg" or ".jpeg"
+                ? ImageExportFormat.Jpeg : ImageExportFormat.Png,
+        };
 
         var desiredExtension = format == ImageExportFormat.Jpeg ? ".jpg" : ".png";
         var currentExtension = Path.GetExtension(path);
@@ -346,7 +344,7 @@ public sealed partial class FilePickerService : IFilePickerService
     // FilePickerFileTypes.All escape hatch is always offered alongside this -- an unusual install
     // layout (a renamed file, a non-standard extension) must never leave the user stuck unable to
     // pick anything (auditor plan-review finding).
-    private static readonly FilePickerFileType HamlibLibraryFileType = new("Hamlib library files")
+    private FilePickerFileType HamlibLibraryFileType => new(_localization.GetString("FilePicker.Hamlib"))
     {
         Patterns = ["*.dll", "*.dylib", "*.so", "*.so.*"],
     };
@@ -364,7 +362,7 @@ public sealed partial class FilePickerService : IFilePickerService
         var files = await mainWindow.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             AllowMultiple = false,
-            FileTypeFilter = [HamlibLibraryFileType, FilePickerFileTypes.All],
+            FileTypeFilter = [HamlibLibraryFileType, LocalizedFilter(FilePickerFileTypes.All, "FilePicker.All")],
         });
 
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
@@ -381,7 +379,7 @@ public sealed partial class FilePickerService : IFilePickerService
     // Code-review finding: BOTH cases explicitly listed, not relying on FilePickerFileTypes.All's
     // removal being covered by case-insensitivity -- GTK/portal glob filters on Linux are
     // case-sensitive, and legacy's own convention (a Windows-produced file) is uppercase ".MMV".
-    private static readonly FilePickerFileType MmvSoundFileType = new("MMV sound files")
+    private FilePickerFileType MmvSoundFileType => new(_localization.GetString("FilePicker.Sound"))
     {
         Patterns = ["*.mmv", "*.MMV"],
     };
@@ -405,7 +403,7 @@ public sealed partial class FilePickerService : IFilePickerService
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
 
-    private static readonly FilePickerFileType TemplateBundleFileType = new("Scanline Studio template bundles")
+    private FilePickerFileType TemplateBundleFileType => new(_localization.GetString("FilePicker.Bundles"))
     {
         Patterns = ["*.sstemplate"],
     };
@@ -452,7 +450,7 @@ public sealed partial class FilePickerService : IFilePickerService
     // .mti is a UI filter/default-extension convention only, not a structural distinction from .mtm
     // (docs/mtm-binary-format.md's own confirmed finding, against Main.cpp's file-picker setup) --
     // one file type accepting both, matching what a real legacy install's Save dialog itself allowed.
-    private static readonly FilePickerFileType LegacyMtmTemplateFileType = new("Legacy YONIQ/MMSSTV templates")
+    private FilePickerFileType LegacyMtmTemplateFileType => new(_localization.GetString("FilePicker.Legacy"))
     {
         Patterns = ["*.mtm", "*.mti"],
     };

@@ -1,3 +1,4 @@
+using ScanlineStudio.Abstractions.Audio;
 using ScanlineStudio.Abstractions.Cw;
 using ScanlineStudio.Abstractions.Drm;
 using ScanlineStudio.Abstractions.Imaging;
@@ -51,6 +52,10 @@ public interface ISstvSessionService : IAsyncDisposable
     /// auto-start silently failed (no audio device) or <see cref="TransmitAsync"/> is transiently
     /// pausing capture for the duration of a transmission.</summary>
     bool IsReceiving { get; }
+
+    /// <summary>Input opened for the current capture, including default fallback, or null while
+    /// stopped. A point-in-time UI reading independent of saved preferences and peak samples.</summary>
+    AudioDeviceInfo? ActiveCaptureDevice { get; }
 
     /// <summary>Configurations-preset backlog, Phase 3 (2026-08-28) -- whether a transmission is
     /// genuinely in flight right now (PTT keyed via <see cref="TransmitAsync"/>/<see cref="TuneAsync"/>,

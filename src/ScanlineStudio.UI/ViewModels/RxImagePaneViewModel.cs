@@ -321,7 +321,14 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     private string? _frameMetadataErrorMessage;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FrameHeading))]
     private Bitmap? _image;
+
+    // Stopping capture can retain the final decoder lock. A WAV replay also runs with RX off.
+    private bool DecoderStopped => !CaptureActive && !IsRedecoding;
+
+    public string FrameHeading => _localization.GetString(Image is not null && (DecoderStopped || SyncSource == SstvSyncSource.Idle)
+        ? "Input.Last" : "Panes.RxImage.CardHeader");
 
     // T0-11 (production_audit.md): 2 recycled buffers instead of a fresh WriteableBitmap on every
     // coalesced decode update -- see WriteableBitmapPool's own doc comment. IDisposable is added
@@ -372,26 +379,15 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     [NotifyPropertyChangedFor(nameof(StartedDisplay))]
     private DateTimeOffset? _startedAt;
 
-    /// <summary>The RX capture device's display name -- what
-    /// <see cref="ISstvSessionService.StartReceivingAsync"/> would actually resolve and use right
-    /// now, including a fallback to the backend-reported default device when nothing is explicitly
-    /// configured (spec/18-path-to-1.0.md Critical item 1 / item 8; see
-    /// <see cref="ISstvSessionService.GetConfiguredCaptureDeviceNameAsync"/>'s own doc comment for
-    /// the full "what WOULD be resolved, not necessarily currently in-flight" caveat) -- backs
-    /// mock2's Receive tab "Device" field, exact mirror of
-    /// <c>TxControlsPaneViewModel.OutputDeviceName</c>'s own pattern. <see langword="null"/> until
-    /// the best-effort initial load below completes, or if a configured device is no longer
-    /// present, or (now the rare case) nothing is configured AND the backend reports no default
-    /// either. Loaded once at construction, not re-fetched on a live settings change while this
-    /// pane stays open -- same convention as the TX-side property. TX-side
-    /// <c>TxControlsPaneViewModel.OutputDeviceName</c> now has the exact same
-    /// <c>OutputDeviceNameDisplay</c> wrapper and is genuinely wired to `TxControlsPaneView.axaml`
-    /// (fixed 2026-08-11, was a stale gap noted here before that).</summary>
+    /// <summary>Configured fallback for the input chain while idle. Reloaded after the settings
+    /// dialog or a configuration change. While running, the opened device takes precedence.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CaptureDeviceNameDisplay))]
     private string? _captureDeviceName;
 
-    public string CaptureDeviceNameDisplay => CaptureDeviceName ?? "—";
+    public ReceiveInputViewModel Input { get; }
+
+    public string CaptureDeviceNameDisplay => Input.DeviceName ?? CaptureDeviceName ?? "—";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SlantPpmDisplay))]
@@ -405,12 +401,17 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     /// before this pane's first poll tick).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SyncSourceDisplay))]
+    [NotifyPropertyChangedFor(nameof(CanAbortPicture))]
+    [NotifyPropertyChangedFor(nameof(FrameHeading))]
     private SstvSyncSource _syncSource;
+
+    public bool CanAbortPicture => CaptureActive && SyncSource != SstvSyncSource.Idle;
 
     /// <summary>Sync &amp; Slant card's "Source" row. Localized so a future locale can phrase these
     /// 3 states in whatever way reads naturally, not hardcoded English.</summary>
     public string SyncSourceDisplay => SyncSource switch
     {
+        _ when DecoderStopped => _localization.GetString("RadioStatus.ReceivingMuted"),
         SstvSyncSource.Locked => _localization.GetString("Panes.RxSync.SourceValue.Locked"),
         SstvSyncSource.AvtTraining => _localization.GetString("Panes.RxSync.SourceValue.AvtTraining"),
         _ => _localization.GetString("Panes.RxSync.SourceValue.Idle"),
@@ -506,8 +507,8 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     /// directly and raises this event via <see cref="IReceivedImageBuffer.NotifySaved"/>, rather than
     /// going through <see cref="IReceivedImageBuffer.SaveAsync"/> itself, since an async read of
     /// <see cref="IReceivedImageBuffer.Current"/> would race a <c>DecodeRestarted</c> that can blank
-    /// it) and this pane's own manual <see cref="SaveFrameAsync"/> (which DOES go through
-    /// <see cref="IReceivedImageBuffer.SaveAsync"/>) -- whichever one most recently finished is what
+    /// it) and this pane's manual <see cref="SaveFrameAsync"/> via
+    /// <see cref="IReceivedImageBuffer.CaptureForExport"/>. Whichever one most recently finished is what
     /// this row reflects. Reset to <see langword="null"/> on every fresh
     /// <see cref="OnModeDetected"/> (a new/restarted decode has no saved file yet), same lifetime
     /// rule as <see cref="StartedAt"/>. An abandoned/partial image's own save (which
@@ -786,6 +787,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         _receivedImage = sstvSession.ReceivedImage;
         _sstvSession = sstvSession;
         _localization = localization;
+        Input = new ReceiveInputViewModel(localization);
         _logbookSession = logbookSession;
         _filePickerService = filePickerService;
         _historyStore = historyStore;
@@ -840,7 +842,9 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         sstvSession.ReconfigurationRejected += OnReconfigurationRejected;
 
         _telemetryTimer = new DispatcherTimer(TelemetryPollInterval, DispatcherPriority.Background, Dispatcher.UIThread, (_, _) => PollTelemetry());
+        CaptureActive = _sstvSession.IsReceiving;
         CanUseModeButtons = CanSelectMode();
+        Input.Poll(_sstvSession, _sstvSession.SignalPeakLevel);
         _telemetryTimer.Start();
 
         BuildQuickModeSlots(QuickModeGridDefaults.Ids);
@@ -871,6 +875,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     /// fix), so no extra defensive capture/restore is needed around the two list rebuilds below.</summary>
     private void OnCultureChanged()
     {
+        Input.RefreshLanguage();
         // Reassign BEFORE the blanket refresh, not after: these two are plain properties (not
         // [ObservableProperty]-backed), so nothing signals a bound ItemsSource to re-read them
         // except OnPropertyChanged(string.Empty) itself -- calling it first would have every
@@ -1420,10 +1425,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void RequestCorrectSlant() => _sstvSession.RequestCorrectSlant();
 
-    /// <summary>Backs the Receive tab's own Abort button. Mirrors <see cref="QuickSelectMode"/>'s
-    /// own body-level <see cref="ISstvSessionService.IsReceiving"/> check rather than a
-    /// view-layer <c>CanExecute</c> binding, for the same reason: this pane doesn't track
-    /// <see cref="ISstvSessionService.IsReceiving"/> reactively.</summary>
+    // The view tracks live lock and AVT training. Check capture again at click time.
     [RelayCommand]
     private void Abort()
     {
@@ -1684,6 +1686,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     /// interval.</summary>
     public void PollTelemetry()
     {
+        CaptureActive = _sstvSession.IsReceiving;
         CanUseModeButtons = CanSelectMode();
         RestartTarget = CanUseModeButtons && !IsAutoDetectPaused ? _sstvSession.ActiveReceiveMode : null;
         SlantPpm = _sstvSession.SlantPpm;
@@ -1693,6 +1696,9 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         IsLevelOverdriven = _sstvSession.IsLevelOverdriven;
         BufferedSampleCount = _sstvSession.BufferedSampleCount;
         SignalPeakLevel = _sstvSession.SignalPeakLevel;
+        var previousInput = Input.DeviceName;
+        Input.Poll(_sstvSession, SignalPeakLevel);
+        if (previousInput != Input.DeviceName) OnPropertyChanged(nameof(CaptureDeviceNameDisplay));
         LiveSnrDb = _sstvSession.LiveSnrDb;
         CaptureOverrunCount = _sstvSession.CaptureOverrunCount;
         IsAudioAutoSaveActive = _sstvSession.IsAudioAutoSaveActive;
@@ -2147,9 +2153,8 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     /// <c>ReceiveHistoryRecorder</c>'s completed-image path now captures <c>Generation</c>
     /// synchronously, before that setup runs, and reports it through
     /// <see cref="IReceivedImageBuffer.NotifySaved"/> rather than <see cref="IReceivedImageBuffer.SaveAsync"/>
-    /// (a Tier B functional-audit fix -- see that method's own doc comment). The only remaining
-    /// <c>SaveAsync</c> caller is this pane's own manual <see cref="SaveFrameAsync"/>, which has no
-    /// comparable pre-save setup to leave a window in.</summary>
+    /// (a Tier B functional-audit fix). Manual <see cref="SaveFrameAsync"/> captures
+    /// the displayed pixels and their generation before opening the picker.</summary>
     private void OnSaved(string path, int generation)
     {
         // Correlation tracking for OnHistoryRecorded below -- deliberately NOT inside the file-size
@@ -2217,8 +2222,8 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     /// <see cref="OnSaved"/>'s own doc comment already established for this exact class.
     ///
     /// <b>Round-1 audit-noted edge cases (both accepted, same tolerance class as above, not
-    /// fixed)</b>: (1) <see cref="SaveFrameAsync"/> ALSO calls <see cref="IReceivedImageBuffer.SaveAsync"/>
-    /// (a manual save-as, not the auto-recorder) and so ALSO overwrites <see cref="_lastSavedPath"/>
+    /// fixed)</b>: (1) <see cref="SaveFrameAsync"/> also raises <see cref="IReceivedImageBuffer.Saved"/>
+    /// and so also overwrites <see cref="_lastSavedPath"/>
     /// -- a manual save landing in the narrow window between the recorder's own SaveAsync and
     /// RecordAsync calls would block correlation for that one frame the same way a mismatch does.
     /// (2) A <see cref="ISstvSessionService.ModeDetected"/> fan-out reaching THIS pane before it
@@ -2444,7 +2449,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         });
     }
 
-    private async Task LoadCaptureDeviceNameAsync()
+    internal async Task LoadCaptureDeviceNameAsync()
     {
         try
         {
@@ -2717,6 +2722,13 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         IsSavingFrame = true;
         try
         {
+            var export = _receivedImage.CaptureForExport();
+            if (export is null)
+            {
+                SaveFrameErrorMessage = _localization.GetString("Workflow.WaitForPicture");
+                return;
+            }
+
             var suggestedFileName = $"{DateTime.Now:yyyyMMdd-HHmmss}_{DetectedMode?.Id ?? "rx"}.png";
             var picked = await _filePickerService.PickSaveImageFileAsync(suggestedFileName);
             if (picked is not { } destination)
@@ -2724,7 +2736,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
                 return;
             }
 
-            await _receivedImage.SaveAsync(destination.Path, ct);
+            await export(destination.Path, ct);
         }
         catch (Exception ex)
         {
@@ -2748,6 +2760,14 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     private string? _recordErrorMessage;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ToggleRecordingCommand))]
+    [NotifyPropertyChangedFor(nameof(CanAbortPicture))]
+    [NotifyPropertyChangedFor(nameof(SyncSourceDisplay))]
+    [NotifyPropertyChangedFor(nameof(FrameHeading))]
+    private bool _captureActive;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ToggleRecordingCommand))]
     [NotifyPropertyChangedFor(nameof(RecordButtonLabel))]
     private bool _isRecording;
 
@@ -2761,11 +2781,13 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     [NotifyCanExecuteChangedFor(nameof(ToggleRecordingCommand))]
     private bool _isTogglingRecording;
 
-    private bool CanToggleRecording() => !IsTogglingRecording;
+    private bool CanToggleRecording() => !IsTogglingRecording && (IsRecording || _sstvSession.IsReceiving);
 
     [RelayCommand(CanExecute = nameof(CanToggleRecording))]
     private async Task ToggleRecordingAsync()
     {
+        if (!CanToggleRecording()) return;
+        Log.RecordingRequested(_logger, IsRecording);
         RecordErrorMessage = null;
         IsTogglingRecording = true;
         try
@@ -2784,6 +2806,8 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
                 return;
             }
 
+            // Capture can stop while the native file chooser is open.
+            if (!_sstvSession.IsReceiving) return;
             await _sstvSession.StartRecordingAsync(picked);
             IsRecording = true;
         }
@@ -2795,6 +2819,7 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
         }
         finally
         {
+            CaptureActive = _sstvSession.IsReceiving;
             IsTogglingRecording = false;
         }
     }
@@ -2810,6 +2835,8 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RedecodeCommand))]
     [NotifyCanExecuteChangedFor(nameof(RedecodeFromPathCommand))]
+    [NotifyPropertyChangedFor(nameof(FrameHeading))]
+    [NotifyPropertyChangedFor(nameof(SyncSourceDisplay))]
     private bool _isRedecoding;
 
     private bool CanRedecode() => !IsRedecoding;
@@ -2952,6 +2979,9 @@ public sealed partial class RxImagePaneViewModel : ViewModelBase, IDisposable
 
         [LoggerMessage(Level = LogLevel.Warning, Message = "Manual SaveFrame failed")]
         public static partial void SaveFrameFailed(ILogger logger, Exception ex);
+
+        [LoggerMessage(Level = LogLevel.Debug, Message = "Audio recording command requested, stopping={Stopping}")]
+        public static partial void RecordingRequested(ILogger logger, bool stopping);
 
         [LoggerMessage(Level = LogLevel.Warning, Message = "Record toggle failed")]
         public static partial void RecordToggleFailed(ILogger logger, Exception ex);

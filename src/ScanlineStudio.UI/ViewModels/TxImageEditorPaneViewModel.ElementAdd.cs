@@ -22,8 +22,14 @@ namespace ScanlineStudio.UI.ViewModels;
 public sealed partial class TxImageEditorPaneViewModel
 {
     [RelayCommand]
-    private void AddOverlayElement() =>
+    private void AddOverlayElement()
+    {
+        LogAddText(_logger);
         AddOverlayElementAt(CropRect.X + (CropRect.Width / 2), CropRect.Y + (CropRect.Height / 2), DefaultElementWidth, DefaultTextElementHeight);
+    }
+
+    [LoggerMessage(Level = LogLevel.Debug, Message = "Add text at the center of the card")]
+    private static partial void LogAddText(ILogger logger);
 
     /// <summary>TX workflow modernization plan, Phase 3a -- <see cref="AddOverlayElement"/> (the
     /// toolbar button's parameterless command) now delegates here with its own original

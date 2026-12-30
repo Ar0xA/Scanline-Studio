@@ -45,7 +45,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     public GuidedQsoPaneViewModel(ISstvSessionService session, IRadioSessionService radio, ISettingsStore settings, ITemplateStore templates, ITransmitImagePreparer preparer,
         IMacroTextResolver macros, ILocalizationService strings, ILogger logger,
         IImageFileLoader loader, Services.IFilePickerService picker, Func<IGuidedTransmission, Task<bool>> send,
-        TimeProvider? clock = null)
+        TimeProvider? clock = null, IGuidedPictureOcr? guidedOcr = null)
     {
         _clock = clock ?? TimeProvider.System;
         _radio = radio;
@@ -57,6 +57,8 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         _releaseUnconfirmed = _session.PttReleaseUnconfirmed;
         _callingMode = session.AvailableModes.Count > 0 ? session.AvailableModes[0] : null;
         Inbox = new(session, strings);
+        Inbox.PictureAdded += OnPictureAdded;
+        _ocr = guidedOcr;
         _settings = settings;
         _templates = templates;
         _preparer = preparer;
@@ -68,9 +70,11 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RetryPttReleaseCommand))]
+    [NotifyPropertyChangedFor(nameof(EditorEnabled))]
     private bool _busy;
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RetryPttReleaseCommand))]
+    [NotifyPropertyChangedFor(nameof(EditorEnabled))]
     private bool _releaseUnconfirmed;
 
     [ObservableProperty] private bool _recoveryFailed;
@@ -80,6 +84,8 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         if (!_disposed && _session.PttReleaseUnconfirmed)
         {
             ReleaseUnconfirmed = true;
+            Disarm();
+            Revoke();
             Refresh();
         }
     });
@@ -130,16 +136,21 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     public bool Idle => !Active && !InSetup;
     public bool ShowReplyId => InSetup || !Automatic && _exchange is { IsCaller: false, OurTurn: true };
     public bool NeedsReport => _exchange is { OurTurn: true, Turn: QsoTurn.Report or QsoTurn.ConfirmAndReport };
-    public bool CanFinish => !ReleaseUnconfirmed && Turn == QsoTurn.Final73;
+    public bool EditorEnabled => !Busy && !ReleaseUnconfirmed;
+    public string? LogHint => CanLog ? T("Unsaved") : Live && CanFinish ? T("NextLog") : null;
+    public string BackLabel => Live && !Completed ? T("EndQso") : T("Back");
+    public bool CanFinish => !ReplyConflict && !ReleaseUnconfirmed && Turn == QsoTurn.Final73;
     public bool Completed => Turn == QsoTurn.Complete;
     public bool CanAdvance => PracticeStep && _problem == null && (_exchange?.OurTurn == false || Outgoing != null);
-    public string? Problem => InSetup && _invalidSlot is { } turn && _problem != null
+    public string? Problem => ReleaseUnconfirmed ? null : ReplyConflict ? RecheckMessage : InSetup && _invalidSlot is { } turn && _problem != null
         ? $"{T(turn.ToString())} · {T(_problem)}" + (_problem == "IncompleteLayout" ? $" {RequiredFields(turn)}" : "")
         : _problem != null ? T(_problem) : InSetup && HasMissingSlot ? T("Missing") : null;
     public string? Contact => _exchange is { } q
         ? T(q.IsCaller ? "Caller" : "Responder", q.Station, q.Peer ?? "—") : null;
     public string Title => _exchange is not { } q ? T(InSetup ? "Setup" : "Start") :
-        Completed ? T(Live ? "ContactComplete" : "Complete") : T(q.OurTurn ? "MyTurn" : Reading ? "ReadTurn" : "TheirTurn", (int)q.Turn + 1, T(q.Turn.ToString()));
+        Completed ? T(Live ? "ContactComplete" : "Complete") :
+        PracticeStep && !q.OurTurn ? $"{(int)q.Turn + 1} / 5 · {ActionLabel} · {T(q.Turn.ToString())}" :
+        T(q.OurTurn ? "MyTurn" : Reading ? "ReadTurn" : "TheirTurn", (int)q.Turn + 1, T(q.Turn.ToString()));
     public string Reports => T("Reports", _exchange?.Sent ?? "—", _exchange?.Received ?? "—");
     public string ActionLabel => T(_exchange?.OurTurn == true ? "SimulateSend" : "SimulateReceive");
     public string? OutgoingText { get; private set; }
@@ -171,6 +182,24 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         InSetup = true;
     });
 
+    public string CqSlot => Slot(QsoTurn.Cq);
+    public string ReportSlot => Slot(QsoTurn.Report);
+    public string ConfirmSlot => Slot(QsoTurn.ConfirmAndReport);
+    public string CloseSlot => Slot(QsoTurn.ConfirmAndClose);
+    public string FinalSlot => Slot(QsoTurn.Final73);
+
+    private string Slot(QsoTurn turn)
+    {
+        var role = turn is QsoTurn.Report or QsoTurn.ConfirmAndClose ? "Answer" : "Call";
+        return $"{(int)turn + 1} · {T(role)}  /  {T(turn.ToString())}";
+    }
+
+    [RelayCommand]
+    private void CancelSetup()
+    {
+        if (InSetup) Reset();
+    }
+
     private bool HasMissingSlot => CqLayout == null || ReportLayout == null || ConfirmLayout == null ||
         CloseLayout == null || FinalLayout == null;
 
@@ -189,6 +218,7 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         {
             _problem = null;
             OnPropertyChanged(nameof(Problem));
+            OnPropertyChanged(nameof(FooterProblem));
         }
     }
 
@@ -405,11 +435,13 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void Finish()
     {
-        if (_disposed || Busy || !CanFinish || _exchange is not { Turn: QsoTurn.Final73 } q) return;
+        if (_disposed || Busy || !ReplyStillValid() || !CanFinish || _exchange is not { Turn: QsoTurn.Final73 } q) return;
         Action(_log, "Finish");
         Disarm();
         ConsumePicture();
         _exchange = q.Finish();
+        ClearReading();
+        SelectedPicture = null;
         Revoke();
         _rendered = null;
         Outgoing = null;
@@ -463,13 +495,20 @@ public sealed partial class GuidedQsoPaneViewModel : ViewModelBase, IDisposable
         finally
         {
             Busy = false;
-            if (!_disposed) Refresh();
+            if (!_disposed)
+            {
+                Refresh();
+                OpenPendingPicture();
+            }
         }
     }
 
     public void Dispose()
     {
         _disposed = true;
+        Inbox.PictureAdded -= OnPictureAdded;
+        SetPendingReply(null);
+        _pendingPicture = null;
         Disarm();
         ClearReading();
         _session.PttReleaseChanged -= OnPttReleaseChanged;

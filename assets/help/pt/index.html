@@ -87,9 +87,9 @@
         </a>
       </nav>
 
-      <article id="welcome" class="help-topic" data-help-topic data-category="Começar" data-keywords="about overview purpose sstv yoniq mmsstv cross platform user interface tabs Bem- vindo ao Scanline Studio">
+      <article id="welcome" class="help-topic" data-help-topic data-category="Começar" data-keywords="about overview purpose sstv yoniq mmsstv cross platform user interface tabs Bem-vindo ao Scanline Studio">
         <p class="topic-category">Começar</p>
-        <h2>Bem- vindo ao Scanline Studio</h2>
+        <h2>Bem-vindo ao Scanline Studio</h2>
         <p>
           Scanline Studio é uma aplicação multiplataforma amador-radio para receber, preparar, transmitir, organizar e registrar imagens analógicas SSTV. É uma reescrita ground-up de YONIQ, um garfo MMSSTV, com um áudio moderno, CAT, imagem e fluxo de trabalho livro de registro.
         </p>
@@ -112,9 +112,9 @@
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
-      <article id="requirements" class="help-topic" data-help-topic data-category="Começar" data-keywords="requirements hardware sound card interface radio transceiver cable audio operating system hamlib rigctld flrig Do que precisas?">
+      <article id="requirements" class="help-topic" data-help-topic data-category="Começar" data-keywords="requirements hardware sound card interface radio transceiver cable audio operating system hamlib rigctld flrig O que você precisa">
         <p class="topic-category">Começar</p>
-        <h2>Do que precisas?</h2>
+        <h2>O que você precisa</h2>
         <p>O estação exato varia, mas uma configuração típica no ar contém essas partes.</p>
         <ul>
           <li>Um computador Windows, Linux ou macOS com Scanline Studio instalado.</li>
@@ -124,7 +124,7 @@
           <li>Uma licença estação legal e privilégios operacionais para sua frequência, modo e localização.</li>
           <li>Opcional <a class="term" href="#glossary-cat">CAT</a>/<a class="term" href="#glossary-ptt">PTT</a> controlo através do Hamlib ligado, <code>rigctld</code>ou <code>flrig</code>.</li>
         </ul>
-        <div class="safety"><strong>Segurança RF.</strong> Teste com um carga fantasma quando prático. Comece com transmissão baixa, veja ALC e SWR no rádio, e siga o aterramento dos fabricantes de rádio e interface, isolamento e orientação do ciclo de serviço.</div>
+        <div class="safety"><strong>Segurança de RF.</strong> Sempre que possível, teste com uma carga fantasma. Comece com nível de áudio baixo e monitore o ALC e a ROE (SWR). Siga as orientações dos fabricantes sobre aterramento, isolamento e ciclo de trabalho.</div>
         <p>CAT é opcional. Com <strong>Nenhuma (sem controlo de rádio)</strong> selecionado, você ainda pode receber e gerar áudio TX, mas você deve sintonizar e teclar o rádio fora do Scanline Studio.</p>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
@@ -133,16 +133,16 @@
         <p class="topic-category">Começar</p>
         <h2>Configuração inicial</h2>
         <p>Escolha <strong>Ajuda → Assistente de configuração</strong> ou comece na primeira etapa de Recepção. Confira áudio, estação, controle CAT opcional e identificação. Avançar ou voltar mantém os dados. Finalize com <strong>Salvar</strong>. Conectar salva as mudanças imediatamente. O teste de PTT e o Tom de TX podem acionar o transmissor. Para conhecer os controles sem fazer alterações, abra <strong>Opções → Geral → Visitas guiadas</strong>.</p>
-        <p>Complete os passos de áudio e estação primeiro. Adicione o controle CAT somente se você quiser que o Scanline Studio leia e controle o rádio.</p>
+        <p>Configure primeiro o áudio e a estação. Ative o CAT apenas se quiser que o Scanline Studio leia os ajustes do rádio e o controle.</p>
 
         <ol class="steps">
-          <li>Abrir <strong>Opções</strong> do menu principal.</li>
-          <li>Ligado <strong>Áudio</strong>, escolha o dispositivo de captura conectado ao áudio RX e o dispositivo de reprodução conectado ao áudio TX.</li>
-          <li>Deixe a taxa de amostragem em seu padrão, a menos que você tenha um requisito específico de taxa DSP. Uma correção medida do relógio de som da transmissão pertence em <strong>Deslocamento do relógio TX</strong>, não a taxa de amostragem. Escolha a fonte correta de captura estéreo se sua interface expõe dois canais.</li>
-          <li>Ligado <strong>Estação</strong>, digite seu indicativo, nome e quadrado da grade Maidenhead. Estes valores alimentam modelos e registros de log.</li>
-          <li>Ligado <strong>Geral</strong>, escolha o seu idioma e reveja os locais de armazenamento.</li>
-          <li>Se você usar CAT, configure e teste-o em <strong>Rádio / CAT</strong>. Veja <a href="#radio-cat">Configuração de rádio e CAT</a>.</li>
-          <li>Seleccionar <strong>Salvar</strong>.</li>
+          <li>Abra <strong>Opções</strong> no menu principal.</li>
+          <li>Em <strong>Áudio</strong>, selecione a entrada conectada ao receptor (RX) e a saída conectada ao transmissor (TX).</li>
+          <li>Mantenha a taxa de amostragem padrão, salvo se o DSP exigir outra. Informe a correção medida em <strong>Correção do relógio TX</strong>. Se a entrada for estéreo, confira o canal selecionado.</li>
+          <li>Em <strong>Estação</strong>, informe seu indicativo, nome e localizador Maidenhead para os modelos e o livro de registros.</li>
+          <li>Em <strong>Geral</strong>, escolha o idioma e confira as pastas de armazenamento.</li>
+          <li>Se usar CAT, configure e teste em <strong>Rádio / CAT</strong>. Veja <a href="#radio-cat">Configuração de rádio e CAT</a>.</li>
+          <li>Selecione <strong>Salvar</strong>.</li>
         </ol>
 
         <div class="tip"><strong>Mantenha o primeiro teste simples.</strong> Verifique receber áudio e decodificar antes de adicionar PTT automático, QRZ.com, encaminhamento ou avançadas alterações DSP. Isto torna as falhas muito mais fáceis de isolar.</div>
@@ -155,10 +155,10 @@
               <tr><td>Geral</td><td><a href="#general-storage-options">Opções gerais e de armazenamento</a></td></tr>
               <tr><td>Aparência</td><td><a href="#appearance-options">Opções de aparência</a></td></tr>
               <tr><td>Áudio</td><td><a href="#audio-options">Configuração do áudio</a></td></tr>
-              <tr><td>Rádio / CAT</td><td><a href="#radio-cat">Configuração de rádio e CAT</a>, <a href="#radio-tune-safety">Segurança dos tunes e TX</a></td></tr>
-              <tr><td>Estação</td><td><a href="#station-options">Opções do Estação</a></td></tr>
+              <tr><td>Rádio / CAT</td><td><a href="#radio-cat">Configuração de rádio e CAT</a>, <a href="#radio-tune-safety">Tom de teste e segurança na transmissão</a></td></tr>
+              <tr><td>Estação</td><td><a href="#station-options">Opções da estação</a></td></tr>
               <tr><td>Decodificação</td><td><a href="#decode-options">Opções de decodificação</a></td></tr>
-              <tr><td>Identificação</td><td><a href="#identification">Identificação Estação</a></td></tr>
+              <tr><td>Identificação</td><td><a href="#identification">Identificação da estação</a></td></tr>
               <tr><td>Avançado</td><td><a href="#troubleshooting">Resolução de Problemas</a> referencia as configurações mais prováveis de importar aqui.</td></tr>
               <tr><td>QRZ.com</td><td><a href="#qrz-forwarding">Pesquisa QRZ.com e encaminhamento UDP</a></td></tr>
               <tr><td>Encaminhamento</td><td><a href="#qrz-forwarding">Pesquisa QRZ.com e encaminhamento UDP</a></td></tr>
@@ -196,7 +196,7 @@
           <li><strong>Favoritos</strong> Recordar uma frequência, modo e filtro armazenados largura de banda em uma ação. Utilização <strong>Armazenar atual</strong> ou <strong>Editar lista…</strong> para gerenciá-los. Veja <a href="#radio-cat">Controle de rádio e CAT</a> para como a parte largura de banda se comporta.</li>
           <li><strong>Frequências de chamada</strong> (a) <strong>▾</strong> botão à direita da frequência) lista popular SSTV e HamDRM chamando frequências por banda. Escolher um sintoniza o rádio e define seu modo e largura do filtro. Veja <a href="#radio-cat">Controle de rádio e CAT</a>.</li>
           <li><strong>Nível RX</strong> mostra o nível de captura ao vivo. Evite uma leitura permanentemente baixa e evitar o recorte vermelho.</li>
-          <li><strong>Pwr</strong> é o ganho de reprodução TX da aplicação. Não é o volume do dispositivo do sistema operacional, e não a configuração de energia RF do rádio. Mantém um nível separado para SSTV e para HamDRM : o rótulo (<strong>Pwr · SSTV</strong> ou <strong>Pwr · HamDRM</strong>) segue o modo selecionado na aba Transmit e mostra qual nível você está definindo.</li>
+          <li><strong>Pwr</strong> ajusta o nível de áudio de transmissão no aplicativo, independentemente do volume do sistema e da potência de RF do rádio. O modo escolhido na aba <strong>Transmissão</strong> determina qual nível será ajustado, <strong>Pwr · SSTV</strong> ou <strong>Pwr · HamDRM</strong>.</li>
           <li><strong>Iniciar RX</strong> e <strong>Parar RX</strong> controlar a captura de áudio. O status ao lado do Transceptor é somente leitura. A apresentação da barra de cabeçalho e status <strong>RX desligado</strong>, <strong>Na escuta</strong>, um modo de retenção, <strong>SSTV pausado</strong> ou <strong>Decodificando</strong>. Durante o TX local eles mostram <strong>Transmitindo</strong> ou <strong>Tom de TX</strong>. Mudar o piscamento de decodificação <a href="#appearance-options">Opções de aparência</a>.</li>
           <li><strong>Parar TX</strong> está disponível em todas as páginas. Use-o para parar uma transmissão ou o tom de Tune. As janelas de bloqueio também mostram Parar durante o envio. Os diálogos de arquivos não estão disponíveis durante os testes TX, Tune e PTT.</li>
         </ul>
@@ -213,39 +213,41 @@
       <article id="receive-first-picture" class="help-topic" data-help-topic data-category="Recebendo" data-keywords="receive first image picture decode vis listen auto detect audio level save frame abort copy tx log qso prepare reply their call picture actions Receba sua primeira foto">
         <p class="topic-category">Recebendo</p>
         <h2>Receba sua primeira foto</h2>
+        <p><strong>Vista simples</strong> · Mais espaço para a imagem. A recepção e os controles de transmissão continuam ativos. <strong>Mostrar todos os controles</strong> → <strong>MODO</strong>.</p>
+        <p><strong>Exportar imagem…</strong> · <strong>Ações da imagem ▾</strong> → <strong>Decodificar WAV…</strong></p>
         <p>Scanline Studio normalmente identifica o modo de entrada a partir de sua <a class="term" href="#glossary-vis">VIS</a> encabeçar e preencher a imagem de cima para baixo, à medida que as linhas chegam. Veja <a href="#sstv-modes">Modos SSTV suportados</a> para a lista completa de modos que reconhece.</p>
 
         <ol class="workflow">
           <li>Ative o rádio à atividade SSTV e selecione a banda lateral e filtro corretos.</li>
           <li>Confirme que o medidor RX responde sem passar muito tempo na faixa de recorte vermelho.</li>
-          <li>Activar o áudio RX no cabeçalho. Se a captura falhar, abra <strong>Ajustes de áudio…</strong> na barra de status, escolha a entrada e tente novamente. Para SSTV, definir <strong>Detectar automaticamente</strong> para <strong>Na escuta</strong> ou selecionar <strong>Continuar o SSTV</strong>. O cascata pode mover- se mesmo enquanto a pesquisa do SSTV está pausada.</li>
+          <li>Activar o áudio RX no cabeçalho. Se a captura falhar, abra <strong>Ajustes de áudio…</strong> na barra de status, escolha a entrada e tente novamente. Para SSTV, definir <strong>Detectar automaticamente</strong> para <strong>Ativada</strong> ou selecionar <strong>Continuar o SSTV</strong>. O cascata pode mover- se mesmo enquanto a pesquisa do SSTV está pausada.</li>
           <li>Aguarde por um cabeçalho válido. O modo detectado, o progresso da linha e a atualização automática da imagem recebida.</li>
         </ol>
 
         <p>Se o cabeçalho do remetente estiver faltando ou danificado, use um botão de modo rápido no <strong>MODO</strong> carta na aba Receber para iniciar a decodificação nesse modo imediatamente. Selecionando o modo ativo novamente mantém a imagem. Escolher <strong>Reiniciar</strong> para descartar o decodificador atual e iniciar novamente. Clique com o botão direito de um slot para mais duas opções. <strong>Manter este modo</strong> bloqueia cada recepção seguinte para esse modo e ignora o cabeçalho VIS do remetente até que você selecione <strong>Liberar</strong>. <strong>Reatribuir esta posição</strong> aponta o espaço para um modo diferente.</p>
 
-        <h3>Ações sobre o quadro de entrada</h3>
+        <h3>Ações da imagem recebida</h3>
         <ul>
-          <li>Enter ou correto <strong>Indicativo</strong> e selecionar <strong>Preparar resposta</strong>. Isto aborda o seu cartão aberto e mantém a sua imagem, corte e layout. Confirme antes de substituir uma chamada diferente. Use Desfazer para restaurar a resposta anterior.</li>
-          <li><strong>Abortar RX</strong> abandona a recepção atual e retorna à busca.</li>
-          <li>Abrir <strong>Acções de imagem</strong> em vez <strong>Exportar imagem…</strong> ou <strong>Descodificar WAV…</strong>.</li>
-          <li>No mesmo menu, escolha <strong>Usar como fundo do TX</strong> para começar com a imagem recebida ou <strong>Inserir como inset</strong> para adicioná-lo ao seu cartão.</li>
-          <li><strong>Registrar QSO…</strong> abre um rascunho. Você pode responder sem registrar.</li>
-          <li><strong>Gravar</strong> salva áudio de entrada para diagnóstico ou re-decodificação posterior.</li>
+          <li>Preencha ou corrija <strong>Indicativo</strong> e selecione <strong>Preparar resposta</strong>. O cartão preserva a imagem, o corte e a disposição. Confirme a troca de indicativo. Desfaça a alteração para recuperar a resposta anterior.</li>
+          <li><strong>Cancelar imagem</strong> interrompe a recepção atual e retoma a busca.</li>
+          <li><strong>Ações da imagem ▾</strong> → <strong>Exportar imagem…</strong> / <strong>Decodificar WAV…</strong></li>
+          <li>Nesse menu, <strong>Usar como fundo TX</strong> troca o fundo e <strong>Inserir como miniatura</strong> adiciona uma miniatura ao cartão.</li>
+          <li><strong>Registrar QSO…</strong> abre um rascunho. É possível responder sem registrar o QSO.</li>
+          <li><strong>Gravar áudio</strong> salva o áudio recebido para diagnóstico ou nova decodificação.</li>
         </ul>
 
         <div class="note"><strong>História automática.</strong> As recepções concluídas são salvas como arquivos PNG na pasta de imagens RX configurada e indexadas na Galeria. A qualidade de exportação manual JPEG não altera estes arquivos PNG.</div>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
-      <article id="receive-controls" class="help-topic" data-help-topic data-category="Recebendo" data-keywords="sync slant ppm resync correct slant squelch bpf bandpass notch agc buffer clipping auto stop restart sync source input chain dsp afc automatic frequency control signal quality snr signal to noise ratio noise level stations heard worked before fsk cw id new station callsign Controlos de recepção e telemetria">
+      <article id="receive-controls" class="help-topic" data-help-topic data-category="Recebendo" data-keywords="sync slant ppm resync correct slant squelch bpf bandpass notch agc buffer clipping auto stop restart sync source input chain dsp afc automatic frequency control signal quality snr signal to noise ratio noise level stations heard worked before fsk cw id new station callsign Controles de recepção e telemetria">
         <p class="topic-category">Recebendo</p>
-        <h2>Controlos de recepção e telemetria</h2>
+        <h2>Controles de recepção e telemetria</h2>
         <p>A aba Receber mostra o que o decodificador está fazendo. Raramente precisas de ajustar alguma coisa aqui.</p>
 
         <h3>Estações ouvidas e trabalhadas antes</h3>
         <ul>
-          <li><strong>Estações ouvidas</strong> é uma lista de identificação em execução que o aplicativo leu automaticamente a partir de FSK ou CW enviado em torno de outras imagens de estações. Não é necessária nenhuma acção de ti. Cada linha mostra a identificação decodificada (um indicativo, ou um texto CW completo, como " DE W1AW "), se veio de FSK ou CW, o tempo em UTC, eo modo SSTV, mais recente primeiro, até o mais recente 20. Activar ou desactivar a decodificação FSK ou CW <a href="#identification">Identificação Estação</a>.</li>
+          <li><strong>Estações ouvidas</strong> é uma lista de identificação em execução que o aplicativo leu automaticamente a partir de FSK ou CW enviado em torno de outras imagens de estações. Não é necessária nenhuma acção de ti. Cada linha mostra a identificação decodificada (um indicativo, ou um texto CW completo, como " DE W1AW "), se veio de FSK ou CW, o tempo em UTC, eo modo SSTV, mais recente primeiro, até o mais recente 20. Activar ou desactivar a decodificação FSK ou CW <a href="#identification">Identificação da estação</a>.</li>
           <li><strong>Trabalhou antes</strong> verifica o indicativo da recepção atual em relação ao seu livro de registro e mostra qualquer <strong>Novo estação</strong> ou a banda e data do seu mais recente contacto anterior com ela. Uma vez que você tenha registrado que indicativo mais de uma vez, uma contagem aparece na frente. É um aviso rápido, não um substituto para verificar o seu log antes de reivindicar um novo.</li>
         </ul>
 
@@ -289,7 +291,7 @@
           <li>Com o desligamento automático, um grande erro no relógio de placa de som pode fazer com que o pulso de sincronização se afaste de onde ele é medido. A figura então lê baixo ou desaparece. Ligar o botão automático de volta.</li>
         </ul>
 
-        <div class="warning"><strong>Não sintonize apenas por números.</strong> Se uma imagem decodificar de forma limpa, evite mudar silenciador, BPF ou configurações avançadas do demodulador apenas para fazer uma leitura parecer diferente.</div>
+        <div class="warning"><strong>Observe também a imagem.</strong> Se a decodificação estiver boa, evite mudar o silenciador, o filtro passa-faixa ou as opções avançadas do demodulador apenas para alterar uma leitura.</div>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
@@ -315,12 +317,12 @@
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
-      <article id="record-redecode" class="help-topic" data-help-topic data-category="Recebendo" data-keywords="record wav re-decode decode wav replay audio file diagnose failed reception tools Gravar e re-decodificar áudio">
+      <article id="record-redecode" class="help-topic" data-help-topic data-category="Recebendo" data-keywords="record wav re-decode decode wav replay audio file diagnose failed reception tools Gravar e decodificar o áudio novamente">
         <p class="topic-category">Recebendo</p>
-        <h2>Gravar e re-decodificar áudio</h2>
+        <h2>Gravar e decodificar o áudio novamente</h2>
         <p>Gravações de áudio permitem que você tente novamente uma recepção marginal e preservar evidências para solução de problemas.</p>
         <ol class="steps">
-          <li>Seleccionar <strong>Gravar</strong> na aba Receber antes ou durante o sinal que deseja preservar.</li>
+          <li>Seleccionar <strong>Gravar áudio</strong> na aba Receber antes ou durante o sinal que deseja preservar.</li>
           <li>Seleccionar <strong>Parar gravação</strong> quando terminar.</li>
           <li>Escolher <strong>Ferramentas → Decodificar arquivo WAV…</strong> ou a moldura <strong>Descodificar WAV…</strong> acção.</li>
           <li>Selecione o arquivo WAV e monitore a guia Receber enquanto o decodificador reproduz. Quando o HamDRM recebe está ligado, o mesmo replay também decodifica qualquer transmissão HamDRM no arquivo.</li>
@@ -340,20 +342,20 @@
           <li>Use PNG, JPEG ou BMP. Este beta não consegue abrir os ficheiros TIFF. Converta uma foto TIFF confiável para PNG antes de usá-la.</li>
           <li>Uma imagem mais longa do que 4096 pixels em ambas as cargas laterais escalado para baixo para caber 4096 × 4096, que ainda é muito mais do que qualquer SSTV ou DRM frame usa. Uma colheita muito apertada de tal foto pode parecer ligeiramente mais suave no ar. Fotos sobre 250 megapixels são recusados; encolhe-os primeiro.</li>
           <li>Recorte e ajuste a sua imagem. <strong>CQ</strong>, <strong>Resposta</strong> e <strong>73</strong> carregar modelos de arranque sem transmitir. Se o seu cartão não tiver um campo indicativo, escolha Responder ou adicione o campo. Verificar <strong>Indicativo</strong> e <strong>RSV enviado</strong> em QSO FILL. <strong>Ver RX</strong> retorna para a imagem que vem.</li>
-          <li>Verifique o dispositivo de saída, modo TX e duração, identificação e Pwr (nível de áudio TX). O rótulo PTT mostra o método configurado. Verifique se a frequência é clara. Seleccionar <strong>TRANSMISSÃO</strong> aplicar o cartão e enviar. Para chaveamento manual ver <a href="#requirements">Do que precisas?</a>.</li>
+          <li>Verifique o dispositivo de saída, modo TX e duração, identificação e Pwr (nível de áudio TX). O rótulo PTT mostra o método configurado. Verifique se a frequência é clara. Seleccionar <strong>TRANSMISSÃO</strong> aplicar o cartão e enviar. Para chaveamento manual ver <a href="#requirements">O que você precisa</a>.</li>
         </ol>
         <p>Durante a transmissão, o progresso mostra porcentagem e tempo restante. Utilização <strong>Parar TX</strong> na <a href="#workspace">cabeçalho</a> Abortar. Após uma resposta bem- sucedida, escolha <strong>73</strong> para preparar um cartão de fecho ou <strong>Registrar QSO…</strong> Rever o contacto.</p>
 
         <div class="note"><strong>Mudando de modo no meio da edição.</strong> Você pode alterar o modo enquanto uma imagem ainda está sendo editada — os elementos de corte, modelo e fundo todos redimensionam para se ajustar automaticamente às dimensões e proporções do novo modo. Mudando de volta para o modo anterior restaura exatamente o mesmo layout, então uma mudança de modo é sempre reversível desta forma. O seletor de modo só está desativado durante uma transmissão ativa.</div>
 
-        <div class="safety"><strong>Antes da primeira transmissão RF.</strong> Utilização <a href="#radio-tune-safety">Segurança dos tunes e TX</a> estabelecer um nível de condução limpo. O excesso de áudio pode causar ação ALC, splatter, má qualidade SSTV, ou corte automático SWR.</div>
+        <div class="safety"><strong>Antes da primeira transmissão de RF.</strong> Siga as <a href="#radio-tune-safety">instruções de ajuste do nível de áudio</a>. O excesso de áudio pode acionar o ALC, alargar o espectro, degradar a imagem ou interromper a transmissão por ROE alta.</div>
         <div class="note"><strong>Modo automático a seguir.</strong> O Auto corresponde normalmente ao último modo recebido para uma resposta. Ele não fará uma alteração de transmissão meio insegura, e pode recusar uma mudança quando a largura da imagem já carregada é incompatível.</div>
 
         <h3>Ao transmitir</h3>
         <p>O Poder/<a class="term" href="#glossary-alc">ALC</a> metro mostra PWR, ALC ao vivo, e <a class="term" href="#glossary-swr">SWR</a> leituras do rádio conectado, quando as reporta. Ele também mostra um mapa de tom da faixa de audio-frequência que o modo atual usa, e uma leitura do relógio TX. Juntos, estes confirmam que a transmissão está a progredir, e não apenas que o tempo está a passar.</p>
 
-        <h3>Molduras enviadas</h3>
-        <p>Uma lista de "Enviar quadros" na aba Transmit mantém um breve histórico das transmissões desta sessão. Cada entrada mostra seu resultado (Enviado, Parado ou Falhou). Clique com o botão direito de uma moldura para <strong>Transmitir novamente agora</strong> (enviar imediatamente o quadro histórico, mesmo que seu cartão atual seja diferente) ou <strong>Salvar…</strong> (exportar uma cópia do mesmo). Esta história é apenas de sessão. Não persiste entre o aplicativo reinicia a forma como o histórico de recepção da Galeria faz.</p>
+        <h3>IMAGENS ENVIADAS</h3>
+        <p>Em <strong>Transmissão</strong>, a lista <strong>IMAGENS ENVIADAS</strong> mostra o resultado das transmissões recentes (Enviada · Interrompida · Falha). Clique com o botão direito na imagem. <strong>Retransmitir agora</strong> transmite essa imagem imediatamente, mesmo que o cartão atual seja outro. <strong>Salvar…</strong> exporta uma cópia. A lista é apagada ao fechar o programa. As imagens recebidas continuam na galeria.</p>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
@@ -384,17 +386,17 @@
         </dl>
 
         <h3>Tom Indicativo e VOX</h3>
-        <p>HamDRM envia o seu indicativo de <a href="#station-options">Opções do Estação</a> em um rótulo de caracteres 9 curto usando letras latinas simples. A <strong>Indicativo</strong> linha mostra o que vai no ar; ele fica vermelho, com uma dica, quando isso difere do que você entrou. A <strong>VOX ton</strong> (um tom 1 s antes do sinal, para o teclado VOX) é definido em <a href="#station-options">Opções do Estação</a>.</p>
+        <p>HamDRM envia o seu indicativo de <a href="#station-options">Opções da estação</a> em um rótulo de caracteres 9 curto usando letras latinas simples. A <strong>Indicativo</strong> linha mostra o que vai no ar; ele fica vermelho, com uma dica, quando isso difere do que você entrou. A <strong>VOX ton</strong> (um tom 1 s antes do sinal, para o teclado VOX) é definido em <a href="#station-options">Opções da estação</a>.</p>
 
         <h3>Configurando o nível HamDRM</h3>
-        <p>SSTV é um tom constante, enquanto HamDRM tem uma alta <a class="term" href="#glossary-papr">PAPR</a>: seus picos estão cerca de 12-14 dB acima da sua média. Então Scanline Studio mantém um nível Pwr separado para HamDRM. Com o HamDRM seleccionado, o cabeçalho e a barra deslizante Transmit-tab Pwr foram lidos <strong>Pwr · HamDRM</strong> e defina apenas o nível HamDRM; seu nível SSTV permanece como está. A aba Rádio / CAT nas Opções mostra ambos os níveis.</p>
+        <p>Ao contrário do tom de SSTV, o sinal HamDRM tem uma relação entre potência de pico e média (<a class="term" href="#glossary-papr">PAPR</a>) alta. Os picos ficam 12 a 14 dB acima da média. Em HamDRM, o controle <strong>Pwr · HamDRM</strong> no cabeçalho e na aba <strong>Transmissão</strong> preserva o nível de SSTV. Os dois controles ficam em Rádio / CAT.</p>
         <ol class="steps">
-          <li>Selecione HamDRM na aba Transmit, idealmente em um carga fantasma.</li>
-          <li>Seleccionar <strong>Tom de TX</strong> na guia de transmissão ou no gerador Tone. Com HamDRM selecionado, o tom toca no nível HamDRM.</li>
-          <li>Levantar Pwr até o rádio <a class="term" href="#glossary-alc">ALC</a> Começa a mexer-se e depois afasta-te um pouco. O tom fica ligeiramente acima dos picos reais do HamDRM, então este é um teto seguro.</li>
-          <li>Esperar uma saída média de apenas cerca de 20-30% da potência nominal do rádio em HamDRM. Isso é normal; os picos ainda alcançam a saída completa.</li>
+          <li>Escolha HamDRM na aba <strong>Transmissão</strong>. Se possível, use uma carga fantasma.</li>
+          <li>Selecione <strong>Tom de TX</strong> nessa aba ou no gerador de tons. O tom usa o nível de HamDRM.</li>
+          <li>Aumente <strong>Pwr</strong> até o medidor de <a class="term" href="#glossary-alc">ALC</a> começar a se mover e depois reduza um pouco. O tom fica ligeiramente acima dos picos reais de HamDRM.</li>
+          <li>É normal que a potência média em HamDRM fique entre 20 e 30% da nominal. Os picos podem atingir a potência máxima.</li>
         </ol>
-        <div class="safety"><strong>Nível de condução.</strong> Superar um sinal HamDRM arruína-o para cada receptor. Mantenha a ação ALC baixa em HamDRM mesmo que o medidor de potência pareça fraco.</div>
+        <div class="safety"><strong>Nível de áudio.</strong> A saturação prejudica a decodificação do sinal HamDRM em todos os receptores. Mantenha a atuação do ALC mínima mesmo que a potência média pareça baixa.</div>
         <h3 id="receive-drm">Receba uma imagem HamDRM</h3>
         <p>O recebimento do HamDRM está ativado por padrão. Ele ouve o mesmo áudio que o SSTV recebe, para que você não selecione um modo. Uma transmissão HamDRM do EasyPal ou QSSTV é recebida enquanto o SSTV recebe as execuções.</p>
         <ul>
@@ -405,7 +407,7 @@
         <p>Todos os ficheiros recebidos são gravados inalterados no <code>drm</code> subpasta da pasta de imagens RX. Uma imagem também aparece na Galeria e no histórico de recepção com o indicativo do remetente.</p>
         <p>Para desligar o recebimento do HamDRM, limpar <strong>Receber HamDRM ao lado do SSTV</strong> em <a href="#decode-options">Opções → Decodificar</a>. Ainda não disponível: pedidos de segmentos em falta (BSR) e texto cascata.</p>
 
-        <div class="note"><strong>O que o HamDRM não utiliza.</strong> O modo automático que segue escolhe apenas os modos SSTV, de modo que nunca se afasta do HamDRM. O auto-teste loopback, cabeçalho VIS, tom líder e mapa de tom aplicam-se apenas para SSTV. Parar TX, corte SWR, quadros enviados e Transmitir novamente agora funcionam como para SSTV.</div>
+        <div class="note"><strong>HamDRM</strong> · O acompanhamento automático só seleciona modos SSTV e mantém o HamDRM ativo. O autoteste em loop, o cabeçalho VIS, o tom inicial e o mapa de tons são exclusivos do SSTV. O corte por ROE alta e os controles a seguir funcionam como em SSTV. <strong>Parar TX</strong> · <strong>IMAGENS ENVIADAS</strong> · <strong>Retransmitir agora</strong></div>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
@@ -452,12 +454,12 @@
 
         <h3>Terminar ou descartar</h3>
         <ul>
-          <li><strong>TRANSMISSÃO</strong> (o botão grande, distintamente colorido) aplica o estado do editor para o quadro TX preparado e começa a transmissão imediatamente. O mesmo cartão permanece aberto e inalterado depois, para que você possa enviá-lo novamente, continuar a editar, ou colocá-lo de lado enquanto você reenviar um frame mais antigo de <strong>Molduras enviadas</strong>. Utilização <strong>Transmitir novamente agora</strong> Só quando estiver pronto para enviar aquele quadro mais antigo.</li>
+          <li><strong>TRANSMISSÃO</strong> aplica as alterações e transmite imediatamente. O cartão permanece aberto. Use <strong>Retransmitir agora</strong> em <strong>IMAGENS ENVIADAS</strong> apenas se quiser transmitir a imagem anterior selecionada.</li>
           <li><strong>Desfazer tudo</strong> desfaz todas as edições em um clique, de volta ao passo mais antigo mantido (o histórico de desfazer mantém os passos 50). <strong>Refazer tudo</strong> é o inverso: refaz todas as edições desfeitas com um clique.</li>
           <li><strong>Novo modelo</strong> (na barra acima da tela, ao lado de Desfazer, Refazer, Desfazer tudo e Refazer todos) é a única ação que fecha a carta atual. Descarta o cartão e inicia um editor em branco, sempre. Uma janela de confirmação aparece quando as edições não salvas serão perdidas.</li>
         </ul>
 
-        <div class="warning"><strong>Limite de visualização.</strong> A pré-visualização é precisa para a cultura, escala, ajustes e colocação de sobreposição. Não simula a perda de chroma ou outros efeitos de cor introduzidos por um caminho completo de transmissão e recepção para cada modo SSTV.</div>
+        <div class="warning"><strong>Limites da prévia.</strong> O corte, a escala, os ajustes e a posição das camadas são fiéis. A transmissão e a recepção podem alterar as cores e reduzir a resolução cromática conforme o modo SSTV.</div>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
@@ -486,9 +488,9 @@
         <h3>Inserir campos vivos</h3>
         <p>O menu Inserir Campo coloca tokens como sua chamada, sua grade, sua chamada, a sua grade, frequência, modo, hora UTC, data, distância e rolamento em um elemento de texto. Digitando um valor uma vez atualizado cada lugar que o token aparece. Os campos são agrupados por onde o seu valor provém:</p>
         <ul>
-          <li><strong>O meu lado</strong> — o seu indicativo, nome e grelha de: <a href="#station-options">Opções do Estação</a>, mais a data e hora atuais. Sempre disponível.</li>
+          <li><strong>O meu lado</strong> — o seu indicativo, nome e grelha de: <a href="#station-options">Opções da estação</a>, mais a data e hora atuais. Sempre disponível.</li>
           <li><strong>Rádio</strong> — a frequência e o modo de vida do equipamento ligado. Mostra em branco no cartão transmitido se nenhum rádio estiver conectado.</li>
-          <li><strong>Por - QSO</strong> os campos incluem a chamada, grade e relatório do outra estação. Verificar os campos realçados em <strong>QSO FILL</strong> abaixo da pré-visualização. Valores em falta podem aparecer literalmente no ar, por exemplo <code>{his_grid}</code>. O relatório começa com o padrão RST de <a href="#station-options">Opções do Estação</a>. Ajuste-o para este contacto.</li>
+          <li><strong>Por - QSO</strong> os campos incluem a chamada, grade e relatório do outra estação. Verificar os campos realçados em <strong>QSO FILL</strong> abaixo da pré-visualização. Valores em falta podem aparecer literalmente no ar, por exemplo <code>{his_grid}</code>. O relatório começa com o padrão RST de <a href="#station-options">Opções da estação</a>. Ajuste-o para este contacto.</li>
         </ul>
         <p>Veja <a href="#macros">Macros e campos de modelos</a> Para a referência completa do símbolo e como se calcula a distância/rendimento.</p>
 
@@ -508,7 +510,7 @@
           <li>A carregar o trabalho não salvo pergunta primeiro: <strong>Descartar as alterações não salvas?</strong>, nomeando o modelo que os substituiria. Uma posição a mostrar <strong>Carregado</strong> é o que a tela atualmente veio. Lê- se <strong>Carregado • editado</strong> Uma vez que tenha mudado alguma coisa desde então.</li>
           <li>A exclusão do rack de Modelos pede confirmação, nomeando o modelo e seu número de slot. A remoção da lista de Bibliotecas de Modelos também pede confirmação, nomeando o modelo.</li>
           <li>Utilização <strong>EXPORTAR</strong> para salvar um pacote de arquivo único que você pode compartilhar com outro operador, e <strong>Importar</strong> para carregar uma pessoa partilhada contigo.</li>
-          <li>A primeira vez que esta versão começa, a Biblioteca de Modelos recebe sete modelos iniciais. Dois são para chamar CQ, três para responder com um reportagem de sinal e dois para 73. Três deles vêm com uma imagem de rádio-ham como pano de fundo. São modelos comuns — edite, mude o nome, pinhe ou apague-os livremente. Eles são adicionados apenas uma vez, nunca substitua um modelo que você já tem, e um iniciador excluído não retorna.</li>
+          <li>A primeira vez que esta versão começa, a Biblioteca de Modelos recebe sete modelos iniciais. Dois são para chamar CQ, três para responder com um reporte de sinal e dois para 73. Três deles vêm com uma imagem de rádio-ham como pano de fundo. São modelos comuns — edite, mude o nome, pinhe ou apague-os livremente. Eles são adicionados apenas uma vez, nunca substitua um modelo que você já tem, e um iniciador excluído não retorna.</li>
           <li>Seleccionar <strong>LEGACY DE IMPORTAÇÃO</strong> para carregar uma <code>.mtm</code> ou <code>.mti</code> arquivo de modelo a partir de uma instalação legado YONIQ / MMSSTV. A maioria do conteúdo (texto, posição, cor, imagens, caixas) carrega; alguns efeitos legados (gradientes multi-stop, estilos de linha traço/decorativo, sublinhado/atropelamento, a maioria dos tokens macro que não sejam indicativo do próprio remetente) não têm equivalente aqui e são aproximados ou abandonados. Uma mensagem de estado diz-lhe se alguma coisa precisa de ajuste. O detalhe completo está no registo.</li>
         </ol>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
@@ -523,29 +525,30 @@
         <p><strong>Fundo…</strong> · Escolha uma imagem por cartão ou várias para sortear o fundo de cada novo cartão. Mantenha os arquivos no mesmo local. <strong>×</strong> · Usar o fundo do modelo.</p>
         <h3>TX automático · FSK-ID</h3>
         <p>Confira o RSV configurado na estação antes de começar. A transmissão automática requer recepção ao vivo e CAT com frequência, modo, PTT e medidor de sinal. Um sinal fraco pode passar despercebido.</p>
-        <p><strong>Iniciar CQ automático</strong> / <strong>Iniciar resposta automática</strong> · Digite as reportagens recebidas. Iniciar CQ ou confirmar uma imagem programa a transmissão sem novo aviso. Fique junto ao rádio.</p>
+        <p><strong>Iniciar CQ automático</strong> / <strong>Iniciar resposta automática</strong> · Digite os reportes recebidos. Iniciar CQ ou confirmar uma imagem programa a transmissão sem novo aviso. Fique junto ao rádio.</p>
         <p>TX na fila. Aguardando áudio de recepção e leituras atuais do CAT. Sinal detectado. Aguardando a frequência ficar livre para transmitir. TX na fila. Aguardando 5 s sem sinal. Cancele se ouvir atividade.</p>
         <div class="note">CAT · −60 … −42 dB (S9) · 5 s · max. 120 s. <strong>Cancelar TX automático</strong> / <strong>Parar TX</strong>.</div>
         <p>Uma interrupção no áudio reinicia a verificação de frequência livre. Um indicativo conflitante cancela a resposta na fila. Se o Scanline não puder confirmar a liberação do PTT, o QSO para na etapa atual.</p>
-        <div class="note"><strong>A liberação do PTT não foi confirmada. Verifique o rádio agora. A imagem pode ter sido transmitida. Não reenvie.</strong></div>
+        <div class="note"><strong>A liberação do PTT não foi confirmada. Verifique o rádio agora. A imagem pode ter sido transmitida. Não reenvie. A liberação do PTT encerra este QSO.</strong></div>
         <p><strong>Tentar PTT OFF novamente</strong> · Somente o comando PTT OFF é enviado. Se a conexão original foi perdida, confirme no rádio que a transmissão parou antes de reiniciar o Scanline.</p>
         <p>Remova os campos indisponíveis no QSO guiado: {freq}, {mode}, {his_grid}, {dist}, {bearing}.</p>
         <h3>Revisar transmissão</h3>
         <ol>
-          <li><strong>Configurar modelos do QSO guiado</strong> · Escolha modelos salvos ou cartões internos. Envie 1, 3 e 5 ao chamar CQ ou 2 e 4 ao responder. Edite os modelos em Transmissão. Chame CQ, dê a reportagem e, se quiser, encerre com 73. Confira o CQ recebido, dê a reportagem e confirme com 73.</li>
+          <li><strong>Configurar modelos do QSO guiado</strong> · Escolha modelos salvos ou cartões internos. Envie 1, 3 e 5 ao chamar CQ ou 2 e 4 ao responder. Edite os modelos em Transmissão. Chame CQ, dê o reporte e, se quiser, encerre com 73. Confira o CQ recebido, dê o reporte e confirme com 73.</li>
           <li><a href="#identification">ID da resposta</a> · A resposta usa FSK-ID por padrão. Se habilitados, escolha CW-ID ou ambos. Quem chama CQ usa os ajustes da estação. O QSO guiado não aceita identificação por arquivo de áudio, mesmo na transmissão manual. Para usá-la, abra a aba Transmissão.</li>
           <li>Defina seu indicativo em Opções antes de entrar no ar. Escolha um modo SSTV suportado. <strong>Chamar CQ manualmente</strong> / <strong>Responder ao CQ manualmente</strong>. Escolha uma imagem recebida por inteiro pelo rádio. Gravações e etapas anteriores não contam. Confira se o indicativo na imagem é o da estação em contato.</li>
-          <li>Leia a reportagem na imagem. Uma mensagem CW completa dirigida a você pode sugerir uma reportagem. O SNR de sincronismo sozinho não determina o RSV. Confira se a outra estação confirmou o recebimento da sua reportagem. Se ela repetiu os números, eles devem coincidir. Digite o RSV a enviar. Digite três dígitos para o RSV (1–5, 1–9 e 1–5).</li>
-          <li><strong>Trocar imagem</strong> → <strong>Revisar transmissão</strong> · Confira os indicativos, a reportagem e a imagem. A revisão mostra a duração e as IDs. Escute a frequência antes de transmitir. Confirme cada envio. Após uma parada, revise novamente. → <strong>Revisar registro</strong></li>
+          <li>Leia o reporte na imagem. Uma mensagem CW completa dirigida a você pode sugerir um reporte. O SNR de sincronismo sozinho não determina o RSV. Confira se a outra estação confirmou o recebimento do seu reporte. Se ela repetiu os números, eles devem coincidir. Digite o RSV a enviar. Digite três dígitos para o RSV (1–5, 1–9 e 1–5).</li>
+          <li><strong>Trocar imagem</strong> → <strong>Revisar transmissão</strong> · Confira os indicativos, o reporte e a imagem. A revisão mostra a duração e as IDs. Escute a frequência antes de transmitir. Confirme cada envio. Após uma parada, revise novamente. → <strong>Revisar registro</strong></li>
         </ol>
         <p>Use <code>%m</code> para seu indicativo e <code>{his_call}</code> para o da outra estação. Envie <code>UR RSV {rsv}</code>. Confirme com <code>R</code> ou <code>R {rsv_received}</code>. Inclua <code>73</code> no encerramento.</p>
+        <p>Sem FSK-ID, RapidOCR e Tesseract leem a imagem localmente. Indicativos e relatórios coincidentes são preenchidos. Se houver divergência, confira a imagem e complete os dados. Se for outro contato, escolha <strong>Ignorar e continuar aguardando</strong> para aguardar na mesma etapa. Confirme o R e confira a resposta antes do envio manual. Se a imagem for para você, selecione <strong>Corrigir dados</strong> e confira os dados manualmente.</p>
         <p>FSK-ID · <a href="#guided-fsk">FSK v2 (WAV)</a></p>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
-      <article id="identification" class="help-topic" data-help-topic data-category="Transmitindo" data-keywords="identification id fsk cw morse sound file mmv callsign nr rst tail frequency wpm transmit decode rx hear stations heard window seconds Identificação Estação">
+      <article id="identification" class="help-topic" data-help-topic data-category="Transmitindo" data-keywords="identification id fsk cw morse sound file mmv callsign nr rst tail frequency wpm transmit decode rx hear stations heard window seconds Identificação da estação">
         <p class="topic-category">Transmitindo</p>
-        <h2>Identificação Estação</h2>
+        <h2>Identificação da estação</h2>
         <p>Para uma troca passo-a-passo, abrir <a href="#guided-qso">QSO guiado</a>. Ver o <a href="#guided-fsk">referência experimental FSK v2</a> para testes baseados em ficheiros. Os tons experimentais nunca são adicionados às transmissões ao vivo.</p>
         <p>As configurações de identificação estão configuradas em <strong>Opções → Identificação</strong>. A seção superior (Off / CW / Arquivo de som) e as caixas de seleção abaixo dele controlam o que <em>você</em> enviar. Um par separado de caixas de seleção controla o que a aplicação automaticamente <em>ouvido</em> de outras estações.</p>
 
@@ -577,20 +580,20 @@
         </ul>
         <p>Qualquer coisa descodificada desta forma aparece em <a href="#receive-controls">Estações ouvidas</a> na página Receber. Você não precisa fazer mais nada para vê-lo.</p>
 
-        <div class="warning"><strong>A identificação legal continua a ser da sua responsabilidade.</strong> Confirme que o texto selecionado, indicativo, método e temporização atendem as regras que se aplicam ao seu estação.</div>
+        <div class="warning"><strong>A identificação da estação é sua responsabilidade.</strong> Verifique se o texto, o indicativo, o método e os intervalos atendem às regras aplicáveis à sua estação.</div>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
       <article id="gallery" class="help-topic" data-help-topic data-category="Imagens e registo" data-keywords="gallery receive history images thumbnails filter today unlogged flagged search note export selected frame storage disk free image viewer copy show older snr signal to noise Navegar nas imagens recebidas">
         <p class="topic-category">Imagens e registo</p>
         <h2>Navegar nas imagens recebidas</h2>
-        <p>A Galeria é o histórico pesquisável de recepções completas. Selecione uma miniatura para inspecionar e gerenciar esse quadro.</p>
+        <p>A galeria permite buscar imagens recebidas. Selecione uma miniatura para ver e gerenciar a imagem.</p>
 
-        <h3>Procurar uma moldura</h3>
+        <h3>Buscar uma imagem</h3>
         <ul>
-          <li>Filtrar por <strong>Tudo</strong>, <strong>Hoje</strong>, <strong>Sem registro</strong>ou <strong>Marcado</strong>.</li>
-          <li>Pesquisar por indicativo, modo ou nota. O último selecciona a imagem mais recente correspondente.</li>
-          <li>Seleccionar <strong>Atualizar</strong> para recarregar o histórico e <strong>Última</strong> para voltar ao quadro mais novo.</li>
+          <li><strong>TODAS</strong> · <strong>HOJE</strong> · <strong>Sem registro</strong> · <strong>MARCADAS</strong></li>
+          <li>Busque por indicativo, modo ou nota.</li>
+          <li><strong>Atualizar</strong> recarrega a lista. <strong>Última</strong> seleciona a imagem mais recente dos resultados.</li>
           <li>A grade mostra as mais novas molduras correspondentes ao 300. Seleccionar <strong>Mostrar o mais antigo</strong> abaixo da grade para adicionar o próximo 300. Pesquisa e o <strong>Sem registro</strong>/<strong>Marcado</strong> os filtros cobrem todo o seu histórico quando <strong>Tudo</strong> está seleccionado (<strong>Hoje</strong> ainda o restringe aos quadros de hoje), então um quadro mais antigo ainda é encontrado mesmo quando ainda não está na tela.</li>
         </ul>
 
@@ -607,16 +610,16 @@
         <p>Clique com o botão direito de uma miniatura para <strong>Ligação para QSO…</strong>, <strong>Exportar</strong>, <strong>Usar como fundo do TX</strong>, <strong>Marcado</strong>, <strong>Adicionar nota…</strong> ou <strong>Excluir</strong>. Para manter seu fundo existente, selecione o quadro e escolha <strong>Inserir como inset</strong> no painel lateral.</p>
 
         <p>O cartão de armazenamento mostra a pasta de imagem ativa, convenção de nomes e espaço em disco disponível. Por padrão, os nomes de arquivos do histórico contêm um timestamp, modo e identificador curto.</p>
-        <div class="warning"><strong>Movendo arquivos para fora da aplicação.</strong> Se uma imagem de histórico for movida ou excluída em um gerenciador de arquivos, a entrada Galeria pode não abri-la mais. Use Atualizar para reconciliar a visão.</div>
+        <div class="warning"><strong>Arquivos movidos.</strong> Se você mover ou excluir uma imagem fora do aplicativo, a galeria poderá deixar de abri-la. Atualize a lista.</div>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
-      <article id="logbook" class="help-topic" data-help-topic data-category="Imagens e registo" data-keywords="logbook qso record callsign utc frequency mode sstv rst grid name qth country notes search edit save adif import export Registar e encontrar o QSOs">
+      <article id="logbook" class="help-topic" data-help-topic data-category="Imagens e registo" data-keywords="contest scoreboard csv logbook qso record callsign utc frequency mode sstv rst grid name qth country notes search edit save adif import export Registrar e buscar QSOs">
         <p class="topic-category">Imagens e registo</p>
-        <h2>Registar e encontrar o QSOs</h2>
+        <h2>Registrar e buscar QSOs</h2>
         <p>A aba Registro armazena contatos estação ao lado de receber histórico no banco de dados de aplicativos.</p>
 
-        <h3>Registar um QSO</h3>
+        <h3>Registrar um QSO</h3>
         <ol class="steps">
           <li>Seleccionar <strong>Novo</strong> ou aberto <strong>Registrar QSO…</strong> Receba ou sua resposta preparada. Se outro estação estiver agora na recepção, abra o rascunho da resposta para manter o contato original.</li>
           <li>Verifique a chamada, UTC vezes, frequência, rig e modos SSTV. <strong>Agora.</strong> define o tempo final. Verifique a fonte de frequência se você reajustou. O relatório enviado vem da resposta bem sucedida, o relatório recebido do NR/RST decodificado. Rever quaisquer valores marcados <strong>Predefinição</strong> e editar conforme necessário.</li>
@@ -627,7 +630,14 @@
         <p>Filtrar pelo intervalo de datas indicativo e UTC. Se seleccionar uma linha, abre- a se o formulário estiver limpo. Se você tiver alterações não salvas, selecione <strong>Editar selecionado</strong> Para trocar de registos. Alternar, iniciar uma nova entrada ou fechar o aplicativo pede antes de descartar as alterações. Escolher <strong>Salvar alterações</strong> para atualizar o registro.</p>
 
         <h3><a class="term" href="#glossary-adif">ADIF</a> troca</h3>
+        <p>O filtro inicial começa há 30 dias. Para obter o ADIF completo, escolha Exportar todos os QSOs. Exportar resultados usa o indicativo e as datas UTC atuais.</p>
         <p>Utilização <strong>Importar…</strong> para adicionar registros de um arquivo ADIF e <strong>Exportar…</strong> Para escrever registos correspondentes. Uma importação adiciona todos os registros do arquivo ou nenhum: se ele falhar, nenhum QSOs é adicionado, e você pode corrigir o arquivo e importá-lo novamente.</p>
+        <h3>Classificação do concurso</h3>
+        <p><strong>Abrir CSV do registro…</strong> · Posição apenas neste arquivo. Leitura a cada 5 s. CSV UTF-8 com cabeçalho callsign,score,rate e quebra após cada linha. Use os pontos e os QSO da última hora do registro. Inteiros e uma linha por estação. Substitua o arquivo todo de uma vez. (1 MiB, 10 000)</p>
+        <pre><code>callsign,score,rate
+PA1ABC,250,24
+DL2XYZ,230,18
+</code></pre>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
@@ -640,10 +650,10 @@
         <ul>
           <li>Activar a pesquisa do indicativo e insira as suas credenciais do QRZ.com em <strong>Opções → QRZ.com</strong>.</li>
           <li>Utilização <strong>Ensaio</strong> para verificar as credenciais.</li>
-          <li>No cartão de metadados da aba Receber, selecione <strong>Procurar QRZ</strong> ao lado de um indicativo recebido para puxar nome, QTH e grade. Veja <a href="#receive-controls">Controlos de recepção e telemetria</a>.</li>
+          <li>No cartão de metadados da aba Receber, selecione <strong>Procurar QRZ</strong> ao lado de um indicativo recebido para puxar nome, QTH e grade. Veja <a href="#receive-controls">Controles de recepção e telemetria</a>.</li>
         </ul>
         <p>Esta tela configura apenas a pesquisa do indicativo. O aplicativo atual não fornece um controle de Opções para uploads QRZ Logbook.</p>
-        <div class="warning"><strong>Armazenagem de credenciais.</strong> No Windows a senha QRZ.com é mantida em Windows Credential Manager e no Linux no chaveiro do sistema (Secret Service, por exemplo, GNOME Keyring ou KWallet). Uma senha salva por uma versão anterior é movida para lá automaticamente na inicialização. Se nenhum chaveiro do sistema estiver disponível, a senha permanece no arquivo de configurações sem criptografia e a aba QRZ.com mostra um aviso. Este é sempre o caso em macOS, porque Scanline Studio atualmente não usa o macOS Keychain. Use uma senha única em vez de uma reutilizada para outras contas.</div>
+        <div class="warning"><strong>Armazenamento da senha do QRZ.com.</strong> A senha fica no Gerenciador de Credenciais do Windows ou no chaveiro do Linux (Secret Service, como GNOME Keyring ou KWallet). Senhas antigas são transferidas na inicialização. Sem chaveiro, a senha fica sem criptografia no arquivo de configurações e a aba QRZ.com exibe um aviso. Isso sempre ocorre no macOS, pois o aplicativo ainda não usa o serviço Chaves. Use uma senha exclusiva.</div>
         <p>Se o chaveiro estiver bloqueado, o campo de senha será exibido <strong>Chaveiro bloqueado</strong> e uma <strong>Desbloquear chaveiro</strong> Botão. Selecione-o para desbloquear o chaveiro e mostrar a senha. Deixar o campo intocado e salvar não altera ou apaga a senha armazenada. Se o chaveiro não puder armazenar a senha, <strong>Salvar</strong> mostra um erro e as outras configurações também não são salvas. Se a senha foi armazenada em um chaveiro que não está disponível nesta sessão, o campo mostra <strong>Chaveiro do sistema não disponível</strong>; uma senha digitada lá é armazenada sem criptografia no arquivo de configurações.</p>
 
         <h3>ADIF sobre UDP</h3>
@@ -654,49 +664,49 @@
       <article id="radio-cat" class="help-topic" data-help-topic data-category="Rádio e áudio" data-keywords="radio cat backend none rigctld hamlib linked flrig host port serial model baud ptt vox cat rts dtr connect test connection bandwidth filter passband preset 1800 2400 2800 favourite favourites per-favourite 9000 12000 15000 usb lsb fm data-u data-l data-fm pktusb pktlsb pktfm store current calling frequency frequencies call easypal drm hamdrm digital sstv band plan 14.230 14.233 iss ariss 145.800 region eu us au Configuração de rádio e CAT">
         <p class="topic-category">Rádio e áudio</p>
         <h2>Configuração de rádio e CAT</h2>
-        <p>Abrir <strong>Opções → Rádio / CAT</strong>, escolha uma infra-estrutura, digite seus detalhes de conexão, teste-a, salve-a e, em seguida, conecte a sessão de rádio real. <strong>Conexão de teste</strong>, <strong>Conectar</strong>, e <strong>Desconectar</strong> estão todos nesta mesma página, por baixo das configurações da infra- estrutura, não no cabeçalho transceptor da janela principal.</p>
-        <p>Uma vez conectado, transmitir energia, o tom de teste Tune, e o alto-automático<a class="term" href="#glossary-swr">SWR</a> corte ao vivo em um tópico separado: ver <a href="#radio-tune-safety">Segurança dos tunes e TX</a>.</p>
+        <p>Em <strong>Opções</strong> → <strong>Rádio / CAT</strong>, escolha o controlador, informe os dados e clique em <strong>Testar conexão</strong>. <strong>Conectar</strong> salva as alterações e abre a conexão. Esses botões e <strong>Desconectar</strong> ficam abaixo das configurações do controlador.</p>
+        <p>Para o nível de áudio TX, o tom de teste e o corte por ROE (<a class="term" href="#glossary-swr">SWR</a>) alta, consulte <a href="#radio-tune-safety">Segurança na transmissão</a>.</p>
 
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Infraestrutura</th><th>Quando escolher</th><th>Configurações principais</th></tr></thead>
+            <thead><tr><th>Interface</th><th>Quando escolher</th><th>Configurações principais</th></tr></thead>
             <tbody>
-              <tr><td>Nenhum</td><td>Você controla o ajuste e PTT fora da aplicação.</td><td>Sem configurações de conexão.</td></tr>
-              <tr><td>rigctld</td><td>A Hamlib <code>rigctld</code> O servidor de processo ou compatível já está em execução.</td><td>Host e porta TCP.</td></tr>
-              <tr><td>Hamlib Ligado</td><td>Você quer que o Scanline Studio carregue diretamente uma biblioteca Hamlib instalada.</td><td>Biblioteca, Hamlib número do modelo de rig, CAT porta serial, taxa de baud, e método PTT.</td></tr>
-              <tr><td>flrig</td><td>An <code>flrig</code> A instância já está a controlar o rádio.</td><td>Porta de máquina e XML- RPC.</td></tr>
-              <tr><td>OmniRig (Windows, modo cliente)</td><td>Você já executou o OmniRig e quer que o Scanline Studio compartilhe a plataforma com outra aplicação OmniRig-aware, como um registrador. Apenas Windows.</td><td>Não existem configurações de conexão aqui. A seleção do Rig está na janela de configuração do OmniRig.</td></tr>
+              <tr><td>Nenhum (controle manual)</td><td>Você controla a frequência e o PTT fora do aplicativo.</td><td>Sem configurações de conexão.</td></tr>
+              <tr><td>rigctld (daemon Hamlib)</td><td>O servidor <code>rigctld</code> ou outro compatível já está em execução.</td><td>Host e porta TCP.</td></tr>
+              <tr><td>Hamlib direto (USB ou serial)</td><td>O Scanline Studio carrega diretamente a biblioteca Hamlib instalada.</td><td>Biblioteca Hamlib, Modelo do rádio, Porta serial, Taxa em bauds, Método PTT</td></tr>
+              <tr><td>flrig (modo cliente)</td><td>O programa <code>flrig</code> já controla o rádio.</td><td>Host e porta XML-RPC.</td></tr>
+              <tr><td>OmniRig (Windows, modo cliente)</td><td>No Windows, o OmniRig permite compartilhar o rádio com outro programa compatível, como um livro de registros.</td><td>Escolha o rádio no OmniRig.</td></tr>
             </tbody>
           </table>
         </div>
 
-        <h3>Sequência Hamlib ligada</h3>
+        <h3>Hamlib direto (USB ou serial)</h3>
         <ol class="steps">
-          <li>Deixe o caminho da biblioteca Hamlib em branco para detecção automática normal, ou navegue para uma biblioteca compartilhada específica. Seleccionar <strong>Ensaio</strong>.</li>
-          <li>Escolha um modelo na lista detectada, ou digite o modelo numérico ID do Hamlib.</li>
-          <li>Selecione a porta serial CAT e taxa de baud.</li>
-          <li>Escolha PTT. CAT usa a conexão CAT. O RTS/DTR usa a porta PTT selecionada. VOX não envia nenhum comando de chaveamento e depende do rádio VOX acionado por áudio.</li>
-          <li>Executar <strong>Teste CAT</strong> e, quando aplicável, <strong>Teste PTT</strong>.</li>
-          <li>Seleccionar <strong>Salvar</strong>, então <strong>Conectar</strong>. Connect usa configurações salvas, então salve os valores recém-editados primeiro.</li>
+          <li>Deixe <strong>Biblioteca Hamlib</strong> em branco para detectar automaticamente ou selecione a biblioteca compartilhada. Clique em <strong>Testar</strong>.</li>
+          <li>Escolha o modelo do rádio na lista ou digite o código numérico do modelo no Hamlib.</li>
+          <li>Escolha a porta serial CAT e a taxa em bauds.</li>
+          <li>Com VOX, o rádio transmite ao detectar áudio, sem receber comandos. CAT usa a conexão que controla a frequência e o modo. RTS/DTR aciona a linha serial correspondente da porta PTT indicada abaixo.</li>
+          <li>Clique em <strong>Testar CAT</strong>. Se necessário, use <strong>Teste PTT</strong> apenas quando for seguro transmitir.</li>
+          <li>Clique em <strong>Conectar</strong> para salvar as alterações e conectar o rádio.</li>
         </ol>
 
-        <div class="warning"><strong>Um controlador de cada vez.</strong> O acesso serial direto geralmente falha quando outro programa já possui a porta. Use uma infraestrutura de compartilhamento como rigctld ou flrig quando várias aplicações devem trabalhar com o mesmo rádio.</div>
+        <div class="warning"><strong>Um acesso direto por vez.</strong> Se outro programa ocupar a porta serial, a conexão pode falhar. Para compartilhar o rádio, use rigctld ou flrig.</div>
 
         <h3>Filtro largura de banda (cabeçalho Transceptor)</h3>
         <p>Quando a infra-estrutura conectada suporta, um pequeno controle largura de banda aparece na placa de cabeçalho Transceptor no topo da janela principal. Está separado da janela de Opções acima. Ele oferece três escolhas rápidas comuns, 1800, 2400 e 2800 Hz, mas você pode digitar qualquer outro valor e selecionar <strong>Definir</strong> para o solicitar. Nem todas as infra- estruturas suportam isto. O flrig não: o seu retorno largura de banda não pode ser convertido de forma fiável para um valor Hz simples em diferentes rádios.</p>
-        <div class="warning"><strong>Muito estreito pode quebrar a imagem.</strong> Um filtro excessivamente estreito pode quebrar SSTV decodificar ou grampear áudio transmitido. O rádio também pode silenciosamente encaixar o seu pedido para o filtro real mais próximo, em vez de combiná-lo exatamente.</div>
+        <div class="warning"><strong>Largura de banda insuficiente.</strong> Um filtro estreito demais pode impedir a decodificação SSTV ou cortar o áudio transmitido. O rádio pode escolher o filtro disponível mais próximo sem avisar.</div>
 
         <h3>Filtro largura de banda armazenado por Favorito</h3>
         <p>Cada Favorito armazena um filtro largura de banda ao lado de sua frequência e modo, e aplica todos os três quando você selecioná-lo. A configuração do modo faz com que o rádio volte ao seu filtro padrão para esse modo, que em alguns rádios é muito estreito para SSTV. O largura de banda é, portanto, sempre enviado após o modo.</p>
         <p>As escolhas rápidas na <strong>Editar lista…</strong> diálogo siga o modo que você escolher para esse favorito. SSB e os modos de dados oferecem 1800, 2400 e 2800 Hz. Os modos FM oferecem 9000, 12000 e 15000 Hz. Mudando o modo de um Favorito entre esses dois grupos move seu largura de banda com ele. O campo permanece editável livremente, para que você possa digitar qualquer valor entre 50 e 20000 Hz, e um valor que você digite é enviado exatamente como digitado.</p>
         <p>Um Favorito armazenado antes desta funcionalidade existir não tem nenhum largura de banda armazenado. Ele usa 2400 Hz em SSB e modos de dados, e 15000 Hz em FM.</p>
-        <div class="warning"><strong>A selecção de um favorito sobrepõe um filtro que define à mão.</strong> Infra-estruturas que não podem definir o largura de banda, como o flrig e o OmniRig, saltem esse passo e deixem o filtro do rádio em paz.</div>
+        <div class="warning"><strong>Ao escolher um favorito, o ajuste manual do filtro é substituído.</strong> Se o controlador não ajustar a largura de banda, como flrig e OmniRig, o filtro é mantido.</div>
 
         <h3>Frequências de chamada</h3>
         <p>A <strong>▾</strong> botão à direita da leitura de frequência abre uma lista de populares frequências de chamada SSTV e HamDRM (EasyPal), agrupadas por banda de 160 m a 70 cm. Cada entrada mostra sua frequência, a banda lateral sua fonte dá (USB, LSB ou FM) e se carrega analógico SSTV, HamDRM ou ambos. <strong>EU</strong>, <strong>US</strong> ou <strong>AU</strong> marca uma frequência de chamada regional.</p>
         <p>Escolher uma entrada funciona como selecionar um Favorito: envia a frequência, em seguida, o modo, em seguida uma largura de filtro através de CAT. HamDRM entradas solicitam 2800 Hz, porque um sinal 2.5 kHz HamDRM é maior do que o padrão 2400 Hz SSB. Outras entradas usam 2400 Hz em USB e LSB e 15000 Hz em FM. Quando <strong>SSB como PKT</strong> está marcada, USB e LSB entradas são enviadas como suas variantes de dados (PKTUSB, PKTLSB), o mesmo que os botões USB e LSB. Os itens FM não são alterados.</p>
         <p>A lista vem do pd2tx.com, vk6ysf.com e do artigo da Wikipédia sobre televisão de varredura lenta. Verifique sua própria licença e plano de banda antes de transmitir.</p>
-        <div class="warning"><strong>145.800 MHz é a ligação ISS.</strong> Está marcado. <strong>Ligação descendente ISS</strong>. Use-o para receber apenas imagens SSTV do Espaço Internacional Estação. Não transmitas aí.</div>
+        <div class="warning"><strong>145,800 MHz · enlace de descida da ISS.</strong> Use esta frequência apenas para receber imagens SSTV da Estação Espacial Internacional. Não transmita nela.</div>
 
         <h3>Quais os modos que um Favorito pode usar</h3>
         <p>A <strong>Editar lista…</strong> O diálogo oferece seis modos: USB, LSB, FM, DATA-U, DATA-L e DATA-FM. Os modos DATA utilizam o conector de dados do rádio em vez de seu caminho de microfone, que é normalmente o que você quer para a placa de som SSTV. Nem todos os rádios têm Data- FM.</p>
@@ -704,21 +714,21 @@
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
-      <article id="radio-tune-safety" class="help-topic" data-help-topic data-category="Rádio e áudio" data-keywords="tune tx power pwr audio gain meter alc swr safety cutoff threshold ptt test dummy load Segurança dos tunes e TX">
+      <article id="radio-tune-safety" class="help-topic" data-help-topic data-category="Rádio e áudio" data-keywords="tune tx power pwr audio gain meter alc swr safety cutoff threshold ptt test dummy load Tom de teste e segurança na transmissão">
         <p class="topic-category">Rádio e áudio</p>
-        <h2>Segurança dos tunes e TX</h2>
+        <h2>Tom de teste e segurança na transmissão</h2>
         <p>A aba Rádio / CAT inclui um tom controlado para definir o ganho de reprodução da aplicação contra os medidores do rádio.</p>
 
         <ol class="steps">
-          <li>Utilizar um carga fantasma ou uma frequência de teste clara quando prático, e começar com baixa <strong>Pwr</strong>.</li>
-          <li>Seleccionar <strong>Tom de TX</strong>. Scanline Studio teclas PTT e gera um tom constante para até 30 segundos.</li>
-          <li>Aumentar lentamente <strong>Pwr</strong> enquanto via a potência RF do rádio e <a class="term" href="#glossary-alc">ALC</a> indicações.</li>
-          <li>Pare antes que o ALC se torne excessivo. Seleccionar <strong>Parar tom</strong> ou deixe o limite de tempo pará-lo.</li>
+          <li>Use uma carga fantasma ou verifique se a frequência de teste está livre. Comece com <strong>Pwr</strong> baixo.</li>
+          <li>Selecione <strong>Tom de TX</strong>. O Scanline Studio aciona o PTT e transmite um tom contínuo por até 30 segundos.</li>
+          <li>Aumente <strong>Pwr</strong> lentamente e monitore a potência de RF e o <a class="term" href="#glossary-alc">ALC</a> no rádio.</li>
+          <li>Selecione <strong>Parar tom</strong> antes que o ALC atue em excesso. O tom para automaticamente após 30 segundos.</li>
         </ol>
-        <p>A página Rádio / CAT tem duas barras deslizantes Pwr, <strong>Pwr · SSTV</strong> e <strong>Pwr · HamDRM</strong>, e sua Tune sempre toca no nível SSTV. Para sintonizar para HamDRM, selecione HamDRM na aba Transmit e use o Tune lá; veja <a href="#transmit-drm">Configurando o nível HamDRM</a>.</p>
+        <p>A aba Rádio / CAT tem dois controles, <strong>Pwr · SSTV</strong> e <strong>Pwr · HamDRM</strong>. O tom nessa aba sempre usa o nível de SSTV. Para ajustar HamDRM, escolha esse modo na aba <strong>Transmissão</strong> e ative o tom ali. Veja <a href="#transmit-drm">Ajuste do nível de HamDRM</a>.</p>
 
-        <p><strong>Parar o TX se <a class="term" href="#glossary-swr">SWR</a> muito alto</strong> cancela uma transmissão ativa após o rádio conectado reportar um valor acima do limiar escolhido para duas pesquisas consecutivas. A opção não pode funcionar se o rádio ou infra-estrutura não reportar SWR.</p>
-        <div class="safety"><strong>Não é protecção primária.</strong> Pesquisa de software e CAT pode falhar ou desfasar. O corte SWR é um backstop de conveniência, não um substituto para a proteção de hardware do transceptor, um sistema antena adequado, ou monitoramento do operador.</div>
+        <p><strong>Parar TX se ROE alta</strong> Interrompe a transmissão após duas leituras seguidas de ROE acima do limite. A verificação a cada 250 ms não substitui a proteção de hardware do rádio. O rádio e o controlador precisam informar a ROE (<a class="term" href="#glossary-swr">SWR</a>).</p>
+        <div class="safety"><strong>Proteção complementar.</strong> As consultas CAT podem falhar ou atrasar. Mantenha a proteção do rádio ativa, verifique a antena e supervisione a transmissão.</div>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
@@ -726,6 +736,7 @@
         <p class="topic-category">Rádio e áudio</p>
         <h2>Configuração do áudio</h2>
         <p>As configurações de áudio determinam onde o SSTV entra e sai da aplicação.</p>
+        <p>Escolha a entrada do receptor e clique em Aplicar. Altere o volume do receptor e observe o pico de entrada abaixo. O pico de entrada indica o último nível antes da filtragem. O medidor RX mostra o nível filtrado. Se apenas o primeiro mudar, confira a sintonia e o filtro de recepção.</p>
         <dl>
           <dt>Dispositivo de captura (RX)</dt><dd>A entrada transportando recebeu áudio de rádio.</dd>
           <dt>Dispositivo de reprodução (TX)</dt><dd>A saída que alimenta o canal de transmissão de áudio do rádio.</dd>
@@ -788,7 +799,7 @@
         </div>
 
         <p>As caixas de pastas Config e Database mostram a localização ativa. Um prompt de reinicialização aparece quando um banco de dados em fase precisa ser completado.</p>
-        <div class="warning"><strong>Recuar antes de edições manuais.</strong> Fechar o Scanline Studio antes de copiar ou editar manualmente <code>settings.json</code> ou <code>history.db</code>. Fechando o aplicativo é o que faz uma cópia de <code>history.db</code> completo por conta própria — ver <a href="#files-backup-privacy">Arquivos, backups e privacidade</a> Por quê? Não funde arquivos de banco de dados SQLite como texto.</div>
+        <div class="warning"><strong>Faça backup antes de editar.</strong> Feche o Scanline Studio antes de copiar ou editar <code>settings.json</code> ou <code>history.db</code>. Depois de fechar, <code>history.db</code> contém todos os dados. Veja <a href="#files-backup-privacy">Arquivos, backups e privacidade</a>. Não mescle bancos SQLite como arquivos de texto.</div>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
@@ -811,7 +822,7 @@
             </tbody>
           </table>
         </div>
-        <div class="warning"><strong>Altos valores de corte degradam o quadro.</strong> Os dois campos de corte aceitam valores muito acima de qualquer coisa útil. O demodulador PLL quebra em um padrão de osso de arenque visível bem abaixo do máximo 3900 Hz, onde os demoduladores Hilbert e zero-crossing apenas ficar granulada na mesma configuração. O alcance seguro não é o mesmo para todos os três, então o campo não pode forçar um. Deixe os dois por defeito, a menos que esteja deliberadamente a executar uma experiência medida.</div>
+        <div class="warning"><strong>Uma frequência de corte alta demais prejudica a imagem.</strong> Os dois campos aceitam valores excessivos. Bem antes do máximo de 3900 Hz, o demodulador PLL pode produzir um padrão em espinha de peixe. Os de Hilbert e cruzamento por zero produzem granulação. A faixa útil depende do demodulador. Mantenha os valores padrão, exceto em testes com medições.</div>
 
         <h3>Afinação do demodulador de cruzamento zero</h3>
         <p>O discriminador zero-crossing recupera o brilho de uma maneira diferente, cronometrando quantas vezes a forma de onda de tom cruza zero. É usado sempre que "Zero crossing" é o demodulador selecionado na aba Decode.</p>
@@ -841,7 +852,7 @@
           </table>
         </div>
 
-        <div class="warning"><strong>Registre a linha de base.</strong> Essas configurações podem tornar o áudio TX pior sem uma mensagem de erro óbvia. Altere um valor de cada vez, mantenha uma gravação representativa do teste WAV e use <strong>Repor a secção por omissão</strong> se os resultados se deteriorarem.</div>
+        <div class="warning"><strong>Anote os valores iniciais.</strong> Esses ajustes podem piorar a decodificação ou o áudio TX sem aviso. Altere um valor por vez, guarde uma gravação WAV representativa e use <strong>Restaurar padrões da seção</strong> se o resultado piorar.</div>
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
@@ -866,9 +877,9 @@
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
-      <article id="station-options" class="help-topic" data-help-topic data-category="Referência das opções" data-keywords="station options callsign operator name grid square default rst signal report macros overlay cw fsk log drm hamdrm profile robust normal fast vox tone Opções do Estação">
+      <article id="station-options" class="help-topic" data-help-topic data-category="Referência das opções" data-keywords="station options callsign operator name grid square default rst signal report macros overlay cw fsk log drm hamdrm profile robust normal fast vox tone Opções da estação">
         <p class="topic-category">Referência das opções</p>
-        <h2>Opções do Estação</h2>
+        <h2>Opções da estação</h2>
         <p>A aba Estação detém os valores de identidade em que outras características dependem discretamente: macros de modelo, identificação e o livro de registro todos lidos daqui ao invés de pedir para você retipá-los.</p>
 
         <dl>
@@ -918,9 +929,9 @@
         <footer class="article-footer"><a href="#guide-title">Voltar ao topo</a></footer>
       </article>
 
-      <article id="guided-fsk" class="help-topic" data-help-topic data-category="Ferramentas e referência" data-keywords="guided qso fsk-id v2 wire format packet interoperability developers manchester crc test vectors Formato de fio QSO guiado · FSK v2">
+      <article id="guided-fsk" class="help-topic" data-help-topic data-category="Ferramentas e referência" data-keywords="guided qso fsk-id v2 wire format packet interoperability developers manchester crc test vectors Protocolo do QSO guiado · FSK v2">
         <p class="topic-category">Ferramentas e referência</p>
-        <h2>Formato de fio QSO guiado · FSK v2</h2>
+        <h2>Protocolo do QSO guiado · FSK v2</h2>
         <div class="note">Experimento offline. No ar, o Scanline Studio envia o <a href="#identification">FSK-ID</a> habitual. A ferramenta de referência só gera arquivos WAV. Este formato ainda não tem identificador atribuído nem compatibilidade verificada com outros receptores. Não conecte o áudio de teste a transmissores.</div>
         <h3>Preservar o ID normal</h3>
         <p>Comece com uma imagem SSTV completa analógica comum, incluindo o seu normal FSK indicativo, opcional NR e de fecho. Mantenha todas as amostras intactas. Nunca incorpore um relatório no NR ou estenda o indicativo. Neste experimento, use o FSK sozinho, sem arquivo CW ou de som. Adicionar 200 ms de silêncio, o seguinte pacote, em seguida, 200 ms de Silêncio. As lacunas fornecem espaçamento transmissor. Um decodificador pode receber apenas o pacote.</p>
@@ -1019,7 +1030,7 @@
               <tr><td><a class="term" href="#glossary-utc">UTC</a> data e hora</td><td>O relógio do computador.</td></tr>
               <tr><td>Versão Scanline Studio (<code>%v</code>)</td><td>O programa em execução. Os modelos de arranque usam- no na sua linha superior.</td></tr>
               <tr><td>Frequência e modo de rádio</td><td>A ligação CAT ao vivo. Em branco quando nenhum estado de rádio está disponível.</td></tr>
-              <tr><td>Sua chamada, grade, reportagem de sinal e outros campos QSO</td><td>Os valores de preenchimento QSO do editor de modelos.</td></tr>
+              <tr><td>Sua chamada, grade, reporte de sinal e outros campos QSO</td><td>Os valores de preenchimento QSO do editor de modelos.</td></tr>
               <tr><td>Distância e rolamento</td><td>Calculado a partir da sua grade configurada e da <code>his_grid</code> variável de modelo.</td></tr>
             </tbody>
           </table>
@@ -1076,7 +1087,7 @@
         <p><strong>Configuração automática de backup.</strong> Cada vez que Scanline Studio salva suas configurações, ele mantém a versão anterior ao lado dele como <code>settings.json.bak</code>. Se <code>settings.json</code> é mais tarde encontrado danificado (por exemplo, após um corte de energia) ou faltando, Scanline Studio move o arquivo danificado para o lado como <code>settings.json.corrupt-&lt;date&gt;</code>, restaura o backup, e diz-lhe na inicialização. A cópia restaurada é de antes de suas últimas configurações mudarem, então verifique essa mudança, especialmente a energia TX (Pwr), o corte SWR e seu login QRZ.com. Se não existir backup utilizável, ele começa com as configurações padrão e lhe diz isso. Se um arquivo de configuração não puder ser lido ou reparado (por exemplo, por causa das permissões do arquivo ou sua pasta), o Scanline Studio usa configurações padrão ou backup, não salva nenhuma alteração de configuração e lhe diz na inicialização; corrija as permissões e reinicie. Para reiniciar todas as configurações de propósito, feche o Scanline Studio e apague ambos <code>settings.json</code> e <code>settings.json.bak</code>.</p>
         <p><strong>Arquivo de configurações não legível.</strong> Se a totalidade <code>settings.json</code> não pode ser lido enquanto as Opções se abrem, a janela mostra valores predefinidos ou antigos, diz- o na parte inferior, e Gravar e Aplicar ficam desligados. Fechar Opções e abri-lo novamente mais tarde.</p>
         <p><strong>Configurações ilegíveis na janela de Opções.</strong> Se apenas uma parte de <code>settings.json</code> está danificado (por exemplo, um valor desenhado à mão do tipo errado), Opções ainda se abrem, mostra os padrões para essa parte, e nomeia-o na parte inferior da janela. Salvar escreve seus valores para essa parte e mantém o texto antigo dentro <code>settings.json</code> em baixo <code>&lt;name&gt;.unreadable</code>; as configurações predefinições nunca incluem-no. A aplicação de uma configuração predefinida sobre uma seção QRZ.com danificada mantém o seu texto antigo da mesma forma. Se a seção QRZ.com dentro da predefinição em si estiver danificada, ela é ignorada, sua atual é mantida, e a predefinição é relatada como apenas parcialmente aplicada. Com uma seção QRZ.com danificada, as opções ainda mostram uma senha que já está no chaveiro do sistema; As buscas indicativo ficam desligadas até que você salve as configurações QRZ.com novamente. O aplicativo não recupera uma senha de tal cópia. Quando você definir ou limpar a senha QRZ.com em Opções, a senha antiga é removida da cópia; o resto da cópia fica até que você exclua isso <code>.unreadable</code> entrada.</p>
-        <div class="warning"><strong>Enquanto a aplicação é executada, <code>history.db</code> não é toda a base de dados.</strong> O Scanline Studio usa o registo de gravação SQLite, para que os contactos recentes e o histórico de recepção possam ainda estar sentados no <code>history.db-wal</code> ficheiro ao lado dele. Copiar <code>history.db</code> por si só, nesse momento, perde-os. Ou fecha o aplicativo primeiro, que dobra essas alterações de volta para <code>history.db</code> e remove os dois arquivos extras, ou copiar <code>history.db</code>, <code>history.db-wal</code> e <code>history.db-shm</code> juntos como um conjunto. Isso se aplica às ferramentas de backup e pastas de sincronização de arquivos, tanto quanto a uma cópia manual.</div>
+        <div class="warning"><strong>Com o aplicativo aberto, <code>history.db</code> pode estar incompleto.</strong> O SQLite pode manter os últimos contatos e recepções em <code>history.db-wal</code>. Feche o Scanline Studio para incorporar os dados a <code>history.db</code> ou copie juntos <code>history.db</code>, <code>history.db-wal</code> e <code>history.db-shm</code>. Isso também vale para backups automáticos e pastas sincronizadas.</div>
         <ul>
           <li>O Scanline Studio não requer telemetria de produto ou uma conta em nuvem para utilização no núcleo.</li>
           <li>O QRZ.com e o encaminhamento configurado do UDP enviam dados somente quando você ativa e usa essas integrações.</li>
@@ -1097,7 +1108,7 @@
 
         <h3>O medidor RX não se move</h3>
         <ol class="steps">
-          <li>Verifique se o cabeçalho mostra <strong>Parar RX</strong> e <strong>Detectar automaticamente</strong> na página Receber está definido como <strong>Na escuta</strong>. Enquanto Auto- Detectar é <strong>Pausa</strong>, o cascata continua a rolar, mas o medidor de nível e estação - ID param de decodificar.</li>
+          <li>Verifique se o cabeçalho mostra <strong>Parar RX</strong> e <strong>Detectar automaticamente</strong> na página Receber está definido como <strong>Ativada</strong>. Enquanto Auto- Detectar é <strong>Pausa</strong>, o cascata continua a rolar, mas o medidor de nível e estação - ID param de decodificar.</li>
           <li>Confirme que o rádio está produzindo áudio e o cabo físico está conectado.</li>
           <li>Selecione novamente o dispositivo de captura em Opções → Áudio.</li>
           <li>Se o dispositivo for estéreo, teste a fonte de captura Mono, Esquerda e Direita.</li>
@@ -1106,7 +1117,7 @@
 
         <h3>O áudio está visível, mas nenhuma imagem começa</h3>
         <ul>
-          <li>Confirmar Auto- detecção diz <strong>Na escuta</strong>, não em pausa.</li>
+          <li>Confirmar Auto- detecção diz <strong>Ativada</strong>, não em pausa.</li>
           <li>Reduza um nível silenciador excessivamente alto.</li>
           <li>Use um filtro de recepção de rádio mais amplo e banda lateral correta.</li>
           <li>Se você sabe que o modo eo cabeçalho VIS foi perdido, selecione seu botão de modo rápido para iniciar a decodificação agora.</li>
@@ -1141,7 +1152,7 @@
         <ul>
           <li>Confirmar um dispositivo de reprodução e imagem preparada são selecionados.</li>
           <li>Verifique PTT e estado de rádio com um teste controlado curto.</li>
-          <li>Se a mensagem reporta SWR elevado, parar e inspecionar o sistema antena. Não apenas aumente o ponto de corte.</li>
+          <li>Se a ROE estiver alta, pare de transmitir e verifique o sistema de antena. Não se limite a aumentar o limite de corte.</li>
           <li>Abra o log do aplicativo para o erro específico.</li>
         </ul>
 
@@ -1209,17 +1220,17 @@
           <dt id="glossary-pll">PLL</dt><dd>Loop bloqueado em fase; um dos métodos de demodulador Scanline Studio pode usar para rastrear o tom da imagem recebida e recuperar o brilho dele.</dd>
           <dt id="glossary-ppm">PPM</dt><dd>Partes por milhão; aqui, um pequeno erro de relógio de áudio que pode produzir inclinação da imagem.</dd>
           <dt id="glossary-papr">PAPR</dt><dd>Taxa de potência pico-média; quão longe os picos de um sinal aumentam acima da sua potência média. HamDRM 's é alta, então seus picos atingir a saída completa muito antes da média faz.</dd>
-          <dt id="glossary-ptt">PTT</dt><dd>Empurre para falar; o controle que teclas o transmissor.</dd>
+          <dt id="glossary-ptt">PTT</dt><dd>Comando que coloca o rádio em transmissão.</dd>
           <dt id="glossary-qso">QSO</dt><dd>Um contacto de rádio entre as estações.</dd>
           <dt id="glossary-qsl">QSL</dt><dd>Confirmação de um contato de rádio; muitas vezes representado por um cartão projetado ou imagem SSTV.</dd>
-          <dt id="glossary-rst">RST</dt><dd>Leitura, força e tom reportagem de sinal. As trocas de SSTV podem utilizar convenções relacionadas com relatórios.</dd>
+          <dt id="glossary-rst">RST</dt><dd>Reporte de legibilidade, intensidade e tom do sinal. As trocas de SSTV podem utilizar convenções relacionadas com relatórios.</dd>
           <dt id="glossary-snr">SNR</dt><dd>Razão sinal-ruído, em decibéis: quão mais forte o sinal é do que o ruído à sua volta. Scanline Studio mede o pulso de sincronização de cada linha, contra o ruído em 400–2500 Hz.</dd>
           <dt id="glossary-sstv">SSTV</dt><dd>Televisão de varredura lenta: imagens ainda transportadas como tons de áudio-frequência sobre um canal de rádio.</dd>
-          <dt id="glossary-swr">SWR</dt><dd>Razão de onda em pé; uma indicação de impedância incompatibilidade no caminho RF.</dd>
+          <dt id="glossary-swr">SWR</dt><dd>Relação de ondas estacionárias (ROE), indicador de descasamento de impedância na linha de RF.</dd>
           <dt id="glossary-utc">UTC</dt><dd>Tempo Universal Coordenado; os operadores de rádio de um único fuso horário usam para registrar contatos para que os registros de diferentes fusos horários permaneçam comparáveis.</dd>
           <dt id="glossary-vco">VCO</dt><dd>Oscilador controlado por tensão; o oscilador interno ajustável que o demodulador PLL usa para rastrear o tom da imagem recebida.</dd>
           <dt id="glossary-vis">VIS</dt><dd>Sinalização do intervalo vertical: o código de cabeçalho SSTV usado para identificar o modo imagem.</dd>
-          <dt id="glossary-vox">VOX</dt><dd>Transmissão operada por voz; as teclas de rádio em si quando detecta áudio de entrada.</dd>
+          <dt id="glossary-vox">VOX</dt><dd>O rádio entra em transmissão automaticamente ao detectar áudio na entrada.</dd>
           <dt id="glossary-wpm">WPM</dt><dd>Palavras por minuto; a unidade de velocidade utilizada para a identificação do CW (código Morse).</dd>
           <dt id="glossary-xrun">XRUN</dt><dd>Um buffer de áudio sub-run ou super-run, geralmente indicando que os dados de áudio não foram manipulados a tempo.</dd>
         </dl>

@@ -236,6 +236,16 @@ public partial class TxImageEditorPaneView : UserControl
 
     private TxImageEditorPaneViewModel? ViewModel => DataContext as TxImageEditorPaneViewModel;
 
+    // Pin rebuilds the selected library row. Move focus before it disappears so the
+    // first number key routes through this pane, even when persistence is immediate.
+    private void OnLibraryPinClick(object? sender, RoutedEventArgs e) => EditorCanvas.Focus();
+
+    private void OnLibraryShortcut(object? sender, RoutedEventArgs e)
+    {
+        LibrarySearch.BringIntoView();
+        LibrarySearch.Focus();
+    }
+
     private void OnFitButtonClick(object? sender, RoutedEventArgs e) => ApplyFitFromViewport();
 
     private void ApplyFitFromViewport() => ViewModel?.ApplyFit(EditorScrollViewer.Bounds.Width, EditorScrollViewer.Bounds.Height);
@@ -1898,7 +1908,8 @@ public partial class TxImageEditorPaneView : UserControl
 
             if (slot is { } slotNumber)
             {
-                vm.ReadyRack.RecallSlotCommand.Execute(slotNumber);
+                var recall = vm.ReadyRack.RecallSlotCommand;
+                if (recall.CanExecute(slotNumber)) recall.Execute(slotNumber);
                 e.Handled = true;
                 return;
             }

@@ -19,7 +19,7 @@
                         Command="{Binding DisarmCommand}" Content="{loc:Translate GuidedQso.AutoCancel}"/>
             </Grid>
         </Border>
-    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" IsEnabled="{Binding !Busy}">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8" IsEnabled="{Binding EditorEnabled}">
         <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
             <TextBlock Classes="IndustryRowValue" HorizontalAlignment="Left" FontSize="{DynamicResource IndustryDialogTitleFontSize}" LineHeight="NaN" FontWeight="SemiBold" Text="{Binding Title}" VerticalAlignment="Center"/>
             <TextBlock Grid.Column="1" Classes="IndustryRowLabel" Text="{Binding Status}" VerticalAlignment="Center"/>
@@ -29,8 +29,8 @@
             <Button Grid.Column="3" x:Name="GuidedQsoHelp" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                     Content="{loc:Translate MainWindow.Menu.Help.UserGuide}"
                     Command="{Binding $parent[Window].DataContext.OpenGuidedQsoHelpCommand}"/>
-            <Button Grid.Column="4" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsVisible="{Binding !Idle}"
-                    Command="{Binding ResetCommand}" Content="{loc:Translate GuidedQso.Back}"/>
+            <Button Grid.Column="4" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsVisible="{Binding Active}"
+                    Command="{Binding ResetCommand}" Content="{Binding BackLabel}"/>
         </Grid>
         <ScrollViewer Grid.Row="1" IsVisible="{Binding Idle}" HorizontalScrollBarVisibility="Disabled">
           <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="14" VerticalAlignment="Top" Margin="4" IsEnabled="{Binding !Touring}">
@@ -43,6 +43,17 @@
                             HorizontalAlignment="Stretch" Content="{loc:Translate GuidedQso.AutoOptions}" Command="{Binding PreviewAutoCommand}"/>
                 <controls:InlineHelp Grid.Column="3" Topic="{loc:Translate GuidedQso.AutoOptions}" Explanation="{loc:Translate GuidedQso.TourAutomatic}"/>
             </Grid>
+            <StackPanel Grid.Row="1" IsVisible="{Binding PreviewAutomatic}" Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Classes="IndustryRowValue" Text="{Binding AutoRequirements}" TextWrapping="Wrap" FontWeight="Bold"
+                               HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                            Command="{Binding RefreshAutoCommand}" Content="{loc:Translate Panes.RxHistory.Refresh}"/>
+                </Grid>
+                <TextBlock Classes="IndustryRowLabel" Text="{Binding AutoInstructions}" TextWrapping="Wrap"/>
+                <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" Content="{Binding DefaultPath}"
+                        Command="{Binding $parent[Window].DataContext.OpenOptionsToTxTabCommand}"/>
+            </StackPanel>
             <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10">
                 <HeaderedContentControl Classes="Industry" Theme="{StaticResource IndustryGroupBoxTheme}">
                     <HeaderedContentControl.Header>
@@ -58,7 +69,7 @@
                             <ComboBox Classes="Industry IndustryInput" ItemsSource="{Binding Modes}" SelectedItem="{Binding CallingMode, Mode=TwoWay}" DisplayMemberBinding="{Binding DisplayName}"/>
                         </StackPanel>
                         <Button HorizontalAlignment="Stretch" x:Name="LiveCaller" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
-                                Command="{Binding StartLiveCommand}" CommandParameter="Caller" Content="{Binding StartCallerLabel}"/>
+                                IsEnabled="{Binding CanStartLive}" Command="{Binding StartLiveCommand}" CommandParameter="Caller" Content="{Binding StartCallerLabel}"/>
                         <Button IsVisible="{Binding !PreviewAutomatic}" HorizontalAlignment="Stretch" x:Name="PracticeCaller" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                                 Command="{Binding RehearseCommand}" CommandParameter="Caller" Content="{loc:Translate GuidedQso.TryCaller}"/>
                     </StackPanel>
@@ -74,7 +85,7 @@
                         <TextBlock Classes="IndustryRowValue" Text="{loc:Translate GuidedQso.ResponderSteps}" TextWrapping="Wrap"/>
                         <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.ChoosePicture}" TextWrapping="Wrap"/>
                         <Button HorizontalAlignment="Stretch" x:Name="LiveResponder" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
-                                Command="{Binding StartLiveCommand}" CommandParameter="Responder" Content="{Binding StartResponderLabel}"/>
+                                IsEnabled="{Binding CanStartLive}" Command="{Binding StartLiveCommand}" CommandParameter="Responder" Content="{Binding StartResponderLabel}"/>
                         <Button IsVisible="{Binding !PreviewAutomatic}" HorizontalAlignment="Stretch" x:Name="PracticeResponder" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                                 Command="{Binding RehearseCommand}" CommandParameter="Responder" Content="{loc:Translate GuidedQso.TryResponder}"/>
                     </StackPanel>
@@ -83,12 +94,12 @@
           </Grid>
         </ScrollViewer>
         <ScrollViewer Grid.Row="1" IsVisible="{Binding InSetup}">
-            <Grid ColumnDefinitions="Auto,*,0.85*,Auto,1.15*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+            <Grid ColumnDefinitions="Auto,*,0.85*,Auto,1.15*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
                 <StackPanel Grid.ColumnSpan="5">
-                    <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.SetupHelp}" TextWrapping="Wrap"/>
-                    <TextBlock Classes="IndustryRowValue" Text="{loc:Translate GuidedQso.BackgroundHelp}" TextWrapping="Wrap"/>
+                    <TextBlock FontSize="{DynamicResource IndustryInputTallFontSize}" Text="{loc:Translate GuidedQso.SetupHelp}" TextWrapping="Wrap"/>
+                    <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.BackgroundHelp}" TextWrapping="Wrap"/>
                 </StackPanel>
-                <TextBlock Grid.Row="1" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Cq}"/>
+                <TextBlock Grid.Row="1" Classes="IndustryRowLabel" Text="{Binding CqSlot}" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="1" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding CqLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
                 <Grid Grid.Row="1" Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="3">
@@ -102,7 +113,7 @@
                 </Grid>
                 <Button Grid.Row="1" Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                         Command="{Binding PreviewLayoutCommand}" CommandParameter="Cq" Content="{loc:Translate GuidedQso.Preview}"/>
-                <TextBlock Grid.Row="2" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Report}"/>
+                <TextBlock Grid.Row="2" Classes="IndustryRowLabel" Text="{Binding ReportSlot}" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="2" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding ReportLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
                 <Grid Grid.Row="2" Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="3">
@@ -116,7 +127,7 @@
                 </Grid>
                 <Button Grid.Row="2" Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                         Command="{Binding PreviewLayoutCommand}" CommandParameter="Report" Content="{loc:Translate GuidedQso.Preview}"/>
-                <TextBlock Grid.Row="3" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.ConfirmAndReport}"/>
+                <TextBlock Grid.Row="3" Classes="IndustryRowLabel" Text="{Binding ConfirmSlot}" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="3" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding ConfirmLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
                 <Grid Grid.Row="3" Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="3">
@@ -130,7 +141,7 @@
                 </Grid>
                 <Button Grid.Row="3" Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                         Command="{Binding PreviewLayoutCommand}" CommandParameter="ConfirmAndReport" Content="{loc:Translate GuidedQso.Preview}"/>
-                <TextBlock Grid.Row="4" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.ConfirmAndClose}"/>
+                <TextBlock Grid.Row="4" Classes="IndustryRowLabel" Text="{Binding CloseSlot}" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="4" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding CloseLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
                 <Grid Grid.Row="4" Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="3">
@@ -144,7 +155,7 @@
                 </Grid>
                 <Button Grid.Row="4" Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                         Command="{Binding PreviewLayoutCommand}" CommandParameter="ConfirmAndClose" Content="{loc:Translate GuidedQso.Preview}"/>
-                <TextBlock Grid.Row="5" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Final73}"/>
+                <TextBlock Grid.Row="5" Classes="IndustryRowLabel" Text="{Binding FinalSlot}" VerticalAlignment="Center"/>
                 <ComboBox Grid.Row="5" Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Layouts}"
                           SelectedItem="{Binding FinalLayout, Mode=TwoWay}" DisplayMemberBinding="{Binding Name}"/>
                 <Grid Grid.Row="5" Grid.Column="2" ColumnDefinitions="*,Auto" ColumnSpacing="3">
@@ -158,13 +169,12 @@
                 </Grid>
                 <Button Grid.Row="5" Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                         Command="{Binding PreviewLayoutCommand}" CommandParameter="Final73" Content="{loc:Translate GuidedQso.Preview}"/>
-                <StackPanel Grid.Row="1" Grid.RowSpan="7" Grid.Column="4" Spacing="6">
-                    <TextBlock Classes="IndustryGbTitle" Text="{Binding SampleTitle}"/>
+                <StackPanel Grid.Row="1" Grid.RowSpan="6" Grid.Column="4" Spacing="6">
+                    <TextBlock Text="{Binding SampleTitle}" FontSize="{DynamicResource IndustryDialogTitleFontSize}"
+                               FontWeight="SemiBold" TextWrapping="Wrap"/>
                     <Image Source="{Binding Sample}" Stretch="Uniform" StretchDirection="DownOnly"/>
                 </StackPanel>
                 <TextBlock Grid.Row="6" Grid.ColumnSpan="4" Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Fields}" TextWrapping="Wrap"/>
-                <Button Grid.Row="7" Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
-                        Command="{Binding SaveSetupCommand}" Content="{loc:Translate GuidedQso.Save}"/>
             </Grid>
         </ScrollViewer>
         <Grid Grid.Row="1" IsVisible="{Binding Active}" RowDefinitions="Auto,*,Auto,Auto" RowSpacing="8">
@@ -196,16 +206,28 @@
             </Grid>
             <StackPanel Grid.Row="2" Spacing="6" IsVisible="{Binding Listening}">
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                    <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.Recent}" VerticalAlignment="Center"/>
+                    <TextBlock Classes="IndustryRowLabel" Text="{Binding RecentLabel}" VerticalAlignment="Center"/>
                     <ComboBox Grid.Column="1" Classes="Industry IndustryInput" ItemsSource="{Binding Inbox.Pictures}"
                               SelectedItem="{Binding SelectedPicture, Mode=TwoWay}" DisplayMemberBinding="{Binding Label}"
                               PlaceholderText="{loc:Translate GuidedQso.ChoosePicture}"/>
                     <Button Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
-                            Content="{loc:Translate GuidedQso.Open}" Command="{Binding LoadPictureCommand}"/>
+                            IsEnabled="{Binding CanLoadPicture}" Content="{loc:Translate GuidedQso.Open}" Command="{Binding LoadPictureCommand}"/>
                 </Grid>
                 <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary" IsVisible="{Binding CanUseCw}"
                         Content="{Binding CwOfferLabel}" Command="{Binding UseCwCommand}"/>
-                <Grid IsVisible="{Binding Reading}" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
+                <Grid IsVisible="{Binding ShowPictureGuidance}" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="IndustryRowValue" Text="{Binding PicturePrompt}" HorizontalAlignment="Left" TextWrapping="Wrap"/>
+                        <TextBlock Classes="IndustryRowLabel" Text="{Binding OcrComparison}" TextWrapping="Wrap"
+                                   IsVisible="{Binding OcrComparison, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                            IsVisible="{Binding NeedsCorrection}" IsEnabled="{Binding CanCorrectPicture}" Content="{loc:Translate GuidedQso.Correct}" Command="{Binding CorrectPictureCommand}"/>
+                    <Button Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25"
+                            Classes.IndustryBtnPrimary="{Binding NeedsCorrection}" Classes.IndustryBtnSecondary="{Binding !NeedsCorrection}"
+                            Content="{Binding IgnoreLabel}" Command="{Binding IgnorePictureCommand}"/>
+                </Grid>
+                <Grid IsVisible="{Binding ShowPictureFields}" ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10">
                     <TextBlock Classes="IndustryRowLabel" Text="{loc:Translate GuidedQso.From}" VerticalAlignment="Center"/>
                     <TextBox Grid.Column="1" Classes="Industry IndustryInput" Text="{Binding SenderCall, Mode=TwoWay}"/>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" IsVisible="{Binding ReadReport}">
@@ -219,7 +241,15 @@
                         <TextBox Classes="Industry IndustryInput" MinWidth="{DynamicResource IndustryStepperMinWidth}" MaxLength="3" Text="{Binding Echo, Mode=TwoWay}"/>
                     </StackPanel>
                     <Button Grid.Column="4" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
-                            Content="{Binding AcceptLabel}" Command="{Binding AcceptPictureCommand}"/>
+                            IsEnabled="{Binding CanAcceptPicture}" Content="{Binding AcceptLabel}" Command="{Binding AcceptPictureCommand}"/>
+                    <Border Grid.Row="1" Grid.ColumnSpan="3" HorizontalAlignment="Right" Margin="0,4,0,0" Padding="7,3"
+                            Background="{DynamicResource IndustryAttentionTint}" IsVisible="{Binding ReportAdvice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding ReportAdvice}" FontWeight="Bold" TextWrapping="Wrap" Foreground="{DynamicResource IndustryAttentionTintText}"/>
+                    </Border>
+                    <Border Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="2" Margin="0,4,0,0" Padding="7,3"
+                            Background="{DynamicResource IndustryAttentionTint}" IsVisible="{Binding EchoAdvice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <TextBlock Text="{Binding EchoAdvice}" FontWeight="Bold" TextWrapping="Wrap" Foreground="{DynamicResource IndustryAttentionTintText}"/>
+                    </Border>
                 </Grid>
             </StackPanel>
             <StackPanel Grid.Row="2" IsVisible="{Binding ManualSendStep}">
@@ -236,6 +266,8 @@
                 </StackPanel>
                 <Button Grid.Column="1" HorizontalAlignment="Left" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                         IsVisible="{Binding ShowBuiltin}" Content="{loc:Translate GuidedQso.UseBuiltin}" Command="{Binding UseBuiltInCommand}"/>
+                <TextBlock Grid.Column="1" Classes="IndustryRowLabel" VerticalAlignment="Center" HorizontalAlignment="Right"
+                           Text="{Binding LogHint}" TextWrapping="Wrap" IsVisible="{Binding LogHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 <Button Grid.Column="2" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
                         IsVisible="{Binding CanFinish}" Content="{loc:Translate GuidedQso.Finish}" Command="{Binding FinishCommand}"/>
                 <Button Grid.Column="3" Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
@@ -248,7 +280,7 @@
                         IsVisible="{Binding ManualSendStep}" IsEnabled="{Binding CanSend}" Content="{Binding SendLabel}" Command="{Binding SendCommand}"/>
             </Grid>
         </Grid>
-        <Grid Grid.Row="2" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
             <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowReplyId}">
                 <TextBlock Classes="IndustryRowLabel" VerticalAlignment="Center" Text="{loc:Translate GuidedQso.ReplyId}"/>
                     <controls:InlineHelp Topic="{loc:Translate GuidedQso.ReplyId}" Explanation="{loc:Translate GuidedQso.IdHelp}"/>
@@ -260,7 +292,13 @@
                 <CheckBox Content="{loc:Translate GuidedQso.Station}" IsVisible="{Binding ShowStationChoice}" IsChecked="{Binding StationIds, Mode=TwoWay}"/>
                 <CheckBox x:Name="PrefillReport" Content="{loc:Translate GuidedQso.PrefillReport}" IsVisible="{Binding InSetup}" IsChecked="{Binding PrefillReport, Mode=TwoWay}"/>
             </StackPanel>
-            <TextBlock Grid.Column="1" Classes="IndustryRowValue" IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding Problem}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="1" Classes="IndustryRowValue" IsVisible="{Binding FooterProblem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding FooterProblem}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" IsVisible="{Binding InSetup}">
+                <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnSecondary"
+                        Command="{Binding CancelSetupCommand}" Content="{loc:Translate Options.Cancel}"/>
+                <Button Classes="Industry IndustryBtn IndustryBtn25 IndustryBtnPrimary"
+                        Command="{Binding SaveSetupCommand}" Content="{loc:Translate GuidedQso.Save}"/>
+            </StackPanel>
         </Grid>
     </Grid>
     </DockPanel>

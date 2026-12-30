@@ -78,12 +78,15 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
     public bool IsConfirmingDuplicate => _armedDuplicateConfirm is not null;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ExportMatchesLabel))]
     private string? _callsignFilter;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ExportMatchesLabel))]
     private DateTimeOffset? _fromDate;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ExportMatchesLabel))]
     private DateTimeOffset? _toDate;
 
     [ObservableProperty]
@@ -1027,51 +1030,47 @@ public sealed partial class LogbookPaneViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
-    private async Task ExportAdifAsync()
+    public string ExportMatchesLabel
     {
-        var suggestedFileName = $"scanline-studio-logbook-{DateTime.UtcNow:yyyyMMdd-HHmmss}.adi";
-        var path = await _filePicker.PickSaveAdifFileAsync(suggestedFileName);
-        if (path is null)
+        get
         {
-            return;
+            static string Day(DateTimeOffset? date) => date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "…";
+            var call = string.IsNullOrWhiteSpace(CallsignFilter) ? string.Empty : $" · {CallsignFilter.Trim()}";
+            return $"{_localization.GetString("Panes.Logbook.ExportMatches")}{call} · {Day(FromDate)} – {Day(ToDate)} UTC";
         }
+    }
 
-        // Re-refresh first so the reported count below always matches what SearchAsync (called
-        // again, with the same query, inside ExportAdifFileAsync itself) actually exports -- Entries
-        // can otherwise be stale relative to the live filter (e.g. CallsignFilter edited but Refresh
-        // never clicked before hitting Export).
-        //
-        // Tier B audit finding: this used to ignore the refresh's own success/failure. If it failed,
-        // Entries stayed at whatever it was before (a DIFFERENT query's stale results, or empty),
-        // and the code below still proceeded to export (the real file is always correct --
-        // ExportAdifFileAsync re-queries independently) and then reported "Exported N" using that
-        // stale Entries.Count -- a provably wrong number shown to the user, with the actual error
-        // that explains it silently discarded. Bails out on failure instead, leaving
-        // RefreshInternalAsync's own Error.SearchFailed message in place.
-        if (!await RefreshInternalAsync())
-        {
-            return;
-        }
-
-        var query = BuildCurrentQuery();
-
+    // One command keeps both menus and scopes mutually exclusive while exporting.
+    [RelayCommand]
+    private async Task ExportAdifAsync(string? scope)
+    {
         try
         {
-            await _logbook.ExportAdifFileAsync(path, query);
+            var all = scope == "All";
+            var query = all ? new LogbookQuery() : BuildCurrentQuery();
+            Log.ExportRequested(_logger, all);
+            var suggestedFileName = $"scanline-studio-logbook-{(all ? "all" : "filtered")}-{DateTime.UtcNow:yyyyMMdd-HHmmss}.adi";
+            var path = await _filePicker.PickSaveAdifFileAsync(suggestedFileName);
+            if (path is null) return;
+
+            // Preserve the filtered search failure guard. Never replace the current search
+            // with an unfiltered grid or a stale filter captured before the picker opened.
+            if (!all && query == BuildCurrentQuery() && !await RefreshInternalAsync()) return;
+            var written = await _logbook.ExportAdifFileAsync(path, query);
+            StatusMessage = _localization.GetString("Panes.Logbook.Status.Exported", written);
         }
         catch (Exception ex)
         {
             Log.ExportFailed(_logger, ex);
             StatusMessage = _localization.GetString("Panes.Logbook.Error.ExportFailed");
-            return;
         }
-
-        StatusMessage = _localization.GetString("Panes.Logbook.Status.Exported", Entries.Count);
     }
 
     private static partial class Log
     {
+        [LoggerMessage(Level = LogLevel.Debug, Message = "ADIF export requested, all records={All}")]
+        public static partial void ExportRequested(ILogger logger, bool all);
+
         [LoggerMessage(Level = LogLevel.Warning, Message = "Logbook submission rejected because frequency text is invalid")]
         public static partial void InvalidFrequencySubmitted(ILogger logger);
 

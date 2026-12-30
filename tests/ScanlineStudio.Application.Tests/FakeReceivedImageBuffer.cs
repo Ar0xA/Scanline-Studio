@@ -15,6 +15,8 @@ internal sealed class FakeReceivedImageBuffer : IReceivedImageBuffer
 
     public event Action<string, int>? Saved;
 
+    public Func<string, CancellationToken, Task> CaptureForExport() => SaveAsync;
+
     public Task SaveAsync(string path, CancellationToken ct = default) => Task.CompletedTask;
 
     public void NotifySaved(string path, int generation) => Saved?.Invoke(path, generation);

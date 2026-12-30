@@ -69,6 +69,7 @@ public sealed class SstvSessionServiceCaptureDeviceLiveApplyTests
         var result = await service.RequestCaptureDeviceAsync(Device2.Id, Device2.Name);
 
         Assert.Equal(CaptureDeviceApplyResult.Applied, result);
+        Assert.Null(service.ActiveCaptureDevice);
         Assert.False(audioEngine.IsCapturing); // never opened -- nothing to coordinate
         Assert.Equal(Device2.Id, ReadAudioSettings(settingsStore).CaptureDeviceId);
         Assert.Equal(Device2.Name, ReadAudioSettings(settingsStore).CaptureDeviceName);
@@ -85,6 +86,7 @@ public sealed class SstvSessionServiceCaptureDeviceLiveApplyTests
 
         Assert.Equal(CaptureDeviceApplyResult.Applied, result);
         Assert.True(audioEngine.IsCapturing); // reopened afterward
+        Assert.Equal(Device2.Id, service.ActiveCaptureDevice?.Id);
         Assert.Equal(Device2.Id, audioEngine.LastRequestedCaptureDevice!.Id);
         Assert.Equal(Device2.Id, ReadAudioSettings(settingsStore).CaptureDeviceId);
         Assert.Equal(Device2.Name, ReadAudioSettings(settingsStore).CaptureDeviceName);
@@ -99,6 +101,7 @@ public sealed class SstvSessionServiceCaptureDeviceLiveApplyTests
 
         var result = await service.RequestCaptureDeviceAsync(Device2.Id, Device2.Name);
 
+        Assert.Equal(Device1.Id, service.ActiveCaptureDevice?.Id);
         Assert.Equal(CaptureDeviceApplyResult.DeferredRecordingInProgress, result);
         Assert.Equal(Device1.Id, audioEngine.LastRequestedCaptureDevice!.Id); // untouched
         Assert.True(audioEngine.IsCapturing); // untouched -- the recording (and reception) is still live
@@ -157,6 +160,7 @@ public sealed class SstvSessionServiceCaptureDeviceLiveApplyTests
 
         var result = await service.RequestCaptureDeviceAsync(Device2.Id, Device2.Name);
 
+        Assert.Equal(Device1.Id, service.ActiveCaptureDevice?.Id);
         Assert.Equal(CaptureDeviceApplyResult.Rejected, result);
         Assert.True(audioEngine.IsCapturing); // rolled-back restart succeeded (the one-shot exception was already consumed)
         Assert.Equal(Device1.Id, audioEngine.LastRequestedCaptureDevice!.Id); // restored to the PREVIOUS device
@@ -212,6 +216,7 @@ public sealed class SstvSessionServiceCaptureDeviceLiveApplyTests
 
         var result = await service.RequestCaptureDeviceAsync(Device2.Id, Device2.Name);
 
+        Assert.Equal(Device1.Id, service.ActiveCaptureDevice?.Id);
         Assert.Equal(CaptureDeviceApplyResult.Rejected, result);
         Assert.True(audioEngine.IsCapturing); // rolled-back restart succeeded
         Assert.Equal(Device1.Id, audioEngine.LastRequestedCaptureDevice!.Id); // restored to the PREVIOUS device
@@ -230,5 +235,6 @@ public sealed class SstvSessionServiceCaptureDeviceLiveApplyTests
         enumerator.InputDevices = []; // stays empty for every subsequent resolve attempt
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.RequestCaptureDeviceAsync(Device2.Id, Device2.Name));
+        Assert.Null(service.ActiveCaptureDevice);
     }
 }

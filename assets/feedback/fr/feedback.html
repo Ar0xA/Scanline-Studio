@@ -39,7 +39,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend class="req">Aimez-vous Scanline Studio ? <span class="hint">1 = pas du tout, 5 = très beaucoup</span></legend>
+      <legend class="req">Aimez-vous Scanline Studio ? <span class="hint">1 = pas du tout, 5 = beaucoup</span></legend>
       <label><input type="radio" name="like_application" value="1" required> 1</label>
       <label><input type="radio" name="like_application" value="2"> 2</label>
       <label><input type="radio" name="like_application" value="3"> 3</label>
@@ -62,7 +62,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend>A quel point était-il facile de configurer audio, radio et CAT? <span class="hint">1 = très dur, 5 = très facile</span></legend>
+      <legend>La configuration de l’audio, de la radio et du CAT était-elle facile ? <span class="hint">1 = très difficile, 5 = très facile</span></legend>
       <label><input type="radio" name="setup_ease" value="1"> 1</label>
       <label><input type="radio" name="setup_ease" value="2"> 2</label>
       <label><input type="radio" name="setup_ease" value="3"> 3</label>
@@ -71,7 +71,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend>Vous aimez le workflow? <span class="hint">1 = pas du tout, 5 = très beaucoup</span></legend>
+      <legend>Le déroulement des opérations vous convient-il ? <span class="hint">1 = pas du tout, 5 = beaucoup</span></legend>
       <label><input type="radio" name="like_workflow" value="1"> 1</label>
       <label><input type="radio" name="like_workflow" value="2"> 2</label>
       <label><input type="radio" name="like_workflow" value="3"> 3</label>
@@ -80,7 +80,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend>Vous aimez le look et la disposition? <span class="hint">1 = pas du tout, 5 = très beaucoup</span></legend>
+      <legend>Vous aimez le look et la disposition? <span class="hint">1 = pas du tout, 5 = beaucoup</span></legend>
       <label><input type="radio" name="like_ui" value="1"> 1</label>
       <label><input type="radio" name="like_ui" value="2"> 2</label>
       <label><input type="radio" name="like_ui" value="3"> 3</label>
@@ -107,8 +107,8 @@
     </div>
 
     <dl class="details">
-      <dt>Envoyé à</dt><dd>web3forms.com, qui transmet vos commentaires au développeur Scanline Studio par email. Une connexion Internet est nécessaire.</dd>
-      <dt>Egalement envoyé</dt><dd>Version de l’application {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
+      <dt>Destinataire</dt><dd>web3forms.com, qui transmet vos commentaires au développeur Scanline Studio par email. Une connexion Internet est nécessaire.</dd>
+      <dt>Autres données envoyées</dt><dd>Version de l’application {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
     </dl>
 
     <button type="submit" id="submit">Donner un avis</button><span id="result" role="status" data-sending="Envoyer…" data-ok="Merci — vos commentaires ont été envoyés." data-error="L'envoi a échoué :" data-offline="Impossible d'atteindre web3forms.com. Vérifiez votre connexion Internet et essayez à nouveau."></span>

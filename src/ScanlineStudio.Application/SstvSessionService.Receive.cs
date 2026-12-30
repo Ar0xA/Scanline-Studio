@@ -192,6 +192,7 @@ public sealed partial class SstvSessionService
         _audioEngine.SamplesCaptured += _audioAutoSaveHandler;
         _audioEngine.SamplesCaptured += _cwIdHandler;
         StartDrmWorkerLocked();
+        _runningCaptureDevice = device;
         _isReceiving = true;
         // Configurations-preset backlog, Phase 1 (2026-08-28): latched here, at the exact point
         // capture is confirmed genuinely open -- see this field's own doc comment for why it isn't
@@ -369,6 +370,7 @@ public sealed partial class SstvSessionService
             // already unsubscribed either way, so "not receiving" is the only state consistent with
             // reality regardless of whether the underlying stop call itself succeeded.
             _isReceiving = false;
+            _runningCaptureDevice = null;
         }
 
         // ultracode audit finding #6: the RX-halting (entering-TX) side of the same transition.

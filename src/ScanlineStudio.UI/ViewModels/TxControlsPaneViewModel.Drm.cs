@@ -106,6 +106,14 @@ public sealed partial class TxControlsPaneViewModel
     public IReadOnlyList<string> DrmReedSolomonOptions => DrmChoiceLabels.ReedSolomonLevels(_localization);
 
     /// <summary>0-2 a named profile, 3 Custom. Selecting one writes its six fields and stays on it.</summary>
+    public string DrmProfileGuide => _localization.GetString(DrmProfileIndex switch
+    {
+        0 when _drmNamedProfiles[0] == DrmSettingsDefaults.Robust => "Panes.TxControls.Drm.GuideRobust",
+        1 when _drmNamedProfiles[1] == DrmSettingsDefaults.Normal => "Panes.TxControls.Drm.GuideNormal",
+        2 when _drmNamedProfiles[2] == DrmSettingsDefaults.Fast => "Panes.TxControls.Drm.GuideFast",
+        _ => "Panes.TxControls.Drm.GuideCustom",
+    });
+
     public int DrmProfileIndex
     {
         get => _drmProfileIndex;
@@ -122,6 +130,7 @@ public sealed partial class TxControlsPaneViewModel
                 return;
             }
 
+            OnPropertyChanged(nameof(DrmProfileGuide));
             if (_applyingDrmProfile)
             {
                 return;
@@ -433,6 +442,7 @@ public sealed partial class TxControlsPaneViewModel
 
         // A new names list resets the ComboBox selection; re-raising the index puts it back.
         OnPropertyChanged(nameof(DrmProfileOptions));
+        OnPropertyChanged(nameof(DrmProfileGuide));
         OnPropertyChanged(nameof(DrmProfileIndex));
         OnPropertyChanged(nameof(DrmVoxToneText));
         OnPropertyChanged(nameof(DrmCallsignDisplay));

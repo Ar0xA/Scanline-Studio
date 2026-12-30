@@ -22,6 +22,34 @@ public sealed partial class MainViewModelTests
         new($"frame{sequence}", DateTimeOffset.UtcNow, TestMode.Id, "test.png", null, state, FrequencyHz: 14_230_000)
         { ReceptionId = sequence };
 
+    [AvaloniaFact]
+    public void EmptyCardCannotStartManualTransmission()
+    {
+        var (vm, session, _, _, _, _) = CreateMainViewModel();
+        var editor = Assert.IsType<TxImageEditorPaneViewModel>(vm.ActiveEditor);
+        void CheckBlocked()
+        {
+            Assert.True(editor.NeedsCardContent);
+            Assert.False(editor.ApplyAndTransmitCommand.CanExecute(null));
+            editor.ApplyAndTransmitCommand.Execute(null);
+            Assert.Empty(session.TransmitCalls);
+            Assert.Empty(session.TransmitDrmCalls);
+        }
+
+        CheckBlocked();
+        var text = MakeCard(editor);
+        text.Text = "CQ";
+        Assert.True(editor.ApplyAndTransmitCommand.CanExecute(null));
+        text.Text = "  ";
+        CheckBlocked();
+        editor.AddReplyFrameCommand.Execute(null);
+        CheckBlocked();
+        editor.AddBoxElementCommand.Execute(null);
+        Assert.True(editor.ApplyAndTransmitCommand.CanExecute(null));
+        editor.UndoCommand.Execute(null);
+        CheckBlocked();
+    }
+
     private static OverlayElementViewModel MakeCard(TxImageEditorPaneViewModel editor)
     {
         editor.AddOverlayElementCommand.Execute(null);

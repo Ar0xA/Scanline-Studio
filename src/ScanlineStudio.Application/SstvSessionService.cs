@@ -503,6 +503,11 @@ public sealed partial class SstvSessionService : ISstvSessionService
 
     public bool IsReceiving => _isReceiving;
 
+    // Unlike _activeCaptureDeviceId (also used to deduplicate idle settings changes), this
+    // snapshot is published only on a successful open. UI polling never takes the RX gate.
+    private volatile AudioDeviceInfo? _runningCaptureDevice;
+    public AudioDeviceInfo? ActiveCaptureDevice => _isReceiving ? _runningCaptureDevice : null;
+
     /// <summary>See <see cref="ISstvSessionService.IsTransmitting"/>.</summary>
     public bool IsTransmitting => Volatile.Read(ref _transmitInFlight) != 0;
 

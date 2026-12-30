@@ -39,7 +39,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend class="req">Scanline Studioを気に入っていますか？ <span class="hint">1 = 全くない、5 = 非常に多く</span></legend>
+      <legend class="req">Scanline Studioを気に入っていますか？ <span class="hint">1＝まったく気に入らない、5＝とても気に入った</span></legend>
       <label><input type="radio" name="like_application" value="1" required> 1</label>
       <label><input type="radio" name="like_application" value="2"> 2</label>
       <label><input type="radio" name="like_application" value="3"> 3</label>
@@ -62,7 +62,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend>オーディオ、無線機、CATの設定はどのように簡単だったのですか? <span class="hint">1 =非常に硬い、5 =非常に簡単です</span></legend>
+      <legend>音声、無線機、CATの設定は簡単でしたか？ <span class="hint">1＝非常に難しい、5＝非常に簡単</span></legend>
       <label><input type="radio" name="setup_ease" value="1"> 1</label>
       <label><input type="radio" name="setup_ease" value="2"> 2</label>
       <label><input type="radio" name="setup_ease" value="3"> 3</label>
@@ -71,7 +71,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend>ワークフローが好きですか? <span class="hint">1 = 全くない、5 = 非常に多く</span></legend>
+      <legend>操作の流れは気に入りましたか？ <span class="hint">1＝まったく気に入らない、5＝とても気に入った</span></legend>
       <label><input type="radio" name="like_workflow" value="1"> 1</label>
       <label><input type="radio" name="like_workflow" value="2"> 2</label>
       <label><input type="radio" name="like_workflow" value="3"> 3</label>
@@ -80,7 +80,7 @@
     </fieldset>
 
     <fieldset class="scale">
-      <legend>外観やレイアウトが好きですか? <span class="hint">1 = 全くない、5 = 非常に多く</span></legend>
+      <legend>外観やレイアウトが好きですか? <span class="hint">1＝まったく気に入らない、5＝とても気に入った</span></legend>
       <label><input type="radio" name="like_ui" value="1"> 1</label>
       <label><input type="radio" name="like_ui" value="2"> 2</label>
       <label><input type="radio" name="like_ui" value="3"> 3</label>
@@ -107,8 +107,8 @@
     </div>
 
     <dl class="details">
-      <dt>送信する</dt><dd>web3forms.com は、電子メールでScanline Studio開発者にフィードバックを転送します。インターネット接続が必要です。</dd>
-      <dt>送信する</dt><dd>アプリのバージョン {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
+      <dt>送信先</dt><dd>web3forms.com は、電子メールでScanline Studio開発者にフィードバックを転送します。インターネット接続が必要です。</dd>
+      <dt>併せて送信する情報</dt><dd>アプリのバージョン {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
     </dl>
 
     <button type="submit" id="submit">フィードバックを送信</button><span id="result" role="status" data-sending="送信する…" data-ok="ありがとうございます。フィードバックが届きました。" data-error="失敗した送信:" data-offline="web3forms.com に達できませんでした。インターネット接続の確認と再試行"></span>

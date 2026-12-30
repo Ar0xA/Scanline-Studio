@@ -25,9 +25,9 @@
     <label for="summary" class="req">ショート・サマリー</label>
     <input type="text" id="summary" name="summary" maxlength="150" required placeholder="たとえば、Robot 36 イメージが右側にシフトされます。">
 
-    <label for="area" class="req">どの部分のアプリケーション?</label>
+    <label for="area" class="req">どの機能で問題が発生しましたか？</label>
     <select id="area" name="area" required>
-      <option value="">選択する…</option>
+      <option value="">選択してください…</option>
       <option value="Receive / decode">受信/デコード</option>
       <option value="Transmit">送信</option>
       <option value="Template editor">テンプレート編集</option>
@@ -42,25 +42,25 @@
     <label for="mode">SSTVモード <span class="hint">(問題がある場合)</span></label>
     <input type="text" id="mode" name="sstv_mode" maxlength="60" placeholder="例えば: Scottie 1、PD120">
 
-    <label for="steps" class="req">何をしましたか? <span class="hint">再び起こるようにするステップ</span></label>
+    <label for="steps" class="req">どのような操作をしましたか？ <span class="hint">問題を再現する手順を記入してください。</span></label>
     <textarea id="steps" name="steps" maxlength="4000" required placeholder="1. …
 2. …
 3. …"></textarea>
 
-    <label for="expected">何が起こるか?</label>
+    <label for="expected">どのような結果を期待していましたか？</label>
     <textarea id="expected" name="expected" maxlength="2000"></textarea>
 
-    <label for="actual" class="req">代わりに何が起こったのか?</label>
+    <label for="actual" class="req">実際には何が起こりましたか？</label>
     <textarea id="actual" name="actual" maxlength="4000" required></textarea>
 
     <fieldset>
-      <legend>どのくらいの周波数で起こりますか?</legend>
+      <legend>どのくらいの頻度で発生しますか？</legend>
       <label><input type="radio" name="frequency" value="Every time"> 毎回</label>
-      <label><input type="radio" name="frequency" value="Sometimes"> 時々</label>
-      <label><input type="radio" name="frequency" value="Once"> あとは、</label>
+      <label><input type="radio" name="frequency" value="Sometimes"> ときどき</label>
+      <label><input type="radio" name="frequency" value="Once"> 一度だけ</label>
     </fieldset>
 
-    <label for="log">ログ excerpt <span class="hint">(オプション — ヘルプ → アプリケーションのログを開く)最初にそれを見直します:それはパス、コールサインおよびホスト名を含むことができます。)</span></label>
+    <label for="log">ログの抜粋<span class="hint">（任意）ヘルプ → アプリケーションログを開く。パス、コールサイン、ホスト名が含まれる場合があります。送信前に確認してください。</span></label>
     <textarea id="log" name="log_excerpt" class="log" maxlength="8000"></textarea>
 
     <label for="other">その他?</label>
@@ -76,8 +76,8 @@
     </div>
 
     <dl class="details">
-      <dt>送信する</dt><dd>web3forms.com は、Scanline Studio開発者に電子メールでレポートを転送します。インターネット接続が必要です。</dd>
-      <dt>送信する</dt><dd>アプリのバージョン {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
+      <dt>送信先</dt><dd>web3forms.com は、Scanline Studio開発者に電子メールでレポートを転送します。インターネット接続が必要です。</dd>
+      <dt>併せて送信する情報</dt><dd>アプリのバージョン {{APP_VERSION}} · {{OS}} · {{RUNTIME}}</dd>
     </dl>
 
     <button type="submit" id="submit">レポートの送信</button><span id="result" role="status" data-sending="送信する…" data-ok="ありがとうございます。ご報告をお送りしました。" data-error="失敗した送信:" data-offline="web3forms.com に達できませんでした。インターネット接続の確認と再試行"></span>

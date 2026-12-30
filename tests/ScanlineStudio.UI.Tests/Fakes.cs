@@ -366,6 +366,8 @@ internal sealed class FakeReceivedImageBuffer : IReceivedImageBuffer
 
     public List<string> SavedPaths { get; } = [];
 
+    public Func<string, CancellationToken, Task> CaptureForExport() => SaveAsync;
+
     public Task SaveAsync(string path, CancellationToken ct = default)
     {
         SavedPaths.Add(path);
@@ -1010,6 +1012,7 @@ internal sealed class FakeSstvSessionService : ISstvSessionService
         StationIdTransmitOptions Identification, TimeSpan Duration, GuidedRig Rig) : IGuidedTransmission
     {
         public long ReceptionCutoff { get; set; }
+        public GuidedChannelWatch? Watch { get; init; }
     }
     public GuidedRig GuidedRigToReturn { get; set; } = new("fake-radio", false, null, null);
     public List<GuidedIdentification> GuidedReviews { get; } = [];
@@ -1019,7 +1022,7 @@ internal sealed class FakeSstvSessionService : ISstvSessionService
     {
         GuidedReviews.Add(choice);
         return Task.FromResult<IGuidedTransmission?>(GuidedUnavailable ? null
-            : new Review(mode, image, StationIdTransmitOptionsToReturn, TimeSpan.FromSeconds(110), GuidedRigToReturn));
+            : new Review(mode, image, StationIdTransmitOptionsToReturn, TimeSpan.FromSeconds(110), GuidedRigToReturn) { Watch = automatic });
     }
 
     public bool PttReleaseUnconfirmed { get; set; }
@@ -1039,8 +1042,21 @@ internal sealed class FakeSstvSessionService : ISstvSessionService
         return Task.FromResult(CanRecoverPtt);
     }
 
+    // A real SstvSessionService checks the watch before and after pausing RX.
+    // Exercise both checks in the fake so a second turn starts with the first
+    // permit consumed. Keep this test seam out of the public radio API.
+    [System.Runtime.CompilerServices.UnsafeAccessor(System.Runtime.CompilerServices.UnsafeAccessorKind.Method, Name = "Check")]
+    private static extern GuidedChannelState CheckChannel(GuidedChannelWatch watch, bool paused, bool seal, long? generation);
+
     public Task TransmitGuidedAsync(IGuidedTransmission reviewed, CancellationToken ct = default)
     {
+        if (((Review)reviewed).Watch is { } watch)
+        {
+            Assert.Equal(GuidedChannelState.Ready, CheckChannel(watch, false, true, null));
+            IsReceiving = false;
+            try { Assert.Equal(GuidedChannelState.Ready, CheckChannel(watch, true, false, null)); }
+            finally { IsReceiving = true; }
+        }
         ((Review)reviewed).ReceptionCutoff = CurrentReceptionSequence;
         return TransmitAsync(reviewed.Mode, reviewed.Image, ct);
     }
@@ -1195,6 +1211,8 @@ internal sealed class FakeSstvSessionService : ISstvSessionService
     public double LiveSnrDb { get; set; } = double.NaN;
 
     public double ReceptionSnrDb { get; set; } = double.NaN;
+
+    public AudioDeviceInfo? ActiveCaptureDevice { get; set; }
 
     public double RawInputPeakLevel { get; set; }
 
@@ -1806,6 +1824,8 @@ internal sealed class FakeFilePickerService : IFilePickerService
     /// synchronous default.</summary>
     public bool CompletePickHamlibLibraryFileOnBackgroundThread { get; set; }
 
+    public Action? OnPickAdif { get; set; }
+
     public string? SaveAdifPathToReturn { get; set; } = "/tmp/fake.adi";
 
     public (string Path, ImageExportFormat Format)? SaveImagePathToReturn { get; set; } = ("/tmp/fake-export.png", ImageExportFormat.Png);
@@ -1840,11 +1860,15 @@ internal sealed class FakeFilePickerService : IFilePickerService
         : ClipboardPickGate is { } gate ? gate.Task
         : Task.FromResult(ClipboardPathToReturn);
 
+    public string? ScoreboardPath { get; set; }
+    public Task<string?> PickScoreboardFileAsync() => Task.FromResult(ScoreboardPath);
+
     public Task<string?> PickAdifFileAsync() => Task.FromResult(AdifPathToReturn);
 
     public Task<string?> PickSaveAdifFileAsync(string suggestedFileName)
     {
         LastSuggestedFileName = suggestedFileName;
+        OnPickAdif?.Invoke();
         return Task.FromResult(SaveAdifPathToReturn);
     }
 
@@ -1888,6 +1912,8 @@ internal sealed class FakeFilePickerService : IFilePickerService
 
     public string? SaveWavPathToReturn { get; set; } = "/tmp/fake-record.wav";
 
+    public Action? OnPickWav { get; set; }
+
     public string? LastSuggestedWavFileName { get; private set; }
 
     public Task<string?> PickOpenWavFileAsync() => Task.FromResult(OpenWavPathToReturn);
@@ -1895,6 +1921,7 @@ internal sealed class FakeFilePickerService : IFilePickerService
     public Task<string?> PickSaveWavFileAsync(string suggestedFileName)
     {
         LastSuggestedWavFileName = suggestedFileName;
+        OnPickWav?.Invoke();
         return Task.FromResult(SaveWavPathToReturn);
     }
 
@@ -2621,7 +2648,7 @@ internal sealed class FakeLogbookSessionService : ILogbookSessionService
 
     public LogbookQuery? LastExportQuery { get; private set; }
 
-    public Task ExportAdifFileAsync(string filePath, LogbookQuery query, CancellationToken ct = default)
+    public Task<int> ExportAdifFileAsync(string filePath, LogbookQuery query, CancellationToken ct = default)
     {
         LastExportPath = filePath;
         LastExportQuery = query;
@@ -2630,7 +2657,7 @@ internal sealed class FakeLogbookSessionService : ILogbookSessionService
             throw ThrowOnExport;
         }
 
-        return Task.CompletedTask;
+        return Task.FromResult(Records.Count);
     }
 
     public Task<IReadOnlyList<QsoRecord>> ImportAdifFileAsync(string filePath, CancellationToken ct = default)

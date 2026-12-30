@@ -11,6 +11,21 @@ namespace ScanlineStudio.UI.Tests;
 /// verification run observed) was never exercised by an automated test until now.</summary>
 public sealed class FilePickerServiceTests
 {
+    private static FilePickerService Picker => new(
+        Microsoft.Extensions.Logging.Abstractions.NullLogger<FilePickerService>.Instance, new FakeLocalizationService());
+
+    [Fact]
+    public void LocalizedCaptionsDoNotDetermineExportFormat()
+    {
+        var picker = Picker;
+        Assert.Equal("FilePicker.Png", picker.PngFileType.Name);
+        Assert.Equal("FilePicker.Jpeg", picker.JpegFileType.Name);
+        var selected = new Avalonia.Platform.Storage.FilePickerFileType("JPEG画像") { Patterns = picker.JpegFileType.Patterns };
+        Assert.Equal(ImageExportFormat.Jpeg, FilePickerService.ResolveDestination("test.png", selected).Format);
+        var unknown = new Avalonia.Platform.Storage.FilePickerFileType("JPEG画像") { Patterns = ["*"] };
+        Assert.Equal(ImageExportFormat.Png, FilePickerService.ResolveDestination("test.png", unknown).Format);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -25,7 +40,7 @@ public sealed class FilePickerServiceTests
             var service = new FilePickerService(Microsoft.Extensions.Logging.Abstractions.NullLogger<FilePickerService>.Instance,
                 new FakeLocalizationService());
             string? askedPath = null;
-            var result = await service.ResolveConfirmedDestinationAsync(picked, FilePickerService.JpegFileType, path =>
+            var result = await service.ResolveConfirmedDestinationAsync(picked, Picker.JpegFileType, path =>
             {
                 askedPath = path;
                 return Task.FromResult(confirm);
@@ -41,7 +56,7 @@ public sealed class FilePickerServiceTests
     [Fact]
     public void ResolveDestination_JpegSelected_PathHasNoExtension_AppendsJpg()
     {
-        var (path, format) = FilePickerService.ResolveDestination("/tmp/frame", FilePickerService.JpegFileType);
+        var (path, format) = FilePickerService.ResolveDestination("/tmp/frame", Picker.JpegFileType);
 
         Assert.Equal("/tmp/frame.jpg", path);
         Assert.Equal(ImageExportFormat.Jpeg, format);
@@ -53,7 +68,7 @@ public sealed class FilePickerServiceTests
         // The exact scenario real-window testing confirmed on GTK: switching the type dropdown to
         // JPEG does NOT rewrite the filename field, which still reads ".png" from the suggested
         // name. Without this rewrite, the file would be JPEG-encoded but named ".png".
-        var (path, format) = FilePickerService.ResolveDestination("/tmp/20260815-120000_test.png", FilePickerService.JpegFileType);
+        var (path, format) = FilePickerService.ResolveDestination("/tmp/20260815-120000_test.png", Picker.JpegFileType);
 
         Assert.Equal("/tmp/20260815-120000_test.jpg", path);
         Assert.Equal(ImageExportFormat.Jpeg, format);
@@ -62,7 +77,7 @@ public sealed class FilePickerServiceTests
     [Fact]
     public void ResolveDestination_JpegSelected_PathAlreadyHasJpegExtension_LeavesItAlone()
     {
-        var (path, format) = FilePickerService.ResolveDestination("/tmp/frame.jpeg", FilePickerService.JpegFileType);
+        var (path, format) = FilePickerService.ResolveDestination("/tmp/frame.jpeg", Picker.JpegFileType);
 
         Assert.Equal("/tmp/frame.jpeg", path);
         Assert.Equal(ImageExportFormat.Jpeg, format);
@@ -71,7 +86,7 @@ public sealed class FilePickerServiceTests
     [Fact]
     public void ResolveDestination_PngSelected_PathHasJpgExtension_RewritesToPng()
     {
-        var (path, format) = FilePickerService.ResolveDestination("/tmp/frame.jpg", FilePickerService.PngFileType);
+        var (path, format) = FilePickerService.ResolveDestination("/tmp/frame.jpg", Picker.PngFileType);
 
         Assert.Equal("/tmp/frame.png", path);
         Assert.Equal(ImageExportFormat.Png, format);
@@ -80,10 +95,6 @@ public sealed class FilePickerServiceTests
     [Fact]
     public void ResolveDestination_NoSelectedType_SniffsJpegExtensionFromPath()
     {
-        // The documented fallback for a platform whose picker doesn't report SelectedFileType at
-        // all ("null if not supported"), or where the echoed-back FilePickerFileType instance
-        // isn't reference-equal to this class's own PngFileType/JpegFileType (unverified on
-        // Windows/macOS) -- either way, resolution must still produce a sane result, not throw.
         var (path, format) = FilePickerService.ResolveDestination("/tmp/frame.jpg", null);
 
         Assert.Equal("/tmp/frame.jpg", path);

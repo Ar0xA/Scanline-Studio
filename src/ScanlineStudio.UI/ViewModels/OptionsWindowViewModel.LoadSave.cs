@@ -113,6 +113,7 @@ public sealed partial class OptionsWindowViewModel
                     ?? (snapshot.CaptureDeviceName is { } captureName ? CaptureDevices.FirstOrDefault(d => d.Name == captureName) : null)
                     ?? CaptureDevices.FirstOrDefault(d => d.IsDefault)
                 : CaptureDevices.FirstOrDefault(d => d.IsDefault);
+            OnPropertyChanged(nameof(InputInstructions));
             SelectedPlaybackDevice = snapshot.PlaybackDeviceId is { } playbackId
                 ? PlaybackDevices.FirstOrDefault(d => d.Id == playbackId)
                     ?? (snapshot.PlaybackDeviceName is { } playbackName ? PlaybackDevices.FirstOrDefault(d => d.Name == playbackName) : null)
@@ -370,6 +371,11 @@ public sealed partial class OptionsWindowViewModel
             await SampleRateChangeDeferredWarningRequested.Invoke();
         }
 
+        if (_inputWarningKey is { } key && InputWarningRequested is { } warn)
+        {
+            await warn(_localization.GetString(key));
+        }
+
         // See HamlibLibraryReloadFailedWarningRequested's own doc comment. Independent of both
         // checks above -- all three can fire on the same Save/Apply.
         if (_hamlibLibraryReloadFailed && HamlibLibraryReloadFailedWarningRequested is not null)
@@ -405,6 +411,7 @@ public sealed partial class OptionsWindowViewModel
         // Reset every call -- see the fields' own doc comments for why SaveAsync reads these
         // afterward rather than this method's own bool return.
         _sampleRateChangeDeferred = false;
+        _inputWarningKey = null;
         _hamlibLibraryReloadFailed = false;
         HamlibLibraryReloadFailedMessage = null;
         SaveErrorMessage = null;
@@ -675,17 +682,16 @@ public sealed partial class OptionsWindowViewModel
             // TransmitAsync_PlaybackDeviceChangedInSettingsBetweenTwoTransmissions_UsesTheNewDeviceOnEveryCall
             // in SstvSessionServiceTests.cs (two transmissions, settings mutated in between, both
             // resolve their own current value) -- so the whole-dialog snapshot save above was already
-            // sufficient for it. 2nd-round auditor finding, not yet addressed: neither the Rejected
-            // nor the thrown-exception outcome below gets a user-facing notice or VM reconciliation --
-            // same scope-limited treatment RequestSampleRateAsync's own Rejected case gets above,
-            // tracked as a follow-up rather than blocking this fix (which already resolves the
-            // reported "requires restart" bug for the overwhelmingly common case).
+            // sufficient for it.
+            // Warn before closing if the selected input did not take effect.
             try
             {
-                var captureDeviceResult = await _sstvSession.RequestCaptureDeviceAsync(SelectedCaptureDevice?.Id, SelectedCaptureDevice?.Name);
+                var requested = SelectedCaptureDevice;
+                var captureDeviceResult = await _sstvSession.RequestCaptureDeviceAsync(requested?.Id, requested?.Name);
                 if (captureDeviceResult == CaptureDeviceApplyResult.DeferredRecordingInProgress)
                 {
-                    Log.CaptureDeviceChangeDeferred(_logger, SelectedCaptureDevice?.Id);
+                    _inputWarningKey = "Input.Deferred";
+                    Log.CaptureDeviceChangeDeferred(_logger, requested?.Id);
                 }
                 else if (captureDeviceResult == CaptureDeviceApplyResult.Rejected)
                 {
@@ -696,7 +702,14 @@ public sealed partial class OptionsWindowViewModel
                     // thrown exception, meaning even that restart attempt failed) that actually
                     // leaves RX capture stopped -- these two log messages describe different outcomes
                     // on purpose, not swapped.
-                    Log.CaptureDeviceChangeRejected(_logger, SelectedCaptureDevice?.Id);
+                    _inputWarningKey = "Input.Rejected";
+                    Log.CaptureDeviceChangeRejected(_logger, requested?.Id);
+                }
+                else if (captureDeviceResult == CaptureDeviceApplyResult.Applied && requested is not null &&
+                         _sstvSession.ActiveCaptureDevice is { } opened && opened.Id != requested.Id)
+                {
+                    _inputWarningKey = "Input.Fallback";
+                    Log.CaptureDeviceFallback(_logger, requested.Id, opened.Id);
                 }
             }
             catch (Exception ex)
@@ -706,8 +719,10 @@ public sealed partial class OptionsWindowViewModel
                 // Rejected immediately above) means ApplyCaptureDeviceLockedAsync's own rollback
                 // restart attempt ALSO failed on that same already-persisted device -- RX capture is
                 // left stopped, and the unopenable device stays persisted across a future restart too.
+                _inputWarningKey = "Input.Failed";
                 Log.CaptureDeviceChangeFailed(_logger, SelectedCaptureDevice?.Id, ex);
             }
+            OnPropertyChanged(nameof(InputInstructions));
 
             // Hamlib library path (2026-08-28, restart-required-settings backlog item 5 -- the LAST
             // item of this backlog): genuinely live now too. Different in kind from every other

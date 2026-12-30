@@ -275,6 +275,10 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
     [ObservableProperty]
     private string? _errorMessage;
 
+    // Published with IsLoading=false. Unrelated errors (for example opening the
+    // storage folder) must not hide the search recovery action.
+    private bool _latestQueryFailed;
+
     /// <summary>User-reported (2026-09-20): switching between "Today" and "All" (or the initial
     /// startup load, constructor's own fire-and-forget <see cref="RefreshAsync"/> call) can be
     /// noticeably slow against a large SQLite history -- true while the MOST RECENT
@@ -538,7 +542,6 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
 
         Entries.CollectionChanged += (_, _) =>
         {
-            UpdateEntryCountText();
             _entriesChangedSinceEviction = true;
             if (!_deferFilteredRebuild)
             {
@@ -587,9 +590,37 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
     /// every refresh (including the every-incoming-frame <see cref="OnRecorded"/> case), not just a
     /// genuinely-empty history. Re-notified from both <see cref="OnIsLoadingChanged"/> below and the
     /// constructor's own <see cref="Entries"/>.CollectionChanged handler.</summary>
-    public bool ShowNoHistoryMessage => !IsLoading && Entries.Count == 0;
+    public bool ShowNoHistoryMessage => !IsLoading && !_latestQueryFailed && Entries.Count == 0;
 
-    partial void OnIsLoadingChanged(bool value) => OnPropertyChanged(nameof(ShowNoHistoryMessage));
+    public string? EmptyGalleryMessage
+    {
+        get
+        {
+            if (IsLoading || _latestQueryFailed || FilteredEntries.Count > 0) return null;
+            if (Entries.Count > 0) return _localization.GetString("Workflow.NoMatches");
+            return _localization.GetString(ShowTodayOnly ? "Workflow.NoFramesToday" : "Panes.RxHistory.NoHistoryYet");
+        }
+    }
+
+    private bool HasLocalFilters => !string.IsNullOrWhiteSpace(SearchText) || FilterFlaggedOnly || FilterUnloggedOnly;
+
+    public bool CanResetGallery => HasLocalFilters || ShowTodayOnly;
+
+    [RelayCommand]
+    private void ResetGallery()
+    {
+        Log.ResetGallery(_logger);
+        SearchText = null;
+        FilterFlaggedOnly = false;
+        FilterUnloggedOnly = false;
+        ShowTodayOnly = false;
+    }
+
+    partial void OnIsLoadingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(ShowNoHistoryMessage));
+        OnPropertyChanged(nameof(EmptyGalleryMessage));
+    }
 
     /// <summary>The Gallery grid's actual `ItemsSource` -- <see cref="Entries"/> narrowed by
     /// <see cref="SearchText"/>/<see cref="FilterUnloggedOnly"/>/<see cref="FilterFlaggedOnly"/>,
@@ -663,6 +694,9 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
         SelectLatestCommand.NotifyCanExecuteChanged();
 
         CanShowOlder = hasMore;
+        UpdateEntryCountText();
+        OnPropertyChanged(nameof(EmptyGalleryMessage));
+        OnPropertyChanged(nameof(CanResetGallery));
         OnDisplayPublished();
     }
 
@@ -911,8 +945,11 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
         ? _localization.GetString("Panes.RxHistory.AudioStorageValueFormat", bytes / 1_048_576.0)
         : "—";
 
+    // Distinguish the published page from all loaded records without scanning past the cap.
     private void UpdateEntryCountText() => EntryCountText = Entries.Count switch
     {
+        var count when HasLocalFilters && FilteredEntries.Count < count =>
+            _localization.GetString("Workflow.FramesShown", FilteredEntries.Count, count),
         1 => _localization.GetString("Panes.RxHistory.EntryCountSingular"),
         var count => _localization.GetString("Panes.RxHistory.EntryCountFormat", count),
     };
@@ -1186,11 +1223,12 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
             // set-on-failure/clear-on-success pattern LogbookPaneViewModel.RefreshAsync already
             // established for the identical sibling gap (chunk 4 of this sweep).
             Log.QueryFailed(_logger, ex);
-            ErrorMessage = _localization.GetString("Panes.RxHistory.Error.RefreshFailed");
             // Only if THIS call is still the current one -- a newer, still-in-flight call already
             // owns clearing IsLoading itself; see the property's own doc comment.
             if (generation == _refreshGeneration)
             {
+                _latestQueryFailed = true;
+                ErrorMessage = _localization.GetString("Panes.RxHistory.Error.RefreshFailed");
                 IsLoading = false;
             }
 
@@ -1215,6 +1253,7 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
         // discarding itself as stale). A stale error from an unrelated failure (export, note/flag
         // persist) still must not flash away and back just because a query happened to start --
         // that's still true, just checked after staleness instead of before.
+        _latestQueryFailed = false;
         ErrorMessage = null;
 
         // An unchanged row keeps its instance (and so its Gallery container and bitmap); a changed row
@@ -2124,6 +2163,9 @@ public sealed partial class RxHistoryPaneViewModel : ViewModelBase
 
     private static partial class Log
     {
+        [LoggerMessage(Level = LogLevel.Debug, Message = "Clear gallery filters and show all dates")]
+        public static partial void ResetGallery(ILogger logger);
+
         [LoggerMessage(Level = LogLevel.Warning, Message = "GetImagesDirectoryAsync failed")]
         public static partial void GetImagesDirectoryFailed(ILogger logger, Exception ex);
 

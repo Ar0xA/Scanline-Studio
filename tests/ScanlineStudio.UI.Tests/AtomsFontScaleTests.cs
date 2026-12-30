@@ -198,7 +198,11 @@ public sealed partial class AtomsFontScaleTests
         ["ImageViewerWindowView.axaml"] = 4,
         ["LoopbackSelfTestResultWindowView.axaml"] = 4,
         ["MacrosReferenceWindowView.axaml"] = 4,
-        ["MainWindow.axaml"] = 21,
+        // The two plot disclosure paths each specify width and height. The plot
+        // reserves a minimum drawing area and grows with the adjacent controls.
+        ["MainWindow.axaml"] = 26,
+        // Initial and minimum window dimensions, independent of text scaling.
+        ["ScoreboardWindow.axaml"] = 4,
         ["OptionsWindowView.axaml"] = 6,
         ["QsoLinkWindowView.axaml"] = 4,
         ["QuickSwitchFailedDialogView.axaml"] = 2,

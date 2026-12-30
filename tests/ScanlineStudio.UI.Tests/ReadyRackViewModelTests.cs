@@ -72,6 +72,31 @@ public sealed class ReadyRackViewModelTests
         Assert.Equal(templateId, selectedId);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task ImmediateRecallWaitsForPinOrUnpinAndSkipsFailedUpdates(bool unpin, bool fail)
+    {
+        var templates = new FakeTemplateStore();
+        using var store = new FakeSettingsStore();
+        var rack = CreateReadyRack(templates, store);
+        var id = await SaveTemplateAsync(templates, "CQ");
+        await rack.RefreshAsync();
+        if (unpin) await rack.TogglePinCommand.ExecuteAsync(rack.AllTemplates[0]);
+        string? selected = null;
+        rack.TemplateSelected += value => selected = value;
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        store.SaveGate = gate.Task;
+        if (fail) store.SaveAsyncException = new IOException();
+        var pin = rack.TogglePinCommand.ExecuteAsync(rack.AllTemplates[0]);
+        var recall = rack.RecallSlotCommand.ExecuteAsync(1);
+        Assert.False(recall.IsCompleted);
+        gate.SetResult();
+        await Task.WhenAll(pin, recall);
+        Assert.Equal(unpin ? null : id, selected);
+    }
+
     [Fact]
     public async Task TogglePinAsync_PinsIntoFirstEmptySlot_ThenUnpinsOnSecondToggle()
     {

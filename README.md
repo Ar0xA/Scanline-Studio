@@ -22,15 +22,21 @@ to walk through the editing controls on Transmit.
 
 ## Guided SSTV contacts
 
+**[0.9.6-beta testing status](RELEASE_NOTES.md) · Use simulation with the radio disconnected for now.**
+Live TX remains available in the interface. Late CW-ID evidence and hardware testing are still
+[open](BACKLOG.md#guided-qso-and-096-beta).
+
 Open **Guided QSO** between Gallery and Logbook. Select **Take a tour** or open any **[?]**
 for help. Try **Simulate QSO · Call CQ** or **Simulate QSO · Answer CQ** to exchange sample
 pictures with Scanline without transmitting or logging. **Set Guided QSO templates** checks all
 five cards before saving.
 
-For live contacts, review each send manually or choose **Automatic TX**
-for one contact with ordinary FSK-ID. Check your station RSV before starting and enter incoming
-reports from the pictures. Confirming a picture queues TX immediately. Transmission can begin
-after five quiet seconds on a compatible CAT S-meter. Stay at the radio. A weak signal can go undetected. Stop TX cancels the queue.
+Manual operation requires a review for each send. **Automatic TX** uses ordinary FSK-ID and
+your station RSV for one attended contact. You enter incoming reports from the pictures.
+Starting automatic CQ or confirming a reply queues a real transmission without further approval.
+The five-second quiet check can miss weak signals. **Cancel automatic TX** cancels the queue
+and **Stop TX** stops a transmission. If PTT release is unconfirmed, check the radio immediately.
+**Retry PTT OFF** requests release without resending the picture.
 
 - [Operator guide](assets/help/index.html#guided-qso) and [interactive design walkthrough](sstv-qso-walkthrough.html)
 - [Experimental FSK v2 packet format and test vectors](assets/help/index.html#guided-fsk)
