@@ -1,5 +1,22 @@
 # BACKLOG — the one list of work that still needs doing
 
+## Guided QSO and 0.9.6-beta
+
+**29 December 2026 · testing pending.** Use simulation with the radio disconnected. The [follow-up audit](publish/reaudit-88d973b/review.md) recorded failures on `88d973bd`. Its adjacent patch is a historical reproducer. Adapt the relevant probes to the current tests before changing code.
+
+1. **GQ-04 · High · CW-ID timing and attribution.** An automatic reply can pause RX after five quiet seconds while a 12-second CW window is still pending. A gap can also attach a later call to the preceding picture. Reproduce both cases with a deterministic decoder. Resolve or expire pending conflict checks before RX pauses and bind evidence to uninterrupted input for that picture. Test duplicate FSK, empty CW and a delayed worker finishing after the next image locks. Preserve ordinary ID delivery and FSK-only automatic replies. Start in `SstvSessionService.CwId.cs:156–195,264–311` and `SstvSessionService.Identity.cs:79–103` under `src/ScanlineStudio.Application`. Use the decode-state and concurrency review process in AGENTS.md.
+2. **GQ-05 · High · First reply validation.** In `QsoCardLayout.cs:104–135`, apply consistent token boundaries to acknowledgements and RSV assignments. The first report must reject `(R)`, `(RRR)` and `RR73/` as premature acknowledgements and accept `UR RSV={rsv}`. Exercise both setup and live rendering.
+3. **GQ-06 · Medium · Upgraded template libraries.** Check `DefaultTemplateSeeder.cs:66–100` with a previously handled German starter, a user-created English namesake and a switch to Japanese. Avoid selecting a custom card by translated title or restoring deleted starters. Newly seeded libraries already store bindings.
+4. **GQ-08 · Release verification.** The operator will test later. Keep [release notes](RELEASE_NOTES.md) in draft. Recheck both simulated roles, the final revision on Windows and Linux, guarded PTT and recovery on the bench, and the composed TX/RX/CAT milestone gates before release. See the local beta release checklist for the evidence and outstanding platform checks. Use the local 0.9.6-beta Windows x64 test package for the next trial.
+
+### Verified locally on the feature branch
+
+- **GQ-01** · `4d1e5b01` restarts automatic quiet time on live FSK/NR activity or capture loss.
+- **GQ-02** · `b0080eb5` rechecks manual Guided approval at CAT dispatch and revokes queued requests on timeout, cancellation or radio changes.
+- **GQ-03** · `536cadce` blocks sends, resend, Tune and the Options PTT test after an unconfirmed Guided release. Recovery requires OFF on the original connection.
+- **GQ-07** · `e464cdc` Japanese and Simplified Chinese workspace Help retain Pwr and explain TX audio gain. The guide validator checks the header and Radio / CAT captions separately in all 11 languages.
+- **Beta preparation** · `bb17d2d0` updates the version, release notes and startup notice in all 11 languages. Hardware checks remain open under GQ-08.
+
 ## 1. Decode path
 
 ### RM12-TEAL. OPEN — `rm12` fails to decode a flat teal picture
