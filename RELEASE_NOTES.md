@@ -1,29 +1,50 @@
 # Scanline Studio 0.9.6-beta
 
-**Draft for testing.** Please use **Guided QSO** in simulation with the radio disconnected for now. Live transmission still needs hardware testing. A CW-ID that arrives late or across an audio gap can be missed or associated with the wrong picture.
+**Draft for testing · Use Guided QSO in simulation only, with the radio disconnected.** Live transmit controls are available and can key a radio. Hardware testing is still pending.
 
-## Try a complete SSTV contact
+Since [0.9.5-beta](https://github.com/Ar0xA/Scanline-Studio/releases/tag/v0.9.5-beta), you can practise a complete SSTV contact, give the received picture more room, and follow contest standings from your logger. The interface, offline Help and feedback forms now cover 11 languages.
 
-Open **Guided QSO** between Gallery and Logbook. Choose **Simulate QSO · Call CQ** or **Simulate QSO · Answer CQ**. Scanline plays the other station with sample pictures. You can follow the exchange from CQ through the signal reports and 73 without transmitting or adding a log entry.
+## Practise a contact from CQ to 73
 
-Choose **Set Guided QSO templates** to preview the five pictures. Use the built-in cards or your own layouts. Scanline fills in callsigns and reports and checks all five cards when you save. Pick one background per card or let Scanline choose at random from a selection of photos.
+1. Open **Guided QSO** between Gallery and Logbook. Choose **Simulate QSO · Call CQ** or **Simulate QSO · Answer CQ**.
+2. Follow the prompts to exchange pictures and signal reports with a simulated station. Try the other role to see both sides of the contact. Neither simulation transmits or adds a log entry.
+3. Open **Set Guided QSO templates** to preview all five cards with sample callsigns and reports. Choose built-in cards or your own layouts. Pick one background per card or let Scanline choose from several photos.
 
-## What live mode does
+## When the other station sends just a picture
 
-- **Manual TX** lets you review each picture before sending. Replies default to FSK-ID. CW-ID is also available for manual replies when enabled.
-- **Automatic TX** covers one attended contact. It displays your configured RSV before you start. Check the sender and picture, enter the report you received and confirm the exchange. Starting an automatic CQ or confirming a reply queues a real transmission without another approval.
-- **Automatic channel checks** require live reception, automatic mode detection and CAT with a working S-meter. Scanline waits for five continuous quiet seconds. Decoded FSK activity and lost audio restart the timer. A quiet reading can miss weak signals. If you hear traffic, choose **Cancel automatic TX** while waiting or **Stop TX** while transmitting.
-- **PTT recovery** blocks further sends, history replay, Tune and PTT tests if Scanline cannot confirm that Guided TX stopped. Check the radio immediately. **Retry PTT OFF** requests release on the original connection without resending the picture. If the connection is gone, verify on the radio that transmission has stopped before restarting Scanline.
+The manual workflow can handle replies from another SSTV program without a special ID format. Ordinary FSK-ID identifies the sender. The picture carries the exchange.
 
-Ordinary FSK-ID still carries the callsign. Read the report from the picture. The experimental extended FSK format documented in Help is for offline WAV tests only.
+- **Missing information.** RapidOCR and Tesseract read the picture locally. Matching callsigns and reports can fill in the fields for review. If the readings disagree or both readers miss a field, check the original and enter the details yourself.
+- **Uncertain contact.** If the ID and picture leave it unclear who the reply is for, Scanline asks you to check. Choose **Ignore and keep waiting** for unrelated traffic or **Correct details** for a misread reply. If your partner stops responding, choose **End without logging** to leave an unfinished contact.
+- **Your decision.** Confirm acknowledgements yourself. A picture-only reply requires manual review. OCR alone cannot authorize a transmission. The experimental extended FSK format remains limited to offline WAV tests.
 
-## Setup, tours and languages
+## Receive, edit and log
 
-- Open **Help → Station setup wizard** for audio, station details, radio control and identification.
-- Receive offers a walkthrough after the welcome notice. Replay any of 19 tours from **Options → General → Guided tours** or use **Help → Tour this tab**.
-- The interface, Help and feedback forms now support 11 languages. Brazilian Portuguese, French, Indonesian, Italian, Japanese, Polish, Russian, Simplified Chinese and Spanish join English and German.
-- Scanline now remembers window size and position by default. On native Wayland, it restores size and maximized state only. Existing opt-outs are preserved.
+- **Simple view** gives the picture more room on Receive. **Show all controls** brings back mode selection and image adjustments. The full view remains the default. Simple view leaves transmit controls active.
+- **Audio and pictures.** Receive shows which input actually opened and whether audio is reaching it. WAV recording requires active reception. **File → Export received frame…** saves the picture shown when you opened the dialog, even if a new one starts arriving.
+- **Transmit.** Manual SSTV and HamDRM sends require a prepared picture. Pinned templates show their recall keys. HamDRM guidance explains how image size and protection affect transmission time.
+- **ADIF export.** Choose **Export all QSOs** for a full backup or **Export matches** for the current callsign and date filters. Check the exported count when the file is written.
+- **Contest standings.** In **Logbook → Contest standings**, choose **Open logger CSV…**. Scanline reads the file every five seconds while the window is open. Your logger supplies the scores and QSOs in the last hour. Rankings cover only stations in that file. Scanline never writes to it. See the [sample CSV](https://github.com/Ar0xA/Scanline-Studio/blob/9c6f12ee03d565d539fb62a99d33d18f8b133949/samples/contest-standings.csv).
 
-## What to check in this beta
+## Setup and languages
 
-Preview your cards before use, especially if you have custom templates with the same names as starter cards. Some punctuation around report labels and acknowledgements can confuse the template checks. Please include the step, language and SSTV mode when reporting a problem through **Help → Report a bug**.
+- Start with **Help → Station setup wizard** for audio, station details, radio control and identification. Replay any of 19 walkthroughs under **Options → General → Guided tours**.
+- Brazilian Portuguese, French, Indonesian, Italian, Japanese, Polish, Russian, Simplified Chinese and Spanish join English and German. File dialogs now pick up language changes when they open.
+- Scanline remembers window size and position by default and respects existing opt-outs. Native Wayland restores size and maximized state only.
+
+## Before testing
+
+- **Windows x64 test build.** Extract the whole ZIP into a new folder and run `ScanlineStudio.Host.exe`. Keep the DLLs, OCR models and language folders together. The .NET runtime is included. If Windows reports a missing `VCRUNTIME140` or `MSVCP140` DLL, install the [Microsoft Visual C++ x64 Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe).
+- **Templates.** Back up your templates before upgrading. Preview all five Guided cards after upgrading, especially if a custom template shares a starter card’s name. Punctuation around reports and acknowledgements can confuse the checks.
+- **Files.** TIFF import remains disabled. Use PNG, JPEG or BMP. The bundled ImageSharp 3.1.12 library still has open advisories. For SSTV WAV replay, use 16-bit mono PCM.
+
+## Live Guided TX limits
+
+**Keep the radio disconnected for this trial.** A late CW-ID or an audio gap can cause Scanline to miss a callsign or associate it with the wrong picture. Live operation with other programs and physical radios still needs verification.
+
+- **Manual TX** requires approval for each picture. Replies default to FSK-ID. CW-ID is also available for manual replies when enabled.
+- **Automatic TX** is designed for one attended contact with ordinary FSK-ID, live reception, automatic mode detection and CAT with a working S-meter. Starting an automatic CQ or confirming a reply queues a real transmission without another prompt. Check the displayed station RSV before starting.
+- **Channel checks** require five continuous quiet seconds. Decoded FSK activity or lost audio restarts the timer. Weak signals can go undetected. **Cancel automatic TX** cancels a queued send. **Stop TX** stops an active transmission.
+- **If PTT release is unconfirmed, check the radio immediately.** Scanline blocks further sends, history replay, Tune and PTT tests. **Retry PTT OFF** requests release on the original connection without resending the picture. If the connection is gone, verify on the radio that transmission has stopped before restarting Scanline.
+
+Use **Help → Report a bug…** or [open an issue](https://github.com/Ar0xA/Scanline-Studio/issues). Include your build number, operating system, language, SSTV mode and the steps that reproduce the problem.
